@@ -12,7 +12,6 @@ multiple of a highly composite `M` early in the run forces every later term to h
 multiple `x₀` of `M` in the run; every earlier term `y` with `x₀ ≤ 2y` has `φ y < φ x₀`, hence
 `loss y ≥ loss x₀ - log 2`, and these `y` make up about half of the run. -/
 
-
 /- Erdős Problem 415, first question. Pollack, Pomerance and Treviño,
    Theorem 1.5 and §8 (https://www.pollack-math.net/MonotonePhi.pdf),
    give a sharper asymptotic for monotone runs of consecutive totients.
@@ -187,80 +186,12 @@ theorem reciprocal_prefix (j : ℕ) :
     push_cast at h
     linarith
 
-theorem decreasing_run (n : ℕ) :
-    ∃ m : ℕ, m + F n ≤ n ∧
-      ∀ i j : Fin (F n), i < j →
-        Nat.totient (m + 1 + j) < Nat.totient (m + 1 + i) := by
-  let admissible : Set ℕ :=
-    {k | ∀ σ : Equiv.Perm (Fin k), ∃ m : ℕ, m+k≤n ∧ Appears k m σ}
-  have hne : admissible.Nonempty := ⟨0, fun _ => ⟨0, by omega, fun i => i.elim0⟩⟩
-  have hbd : BddAbove admissible := by
-    refine ⟨n, ?_⟩
-    intro k hk
-    obtain ⟨m, hm, -⟩ := hk 1
-    omega
-  have h : F n ∈ admissible := Nat.sSup_mem hne hbd
-  obtain ⟨m, hm, hdec⟩ := h Fin.revPerm
-  exact ⟨m, hm, fun i j hij => (hdec j i).2 (Fin.rev_lt_rev.mpr hij)⟩
-
 noncomputable abbrev ell (n : ℕ) := Real.log (Real.log (Real.log n))
-theorem finish (block : ∀ L : ℝ, 0 < L → ∃ M : ℕ, ∀ᶠ n : ℕ in atTop,
-    L * ((F n : ℝ) - M) ≤ 5 * F n + 30 + 8 * ell n) :
-    ¬ ∃ c : ℝ, 0 < c ∧ Tendsto (fun n : ℕ => (F n : ℝ) / ell n) atTop (𝓝 c) := by
-  rintro ⟨c, hc, hlim⟩
-  let L := 6 + 9/c
-  have hL : 0 < L := by dsimp [L]; positivity
-  obtain ⟨M, hM⟩ := block L hL
-  have hInf : Tendsto ell atTop atTop :=
-    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
-  have hineq : L * (c - 0) ≤ 5 * c + 0 + 8 := by
-    apply le_of_tendsto_of_tendsto ((hlim.sub (hInf.const_div_atTop (M : ℝ))).const_mul L)
-      (((hlim.const_mul (5 : ℝ)).add (hInf.const_div_atTop 30)).add_const 8)
-    filter_upwards [hM, hInf.eventually_gt_atTop 0] with n hn hpos
-    field_simp [ne_of_gt hpos]
-    nlinarith [hn]
-  dsimp [L] at hineq
-  have hdiv := div_mul_cancel₀ (9:ℝ) hc.ne'
-  nlinarith
 
 theorem loss_nonneg (x : ℕ) (hx : 0 < x) : 0 ≤ loss x := by
   rw [loss_eq hx]
   exact sum_nonneg fun p hp =>
     (by positivity : 0 ≤ 1 / (p : ℝ)).trans (weight_bounds (Nat.prime_of_mem_primeFactors hp)).1
-
-theorem block_lower {L : ℝ} (hL : 0 < L) {M : ℕ} (hM : 0 < M)
-    (hforce : ∀ x : ℕ, 0 < x → M ∣ x → L < loss x)
-    (m k : ℕ) (hdec : ∀ i j : Fin k, i < j →
-      (m + 1 + j).totient < (m + 1 + i).totient) :
-    L * ((k : ℝ) - M) ≤ ∑ x ∈ Ioc m (m+k), loss x := by
-  have hnon : ∀ x ∈ Ioc m (m+k), 0 ≤ loss x :=
-    fun x hx => loss_nonneg x (lt_of_le_of_lt (Nat.zero_le m) (mem_Ioc.mp hx).1)
-  by_cases hk : M ≤ k
-  · obtain ⟨d, hd, hdM, hdvd⟩ := first_multiple m M hM
-    have ht : Ioc (m+M) (m+k) ⊆ Ioc m (m+k) := by
-      intro x hx
-      obtain ⟨h₁,h₂⟩ := mem_Ioc.mp hx
-      exact mem_Ioc.mpr ⟨by omega,h₂⟩
-    have htail : ∀ x ∈ Ioc (m+M) (m+k), L ≤ loss x := by
-      intro x hx
-      obtain ⟨h₁,h₂⟩ := mem_Ioc.mp hx
-      let i : Fin k := ⟨d-1, by omega⟩
-      let j : Fin k := ⟨x-m-1, by omega⟩
-      have hd' : m+1+i.val = m+d := by dsimp [i]; omega
-      have hx' : m+1+j.val = x := by dsimp [j]; omega
-      have h := hdec i j (by change d-1 < x-m-1; omega)
-      rw [hd', hx'] at h
-      have hprop := propagate (m := m) (d := d) (i := x-m) (by omega) (by omega)
-        (by simpa [Nat.add_sub_of_le (show m ≤ x by omega)] using h.le)
-      simpa [Nat.add_sub_of_le (show m ≤ x by omega)] using
-        (hforce (m+d) (by omega) hdvd).le.trans hprop
-    calc L * ((k : ℝ) - M) = ∑ _x ∈ Ioc (m+M) (m+k), L := by
-           simp [Nat.card_Ioc, show m+k-(m+M) = k-M by omega, Nat.cast_sub hk, mul_comm]
-         _ ≤ _ := (sum_le_sum htail).trans
-           (sum_le_sum_of_subset_of_nonneg ht (fun x hx _ => hnon x hx))
-  · exact (mul_nonpos_of_nonneg_of_nonpos hL.le (sub_nonpos.mpr
-      (by exact_mod_cast (Nat.le_of_not_ge hk)))).trans (sum_nonneg hnon)
 
 theorem prime_square_sum (b : ℕ) :
     ∑ p ∈ b.primesLE, (1 : ℝ) / (p : ℝ)^2 ≤ 1 := by
@@ -345,7 +276,6 @@ theorem interval_upper (m k n b : ℕ) (hend : m+k ≤ n)
   simp only [sum_const, nsmul_eq_mul, hI] at ht
   change ∑ x ∈ I, loss x ≤ _
   linarith
-
 
 theorem cutoff_bound (n : ℕ) (hB : 2 ≤ log (n : ℝ)) :
     ∃ b : ℕ, log (n : ℝ) ≤ b ∧

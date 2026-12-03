@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -16,17 +17,57 @@ STATEMENT_ACCEPTED = "the statement compiles; it now needs a human review of the
 NO_AXIOMS = "'OMA.solution' does not depend on any axioms\n"
 ALLOWED_AXIOMS = "'OMA.solution' depends on axioms: [propext,\n Classical.choice, Quot.sound]\n"
 LONG_WARNINGS = "Fixture.lean:1:1: warning: λ from fake Lean\n" * 5120
+# check.sh prints a random marker right before the axiom report and reads only what follows it. The fake Lean prints
+# that marker where a log says @NONCE@, or as its first line.
+NONCE = "@NONCE@"
+
+# The fake Lean answers `lean --json` like the real one: one JSON message per line on stdout. A log line
+# `<file>:<line>:<col>: warning|error: <text>` is that diagnostic; any other line is an information message (a line
+# starting with a space continues the previous one), placed on the marker's line for the marker, on the last line of
+# the file after it, and on line 1 before it. A diagnostic of file @SUB@ is one of the compiled file. Lines starting with @RAW@ go to stdout as they are, @ERR@ to stderr.
+FAKE_LEAN_JSON = r"""
+import json, re, sys
+src, log = sys.argv[1], open(sys.argv[2], encoding="utf-8").read()
+nonce = re.findall(r"OMA_AUDIT_[0-9a-f]*", open(src, encoding="utf-8").read())[-1]
+last = open(src, encoding="utf-8").read().count("\n")
+if "@NONCE@" not in log:
+    log = nonce + "\n" + log
+log = log.replace("@NONCE@", nonce)
+seen, msgs, err = False, [], []
+for line in log.split("\n")[:-1] if log.endswith("\n") else log.split("\n"):
+    if line.startswith("@RAW@"):
+        msgs.append(line[5:]); continue
+    if line.startswith("@ERR@"):
+        err.append(line[5:]); continue
+    if line.startswith(" ") and msgs and isinstance(msgs[-1], dict):
+        msgs[-1]["data"] += "\n" + line; continue
+    d = re.fullmatch(r"(\S+?):(\d+):(\d+): (warning|error): (.*)", line)
+    if d:
+        file, row, col, sev, text = d.group(1), int(d.group(2)), int(d.group(3)), d.group(4), d.group(5)
+        file = src if file == "@SUB@" else file
+    else:
+        file, col, sev, text = src, 0, "information", line
+        row = last - 1 if line == nonce else last if seen else 1
+        seen = seen or line == nonce
+    msgs.append({"caption": "", "data": text, "fileName": file, "pos": {"line": row, "column": col},
+                 "severity": sev})
+for m in msgs:
+    print(m if isinstance(m, str) else json.dumps(m, ensure_ascii=False))
+for line in err:
+    print(line, file=sys.stderr)
+"""
 
 FAKE_LAKE = """#!/usr/bin/env bash
 if [[ $1 == build ]]; then exit 0; fi
 src="${@: -1}"
-[[ $1 == env && $2 == lean && -s $src ]] || exit 97
-printf '%s\n' "${*:3:$#-3}" > "$OMA_TEST_COMPILED.flags"
+[[ $1 == env && $2 == lean && $3 == --json && -s $src ]] || exit 97
+printf '%s\\n' "${*:4:$#-4}" > "$OMA_TEST_COMPILED.flags"
 if [[ -n "$OMA_TEST_AUDIT_LINE" ]]; then
-  grep -Fxq "$OMA_TEST_AUDIT_LINE" "$src" || exit 98
+  [[ $(tail -n 1 "$src") == "$OMA_TEST_AUDIT_LINE" ]] || exit 98
 fi
 : > "$OMA_TEST_COMPILED"
-cat "$OMA_TEST_LOG"
+cp "$src" "$OMA_TEST_COMPILED.src"
+"$OMA_TEST_PYTHON" -I "$OMA_TEST_FAKE_LEAN" "$src" "$OMA_TEST_LOG"
 exit "$OMA_TEST_COMPILER_EXIT"
 """
 
@@ -105,11 +146,12 @@ class CheckTest(unittest.TestCase):
         for command, body in (("lake", FAKE_LAKE), ("python3", PYTHON_LAUNCHER), ("grep", GREP_LAUNCHER)):
             (cls.bin / command).write_text(body, encoding="utf-8")
             (cls.bin / command).chmod(0o755)
+        (cls.bin / "fake_lean.py").write_text(FAKE_LEAN_JSON, encoding="utf-8")
 
     def check(
         self, log, status, verdict, reason, *,
         submission=None, audit_line="", compiler_exit=0, audit_result="", scan_fails=False, stdout=False,
-        fc=None, template=None, shared_sources=False,
+        fc=None, template=None, shared_sources=False, shown_log=None,
     ):
         submission = submission or self.proof
         with tempfile.TemporaryDirectory(dir=self.root) as tmp:
@@ -131,6 +173,7 @@ class CheckTest(unittest.TestCase):
                 OMA_TEST_SCAN_FAILS=str(int(scan_fails)),
                 OMA_TEST_PYTHON=sys.executable,
                 OMA_TEST_GREP=shutil.which("grep"),
+                OMA_TEST_FAKE_LEAN=str(self.bin / "fake_lean.py"),
             )
             if template is not None:
                 env["OMA_FC_TEMPLATE"] = str(template)
@@ -152,10 +195,16 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(result.returncode, status, context)
             self.assertEqual(data["verdict"], verdict, context)
             self.assertEqual(data["reason"], reason)
-            self.assertEqual(data["log"], log.rstrip("\n")[-6000:])
+            expected = log if shown_log is None else shown_log
+            nonce = re.findall(r"OMA_AUDIT_[0-9a-f]+", (work / "compiled.src").read_text(encoding="utf-8"))[-1]
+            if NONCE not in log:
+                expected = NONCE + "\n" + expected
+            shown = re.sub(r"OMASubmission_[0-9]+\.lean", "@SUB@", data["log"])
+            self.assertEqual(shown, expected.replace(NONCE, nonce).rstrip("\n")[-6000:])
             if not stdout:
                 self.assertEqual(result.stdout, "")
             data["_flags"] = (work / "compiled.flags").read_text(encoding="utf-8").strip()
+            data["_src"] = (work / "compiled.src").read_text(encoding="utf-8")
             return data
 
     def test_lint_failure_skips_batch_project_setup(self):
@@ -199,18 +248,59 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual((template / "lakefile.toml").read_text(encoding="utf-8"), "[package]\n")
 
     def test_long_clean_log(self):
-        self.check(LONG_WARNINGS + ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)
+        self.check(LONG_WARNINGS + NONCE + "\n" + ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)
 
     def test_value_question_report_before_tail(self):
         data = self.check(
             ALLOWED_AXIOMS + LONG_WARNINGS, 0, "accepted", ACCEPTED, submission=self.value,
-            audit_line=f"#oma_axioms OMA.solution skipping {self.placeholder}",
+            audit_line=f"#oma_axioms _root_.OMA.solution skipping _root_.{self.placeholder}",
         )
         self.assertEqual(data["skipAxiomsOf"], [self.placeholder])
 
+    def test_value_audit_is_elaborated_before_the_submission(self):
+        # tools/oma_audit.lean goes between the imports and the first declaration; only its command is at the end.
+        audit = (ROOT / "tools/oma_audit.lean").read_text(encoding="utf-8")
+        original = (self.root / self.value).read_text(encoding="utf-8")
+        head, body = original.split("\n", 1)
+        variants = {
+            "plain": original,
+            "comments around the import": f"/- a header /- nested -/ comment -/\n{head} -- trailing\n-- line\n{body}",
+            "doc comment after the import": f"{head}\n/-- the answer -/\n{body.lstrip()}",
+        }
+        try:
+            for name, text in variants.items():
+                with self.subTest(name=name):
+                    (self.root / self.value).write_text(text, encoding="utf-8")
+                    src = self.check(
+                        ALLOWED_AXIOMS, 0, "accepted", ACCEPTED, submission=self.value,
+                        audit_line=f"#oma_axioms _root_.OMA.solution skipping _root_.{self.placeholder}",
+                    )["_src"]
+                    at = src.index(audit)
+                    before, after = src[:at], src[at + len(audit):]
+                    self.assertEqual(before.rstrip("\n"), text[: text.index(head) + len(head)])
+                    self.assertTrue(after.lstrip("\n").startswith(text[text.index(head) + len(head):].lstrip("\n")))
+                    self.assertNotIn("def OMA.answer", before)
+                    last = [line for line in after.splitlines() if line.strip()][-3:]
+                    self.assertTrue(last[0].startswith("example : _root_."), last)
+                    self.assertRegex(last[1], r'^#print "OMA_AUDIT_[0-9a-f]{32}"$')
+                    self.assertEqual(last[2], f"#oma_axioms _root_.OMA.solution skipping _root_.{self.placeholder}")
+        finally:
+            (self.root / self.value).write_text(original, encoding="utf-8")
+
+    def test_log_shows_submitted_line_numbers(self):
+        # The audit inserted after the imports of a value proof does not move the line numbers shown in the log.
+        added = (ROOT / "tools/oma_audit.lean").read_text(encoding="utf-8").count("\n") + 2
+        line = 3  # the line of OMA.answer in the fixture, below the import on line 1
+        diagnostic = "@SUB@:%d:4: error: boom\n"
+        data = self.check(diagnostic % (line + added), 1, "rejected", "compiler reported errors", submission=self.value,
+                          shown_log=diagnostic % line)
+        self.assertEqual(data["_src"].splitlines()[line + added - 1], "def OMA.answer : ℕ := 0")
+        # without an inserted audit, positions are shown as Lean reports them
+        self.check(diagnostic % line, 1, "rejected", "compiler reported errors")
+
     def test_forbidden_axiom(self):
         self.check(
-            LONG_WARNINGS + "'OMA.solution' depends on axioms: [Classical.choice, sorryAx]\n",
+            LONG_WARNINGS + NONCE + "\n'OMA.solution' depends on axioms: [Classical.choice, sorryAx]\n",
             1, "rejected", "uses forbidden axioms: sorryAx",
         )
 
@@ -241,7 +331,57 @@ class CheckTest(unittest.TestCase):
         self.check(NO_AXIOMS, 2, "fault", "compiler diagnostic scan failed", scan_fails=True)
 
     def test_no_axioms(self):
-        self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)
+        self.check(NO_AXIOMS, 0, "accepted", ACCEPTED, audit_line="#print axioms _root_.OMA.solution")
+
+    def test_report_on_another_declaration(self):
+        # Only a whole line starting with the exact name is the report on OMA.solution.
+        for line in ("'b'OMA.solution' does not depend on any axioms\n",
+                     "'b'OMA.solution' depends on axioms: [propext]\n",
+                     "info: 'OMA.solution' does not depend on any axioms\n",
+                     "'OMA.solution' does not depend on any axioms, really\n"):
+            with self.subTest(line=line):
+                self.check(line, 1, "rejected", "no axiom report for OMA.solution")
+        # Two report-shaped lines after the marker: no report is trusted.
+        self.check("'b'OMA.solution' does not depend on any axioms\n'OMA.solution' depends on axioms: [sorryAx]\n",
+                   1, "rejected", "no axiom report for OMA.solution")
+
+    def test_report_is_the_message_of_the_audit_command(self):
+        # Only Lean's own message from the last line of the file is the report, and it must be the only report-shaped
+        # line after the marker.
+        def msg(line, text):
+            return json.dumps({"caption": "", "data": text, "fileName": "@SUB@", "pos": {"line": line, "column": 0},
+                               "severity": "information"})
+        report = NO_AXIOMS.rstrip("\n")
+        cases = {
+            # printed on stderr by code running during the compilation
+            "stderr only": ("@ERR@" + report + "\n", "no axiom report for OMA.solution"),
+            "stderr and a real report": ("@ERR@" + report + "\n'OMA.solution' depends on axioms: [sorryAx]\n",
+                                         "uses forbidden axioms: sorryAx"),
+            # written straight to stdout, next to the real report
+            "raw line before the report": ("@RAW@" + report + "\n" + "'OMA.solution' depends on axioms: [sorryAx]\n",
+                                           "no axiom report for OMA.solution"),
+            "raw line after the report": ("'OMA.solution' depends on axioms: [sorryAx]\n@RAW@" + report + "\n",
+                                          "no axiom report for OMA.solution"),
+            "message on another line": ("@RAW@" + msg(3, report) + "\n", "no axiom report for OMA.solution", report),
+            "report-shaped message in between": ("'OMA.solution' depends on axioms: [sorryAx]\n" + report + "\n",
+                                                 "no axiom report for OMA.solution"),
+            # a linter can still report on the last commands
+            "warning in between": ("x.lean:9:0: warning: no module docstring\n" + report + "\n", ACCEPTED),
+            "garbage in between": ("@RAW@garbage\n" + report + "\n", ACCEPTED),
+        }
+        for name, (log, reason, *shown) in cases.items():
+            with self.subTest(name=name):
+                lines = log.rstrip("\n").split("\n")
+                shown = shown[0] if shown else "\n".join(
+                    [line.removeprefix("@RAW@") for line in lines if not line.startswith("@ERR@")] +
+                    [line[5:] for line in lines if line.startswith("@ERR@")]).strip("\n")
+                verdict, status = ("accepted", 0) if reason == ACCEPTED else ("rejected", 1)
+                self.check(log.replace("@SUB@", "x"), status, verdict, reason, shown_log=shown.replace("@SUB@", "x"))
+        # stderr output is shown after the messages
+        self.check("@ERR@note\n" + NO_AXIOMS, 0, "accepted", ACCEPTED, shown_log=NO_AXIOMS + "note\n")
+
+    def test_report_before_marker_is_ignored(self):
+        self.check(NO_AXIOMS + NONCE + "\n", 1, "rejected", "no axiom report for OMA.solution")
 
     @unittest.skipUnless(sys.platform == "linux", "verify stdout redirection on the Linux runner")
     def test_stdout_verdict(self):

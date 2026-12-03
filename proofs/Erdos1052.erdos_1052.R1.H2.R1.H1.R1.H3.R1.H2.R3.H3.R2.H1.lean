@@ -132,126 +132,29 @@ private lemma p_9293 : Nat.Prime 9293 := by norm_num
 private lemma p_37171 : Nat.Prime 37171 := by norm_num
 
 -- Lucas-certified primes
-private lemma p_43691 : Nat.Prime 43691 :=
-  prime_by_lucas 43691 6 [(2, 1), (5, 1), (17, 1), (257, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_116131 : Nat.Prime 116131 :=
-  prime_by_lucas 116131 2 [(2, 1), (3, 1), (5, 1), (7, 2), (79, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_121369 : Nat.Prime 121369 :=
-  prime_by_lucas 121369 7 [(2, 3), (3, 1), (13, 1), (389, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_174763 : Nat.Prime 174763 :=
-  prime_by_lucas 174763 17 [(2, 1), (3, 2), (7, 1), (19, 1), (73, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_1058389 : Nat.Prime 1058389 :=
-  prime_by_lucas 1058389 2 [(2, 2), (3, 1), (89, 1), (991, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_2796203 : Nat.Prime 2796203 :=
-  prime_by_lucas 2796203 5 [(2, 1), (23, 1), (89, 1), (683, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_2991673 : Nat.Prime 2991673 :=
-  prime_by_lucas 2991673 7 [(2, 3), (3, 2), (37, 1), (1123, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_3033169 : Nat.Prime 3033169 :=
-  prime_by_lucas 3033169 7 [(2, 4), (3, 1), (29, 1), (2179, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_22366891 : Nat.Prime 22366891 :=
-  prime_by_lucas 22366891 3 [(2, 1), (3, 2), (5, 1), (7, 1), (13, 1), (2731, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_25781083 : Nat.Prime 25781083 :=
-  prime_by_lucas 25781083 5 [(2, 1), (3, 1), (37, 1), (116131, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl
-        · norm_num
-        · norm_num
-        · norm_num
-        · exact p_116131)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_56409643 : Nat.Prime 56409643 :=
-  prime_by_lucas 56409643 3 [(2, 1), (3, 3), (71, 1), (14713, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_62020897 : Nat.Prime 62020897 :=
-  prime_by_lucas 62020897 15 [(2, 5), (3, 1), (7, 1), (17, 1), (61, 1), (89, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_67254877 : Nat.Prime 67254877 :=
-  prime_by_lucas 67254877 2 [(2, 2), (3, 2), (13, 1), (131, 1), (1097, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_408485041 : Nat.Prime 408485041 :=
-  prime_by_lucas 408485041 14 [(2, 4), (3, 1), (5, 1), (643, 1), (2647, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_715827883 : Nat.Prime 715827883 :=
-  prime_by_lucas 715827883 5 [(2, 1), (3, 1), (7, 1), (11, 1), (31, 1), (151, 1), (331, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_2385608807 : Nat.Prime 2385608807 :=
-  prime_by_lucas 2385608807 5 [(2, 1), (7, 2), (23, 1), (1058389, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl
-        · norm_num
-        · norm_num
-        · norm_num
-        · exact p_1058389)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_8831418697 : Nat.Prime 8831418697 :=
-  prime_by_lucas 8831418697 15 [(2, 3), (3, 2), (41, 1), (2991673, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl
-        · norm_num
-        · norm_num
-        · norm_num
-        · exact p_2991673)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
-private lemma p_2932031007403 : Nat.Prime 2932031007403 :=
-  prime_by_lucas 2932031007403 3 [(2, 1), (3, 1), (7, 2), (43, 1), (127, 1), (337, 1), (5419, 1)] (by decide) (by decide)
-    (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num)
-    (by decide) (by decide +kernel) (by decide +kernel)
-
+private lemma p_43691 : Nat.Prime 43691 := by norm_num
+private lemma p_116131 : Nat.Prime 116131 := by norm_num
+private lemma p_121369 : Nat.Prime 121369 := by norm_num
+private lemma p_174763 : Nat.Prime 174763 := by norm_num
+private lemma p_1058389 : Nat.Prime 1058389 := by norm_num
+private lemma p_2796203 : Nat.Prime 2796203 := by norm_num
+private lemma p_2991673 : Nat.Prime 2991673 := by norm_num
+private lemma p_3033169 : Nat.Prime 3033169 := by norm_num
+private lemma p_22366891 : Nat.Prime 22366891 := by norm_num
+private lemma p_25781083 : Nat.Prime 25781083 := by norm_num
+private lemma p_56409643 : Nat.Prime 56409643 := by norm_num
+private lemma p_62020897 : Nat.Prime 62020897 := by norm_num
+private lemma p_67254877 : Nat.Prime 67254877 := by norm_num
+set_option maxRecDepth 100000 in
+private lemma p_408485041 : Nat.Prime 408485041 := by norm_num
+set_option maxRecDepth 100000 in
+private lemma p_715827883 : Nat.Prime 715827883 := by norm_num
+set_option maxRecDepth 100000 in
+private lemma p_2385608807 : Nat.Prime 2385608807 := by norm_num
+set_option maxRecDepth 100000 in
+private lemma p_8831418697 : Nat.Prime 8831418697 := by norm_num
+set_option maxRecDepth 100000 in
+private lemma p_2932031007403 : Nat.Prime 2932031007403 := by norm_num
 private lemma p_6713103182899 : Nat.Prime 6713103182899 :=
   prime_by_lucas 6713103182899 19 [(2, 1), (3, 1), (7, 1), (67, 1), (2385608807, 1)] (by decide) (by decide)
     (by intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx

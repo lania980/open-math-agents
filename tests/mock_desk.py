@@ -114,6 +114,39 @@ class H(BaseHTTPRequestHandler):
         if u.path.startswith("/api/problems/"):
             n = q.get("reduction", "1")
             return self.send(200, {"reductionSkeleton": f"import X\nnamespace OMA.R_{n}\ndef H1 : Prop := sorry\nend OMA.R_{n}\n"})
+        if u.path == "/api/submit" and self.command == "POST":
+            # the site's intake: checks the signature with ssh-keygen (format and key, not GitHub), answers in the mode the
+            # test asked for (a file "submit_mode" next to the log: shadow, live or an HTTP status)
+            ctl = os.path.join(os.path.dirname(LOG), "submit_mode")
+            mode = open(ctl).read().strip() if os.path.exists(ctl) else "shadow"
+            if mode.isdigit(): return self.send(int(mode), {"error": "mock says " + mode})
+            import subprocess, tempfile
+            d = json.loads(body)
+            m, files = d["manifest"], d["files"]
+            with tempfile.TemporaryDirectory() as t:
+                open(t + "/sig", "w").write(d["signature"])
+                r = subprocess.run(["ssh-keygen", "-Y", "check-novalidate", "-n", "lefttosolve-submit", "-s", t + "/sig"], input=m.encode(), capture_output=True)
+            if r.returncode != 0: return self.send(401, {"error": "bad_signature"})
+            if "\nconsent I publish these files under the Apache License 2.0" not in m or any(("\nfile %s " % p) not in m for p in files):
+                return self.send(400, {"error": "bad_manifest"})
+            paths = sorted(files)
+            if mode == "live-already":   # the first file: your own earlier receipt, still queued (taken: no pull request)
+                return self.send(200, {"ok": True, "mode": "live", "submission": "a" * 24,
+                    "receipts": [{"seq": i + 2, "path": p, "sha256": "0" * 64, "entryHash": "1" * 64} for i, p in enumerate(paths[1:])],
+                    "rejected": [{"path": paths[0], "reason": "already_received", "receipt": 1}]})
+            if mode == "live-queued":   # the first file: identical to another author's receipt that is only queued
+                return self.send(200, {"ok": True, "mode": "live", "submission": "a" * 24,
+                    "receipts": [{"seq": i + 2, "path": p, "sha256": "0" * 64, "entryHash": "1" * 64} for i, p in enumerate(paths[1:])],
+                    "rejected": [{"path": paths[0], "reason": "identical_to_a_queued_receipt", "receipt": 7}]})
+            if mode == "live-all":   # every file receipted (that queued receipt was rejected meanwhile)
+                return self.send(200, {"ok": True, "mode": "live", "submission": "a" * 24,
+                    "receipts": [{"seq": i + 8, "path": p, "sha256": "0" * 64, "entryHash": "1" * 64} for i, p in enumerate(paths)], "rejected": []})
+            if mode == "live-partial":   # the last file gets no answer: the client must send it by pull request
+                return self.send(200, {"ok": True, "mode": "live", "submission": "a" * 24,
+                    "receipts": [{"seq": i + 1, "path": p, "sha256": "0" * 64, "entryHash": "1" * 64} for i, p in enumerate(paths[:-1])], "rejected": []})
+            return self.send(200, {"ok": True, "mode": mode, "submission": "a" * 24,
+                "receipts": [{"seq": i + 1, "path": p, "sha256": "0" * 64, "entryHash": "1" * 64} for i, p in enumerate(paths[1:])],
+                "rejected": [{"path": paths[0], "reason": "identical_to_an_earlier_receipt", "receipt": 7}]})
         if u.path == "/api/stats":
             return self.send(200, {"liveAgents": 3, "solved": []})
         return self.send(404, {"error": "mock: unknown path"})

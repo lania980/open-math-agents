@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a253261
 
 namespace OMA.A253261
 
-/-- Brazilian in the form used below: all digits equal to the last digit `n % b`. -/
+
 def Braz (n : ℕ) : Prop :=
   ∃ b : ℕ, 1 < b ∧ b < n - 1 ∧ ∀ d ∈ Nat.digits b n, d = n % b
 
@@ -101,44 +101,6 @@ lemma eps_pos (d : ℕ) : 0 < eps d := by
   have : 0 < Real.sqrt ((d : ℝ) + 1) := Real.sqrt_pos.2 (by positivity)
   have := Real.sqrt_nonneg (d : ℝ)
   linarith
-
-lemma eps_inv (d : ℕ) : (eps d)⁻¹ = Real.sqrt (d + 1) - Real.sqrt d := by
-  apply inv_eq_of_mul_eq_one_right
-  unfold eps
-  nlinarith [sq1 d, sq2 d]
-
-lemma conj_bin (d : ℕ) (s : ℕ) : ZF d 1 (-1) s = ZF d 1 1 s ∧ YF d 1 (-1) s = - YF d 1 1 s := by
-  constructor
-  · unfold ZF
-    refine Finset.sum_congr rfl (fun e _ => ?_)
-    rw [pow_mul, neg_one_sq]; simp
-  · unfold YF
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl (fun e _ => ?_)
-    rw [pow_succ, pow_mul, neg_one_sq]; simp
-
-lemma norm_ZY (d s : ℕ) :
-    ((d : ℤ) + 1) * ZF d 1 1 s ^ 2 - d * YF d 1 1 s ^ 2 = 1 := by
-  have h1 := bin d 1 1 s
-  have h2 := bin d 1 (-1) s
-  obtain ⟨c1, c2⟩ := conj_bin d s
-  rw [c1, c2] at h2
-  push_cast at h1 h2
-  have h3 : ((Real.sqrt (d + 1) + Real.sqrt d) * (Real.sqrt (d + 1) - Real.sqrt d)) ^ (2 * s + 1) = 1 := by
-    have : (Real.sqrt ((d : ℝ) + 1) + Real.sqrt d) * (Real.sqrt (d + 1) - Real.sqrt d) = 1 := by
-      nlinarith [sq1 d, sq2 d]
-    rw [this, one_pow]
-  rw [mul_pow] at h3
-  have h4 : (1 * Real.sqrt ((d : ℝ) + 1) + -1 * Real.sqrt d) = Real.sqrt (d + 1) - Real.sqrt d := by ring
-  have h5 : (1 * Real.sqrt ((d : ℝ) + 1) + 1 * Real.sqrt d) = Real.sqrt (d + 1) + Real.sqrt d := by ring
-  rw [h4] at h2; rw [h5] at h1
-  rw [h1, h2] at h3
-  have : (((d : ℤ) + 1) * ZF d 1 1 s ^ 2 - d * YF d 1 1 s ^ 2 : ℤ) = 1 := by
-    have : (((d : ℝ) + 1) * (ZF d 1 1 s : ℝ) ^ 2 - d * (YF d 1 1 s : ℝ) ^ 2) = 1 := by
-      nlinarith [sq1 d, sq2 d]
-    exact_mod_cast this
-  exact this
-
 
 lemma eps_pow (d s : ℕ) : eps d ^ (2 * s + 1)
     = (ZF d 1 1 s : ℝ) * Real.sqrt (d + 1) + (YF d 1 1 s : ℝ) * Real.sqrt d := by
@@ -357,7 +319,7 @@ theorem key (d : ℕ) (hd : 1 ≤ d) (s : ℕ) (hs : 2 ≤ s) (p : ℕ) (hp : p.
         _ = ((d : ℤ) + 1) ^ 1 := (pow_one _).symm
         _ ≤ ((d : ℤ) + 1) ^ s := pow_le_pow_right₀ (by omega) (by omega)
     omega
-  -- the index 2u+1 is prime
+  
   have hprime : (2 * u + 1).Prime := by
     by_contra hnp
     obtain ⟨m, hm1, hm2, hm3⟩ := Nat.exists_dvd_of_not_prime2 (by omega) hnp

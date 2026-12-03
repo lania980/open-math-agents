@@ -1,14 +1,6 @@
 import OMAStatements.S_oeis_a103287
 
-/-!
-# Disproof of Paul D. Hanna's sorted-convolution asymptotic
 
-The row sum and the original conjecture were recorded by Hanna in 2005 in OEIS A103286–7.
-After normalization, the sole insertion in each decreasing row is one third of the previous
-maximum. Truncating at that threshold leaves a positive adjacent-averaging operator.
-A discrete smoothing bound then bounds the largest row entry above by 30 · 3^n / (n+1).
-The normalized maximum is also at least 1/(n+1) by the exact row sum.
--/
 
 namespace Hanna
 open OMA.S_oeis_a103287
@@ -110,29 +102,6 @@ private theorem rank_mul {l : List ℕ} (hl : l.Pairwise (· ≥ ·)) (j : ℕ) 
       simp only [List.getD_cons_succ, List.sum_cons]
       rw [Nat.succ_mul]
       omega
-
-private theorem sum_le_mass {l : List ℕ} (k : ℕ) (hk : ∀ b ∈ l, b ≤ k) :
-    l.sum ≤ l.length*k := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    have ha := hk a (by simp)
-    have hl := ih (fun b hb => hk b (by simp [hb]))
-    simp only [List.sum_cons, List.length_cons, Nat.succ_mul]
-    omega
-
-theorem head_lower (n : ℕ) : 1/((n:ℝ)+1) ≤ x n 0 := by
-  have hs := sum_le_mass (l := descending n) ((descending n).getD 0 0) (by
-    intro b hb
-    obtain ⟨j,hj,he⟩ := List.mem_iff_getElem.mp hb
-    rw [← he, ← List.getD_eq_getElem _ 0 hj]
-    exact anti_get (desc_sorted n) (Nat.zero_le j))
-  rw [mass] at hs
-  have hlen : (descending n).length = n+1 := by simp [descending, row_len]
-  rw [hlen] at hs
-  unfold x
-  rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul, mul_comm]
-  exact_mod_cast hs
 
 theorem x_head (n : ℕ) : x n 0 = (a n : ℝ) / (3:ℝ)^n := by
   unfold x descending a
@@ -349,7 +318,7 @@ end Hanna
 namespace Hanna
 open OMA.S_oeis_a103287
 
-/-- The largest entry has order at most 3^n/(n+1). -/
+
 theorem largest_bound (n : ℕ) : ((a n : ℝ)/(3:ℝ)^n)*((n:ℝ)+1) ≤ 30 := by
   rw [← x_head]
   apply inverse_width_bound (fun t => x t 0)

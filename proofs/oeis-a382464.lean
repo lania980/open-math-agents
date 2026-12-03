@@ -31,13 +31,6 @@ lemma fd_spec {m : ℕ} (hm : m ≠ 0) : firstDigit m ∈ Nat.digits 10 m ∧ fi
     rw [← hx]
     exact hlast
 
-lemma ld_mem {m : ℕ} (hm : m ≠ 0) : lastDigit m ∈ Nat.digits 10 m := by
-  cases hdig : Nat.digits 10 m with
-  | nil => exact absurd hdig (Nat.digits_ne_nil_iff_ne_zero.mpr hm)
-  | cons d ds => simp [lastDigit, hdig]
-
-lemma digit_lt {m d : ℕ} (h : d ∈ Nat.digits 10 m) : d < 10 := Nat.digits_lt_base (by norm_num) h
-
 /-- The admissible numbers and the seed previous term. -/
 def good (m : ℕ) : Prop := admissible m ∨ m = 0
 

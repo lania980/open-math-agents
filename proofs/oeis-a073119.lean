@@ -23,16 +23,7 @@ lemma g_anti : Antitone g := by
   unfold g
   exact Real.log_le_log (by positivity) (by
     have := Real.exp_le_exp.2 (neg_le_neg h); linarith)
-lemma g_le_log2 (x : ℝ) (hx : 0 ≤ x) : g x ≤ Real.log 2 := by
-  have := g_anti hx
-  refine this.trans (le_of_eq ?_)
-  unfold g; norm_num
-
 lemma exp_int : IntegrableOn (fun x : ℝ => Real.exp (-x)) (Set.Ioi 0) := integrableOn_exp_neg_Ioi 0
-
-lemma g_int : IntegrableOn g (Set.Ioi 0) := by
-  refine Integrable.mono' exp_int g_cont.aestronglyMeasurable ?_
-  exact Eventually.of_forall fun x => by rw [Real.norm_of_nonneg (g_nonneg x)]; exact g_le x
 
 lemma alt_sum : HasSum (fun m : ℕ => (-1 : ℝ) ^ m / ((m:ℝ) + 1) ^ 2) κ := by
   have h2 := hasSum_zeta_two
@@ -188,24 +179,6 @@ lemma r_deriv (y : ℝ) : HasDerivAt r (-(r y * (1 - 2 * P y))) y := by
   refine (show HasDerivAt r _ y from h).congr_deriv ?_
   unfold r; ring
 
-lemma r_ge (y : ℝ) (h1 : |y| ≤ 1) : 19/100 ≤ r y := by
-  have e1 := Real.exp_one_lt_d9
-  have e2 := Real.exp_one_gt_d9
-  have h := abs_le.1 h1
-  have a1 : Real.exp y ≤ Real.exp 1 := Real.exp_le_exp.2 h.2
-  have a2 : Real.exp (-1) ≤ Real.exp y := Real.exp_le_exp.2 h.1
-  have a3 : Real.exp (-1) * Real.exp 1 = 1 := by rw [← Real.exp_add]; simp
-  have hp := Real.exp_pos y
-  set x := Real.exp y with hx
-  have hr : r y = x / (1 + x) ^ 2 := by
-    unfold r P; rw [← hx]; field_simp; ring
-  rw [hr, le_div_iff₀ (by positivity)]
-  have b1 : 1 ≤ x * Real.exp 1 := by
-    have := mul_le_mul_of_nonneg_right a2 (Real.exp_pos 1).le
-    linarith
-  have b2 : (x - Real.exp 1) * (x * Real.exp 1 - 1) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
-  nlinarith
-
 /-! ### Riemann sums -/
 
 lemma riemann (h β : ℝ → ℝ) (hc : Continuous h) (hβ : ∀ x y, 0 ≤ x → x ≤ y → |h y - h x| ≤ β y - β x)
@@ -324,15 +297,6 @@ lemma Dd_eq (ℓ x : ℝ) : Dd ℓ x = ℓ ^ 2 / 2 + (∫ v in (0:ℝ)..ℓ, g v
   rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _) (hi _ _), integral_id]
   ring
 
-lemma Dd_bounds (ℓ x : ℝ) (h0 : 0 ≤ ℓ) (hx : ℓ ≤ x) :
-    ℓ ^ 2 / 2 + 2 * κ - Real.exp (-ℓ) - Real.exp (-(x - ℓ)) ≤ Dd ℓ x ∧ Dd ℓ x ≤ ℓ ^ 2 / 2 + 2 * κ := by
-  rw [Dd_eq]
-  have a := g_tail ℓ
-  have b := g_tail (x - ℓ)
-  have := a.2 h0
-  have := b.2 (by linarith)
-  constructor <;> linarith [a.1, b.1]
-
 lemma int_uP (ℓ x : ℝ) : ∫ u in (0:ℝ)..x, u * P (u - ℓ) = Dd ℓ x - x * g (x - ℓ) := by
   have hc : Continuous fun u => u * P (u - ℓ) := by have := P_cont; fun_prop
   have hd : ∀ u ∈ Set.uIcc 0 x, HasDerivAt (fun u => Dd ℓ u - u * g (u - ℓ)) (u * P (u - ℓ)) u := by
@@ -370,94 +334,6 @@ section sums
 variable (ℓ s : ℝ) (hs : 0 < s) (n : ℕ)
 include hs
 
-lemma sum_g : |∑ i ∈ range n, g (s * (i + 1) - ℓ) + (g (-ℓ) - g (s * n - ℓ)) / 2 - Dd ℓ (s * n) / s| ≤ s / 2 := by
-  have h := trapezoid (fun u => g (u - ℓ)) (fun u => -P (u - ℓ)) (fun u => (g_deriv (u - ℓ)).comp_sub_const u ℓ) ?_ s hs n
-  · have e : ∑ i ∈ range n, s * g (s * (i + 1) - ℓ) + s * (g (0 - ℓ) - g (s * n - ℓ)) / 2 - ∫ u in (0:ℝ)..(s * n), g (u - ℓ) =
-        s * (∑ i ∈ range n, g (s * (i + 1) - ℓ) + (g (-ℓ) - g (s * n - ℓ)) / 2 - Dd ℓ (s * n) / s) := by
-      rw [← mul_sum, zero_sub]; unfold Dd; field_simp
-    beta_reduce at h
-    rw [e, abs_mul, abs_of_pos hs] at h
-    have h3 : s ^ 2 / 2 * (-P (s * n - ℓ) - -P (0 - ℓ)) ≤ s * (s / 2) := by
-      have := P_pos (s * n - ℓ)
-      have := P_lt (0 - ℓ)
-      nlinarith [sq_nonneg s]
-    exact le_of_mul_le_mul_left (h.trans h3) hs
-  · have : Antitone P := antitone_of_deriv_nonpos (fun y => (P_deriv y).differentiableAt) fun y => by
-      rw [(P_deriv y).deriv]; linarith [r_pos y]
-    intro a b hab
-    exact neg_le_neg (this (by linarith))
-
-lemma sum_P : |s ^ 2 * ∑ i ∈ range n, ((i:ℝ) + 1) * P (s * (i + 1) - ℓ) - (Dd ℓ (s * n) - s * n * g (s * n - ℓ))| ≤
-    2 * s * g (-ℓ) := by
-  have hU : 0 ≤ s * n := by positivity
-  have h := riemann (fun u => u * P (u - ℓ)) (fun u => -(u * P (u - ℓ)) - 2 * g (u - ℓ)) (by have := P_cont; fun_prop)
-    (fun x y hx hxy => mono_of_deriv _ _ (fun u => P (u - ℓ) + u * r (u - ℓ)) (fun u => P (u - ℓ) - u * r (u - ℓ))
-      (fun u => by
-        have h1 : HasDerivAt (fun u => g (u - ℓ)) (-P (u - ℓ)) u := (g_deriv (u - ℓ)).comp_sub_const u ℓ
-        have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-        refine (((hasDerivAt_id u).mul h2).neg.sub (h1.const_mul 2)).congr_deriv ?_
-        simp; ring)
-      (fun u => by
-        have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-        refine ((hasDerivAt_id u).mul h2).congr_deriv ?_
-        simp; ring)
-      (fun u hu => by
-        have := P_pos (u - ℓ)
-        have := mul_nonneg hu (r_pos (u - ℓ)).le
-        rw [abs_le]; constructor <;> linarith) x y hx hxy) s hs n
-  rw [int_uP] at h
-  have e : ∑ i ∈ range n, s * (s * ((i:ℝ) + 1) * P (s * (i + 1) - ℓ)) = s ^ 2 * ∑ i ∈ range n, ((i:ℝ) + 1) * P (s * (i + 1) - ℓ) := by
-    rw [mul_sum]; exact sum_congr rfl fun i _ => by ring
-  beta_reduce at h
-  rw [e] at h
-  refine h.trans ?_
-  rw [zero_sub, zero_mul]
-  have a1 := mul_nonneg hU (P_pos (s * n - ℓ)).le
-  have a2 := g_nonneg (s * n - ℓ)
-  have : s * (-(s * n * P (s * n - ℓ)) - 2 * g (s * n - ℓ) - (-0 - 2 * g (-ℓ))) ≤ s * (2 * g (-ℓ)) :=
-    mul_le_mul_of_nonneg_left (by linarith) hs.le
-  linarith
-
-lemma sum_r : |s ^ 3 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ) -
-    (2 * Dd ℓ (s * n) - 2 * (s * n) * g (s * n - ℓ) - (s * n) ^ 2 * P (s * n - ℓ))| ≤ s * (2 * g (-ℓ) + 2 * Dd ℓ (s * n)) := by
-  have hU : 0 ≤ s * n := by positivity
-  have h := riemann (fun u => u ^ 2 * r (u - ℓ)) (fun u => -((2 * u + u ^ 2) * P (u - ℓ)) - 2 * g (u - ℓ) + 2 * (Dd ℓ u - u * g (u - ℓ)))
-    (by have := r_cont; fun_prop)
-    (fun x y hx hxy => mono_of_deriv _ _ (fun u => (2 * u + u ^ 2) * r (u - ℓ))
-      (fun u => 2 * u * r (u - ℓ) - u ^ 2 * (r (u - ℓ) * (1 - 2 * P (u - ℓ))))
-      (fun u => by
-        have h1 : HasDerivAt (fun u => g (u - ℓ)) (-P (u - ℓ)) u := (g_deriv (u - ℓ)).comp_sub_const u ℓ
-        have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-        have h3 : HasDerivAt (fun u : ℝ => 2 * u + u ^ 2) (2 * 1 + 2 * u) u := by
-          refine (((hasDerivAt_id u).const_mul 2).add (hasDerivAt_pow 2 u)).congr_deriv ?_
-          simp
-        refine (((h3.mul h2).neg.sub (h1.const_mul 2)).add (((Dd_deriv ℓ u).sub ((hasDerivAt_id u).mul h1)).const_mul 2)).congr_deriv ?_
-        simp; ring)
-      (fun u => by
-        have h2 : HasDerivAt (fun u => r (u - ℓ)) (-(r (u - ℓ) * (1 - 2 * P (u - ℓ)))) u := (r_deriv (u - ℓ)).comp_sub_const u ℓ
-        refine ((hasDerivAt_pow 2 u).mul h2).congr_deriv ?_
-        simp; ring)
-      (fun u hu => by
-        have a0 := (r_pos (u - ℓ)).le
-        have a1 := mul_nonneg hu a0
-        have a2 := mul_nonneg (sq_nonneg u) a0
-        have a3 := mul_nonneg a2 (P_pos (u - ℓ)).le
-        have a4 := mul_nonneg a2 (sub_nonneg.2 (P_lt (u - ℓ)).le)
-        rw [abs_le]; constructor <;> nlinarith) x y hx hxy) s hs n
-  rw [int_u2r] at h
-  have e : ∑ i ∈ range n, s * ((s * ((i:ℝ) + 1)) ^ 2 * r (s * (i + 1) - ℓ)) = s ^ 3 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ) := by
-    rw [mul_sum]; exact sum_congr rfl fun i _ => by ring
-  beta_reduce at h
-  rw [e] at h
-  refine h.trans (mul_le_mul_of_nonneg_left ?_ hs.le)
-  have a1 := mul_nonneg (by positivity : 0 ≤ 2 * (s * n) + (s * n) ^ 2) (P_pos (s * n - ℓ)).le
-  have a2 := g_nonneg (s * n - ℓ)
-  have a3 := mul_nonneg hU a2
-  have : Dd ℓ 0 = 0 := by simp [Dd]
-  rw [this, zero_sub]
-  norm_num
-  linarith
-
 lemma sum_exp : s * ∑ i ∈ range n, Real.exp (-(s * (i + 1)) / 4) ≤ 4 := by
   have h : ∀ i ∈ range n, s * Real.exp (-(s * (i + 1)) / 4) ≤ 4 * Real.exp (-(s * i) / 4) - 4 * Real.exp (-(s * ((i + 1 : ℕ) : ℝ)) / 4) := by
     intro i _
@@ -473,51 +349,6 @@ lemma sum_exp : s * ∑ i ∈ range n, Real.exp (-(s * (i + 1)) / 4) ≤ 4 := by
   rw [sum_range_sub' (fun i : ℕ => 4 * Real.exp (-(s * (i:ℝ)) / 4))]
   simp
   positivity
-
-lemma sum_cube (hℓ : 0 ≤ ℓ) : s ^ 4 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 3 * r (s * (i + 1) - ℓ) ≤
-    4 * ℓ * (s ^ 3 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ)) + 192 := by
-  have hterm : ∀ i ∈ range n, s ^ 4 * (((i:ℝ) + 1) ^ 3 * r (s * (i + 1) - ℓ)) ≤
-      4 * ℓ * (s ^ 3 * (((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ))) + 48 * (s * Real.exp (-(s * (i + 1)) / 4)) := by
-    intro i _
-    set u := s * ((i:ℝ) + 1) with hu
-    have hu0 : 0 < u := by positivity
-    have e1 : s ^ 4 * (((i:ℝ) + 1) ^ 3 * r (u - ℓ)) = s * (u ^ 3 * r (u - ℓ)) := by rw [hu]; ring
-    have e2 : 4 * ℓ * (s ^ 3 * (((i:ℝ) + 1) ^ 2 * r (u - ℓ))) + 48 * (s * Real.exp (-u / 4)) =
-      s * (4 * ℓ * (u ^ 2 * r (u - ℓ)) + 48 * Real.exp (-u / 4)) := by rw [hu]; ring
-    rw [e1, e2]
-    refine mul_le_mul_of_nonneg_left ?_ hs.le
-    have hr := r_pos (u - ℓ)
-    by_cases hc : u ≤ 4 * ℓ
-    · have : u ^ 3 * r (u - ℓ) ≤ 4 * ℓ * (u ^ 2 * r (u - ℓ)) := by
-        calc u ^ 3 * r (u - ℓ) = u * (u ^ 2 * r (u - ℓ)) := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_right hc (by positivity)
-      have := Real.exp_pos (-u/4)
-      linarith
-    · have hc' := not_le.1 hc
-      have r1 : r (u - ℓ) ≤ Real.exp (-u/4) * Real.exp (-u/2) := by
-        refine (r_le _).trans ((P_le _).trans ?_)
-        rw [← Real.exp_add]
-        exact Real.exp_le_exp.2 (by linarith)
-      have r2 : u ^ 3 * Real.exp (-u/2) ≤ 48 := by
-        have h1 := Real.pow_div_factorial_le_exp (u/2) (by positivity) 3
-        have h2 : Real.exp (-u/2) * Real.exp (u/2) = 1 := by rw [← Real.exp_add]; ring_nf; simp
-        have h3 : u ^ 3 ≤ 48 * Real.exp (u/2) := by
-          norm_num [Nat.factorial] at h1
-          rw [div_pow] at h1
-          linarith
-        calc u ^ 3 * Real.exp (-u/2) ≤ 48 * Real.exp (u/2) * Real.exp (-u/2) := mul_le_mul_of_nonneg_right h3 (Real.exp_pos _).le
-          _ = 48 * (Real.exp (-u/2) * Real.exp (u/2)) := by ring
-          _ = 48 := by rw [h2, mul_one]
-      have : u ^ 3 * r (u - ℓ) ≤ 48 * Real.exp (-u/4) := by
-        calc u ^ 3 * r (u - ℓ) ≤ u ^ 3 * (Real.exp (-u/4) * Real.exp (-u/2)) := mul_le_mul_of_nonneg_left r1 (by positivity)
-          _ = (u ^ 3 * Real.exp (-u/2)) * Real.exp (-u/4) := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_right r2 (Real.exp_pos _).le
-      have : 0 ≤ 4 * ℓ * (u ^ 2 * r (u - ℓ)) := by positivity
-      linarith
-  have h := sum_le_sum hterm
-  rw [sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum] at h
-  have := sum_exp s hs n
-  linarith
 
 end sums
 
@@ -551,7 +382,6 @@ noncomputable def h2 (u : ℝ) : ℝ := h1 u ^ 2 * Real.exp u
 
 lemma em_pos (u : ℝ) (h : 0 < u) : 0 < Real.exp u - 1 := by have := Real.one_lt_exp_iff.2 h; linarith
 lemma bm_pos (u : ℝ) (h : 0 < u) : 0 < bm u := one_div_pos.2 (em_pos u h)
-lemma br_pos (u : ℝ) (h : 0 < u) : 0 < br u := by have := bm_pos u h; unfold br; positivity
 lemma h1_bm (u : ℝ) (h : 0 < u) : h1 u = u * bm u := by rw [h1_eq u h.ne']; unfold bm; ring
 lemma h2_br (u : ℝ) (h : 0 < u) : h2 u = u ^ 2 * br u := by
   have := (em_pos u h).ne'

@@ -386,29 +386,8 @@ theorem closed2 (n : ℕ) (hn : 4 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = ((((10
 
 /-- a(n) = 101*a(n-2) - 100*a(n-4) for n>7 -/
 theorem recurrence3 (n : ℕ) (hn : 8 ≤ n) : (a n : ℤ) = (((101 : ℤ) * (a (n - 2) : ℤ)) - ((100 : ℤ) * (a (n - 4) : ℤ))) := by
-  rcases Nat.lt_or_ge n 10 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] at *
-  · suffices hq : (a n : ℚ) = (((101 : ℚ) * (a (n - 2) : ℚ)) - ((100 : ℚ) * (a (n - 4) : ℚ))) by exact_mod_cast hq
-    rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 10 + 2 * q := ⟨(n - 10) / 2, by omega⟩
-      have c0 := cfn0 (10 + 2 * q) (by omega) (by omega)
-      rw [show 10 + 2 * q - 2 = 8 + 2 * q by omega]
-      have c2 := cfn0 (8 + 2 * q) (by omega) (by omega)
-      rw [show 10 + 2 * q - 4 = 6 + 2 * q by omega]
-      have c4 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((10 : ℚ) ^ 6 * ((10 : ℚ) - 1))) * c0 + (-((101 : ℚ)) / ((10 : ℚ) ^ 6 * ((10 : ℚ) - 1))) * c2 + (-((-100 : ℚ)) / ((10 : ℚ) ^ 6 * ((10 : ℚ) - 1))) * c4
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 11 + 2 * q := ⟨(n - 11) / 2, by omega⟩
-      have c0 := cfn1 (11 + 2 * q) (by omega) (by omega)
-      rw [show 11 + 2 * q - 2 = 9 + 2 * q by omega]
-      have c2 := cfn1 (9 + 2 * q) (by omega) (by omega)
-      rw [show 11 + 2 * q - 4 = 7 + 2 * q by omega]
-      have c4 := cfn1 (7 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((10 : ℚ) ^ 7 * ((10 : ℚ) - 1))) * c0 + (-((101 : ℚ)) / ((10 : ℚ) ^ 7 * ((10 : ℚ) - 1))) * c2 + (-((-100 : ℚ)) / ((10 : ℚ) ^ 7 * ((10 : ℚ) - 1))) * c4
-
+  qify
+  linarith [gfrec0 n hn]
 
 open PowerSeries in
 /-! ## The statement's definitions and the bridge -/

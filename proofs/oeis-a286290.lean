@@ -42,24 +42,6 @@ private theorem top_bound (n : ℕ) : (n+1)^2 ≤ top n := by
     change (n+1+1)^2 ≤ bottom n * bottom (n+1)
     rw [pow_two]
     exact Nat.mul_le_mul (bot_bound n) (by have := bot_bound (n+1); omega)
-private theorem used_bound (n j : ℕ) (h : j∈(stage n).used) : j ≤ bottom n^2 := by
-  induction n generalizing j with
-  | zero => change j∈({0,1,2}:Finset ℕ) at h; simp at h; change j≤2^2; omega
-  | succ n ih =>
-    have h1 := bot_mono (Nat.lt_succ_self n)
-    have h2 := bot_bound (n+1)
-    rw [stage_step,Finset.mem_insert,Finset.mem_insert] at h
-    rcases h with rfl|rfl|h
-    · exact (Nat.mul_le_mul_right _ h1.le).trans_eq (pow_two _).symm
-    · nlinarith
-    · exact (ih _ h).trans (Nat.pow_le_pow_left h1.le 2)
-private theorem top_not (n : ℕ) : top (n+1) ∉ (stage n).used := by
-  intro h
-  have h1 := used_bound n _ h
-  have h2 := bot_mono (Nat.lt_succ_self n)
-  have h3 := bot_bound n
-  change bottom n*bottom (n+1) ≤ _ at h1
-  nlinarith [Nat.mul_lt_mul_of_pos_left h2 (by omega : 0<bottom n)]
 private theorem both_used (n : ℕ) :
     (stage n).used = insert 0 (((range (n+1)).image bottom) ∪ ((range (n+1)).image top)) := by
   induction n with

@@ -1,39 +1,36 @@
 import OMAStatements.S_mo_463240
+import Mathlib
+
+/-!
+MathOverflow 463240. Two logarithms of z differ by a multiple of 2 pi i, and log z + 2 pi i is one
+of them, so independence of the choice forces exp (2 pi i w) = 1, that is, w is an integer.
+Conversely exp (n a) = (exp a) ^ n = z ^ n for an integer n. The exponent 3 + 4 i is not an integer
+because its imaginary part is 4.
+-/
+
+namespace OMA.MO463240
 
 open OMA.S_mo_463240
 
-private theorem branchCriterion (z w : ℂ) (hz : z ≠ 0) :
-    IndependentOfLog z w ↔ ∃ n : ℤ, w = (n : ℂ) := by
-  let p : ℂ := 2 * Real.pi * Complex.I
-  have hp0 : p ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num)
-    (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero
-  have hp : Complex.exp p = 1 := Complex.exp_eq_one_iff.mpr ⟨1, by simp [p]⟩
+lemma indep_iff (z w : ℂ) (hz : z ≠ 0) : IndependentOfLog z w ↔ ∃ n : ℤ, w = (n : ℂ) := by
   constructor
   · intro h
-    let a := Complex.log z
-    have ha : Complex.exp a = z := Complex.exp_log hz
-    have hab : Complex.exp (a + p) = z := by rw [Complex.exp_add, ha, hp, mul_one]
-    have he := h (a + p) a hab ha
-    rw [mul_add, Complex.exp_add] at he
-    have hcancel : Complex.exp (w * a) * Complex.exp (w * p) =
-        Complex.exp (w * a) * 1 := by rwa [mul_one]
-    have he' := mul_left_cancel₀ (Complex.exp_ne_zero (w * a)) hcancel
-    obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.mp he'
-    exact ⟨n, mul_right_cancel₀ hp0 hn⟩
+    have hb : Complex.exp (Complex.log z + 2 * Real.pi * Complex.I) = z := by
+      rw [Complex.exp_add, Complex.exp_log hz, Complex.exp_two_pi_mul_I, mul_one]
+    have h1 := h (Complex.log z) (Complex.log z + 2 * Real.pi * Complex.I) (Complex.exp_log hz) hb
+    rw [mul_add, Complex.exp_add] at h1
+    have h2 : Complex.exp (w * (2 * Real.pi * Complex.I)) = 1 :=
+      (mul_right_eq_self₀.1 h1.symm).resolve_right (Complex.exp_ne_zero _)
+    obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.1 h2
+    exact ⟨n, mul_right_cancel₀ Complex.two_pi_I_ne_zero hn⟩
   · rintro ⟨n, rfl⟩ a b ha hb
-    have he : Complex.exp (a - b) = 1 := by rw [Complex.exp_sub, ha, hb, div_self hz]
-    obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp he
-    have hperiod : Complex.exp ((n : ℂ) * a - (n : ℂ) * b) = 1 := by
-      apply Complex.exp_eq_one_iff.mpr
-      refine ⟨n * k, ?_⟩
-      rw [← mul_sub, hk, Int.cast_mul]
-      ring
-    rw [Complex.exp_sub] at hperiod
-    exact (div_eq_one_iff_eq (Complex.exp_ne_zero _)).mp hperiod
+    rw [Complex.exp_int_mul, Complex.exp_int_mul, ha, hb]
 
+end OMA.MO463240
+
+open OMA.S_mo_463240 OMA.MO463240 in
 theorem OMA.solution : type_of% @OMA.S_mo_463240.main := by
-  refine ⟨branchCriterion, ?_⟩
-  intro z hz h
-  obtain ⟨n, hn⟩ := (branchCriterion z _ hz).mp h
-  have hIm := congrArg Complex.im hn
-  norm_num [Complex.add_im, Complex.mul_im] at hIm
+  refine ⟨fun z w hz => indep_iff z w hz, fun z hz h => ?_⟩
+  obtain ⟨n, hn⟩ := (indep_iff z _ hz).1 h
+  have him := congrArg Complex.im hn
+  simp at him

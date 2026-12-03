@@ -1,5 +1,11 @@
 import OMAStatements.S_oeis_a357314
 
+/-!
+# oeis-a357314
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
+
 namespace OMA.S_oeis_a357314.Proof
 open List
 
@@ -219,7 +225,6 @@ private theorem front_step {l : List ℕ} {d e f : ℕ} (st : Front l d e f) :
         rw [hh]
         omega
 
-
 private theorem initial_second : Nat.nth (Admissible [1]) 1=21 := by
   let P (n : ℕ) := 1 < n ∧ (concat ([1]++[n])).reverse=concat ([1]++[n])
   change Nat.nth P 1=21
@@ -278,95 +283,6 @@ theorem tribonacci_lengths (n : ℕ) (hn : 1 ≤ n) :
     simp only [dstr,List.length_reverse,List.length_take] at h
     have hle := hs.de.le.trans (hs.ef.le.trans hs.fs)
     simpa [a,Nat.add_sub_cancel,min_eq_left hle] using h
-
-
-/-- One decimal term and the cumulative decimal word, indexed from zero. -/
-noncomputable def chunk (m : ℕ) := dstr ((terms m).getLastD 0)
-noncomputable def cumulative (m : ℕ) := concat (terms m)
-
-private theorem cumulative_succ (m : ℕ) : cumulative (m+1)=cumulative m++chunk (m+1) := by
-  unfold cumulative chunk
-  rw [terms,concat_snoc,List.getLastD_concat]
-
-private theorem chunk_length (m : ℕ) : (chunk m).length=trib (m+3) := by
-  simpa only [a,Nat.succ_sub_one,dstr,List.length_reverse,chunk] using tribonacci_lengths (m+1) (by omega)
-
-private theorem chunk_suffix (m : ℕ) : chunk m <:+ cumulative m := by
-  cases m with
-  | zero => exact ⟨[],rfl⟩
-  | succ m => exact ⟨_,(cumulative_succ m).symm⟩
-
-private theorem chunk_rec (m : ℕ) : chunk (m+3)=chunk m++chunk (m+1)++chunk (m+2) := by
-  let w := cumulative (m+2)
-  let f := trib (m+6)
-  have st := all_front m
-  have hv : chunk (m+3)=(w.take f).reverse := by
-    unfold chunk
-    rw [show terms (m+3)=terms (m+2)++[cont w f] by rw [terms,second_cont st]; rfl,List.getLastD_concat]
-    exact digits_cont st.valid _
-  have hw : w.reverse=w := st.pal
-  rw [hv,List.reverse_take,hw]
-  obtain ⟨r,hr⟩ := chunk_suffix m
-  have hparts : w = r++(chunk m++chunk (m+1)++chunk (m+2)) := by
-    dsimp [w]
-    rw [cumulative_succ,cumulative_succ,← hr]
-    simp [List.append_assoc]
-  have hlen : (chunk m++chunk (m+1)++chunk (m+2)).length=f := by
-    simp only [List.length_append,chunk_length]
-    change trib (m+3)+trib (m+4)+trib (m+5)=trib (m+5)+trib (m+4)+trib (m+3)
-    omega
-  rw [hparts,List.length_append,hlen,Nat.add_sub_cancel,List.drop_append_length]
-
-/-- Finite iterates of the standard tribonacci substitution. -/
-def morph (i : ℕ) : List ℕ := if i=1 then [1,2] else if i=2 then [1,3] else [1]
-def tribWord : ℕ → List ℕ
-  | 0 => [1]
-  | m+1 => (tribWord m).flatMap morph
-
-def coded (i : ℕ) := if i=2 then 2 else 1
-
-private theorem tribWord_rec (m : ℕ) :
-    tribWord (m+3)=tribWord (m+2)++tribWord (m+1)++tribWord m := by
-  induction m with
-  | zero => rfl
-  | succ m ih => change (tribWord (m+3)).flatMap morph=_
-                 conv_lhs => rw [ih,List.flatMap_append,List.flatMap_append]
-                 rfl
-
-private theorem coded_chunks : ∀ m, (chunk m).reverse=(tribWord m).map coded
-  | 0 => rfl
-  | 1 => by simp only [chunk,terms,initial_second]; decide +kernel
-  | 2 => by rw [chunk,terms_two]; decide +kernel
-  | m+3 => by
-    rw [chunk_rec,List.reverse_append,List.reverse_append,tribWord_rec,List.map_append,List.map_append,
-      coded_chunks m,coded_chunks (m+1),coded_chunks (m+2),List.append_assoc]
-
-/-- At every stage the decimal concatenation begins with the corresponding
-coded tribonacci iterate. Their lengths are unbounded. -/
-theorem cumulative_tribonacci_prefix (m : ℕ) :
-    (tribWord m).map coded <+: cumulative m := by
-  rw [← coded_chunks]
-  have hw : (cumulative m).reverse=cumulative m := by
-    match m with
-    | 0 => rfl
-    | 1 => simp only [cumulative,terms,initial_second]; decide +kernel
-    | k+2 => exact (all_front k).pal
-  obtain ⟨r,hr⟩ := chunk_suffix m
-  refine ⟨r.reverse,?_⟩
-  rw [← List.reverse_append,hr,hw]
-
-/-- Every finite digit position lies in one of the matched prefixes. -/
-theorem prefixes_unbounded (N : ℕ) : ∃ m, N ≤ (tribWord m).length := by
-  have grow (m : ℕ) : m ≤ trib (m+5) := by
-    induction m with
-    | zero => exact Nat.zero_le _
-    | succ m ih =>
-      have st := all_front m
-      exact Nat.succ_le_of_lt (lt_of_le_of_lt ih (st.de.trans st.ef))
-  refine ⟨N+2,?_⟩
-  have h := congrArg List.length (coded_chunks (N+2))
-  simp only [List.length_reverse,List.length_map,chunk_length] at h
-  exact h ▸ grow N
 
 end OMA.S_oeis_a357314.Proof
 

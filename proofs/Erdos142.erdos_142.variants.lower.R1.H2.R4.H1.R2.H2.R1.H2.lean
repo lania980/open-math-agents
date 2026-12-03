@@ -1,6 +1,12 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R4_H1_R2_H2_R1
 import Mathlib
 
+/-!
+# Erdos142.erdos_142.variants.lower.R1.H2.R4.H1.R2.H2.R1.H2
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
+
 -- READY step Erdos142.erdos_142.variants.lower.R1.H2.R4.H1.R2.H2.R1.H2 | PR 73390 | by LB2 (claude-code, claude-opus-5-5)
 
 open Finset
@@ -106,7 +112,6 @@ theorem pow_bound (N b q : ℕ) (hN : 0 < N) (hb : b ≤ 2 * N)
       _ = (2 * N) ^ q := mul_one _
   exact_mod_cast key
 
-
 -- form A: x + N = s + b
 theorem count_A (N : ℕ) (S U : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N) (hU : U ⊆ Finset.Icc 1 N) :
     S.card * U.card ≤ ∑ s ∈ Finset.range (2 * N),
@@ -147,44 +152,6 @@ theorem count_A (N : ℕ) (S U : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N) (hU : U
     _ ≤ _ := Finset.sum_le_sum h3
 
 -- form B: x + s = y + N
-theorem count_B (N : ℕ) (S U : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N) (hU : U ⊆ Finset.Icc 1 N) :
-    S.card * U.card ≤ ∑ s ∈ Finset.range (2 * N),
-      (U ∩ (Finset.Icc 1 N).filter (fun x => ∃ y ∈ S, x + s = y + N)).card := by
-  have h1 : ∀ s ∈ Finset.range (2 * N),
-      (U ∩ (Finset.Icc 1 N).filter (fun x => ∃ y ∈ S, x + s = y + N)) =
-        U.filter (fun x => ∃ y ∈ S, x + s = y + N) := by
-    intro s _
-    ext x
-    simp only [Finset.mem_inter, Finset.mem_filter]
-    constructor
-    · rintro ⟨hx, _, hx2⟩
-      exact ⟨hx, hx2⟩
-    · rintro ⟨hx, hx2⟩
-      exact ⟨hx, hU hx, hx2⟩
-  rw [Finset.sum_congr rfl (fun s hs => by rw [h1 s hs])]
-  have h2 : ∑ s ∈ Finset.range (2 * N), (U.filter (fun x => ∃ y ∈ S, x + s = y + N)).card =
-      ∑ x ∈ U, ((Finset.range (2 * N)).filter (fun s => ∃ y ∈ S, x + s = y + N)).card := by
-    simp only [Finset.card_filter]
-    exact Finset.sum_comm
-  rw [h2]
-  have h3 : ∀ x ∈ U, S.card ≤
-      ((Finset.range (2 * N)).filter (fun s => ∃ y ∈ S, x + s = y + N)).card := by
-    intro x hx
-    have hx' := Finset.mem_Icc.mp (hU hx)
-    apply Finset.card_le_card_of_injOn (fun y => y + N - x)
-    · intro y hy
-      have hy' := Finset.mem_Icc.mp (hS hy)
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
-      refine ⟨by omega, y, hy, by omega⟩
-    · intro y hy z hz hyz
-      have hy' := Finset.mem_Icc.mp (hS hy)
-      have hz' := Finset.mem_Icc.mp (hS hz)
-      simp only at hyz
-      omega
-  calc S.card * U.card = ∑ _x ∈ U, S.card := by
-        rw [Finset.sum_const, smul_eq_mul, Nat.mul_comm]
-    _ ≤ _ := Finset.sum_le_sum h3
-
 theorem v73390 : ∀ (N q : ℕ) (S : Finset ℕ), 0 < N → 0 < q → S ⊆ Finset.Icc 1 N →
     2 * (N : ℝ) * Real.log (N : ℝ) < (q : ℝ) * (S.card : ℝ) →
     ∃ shifts : Fin q → ℕ, ∀ x ∈ Finset.Icc 1 N,
@@ -199,43 +166,6 @@ theorem v73390 : ∀ (N q : ℕ) (S : Finset ℕ), 0 < N → 0 < q → S ⊆ Fin
   obtain ⟨j, hj⟩ := hf x hx
   obtain ⟨_, b, hbS, hxb⟩ := Finset.mem_filter.mp hj
   exact ⟨j, b, hbS, hxb⟩
-
-theorem v73261 : ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 2 ≤ N → ∀ S : Finset ℕ,
-    S ⊆ Finset.Icc 1 N → S.Nonempty →
-    ∃ (q : ℕ) (t : Fin q → ℕ) (f : ℕ → Fin q),
-      (q : ℝ) * S.card ≤ C * N * Real.log (N : ℝ) ∧
-      ∀ x ∈ Finset.Icc 1 N, ∃ y ∈ S, x + t (f x) = y + N := by
-  refine ⟨8, by norm_num, fun N hN S hS hne => ?_⟩
-  have hNr : (2:ℝ) ≤ N := by exact_mod_cast hN
-  have hlog2 : (0.69:ℝ) < Real.log 2 := by have := Real.log_two_gt_d9; linarith
-  have hlogN : Real.log 2 ≤ Real.log N := Real.log_le_log (by norm_num) hNr
-  have hl0 : 0 ≤ Real.log N := by linarith
-  have hs : 0 < S.card := hne.card_pos
-  have hsr : (0:ℝ) < S.card := by exact_mod_cast hs
-  have hb : S.card ≤ 2 * N := by have := Finset.card_le_card hS; simp at this; omega
-  have hsN : (S.card : ℝ) ≤ N := by
-    have := Finset.card_le_card hS; simp at this; exact_mod_cast this
-  have hA : 0 ≤ 2 * (N:ℝ) * Real.log N / S.card := div_nonneg (by positivity) hsr.le
-  set q := ⌊2 * (N:ℝ) * Real.log N / S.card⌋₊ + 1 with hq
-  have hq1 : 2 * (N:ℝ) * Real.log N < q * S.card := by
-    have := Nat.lt_floor_add_one (2 * (N:ℝ) * Real.log N / S.card)
-    rw [div_lt_iff₀ hsr] at this
-    rw [hq]; push_cast; exact this
-  have hq2 : (q:ℝ) * S.card ≤ 8 * N * Real.log N := by
-    have hfl := Nat.floor_le hA
-    rw [le_div_iff₀ hsr] at hfl
-    rw [hq]; push_cast
-    nlinarith
-  have hqpos : 0 < q := by rw [hq]; omega
-  obtain ⟨g, hg⟩ := cover_of_count (Finset.Icc 1 N) (Finset.range (2 * N)) (by simp; omega)
-    (fun s => (Finset.Icc 1 N).filter (fun x => ∃ y ∈ S, x + s = y + N)) S.card (2 * N) q (by simp)
-    (fun U hU => count_B N S U hS hU)
-    (by have := pow_bound N S.card q (by omega) hb hq1; simpa using this)
-  refine ⟨q, g, fun x => if hx : x ∈ Finset.Icc 1 N then Classical.choose (hg x hx) else ⟨0, hqpos⟩,
-    hq2, fun x hx => ?_⟩
-  simp only [dif_pos hx]
-  obtain ⟨_, y, hy, hxy⟩ := Finset.mem_filter.mp (Classical.choose_spec (hg x hx))
-  exact ⟨y, hy, hxy⟩
 
 end LB2cover
 

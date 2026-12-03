@@ -15,6 +15,19 @@ private def c_pp : Fin 12 → ℤ := fun s => match s.val with | 0 => -7 | 1 => 
 private def imax (a b : ℤ) : ℤ := if a ≤ b then b else a
 
 private lemma imax_le_iff {a b c : ℤ} : imax a b ≤ c ↔ a ≤ c ∧ b ≤ c := by unfold imax; split_ifs <;> omega
+private lemma c_0p_ge (s : Fin 12) : -10 ≤ c_0p s := by revert s; decide
+private lemma c_0p_le (s : Fin 12) : c_0p s ≤ 1 := by revert s; decide
+private lemma c_0n_ge (s : Fin 12) : -1 ≤ c_0n s := by revert s; decide
+private lemma c_0n_le (s : Fin 12) : c_0n s ≤ 10 := by revert s; decide
+private lemma d_pp (s : Fin 12) : c_pn s - c_pp s < 15 := by revert s; decide
+private lemma d_pp' (s : Fin 12) : c_pp s - c_pn s < 15 := by revert s; decide
+private lemma d_mn (s : Fin 12) : c_mn s - c_mp s < 15 := by revert s; decide
+private lemma d_mn' (s : Fin 12) : c_mp s - c_mn s < 15 := by revert s; decide
+private lemma d_0 (s : Fin 12) : c_0n s - c_0p s < 24 := by revert s; decide
+private lemma d_0' (s : Fin 12) : c_0p s - c_0n s < 24 := by revert s; decide
+private lemma s_pos (s : Fin 12) : -9 ≤ 2 * c_0p s - c_pp s - c_mp s := by revert s; decide
+private lemma s_neg (s : Fin 12) : -9 ≤ 2 * c_0n s - c_pn s - c_mn s := by revert s; decide
+
 
 private def Ap (y : ℤ) (s : Fin 12) : ℤ := imax (8 * y + c_pp s) (-7 * y + c_pn s)
 private def Am (y : ℤ) (s : Fin 12) : ℤ := imax (7 * y + c_mp s) (-8 * y + c_mn s)
@@ -646,19 +659,11 @@ private noncomputable def ballFinset (n : ℕ) : Finset (ℤ × ℤ × Fin 12) :
 
 private lemma B0_bound_y (n : ℕ) (s : Fin 12) (y : ℤ) (h : B0 y s ≤ (n : ℤ)) :
     -(n : ℤ) - 1 ≤ y ∧ y ≤ (n : ℤ) + 1 := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_1 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_2 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_3 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_4 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_5 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_6 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_7 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_8 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_9 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_10 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
-  · rcases c_eval_11 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax at h; rw [h0p, h0n] at h; omega
+  have h1 := c_0p_ge s
+  have h2 := c_0n_ge s
+  unfold B0 at h
+  rw [imax_le_iff] at h
+  constructor <;> omega
 
 private lemma mem_ballFinset (n : ℕ) (v : ℤ × ℤ × Fin 12) :
     v ∈ ballFinset n ↔ distF v ≤ (n : ℤ) := by
@@ -808,113 +813,42 @@ private lemma diffRow_neg_one (m : ℕ) (hm : 11 ≤ m) (s : Fin 12) :
   · rcases c_eval_11 with ⟨hmn, hmp, h0n, h0p, hpn, hpp⟩; unfold diffRow rowCount B0 Ap Am imax; simp only [hmn, hmp, h0n, h0p, hpn, hpp]; norm_num; split_ifs <;> omega
 
 private lemma Ap_pos (s : Fin 12) {y : ℤ} (hy : 1 ≤ y) : Ap y s = 8 * y + c_pp s := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_1 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_2 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_3 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_4 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_5 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_6 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_7 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_8 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_9 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_10 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_11 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
+  have h := d_pp s
+  unfold Ap imax
+  rw [if_neg (by omega)]
 
 private lemma Am_pos (s : Fin 12) {y : ℤ} (hy : 1 ≤ y) : Am y s = 7 * y + c_mp s := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_1 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_2 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_3 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_4 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_5 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_6 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_7 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_8 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_9 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_10 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_11 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
+  have h := d_mn s
+  unfold Am imax
+  rw [if_neg (by omega)]
 
 private lemma B0_pos (s : Fin 12) {y : ℤ} (hy : 1 ≤ y) : B0 y s = 12 * y + c_0p s := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_1 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_2 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_3 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_4 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_5 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_6 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_7 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_8 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_9 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_10 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_11 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
+  have h := d_0 s
+  unfold B0 imax
+  rw [if_neg (by omega)]
 
 private lemma Ap_neg (s : Fin 12) {y : ℤ} (hy : y ≤ -1) : Ap y s = -7 * y + c_pn s := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_1 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_2 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_3 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_4 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_5 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_6 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_7 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_8 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_9 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_10 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
-  · rcases c_eval_11 with ⟨_, _, _, _, hpn, hpp⟩; unfold Ap imax; rw [hpp, hpn]; omega
+  have h := d_pp' s
+  unfold Ap imax
+  rw [if_pos (by omega)]
 
 private lemma Am_neg (s : Fin 12) {y : ℤ} (hy : y ≤ -1) : Am y s = -8 * y + c_mn s := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_1 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_2 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_3 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_4 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_5 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_6 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_7 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_8 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_9 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_10 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
-  · rcases c_eval_11 with ⟨hmn, hmp, _, _, _, _⟩; unfold Am imax; rw [hmp, hmn]; omega
+  have h := d_mn' s
+  unfold Am imax
+  rw [if_pos (by omega)]
 
 private lemma B0_neg (s : Fin 12) {y : ℤ} (hy : y ≤ -1) : B0 y s = -12 * y + c_0n s := by
-  rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases c_eval_0 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_1 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_2 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_3 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_4 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_5 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_6 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_7 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_8 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_9 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_10 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
-  · rcases c_eval_11 with ⟨_, _, h0n, h0p, _, _⟩; unfold B0 imax; rw [h0p, h0n]; omega
+  have h := d_0' s
+  unfold B0 imax
+  rw [if_pos (by omega)]
 
 private lemma diffRow_shift_pos (m : ℕ) (hm : 11 ≤ m) (s : Fin 12) (y : ℤ) (hy : 1 ≤ y) :
     diffRow (m + 12) s (y + 1) = diffRow m s y + if 12 * y + c_0p s = (m : ℤ) then 9 else 0 := by
   unfold diffRow rowCount
   rw [Ap_pos s (by omega), Am_pos s (by omega), B0_pos s (by omega), Ap_pos s hy, Am_pos s hy, B0_pos s hy]
   have hslack : 1 ≤ 2 * (12 * y + c_0p s) + 1 - (8 * y + c_pp s) - (7 * y + c_mp s) := by
-    rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rcases c_eval_0 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_1 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_2 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_3 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_4 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_5 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_6 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_7 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_8 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_9 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_10 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
-    · rcases c_eval_11 with ⟨_, hmp, _, h0p, _, hpp⟩; rw [h0p, hpp, hmp]; omega
+    have h := s_pos s
+    omega
   split_ifs <;> omega
 
 private lemma diffRow_shift_neg (m : ℕ) (hm : 11 ≤ m) (s : Fin 12) (y : ℤ) (hy : y ≤ -1) :
@@ -922,19 +856,8 @@ private lemma diffRow_shift_neg (m : ℕ) (hm : 11 ≤ m) (s : Fin 12) (y : ℤ)
   unfold diffRow rowCount
   rw [Ap_neg s (by omega), Am_neg s (by omega), B0_neg s (by omega), Ap_neg s hy, Am_neg s hy, B0_neg s hy]
   have hslack : 1 ≤ 2 * (-12 * y + c_0n s) + 1 - (-7 * y + c_pn s) - (-8 * y + c_mn s) := by
-    rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rcases c_eval_0 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_1 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_2 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_3 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_4 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_5 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_6 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_7 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_8 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_9 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_10 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
-    · rcases c_eval_11 with ⟨hmn, _, h0n, _, hpn, _⟩; rw [h0n, hpn, hmn]; omega
+    have h := s_neg s
+    omega
   split_ifs <;> omega
 
 private lemma diffRow_zero_outside (m : ℕ) (hm : 1 ≤ m) (s : Fin 12) (y : ℤ) (hy : (m : ℤ) + 1 < |y|) :
@@ -946,33 +869,11 @@ private lemma sum_hit_pos (m : ℕ) (hm : 11 ≤ m) (s : Fin 12) :
     ∑ y ∈ Finset.Icc (1 : ℤ) ((m : ℤ) + 12), (if 12 * y + c_0p s = (m : ℤ) then 9 else 0) =
       if (m : ℤ) % 12 = c_0p s % 12 then 9 else 0 := by
   have hc_le : c_0p s < (m : ℤ) := by
-    rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rcases c_eval_0 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_1 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_2 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_3 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_4 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_5 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_6 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_7 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_8 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_9 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_10 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_11 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
+    have h := c_0p_le s
+    omega
   have hc_ge : -12 ≤ c_0p s := by
-    rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rcases c_eval_0 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_1 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_2 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_3 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_4 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_5 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_6 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_7 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_8 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_9 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_10 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
-    · rcases c_eval_11 with ⟨_, _, _, h0p, _, _⟩; rw [h0p]; omega
+    have h := c_0p_ge s
+    omega
   split_ifs with hmod
   · set y0 : ℤ := ((m : ℤ) - c_0p s) / 12
     have hy0_eq : 12 * y0 + c_0p s = (m : ℤ) := by omega
@@ -992,33 +893,11 @@ private lemma sum_hit_neg (m : ℕ) (hm : 11 ≤ m) (s : Fin 12) :
     ∑ y ∈ Finset.Icc (-(m : ℤ) - 12) (-1 : ℤ), (if -12 * y + c_0n s = (m : ℤ) then 9 else 0) =
       if (m : ℤ) % 12 = c_0n s % 12 then 9 else 0 := by
   have hc_le : c_0n s < (m : ℤ) := by
-    rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rcases c_eval_0 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_1 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_2 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_3 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_4 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_5 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_6 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_7 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_8 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_9 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_10 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_11 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
+    have h := c_0n_le s
+    omega
   have hc_ge : -12 ≤ c_0n s := by
-    rcases fin_cases_K s with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rcases c_eval_0 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_1 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_2 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_3 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_4 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_5 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_6 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_7 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_8 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_9 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_10 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
-    · rcases c_eval_11 with ⟨_, _, h0n, _, _, _⟩; rw [h0n]; omega
+    have h := c_0n_ge s
+    omega
   split_ifs with hmod
   · set y0 : ℤ := -(((m : ℤ) - c_0n s) / 12)
     have hy0_eq : -12 * y0 + c_0n s = (m : ℤ) := by omega

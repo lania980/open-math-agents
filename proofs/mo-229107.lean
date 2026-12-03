@@ -7,6 +7,12 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
+/-!
+# mo-229107
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
+
 namespace PositiveMomentCurve
 
 open Complex Filter MeasureTheory Metric Real Set
@@ -27,21 +33,6 @@ theorem hasDerivAt_curve (a : ℝ) (z : ℂ) :
   have hm : HasDerivAt (fun w : ℂ ↦ (a : ℂ) * w ^ 2) ((a : ℂ) * (2 * z)) z :=
     hp.const_smul (a : ℂ)
   exact hz.fun_add hm
-
-theorem regular_curve (a : ℝ) (ha : |a| < 1 / 2) (z : ℂ) (hz : z ∈ closedBall 0 1) :
-    ∃ d ≠ 0, HasDerivAt (curve a) d z := by
-  have hz' : ‖z‖ ≤ 1 := by simpa [mem_closedBall, dist_eq_norm] using hz
-  refine ⟨1 + (a : ℂ) * (2 * z), ?_, ?_⟩
-  · have hsmall : ‖(a : ℂ) * (2 * z)‖ < 1 := by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_mul]
-      norm_num
-      calc
-        |a| * (2 * ‖z‖) ≤ |a| * 2 := by gcongr; linarith
-        _ < 1 := by linarith
-    intro h
-    have hexact : (a : ℂ) * (2 * z) = -1 := by linear_combination h
-    simp [hexact] at hsmall
-  · exact hasDerivAt_curve a z
 
 /-- Positive powers of the parametrization have zero average over the unit circle. -/
 theorem positive_moment_zero (a : ℝ) (n : ℕ) (hn : 0 < n) :
@@ -130,57 +121,6 @@ theorem boundaryMeasure_univ (a : ℝ) : boundaryMeasure a univ = 1 := by
   change ENNReal.ofReal ((2 * π)⁻¹) * ENNReal.ofReal (2 * π) = 1
   rw [← ENNReal.ofReal_mul (inv_nonneg.mpr hp.le), inv_mul_cancel₀ hp.ne', ENNReal.ofReal_one]
 
-theorem boundaryMeasure_carried (a : ℝ) :
-    boundaryMeasure a ((curve a) '' sphere (0 : ℂ) 1)ᶜ = 0 := by
-  have himg : IsCompact ((curve a) '' sphere (0 : ℂ) 1) :=
-    (isCompact_sphere _ _).image (differentiable_curve a).continuous
-  have hmeas : Measurable (fun t ↦ curve a (circleMap 0 1 t)) :=
-    (continuous_parameterization a).measurable
-  have hpre : (fun t ↦ curve a (circleMap 0 1 t)) ⁻¹'
-      ((curve a) '' sphere (0 : ℂ) 1)ᶜ = ∅ := by
-    rw [eq_empty_iff_forall_notMem]
-    intro t ht
-    exact ht ⟨circleMap 0 1 t, circleMap_mem_sphere 0 (by norm_num) t, rfl⟩
-  rw [boundaryMeasure, Measure.map_apply hmeas himg.isClosed.measurableSet.compl, hpre,
-    measure_empty]
-
-theorem boundaryMeasure_support (a : ℝ) :
-    (boundaryMeasure a).support = (curve a) '' sphere (0 : ℂ) 1 := by
-  apply le_antisymm
-  · have himg : IsCompact ((curve a) '' sphere (0 : ℂ) 1) :=
-      (isCompact_sphere _ _).image (differentiable_curve a).continuous
-    exact Measure.support_subset_of_isClosed himg.isClosed
-      (mem_ae_iff.mpr (boundaryMeasure_carried a))
-  · rintro _ ⟨z, hz, rfl⟩
-    have hsurj : circleMap 0 1 '' Ioc 0 (2 * π) = sphere (0 : ℂ) 1 := by
-      simp [image_circleMap_Ioc]
-    rw [← hsurj] at hz
-    obtain ⟨t, ht, rfl⟩ := hz
-    rw [Measure.mem_support_iff_forall]
-    intro V hV
-    let f := fun θ ↦ curve a (circleMap 0 1 θ)
-    have hV' : f ⁻¹' V ∈ 𝓝 t :=
-      (continuous_parameterization a).continuousAt.preimage_mem_nhds hV
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hV'
-    let d := min (ε / 2) (t / 2)
-    have hd : 0 < d := lt_min (by linarith) (by linarith [ht.1])
-    have hdε : d ≤ ε / 2 := min_le_left _ _
-    have hdt : d ≤ t / 2 := min_le_right _ _
-    have hsub : Ioc (t-d) t ⊆ (f ⁻¹' V) ∩ Ioc 0 (2 * π) := by
-      intro θ hθ
-      refine ⟨hball ?_, ⟨by linarith [hθ.1, ht.1], hθ.2.trans ht.2⟩⟩
-      rw [mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [hθ.1, hθ.2]
-    have hpos : 0 < volume (Ioc (t-d) t) := by
-      rw [Real.volume_Ioc, ENNReal.ofReal_pos]
-      linarith
-    unfold boundaryMeasure
-    apply lt_of_lt_of_le _ (Measure.le_map_apply (continuous_parameterization a).measurable.aemeasurable V)
-    rw [Measure.smul_apply, Measure.restrict_apply' measurableSet_Ioc]
-    change 0 < ENNReal.ofReal ((2 * π)⁻¹) * volume ((f ⁻¹' V) ∩ Ioc 0 (2 * π))
-    exact ENNReal.mul_pos_iff.mpr
-      ⟨ENNReal.ofReal_pos.mpr (inv_pos.mpr Real.two_pi_pos), hpos.trans_le (measure_mono hsub)⟩
-
 theorem boundaryMeasure_positive_moment (a : ℝ) (n : ℕ) (hn : 0 < n) :
     (∫ z, z ^ n ∂boundaryMeasure a) = 0 := by
   have hp : 0 ≤ 2 * π := by positivity
@@ -218,11 +158,6 @@ private theorem speed_eq_deriv_norm (a : ℝ) (t : ℝ) :
 /-- A continuous extension of reciprocal normalized speed off the boundary. -/
 noncomputable def density (a : ℝ) (z : ℂ) : ℝ :=
   ((2 * π) * max (1/2) (Real.sqrt ‖(1 : ℂ) + 4 * (a : ℂ) * z‖))⁻¹
-
-theorem density_pos (a : ℝ) (z : ℂ) : 0 < density a z := by
-  unfold density
-  exact inv_pos.mpr (mul_pos Real.two_pi_pos
-    (lt_of_lt_of_le (by norm_num) (le_max_left _ _)))
 
 theorem continuous_density (a : ℝ) : Continuous (density a) := by
   unfold density
@@ -279,31 +214,6 @@ theorem boundaryMeasure_eq_arcLength_withDensity :
   rw [withDensity_map_comp _ _ _ hfm hrm, ← withDensity_mul μ₀ hvm (hrm.comp hfm),
     hprod, withDensity_const]
   rfl
-
-/-- A noncircular, injective polynomial boundary parametrization, with all
-strictly positive moments vanishing for normalized circle measure. -/
-theorem positive_moment_counterexample :
-    ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ InjOn f (closedBall 0 1) ∧
-      (∀ c r, ∃ z ∈ sphere (0 : ℂ) 1, ‖f z - c‖ ≠ r) ∧
-      (∀ n : ℕ, 0 < n → circleAverage (fun z ↦ f z ^ n) 0 1 = 0) := by
-  exact ⟨curve (1/10), differentiable_curve _, injOn_closedBall _ (by norm_num),
-    not_circle _ (by norm_num), positive_moment_zero _⟩
-
-/-- A probability measure carried by a noncircular, injective polynomial
-parametrization that annihilates every strictly positive monomial. -/
-theorem probability_counterexample :
-    ∃ (f : ℂ → ℂ) (μ : Measure ℂ) (ρ : ℂ → ℝ),
-      ContDiff ℂ ⊤ f ∧ InjOn f (closedBall 0 1) ∧
-      (∀ z ∈ closedBall 0 1, ∃ d ≠ 0, HasDerivAt f d z) ∧
-      (∀ c r, ∃ z ∈ sphere (0 : ℂ) 1, ‖f z - c‖ ≠ r) ∧
-      Continuous ρ ∧ (∀ z, 0 < ρ z) ∧
-      μ = (curveArcLength f).withDensity (fun z ↦ ENNReal.ofReal (ρ z)) ∧
-      μ univ = 1 ∧ μ.support = f '' sphere (0 : ℂ) 1 ∧
-      (∀ n : ℕ, 0 < n → (∫ z, z ^ n ∂μ) = 0) := by
-  exact ⟨curve (1/10), boundaryMeasure (1/10), density (1/10), by unfold curve; fun_prop,
-    injOn_closedBall _ (by norm_num), regular_curve _ (by norm_num), not_circle _ (by norm_num),
-    continuous_density _, density_pos _, boundaryMeasure_eq_arcLength_withDensity,
-    boundaryMeasure_univ _, boundaryMeasure_support _, boundaryMeasure_positive_moment _⟩
 
 end PositiveMomentCurve
 

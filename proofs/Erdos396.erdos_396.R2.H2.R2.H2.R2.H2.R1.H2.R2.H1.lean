@@ -9,7 +9,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R1_H2_R2.H1 :=
   obtain ⟨q, hq⟩ := hdvd
   have hpos : 0 < p := hp.pos
   have hn : n = p * q + i := by omega
-  have hq' : (n - i) / p = q := by rw [hq, Nat.mul_div_cancel_left q hpos]
+  have hq' : (n - i) / p = q := by simp_all
   rw [hq'] at hj
   refine ⟨j + 1, by omega, ?_⟩
   have hmod : n % (p * p ^ j) = n % p + p * (n / p % p ^ j) := Nat.mod_mul
@@ -19,7 +19,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R1_H2_R2.H1 :=
     rw [hn, show p * q + i = i + p * q by ring, Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hip,
       Nat.zero_add]
   rw [pow_succ', hmod, h1, h2]
-  have h3 : p * p ^ j ≤ p * (2 * (q % p ^ j)) := Nat.mul_le_mul_left p hj
-  have e : p * (2 * (q % p ^ j)) = 2 * (p * (q % p ^ j)) := by ring
-  omega
+  nlinarith
 

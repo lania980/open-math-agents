@@ -1,22 +1,16 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R5_H2_R1_H3_R2
 
--- Step Erdos1052.erdos_1052.R5.H2.R1.H3.R2.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R5.H2.R1.H3.R2
--- Credit: @jeanibarz
--- H1 := for all large a, 2 ^ a + 1 has a prime factor q with 2 * a < q.
--- Proof: Zsigmondy (Bang) for base 2 gives a prime q with orderOf (2 : ZMod q) = 2 * a (valid for 2 * a >= 7).
--- Then 2 * a divides q - 1, so 2 * a < q, and 2 ^ a = -1 in ZMod q, so q divides 2 ^ a + 1.
--- The lemmas in namespace OMAZsig (through zsigmondy) are taken from the merged proof
--- proofs/Erdos977.erdos_977.variants.schinzel.lean by @sebastianbachmaier (#3563).
+
+
+
+
+
+
+
 
 open Polynomial
 
 namespace OMAZsig
-
-lemma two_pow_dvd_of_orderOf {q d : ℕ} [Fact q.Prime] (h : orderOf (2 : ZMod q) = d) :
-    q ∣ 2 ^ d - 1 := by
-  have h1 : (2 : ZMod q) ^ d = 1 := by rw [← h]; exact pow_orderOf_eq_one 2
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow]
-  simp [h1]
 
 lemma dvd_sub_one_of_orderOf {q d : ℕ} [Fact q.Prime] (h : orderOf (2 : ZMod q) = d)
     (hd : 0 < d) : d ∣ q - 1 := by
@@ -195,25 +189,6 @@ lemma grow (u : ℝ) (hu : 14 / 5 ≤ u) : ∀ r : ℕ, 3 ≤ r → (r : ℝ) * 
     rw [pow_succ]
     have : (3:ℝ) ≤ r := by exact_mod_cast hr
     have h2 : (0:ℝ) ≤ (u + 1) * (u * r - r - 1) := mul_nonneg (by linarith) (by nlinarith)
-    nlinarith
-
-lemma grow2 : ∀ r : ℕ, 11 ≤ r → (r : ℝ) * (Real.sqrt 2 + 1) < Real.sqrt 2 ^ r - 1 := by
-  have ht2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have ht : (1.4 : ℝ) < Real.sqrt 2 := by
-    rw [Real.lt_sqrt (by norm_num)]; norm_num
-  have ht' : Real.sqrt 2 < 1.5 := by
-    rw [Real.sqrt_lt' (by norm_num)]; norm_num
-  intro r hr
-  induction r, hr using Nat.le_induction with
-  | base =>
-    have : Real.sqrt 2 ^ 11 = 32 * Real.sqrt 2 := by
-      rw [show 11 = 2 * 5 + 1 by rfl, pow_succ, pow_mul, ht2]; norm_num
-    rw [this]; push_cast; nlinarith
-  | succ r hr ih =>
-    have h1 := mul_lt_mul_of_pos_left ih (by linarith : (0:ℝ) < Real.sqrt 2)
-    push_cast
-    rw [pow_succ]
-    have : (11:ℝ) ≤ r := by exact_mod_cast hr
     nlinarith
 
 lemma grow3 : ∀ r : ℕ, 4 ≤ r → 3 * r + 1 < 2 ^ r := by

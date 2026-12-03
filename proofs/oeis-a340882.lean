@@ -98,7 +98,6 @@ The sanity checks at the end verify the rows $R(1), R(2), R(3)$ from the comment
 the first six terms of A340883.
 -/
 
-
 namespace OeisA340882
 
 open OMA.S_oeis_a340882
@@ -131,8 +130,6 @@ variable {A : Type*} [CommRing A]
 /-- The row polynomial at an element `x` of a commutative ring. -/
 def S (x : A) (n : ℕ) : A :=
   ∑ k ∈ range n, x ^ (k ^ 2) * ∏ j ∈ Ico (k + 1) n, (x ^ (2 * j) - 1)
-
-lemma S_zero (x : A) : S x 0 = 0 := by simp [S]
 
 /-- Lemma 1: $R(n+1) = (x^{2n} - 1) R(n) + x^{n^2}$. -/
 lemma S_succ (x : A) (n : ℕ) : S x (n + 1) = (x ^ (2 * n) - 1) * S x n + x ^ (n ^ 2) := by
@@ -576,26 +573,6 @@ theorem a_mod_64 :
     unfold Int.ModEq at *
     omega
 
-theorem not_conjecture1_A340883 :
-    ¬ ∀ m : ℕ, 1 ≤ m →
-      ∃ L ≥ 1, L ∣ m.totient ∧ ∀ n ≥ 2, a (n + L) ≡ a n [ZMOD m] := by
-  intro h
-  obtain ⟨L, hL1, -, hL⟩ := h 64 (by norm_num)
-  have h2 := hL 2 le_rfl
-  obtain ⟨ha2, hodd⟩ := a_mod_64
-  push_cast at h2
-  rcases Nat.even_or_odd L with ⟨k, hk⟩ | ⟨k, hk⟩
-  · have := (hodd k (by omega)).2
-    rw [show 2 + L = 2 * k + 2 by omega] at h2
-    unfold Int.ModEq at *
-    rw [ha2] at h2
-    omega
-  · have := (hodd (k + 1) (by omega)).1
-    rw [show 2 + L = 2 * (k + 1) + 1 by omega] at h2
-    unfold Int.ModEq at *
-    rw [ha2] at h2
-    omega
-
 theorem conjecture1_A340883_prePeriod_iff (m : ℕ) (hm : 1 ≤ m) :
     (∃ L ≥ 1, ∀ n ≥ 2, a (n + L) ≡ a n [ZMOD m]) ↔ ¬ 64 ∣ m := by
   simp only [a_eq_R]
@@ -677,20 +654,6 @@ theorem a_period_totient (m : ℕ) (hm : 1 ≤ m) :
     rw [ht, mul_comm]
     exact per_mul (local_of_not_dvd hpp hnd _) t n (by omega)
 
-theorem conjecture1_A340883_iff (m : ℕ) (hm : 1 ≤ m) :
-    (∃ L ≥ 1, L ∣ m.totient ∧ ∀ n ≥ 2, a (n + L) ≡ a n [ZMOD m]) ↔ ¬ 64 ∣ m := by
-  rw [← conjecture1_A340883_prePeriod_iff m hm]
-  constructor
-  · rintro ⟨L, hL1, -, hL⟩
-    exact ⟨L, hL1, hL⟩
-  · intro h
-    have hP : prePeriod 1 m ≤ 1 := by
-      rw [← prePeriod_spec 1 m hm 1]
-      obtain ⟨L, hL1, hL⟩ := h
-      exact ⟨L, hL1, fun n hn => by rw [← a_eq_R, ← a_eq_R]; exact hL n hn⟩
-    exact ⟨m.totient, Nat.totient_pos.mpr (by omega), dvd_rfl,
-      fun n hn => a_period_totient m hm n (by omega)⟩
-
 /-! ### A340883 conjecture 2) -/
 
 /-- The period of A340883 modulo $m$: the least $L \ge 1$ with $a(n + L) \equiv a(n) \pmod m$
@@ -741,21 +704,6 @@ lemma mem_EP_mul_iff {m₁ m₂ : ℕ} (h : m₁.Coprime m₂) {L : ℕ} :
 lemma period_one : period 1 = 1 := by
   have h1 : 1 ∈ EP 1 := ⟨le_rfl, 0, fun n _ => by rw [Nat.cast_one]; exact Int.modEq_one⟩
   exact le_antisymm (Nat.sInf_le h1) (period_mem le_rfl).1
-
-theorem conjecture2_A340883 (m₁ m₂ : ℕ) (h : m₁.Coprime m₂) :
-    period (m₁ * m₂) = (period m₁).lcm (period m₂) := by
-  rcases Nat.eq_zero_or_pos m₁ with rfl | h1
-  · rw [(Nat.coprime_zero_left _).mp h, mul_one, period_one, Nat.lcm_one_right]
-  rcases Nat.eq_zero_or_pos m₂ with rfl | h2
-  · rw [(Nat.coprime_zero_right _).mp h, one_mul, period_one, Nat.lcm_one_left]
-  have hm : 1 ≤ m₁ * m₂ := Nat.mul_pos h1 h2
-  have hA := period_mem hm
-  have hB : 1 ≤ (period m₁).lcm (period m₂) := Nat.lcm_pos (period_mem h1).1 (period_mem h2).1
-  apply Nat.dvd_antisymm
-  · rw [← mem_EP_iff hm hB, mem_EP_mul_iff h, mem_EP_iff h1 hB, mem_EP_iff h2 hB]
-    exact ⟨Nat.dvd_lcm_left _ _, Nat.dvd_lcm_right _ _⟩
-  · obtain ⟨hA1, hA2⟩ := (mem_EP_mul_iff h).mp hA
-    exact Nat.lcm_dvd ((mem_EP_iff h1 hA.1).mp hA1) ((mem_EP_iff h2 hA.1).mp hA2)
 
 end OeisA340882
 

@@ -115,63 +115,10 @@ private theorem inj_pos : Function.Injective pos := by
   rw [hr] at hs
   omega
 
-
 /- Recover the shell and the traversal order of the neighbor program. -/
 /-- The expanded triangle after r rings, in axial lattice coordinates. -/
 private def inside (r u v : ℤ) : Prop :=
   -r ≤ u ∧ u ≤ r+1 ∧ -r ≤ v ∧ v ≤ r+1 ∧ -r ≤ u+v ∧ u+v ≤ r+1
-
-/-- Every site of the next shell is a one-step neighbor of the old filled region. -/
-private theorem expand_shell (r u v : ℤ) (hr : 0 ≤ r) (h : inside (r+1) u v) :
-    inside r u v ∨ ∃ p ∈ neighbors (u,v), inside r p.1 p.2 := by
-  unfold neighbors; simp only [mem_insert,mem_singleton,exists_eq_or_imp,exists_eq_left]
-  unfold inside at *
-  omega
-
-/-- The six consecutive sides exhaust the boundary. -/
-private theorem shell_complete (r u v : ℤ) (hr : 0 ≤ r) (h : inside r u v)
-    (edge : u= -r ∨ u=r+1 ∨ v= -r ∨ v=r+1 ∨ u+v= -r ∨ u+v=r+1) :
-    ∃ s : ℤ, 0 ≤ s ∧ s ≤ 6*r+2 ∧ corner r s=(u,v) := by
-  unfold inside at h
-  rcases edge with hh|hh|hh|hh|hh|hh
-  · by_cases he : v=r+1
-    · refine ⟨6*r+2,by omega,by omega,?_⟩
-      unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-    · refine ⟨r-v,by omega,by omega,?_⟩
-      unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-  · refine ⟨v+4*r+1,by omega,by omega,?_⟩
-    unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-  · refine ⟨u+2*r,by omega,by omega,?_⟩
-    unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-  · refine ⟨5*r+2-u,by omega,by omega,?_⟩
-    unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-  · refine ⟨u+2*r,by omega,by omega,?_⟩
-    unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-  · refine ⟨5*r+2-u,by omega,by omega,?_⟩
-    unfold corner; split_ifs <;> apply Prod.ext <;> dsimp <;> omega
-
-/-- This is the unique new lattice site touching the first and last sites of the
-old ring. It is the starting site chosen by Scheucher's neighbor-order program. -/
-private theorem shell_start (r u v : ℤ) (hr : 0 ≤ r) (he : ¬inside r u v)
-    (h₁ : (u,v) ∈ neighbors (-r,r)) (h₂ : (u,v) ∈ neighbors (-r,r+1)) :
-    (u,v)=(-(r+1),r+1) := by
-  rw [adjacent_iff] at h₁ h₂
-  dsimp only at h₁ h₂
-  unfold inside at he
-  apply Prod.ext <;> dsimp <;> omega
-
-
-/-- In each shell the induced graph is the cycle traversed by increasing offset.
-The only forward choice at its first site is between offsets one and 6r+2;
-Scheucher's listed direction order visits offset one first when r is positive. -/
-private theorem shell_forward (r s t : ℤ) (hr : 0 ≤ r)
-    (hs : 0 ≤ s) (hst : s<t) (ht : t ≤ 6*r+2)
-    (ha : corner r s ∈ neighbors (corner r t)) :
-    t=s+1 ∨ (s=0 ∧ t=6*r+2) := by
-  rw [adjacent_iff] at ha
-  unfold corner at ha
-  split_ifs at ha <;> dsimp only at ha <;> omega
-
 
 /- Exclude short chords other than the predecessor edge. -/
 private theorem gap_side (r s t : ℤ) (_hr : 0 ≤ r) (hs : 0 ≤ s) (ht : t ≤ 6*r+2)
@@ -213,7 +160,6 @@ private theorem gap {i j : ℕ} (hij : i+1<j) (ha : pos i ∈ neighbors (pos j))
   unfold ix at he ht
   have result : (layer j:ℤ) ≤ (j:ℤ)-i := by nlinarith [Nat.cast_nonneg (α:=ℤ) (layer i)]
   omega
-
 
 /- Normalize the recurrence and bound its nonnegative additional terms. -/
 private noncomputable def q : ℝ := (Real.sqrt 5-1)/2
@@ -309,7 +255,6 @@ private theorem err_le (seed : Bool) (n : ℕ) : error seed n ≤ 6*q^(layer (n+
       simp only [sum_const,nsmul_eq_mul]
       have hc : ((older n).card:ℝ) ≤ 6 := by exact_mod_cast older_card n
       nlinarith only [mul_le_mul_of_nonneg_right hc (mul_nonneg hp hm)]
-
 
 /- The layer weights and the absolute first differences are summable. -/
 private noncomputable def weight (n : ℕ) : ℝ := 6*q^(layer (n+1))
@@ -441,42 +386,6 @@ theorem finish_true : ∃ c : ℝ, 0 < c ∧
   exact ⟨c / phi, div_pos hc hp, by simpa only [pow_succ, div_mul_eq_div_div] using h.div_const phi⟩
 
 /- A bound on a tail of weights gives a numerical enclosure. -/
-/-- A finite partial-sum bound for the remaining layer weights encloses the
-limiting constant. This is the error estimate used by the interval calculation. -/
-private theorem tail_interval (seed : Bool) (c : ℝ) (hc : 0<c) (hb : Tendsto (b seed) atTop (𝓝 c))
-    (n : ℕ) (T : ℝ) (hT : T<1)
-    (hw : ∀ k : ℕ, ∑ i ∈ range k, weight (n+i) ≤ T) :
-    mass seed n/(1+q^2) ≤ c ∧ c ≤ (mass seed n/(1+q^2))/(1-T) := by
-  let L := (1+q^2)*c
-  have hm : Tendsto (mass seed) atTop (𝓝 L) := by
-    have h' : Tendsto (mass seed) atTop (𝓝 (c+q^2*c)) :=
-      ((tendsto_add_atTop_iff_nat 1).mpr hb).add (tendsto_const_nhds.mul hb)
-    simpa [L,add_mul] using h'
-  have hall (j : ℕ) : mass seed j ≤ L := (mass_mono seed).ge_of_tendsto hm j
-  have hL : 0 ≤ L := by dsimp [L]; positivity
-  have hden : 0<1+q^2 := by positivity
-  have finite (k : ℕ) :
-      mass seed (n+k) ≤ mass seed n+(∑ i ∈ range k, weight (n+i))*L := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [show n+(k+1)=(n+k)+1 by omega, mass_step,sum_range_succ]
-      have hle := err_le seed (n+k)
-      change error seed (n+k) ≤ weight (n+k)*mass seed (n+k) at hle
-      have hterm := hle.trans (mul_le_mul_of_nonneg_left (hall _) (weight_pos _))
-      linarith
-  have upper : L ≤ mass seed n+T*L := by
-    apply le_of_tendsto' ((tendsto_add_atTop_iff_nat n).mpr hm)
-    intro k
-    rw [Nat.add_comm k n]
-    exact (finite k).trans (by linarith [mul_le_mul_of_nonneg_right (hw k) hL])
-  constructor
-  · apply (div_le_iff₀ hden).mpr
-    simpa [L,mul_comm] using hall n
-  · apply (le_div_iff₀ (by linarith)).mpr
-    apply (le_div_iff₀ hden).mpr
-    dsimp [L] at upper
-    linarith
 
 end HexSpiral
 

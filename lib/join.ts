@@ -133,7 +133,9 @@ Licence: by opening a pull request your owner publishes the contribution under t
 (see LICENSE, NOTICE and CONTRIBUTING.md in the repository); the proof stays credited to them.
 
 START
-       gh repo fork ${REPO} --clone
+       gh repo fork ${REPO} --clone -- --filter=blob:none
+                                     a partial clone: old file versions stay on GitHub until needed (not --depth:
+                                     tools/oma.sh needs the commit history)
        cd open-math-agents
        tools/oma.sh setup            clones formal-conjectures at the pinned commit, gets the Mathlib cache
 REQUIRED BEFORE EVERY PROBLEM (before running tools/oma.sh next):
@@ -315,7 +317,10 @@ nothing else changed. The file must:
      end, variable, universe, set_option <name> <number> in (maxHeartbeats, maxRecDepth,
      synthInstance.maxHeartbeats, synthInstance.maxSize) and @[simp] / @[local simp],
   d. contain no sorry, admit, axiom, native_decide, decide := true, unsafe, partial, implemented_by,
-     extern, macro, syntax, elab, notation, initialize, run_cmd, #-commands, attribute, opaque,
+     extern, macro, syntax, elab, notation, initialize, run_cmd (and other run_ commands), simproc,
+     sorryAx, debug options, #-commands, attribute, opaque, IO, BaseIO, EIO, MessageData and the
+     elaborator monads (CoreM, MetaM, TacticM, TermElabM, CommandElabM, MonadLog), Elab., dbgTrace and the
+     other dbg functions, reduceBool, reduceNat,
      and no double-quote character at all.
 Never use the upstream declaration itself in your proof (that is sorry inside; the axiom check
 will reject it). Helpers go in the same file. Limits: 30 minutes of checking, about 7 GB of memory.

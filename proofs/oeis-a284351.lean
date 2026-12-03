@@ -384,33 +384,8 @@ theorem closed2 (n : ℕ) (hp : n % 2 = 1) : (a n : ℚ) = ((((10 : ℚ) ^ (n + 
 
 /-- a(n) = 10*a(n-1) + a(n-2) - 10*a(n-3) for n>2 -/
 theorem recurrence3 (n : ℕ) (hn : 3 ≤ n) : (a n : ℤ) = ((((10 : ℤ) * (a (n - 1) : ℤ)) + (a (n - 2) : ℤ)) - ((10 : ℤ) * (a (n - 3) : ℤ))) := by
-  rcases Nat.lt_or_ge n 6 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6] at *
-  · suffices hq : (a n : ℚ) = ((((10 : ℚ) * (a (n - 1) : ℚ)) + (a (n - 2) : ℚ)) - ((10 : ℚ) * (a (n - 3) : ℚ))) by exact_mod_cast hq
-    rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 6 + 2 * q := ⟨(n - 6) / 2, by omega⟩
-      have c0 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 1 = 5 + 2 * q by omega]
-      have c1 := cfn1 (5 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 2 = 4 + 2 * q by omega]
-      have c2 := cfn0 (4 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 3 = 3 + 2 * q by omega]
-      have c3 := cfn1 (3 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 c3 ⊢
-      push_cast at c0 c1 c2 c3 ⊢
-      linear_combination (1 / ((10 : ℚ) - 1)) * c0 + (-((10 : ℚ)) / ((10 : ℚ) - 1)) * c1 + (-((1 : ℚ)) / ((10 : ℚ) - 1)) * c2 + (-((-10 : ℚ)) / ((10 : ℚ) - 1)) * c3
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 7 + 2 * q := ⟨(n - 7) / 2, by omega⟩
-      have c0 := cfn1 (7 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 1 = 6 + 2 * q by omega]
-      have c1 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 2 = 5 + 2 * q by omega]
-      have c2 := cfn1 (5 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 3 = 4 + 2 * q by omega]
-      have c3 := cfn0 (4 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 c3 ⊢
-      push_cast at c0 c1 c2 c3 ⊢
-      linear_combination (1 / ((10 : ℚ) - 1)) * c0 + (-((10 : ℚ)) / ((10 : ℚ) - 1)) * c1 + (-((1 : ℚ)) / ((10 : ℚ) - 1)) * c2 + (-((-10 : ℚ)) / ((10 : ℚ) - 1)) * c3
-
+  qify
+  linarith [gfrec0 n hn]
 
 open PowerSeries in
 /-! ## The statement's definitions and the bridge -/

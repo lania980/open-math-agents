@@ -41,67 +41,6 @@ lemma slack_pos {x : Space d} (hx : x ∈ strictRegion A b) (i : Fin n) : 0 < sl
   unfold slack
   linarith
 
-lemma stationary {μ : ℝ} {x : Space d} (hx : x ∈ strictRegion A b)
-    (hmin : IsMinOn (bar A b c μ) (strictRegion A b) x) (v : Space d) :
-    inner ℝ c v + ∑ i : Fin n, (μ / slack A b x i) * inner ℝ (A i) v = 0 := by
-  have hloc : IsLocalMin (bar A b c μ) x :=
-    hmin.isLocalMin ((strictRegion_open A b).mem_nhds hx)
-  let g : ℝ → Space d := fun s => x + s • v
-  have hg0 : g 0 = x := by simp [g, zero_smul]
-  have hgcont : Continuous g :=
-    continuous_const.add (continuous_id.smul continuous_const)
-  have hloc0 : IsLocalMin (bar A b c μ) (g 0) := by simpa [hg0] using hloc
-  have hgloc : IsLocalMin (bar A b c μ ∘ g) 0 :=
-    hloc0.comp_continuous hgcont.continuousAt
-  have hpath : HasDerivAt g v 0 := by
-    have hsmul : HasDerivAt (fun s : ℝ => s • v) v 0 := by
-      simpa [one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
-    exact (hasDerivAt_const_add_iff x).2 hsmul
-  have hobj : HasDerivAt (fun s => inner ℝ c (g s)) (inner ℝ c v) 0 := by
-    have h := HasDerivAt.inner ℝ (hasDerivAt_const 0 c) hpath
-    simp [inner_zero_left] at h
-    exact h
-  have hslack : ∀ i, HasDerivAt (fun s => slack A b (g s) i) (-inner ℝ (A i) v) 0 := by
-    intro i
-    have hc := hasDerivAt_const (0 : ℝ) (b i)
-    have hi := HasDerivAt.inner ℝ (hasDerivAt_const 0 (A i)) hpath
-    have hs := hc.sub hi
-    simp [slack, inner_zero_left] at hs ⊢
-    exact hs
-  have hpos : ∀ i, 0 < slack A b x i := fun i => slack_pos A b hx i
-  have hlog : ∀ i, HasDerivAt (fun s => Real.log (slack A b (g s) i))
-      ((-inner ℝ (A i) v) / slack A b x i) 0 := by
-    intro i
-    have hne : slack A b (g 0) i ≠ 0 := by
-      rw [hg0]
-      exact (hpos i).ne'
-    have h := (hslack i).log hne
-    rw [hg0] at h
-    exact h
-  have hsum : HasDerivAt (fun s => ∑ i : Fin n, Real.log (slack A b (g s) i))
-      (∑ i : Fin n, (-inner ℝ (A i) v) / slack A b x i) 0 :=
-    HasDerivAt.fun_sum fun i _ => hlog i
-  have hbar : HasDerivAt (fun s => bar A b c μ (g s))
-      (inner ℝ c v - μ * ∑ i : Fin n, (-inner ℝ (A i) v) / slack A b x i) 0 := by
-    unfold bar
-    exact hobj.sub (hsum.const_mul μ)
-  have hzero := hgloc.hasDerivAt_eq_zero hbar
-  have hrewrite : inner ℝ c v - μ * ∑ i : Fin n, (-inner ℝ (A i) v) / slack A b x i =
-      inner ℝ c v + ∑ i : Fin n, (μ / slack A b x i) * inner ℝ (A i) v := by
-    have hneg : ∑ i : Fin n, (-inner ℝ (A i) v) / slack A b x i =
-        -(∑ i : Fin n, inner ℝ (A i) v / slack A b x i) := by
-      simp [neg_div, Finset.sum_neg_distrib]
-    rw [hneg]
-    have h1 : inner ℝ c v - μ * -(∑ i : Fin n, inner ℝ (A i) v / slack A b x i) =
-        inner ℝ c v + μ * ∑ i : Fin n, inner ℝ (A i) v / slack A b x i := by
-      ring
-    rw [h1, Finset.mul_sum]
-    refine congrArg (fun s => inner ℝ c v + s) ?_
-    refine Finset.sum_congr rfl ?_
-    intro i _
-    field_simp [(hpos i).ne']
-  linarith
-
 theorem exists_min (R μ : ℝ)
     (hCpt : IsCompact {x : Space d | ∀ i : Fin n, inner ℝ (A i) x ≤ b i})
     (hbdd : ∀ x : Space d, (∀ i : Fin n, inner ℝ (A i) x ≤ b i) → ‖x‖ ≤ R)

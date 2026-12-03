@@ -1,23 +1,15 @@
 import OMAStatements.S_mo_491470
 
-open MeasureTheory Set Filter OMA.S_mo_491470
-open scoped Topology
+open Filter OMA.S_mo_491470
 
 theorem OMA.solution : type_of% @OMA.S_mo_491470.main := by
-  intro γ s A a _ hA _ _ hSample hApprox y
-  rw [Metric.tendsto_atTop]
+  intro γ s A a _ hA _ _ hs approx y
+  apply Metric.tendsto_nhds.mpr
   intro ε hε
-  obtain ⟨J, c, hc, hJ⟩ := hApprox y (ε / 2) (by positivity)
-  let g (m : ℕ) := ∑ i ∈ J, c i * eventProbability (γ (s i)) (A m)
-  have hsum : Tendsto g atTop (𝓝 (∑ i ∈ J, c i * a)) :=
-    tendsto_finsetSum J (fun i _ => (hSample i).const_mul (c i))
-  rw [← Finset.sum_mul, hc, one_mul] at hsum
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hsum (ε / 2) (by positivity)
-  refine ⟨N, fun m hm => ?_⟩
-  have hclose : dist (eventProbability (γ y) (A m)) (g m) ≤ ε / 2 := by
-    simpa only [Real.dist_eq, g] using hJ (A m) (hA m)
-  calc
-    dist (eventProbability (γ y) (A m)) a ≤
-        dist (eventProbability (γ y) (A m)) (g m) + dist (g m) a := dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt hclose (hN m hm)
-    _ = ε := by ring
+  obtain ⟨J, c, hc, h⟩ := approx y (ε / 2) (half_pos hε)
+  have lim := tendsto_finsetSum J (fun i _ => (hs i).const_mul (c i))
+  rw [← Finset.sum_mul, hc, one_mul] at lim
+  filter_upwards [Metric.tendsto_nhds.mp lim (ε / 2) (half_pos hε)] with m hm
+  have bound := h (A m) (hA m)
+  rw [← Real.dist_eq] at bound
+  exact lt_of_le_of_lt (dist_triangle _ _ _) ((add_lt_add_of_le_of_lt bound hm).trans_le (by linarith))

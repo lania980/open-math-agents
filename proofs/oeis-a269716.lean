@@ -46,254 +46,142 @@ lemma B_c (s q : ℕ) (h : s = 2 * q + 1) : B (s + 1) (q + 1) = false := by
 lemma C3 (e : ℕ) (a : Bool) : C e 3 a = false := by
   unfold C; split_ifs <;> rfl
 
+set_option maxHeartbeats 400000 in
+lemma L12 (t d : ℕ) (hd : 1 ≤ d) :
+    (∀ a1 a2 : Bool, R (G t d false) (2 * (G t (d + 1) false).toNat + (G t (d - 1) a1).toNat +
+      (G t (d - 1) a2).toNat) = G (t + 1) d false) ∧
+    R (G t d true) ((G t (d + 1) true).toNat + 2 * (G t (d + 1) false).toNat + (G t (d - 1) true).toNat)
+      = G (t + 1) d true := by
+  refine ⟨fun a1 a2 => ?_, ?_⟩
+  all_goals
+    unfold G
+    by_cases h0 : d ≤ t
+    · have h1 : d - 1 ≤ t := by omega
+      have h2 : d ≤ t + 1 := by omega
+      simp only [h0, h1, h2, if_true]
+      unfold H
+      generalize hq0 : (t - d) / 4 = q0
+      generalize hr0 : (t - d) % 4 = r0
+      generalize hq2 : (t - (d - 1)) / 4 = q2
+      generalize hr2 : (t - (d - 1)) % 4 = r2
+      generalize hq3 : (t + 1 - d) / 4 = q3
+      generalize hr3 : (t + 1 - d) % 4 = r3
+      generalize hs : t / 2 = s
+      generalize he : t % 2 = e
+      generalize hs1 : (t + 1) / 2 = s1
+      generalize he1 : (t + 1) % 2 = e1
+      by_cases h3 : d + 1 ≤ t
+      · simp only [h3, if_true]
+        generalize hq1 : (t - (d + 1)) / 4 = q1
+        generalize hr1 : (t - (d + 1)) % 4 = r1
+        have he2 : e = 0 ∨ e = 1 := by omega
+        have hr4 : r0 = 0 ∨ r0 = 1 ∨ r0 = 2 ∨ r0 = 3 := by omega
+        rcases he2 with rfl | rfl <;> rcases hr4 with rfl | rfl | rfl | rfl
+        all_goals try (exfalso; omega)
+        all_goals
+          try (have hh : s = s1 := (by omega); subst hh)
+          try (have hh : s + 1 = s1 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = e1 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = e1 := (by omega); subst hh)
+          try (have hh : q0 = q1 := (by omega); subst hh)
+          try (have hh : q0 = q2 := (by omega); subst hh)
+          try (have hh : q0 + 1 = q2 := (by omega); subst hh)
+          try (have hh : q0 = q3 := (by omega); subst hh)
+          try (have hh : q0 + 1 = q3 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (2:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (3:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (2:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (3:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (2:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (3:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = q0 := (by omega); subst hh)
+        all_goals simp only [C, B_succ, B_zero, R]
+        all_goals
+          try generalize B s q0 = b0
+          try generalize B s (q0 + 1) = b1
+          try generalize B (s + 1) q0 = b2
+          try generalize B s q1 = b3
+          try generalize B s 1 = b4
+          try generalize B (s + 1) 1 = b5
+          try revert b0
+          try revert b1
+          try revert b2
+          try revert b3
+          try revert b4
+          try revert b5
+          try revert a1
+          try revert a2
+          decide
+
+      · simp only [h3, if_false]
+        have he2 : e = 0 ∨ e = 1 := by omega
+        have hr4 : r0 = 0 ∨ r0 = 1 ∨ r0 = 2 ∨ r0 = 3 := by omega
+        rcases he2 with rfl | rfl <;> rcases hr4 with rfl | rfl | rfl | rfl
+        all_goals try (exfalso; omega)
+        all_goals
+          try (have hh : s = s1 := (by omega); subst hh)
+          try (have hh : s + 1 = s1 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = e1 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = e1 := (by omega); subst hh)
+          try (have hh : q0 = q1 := (by omega); subst hh)
+          try (have hh : q0 = q2 := (by omega); subst hh)
+          try (have hh : q0 + 1 = q2 := (by omega); subst hh)
+          try (have hh : q0 = q3 := (by omega); subst hh)
+          try (have hh : q0 + 1 = q3 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (2:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (3:ℕ) = r1 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (2:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (3:ℕ) = r2 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (1:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (2:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (3:ℕ) = r3 := (by omega); subst hh)
+          try (have hh : (0:ℕ) = q0 := (by omega); subst hh)
+        all_goals simp only [C, B_succ, B_zero, R]
+        all_goals
+          try generalize B s q0 = b0
+          try generalize B s (q0 + 1) = b1
+          try generalize B (s + 1) q0 = b2
+          try generalize B s q1 = b3
+          try generalize B s 1 = b4
+          try generalize B (s + 1) 1 = b5
+          try revert b0
+          try revert b1
+          try revert b2
+          try revert b3
+          try revert b4
+          try revert b5
+          try revert a1
+          try revert a2
+          decide
+    · have h1 : ¬ d + 1 ≤ t := by omega
+      simp only [h0, h1, if_false]
+      by_cases h4 : d = t + 1
+      · subst h4
+        have h5 : t + 1 - 1 = t := by omega
+        simp only [h5, le_refl, if_true, Nat.sub_self, H, C, B_zero, R]
+        split_ifs <;> simp_all [B_zero]
+      · have h5 : ¬ d - 1 ≤ t := by omega
+        have h6 : ¬ d ≤ t + 1 := by omega
+        simp [h5, h6, R]
+
 lemma L1 (t d : ℕ) (hd : 1 ≤ d) (a1 a2 : Bool) :
     R (G t d false) (2 * (G t (d + 1) false).toNat + (G t (d - 1) a1).toNat + (G t (d - 1) a2).toNat)
-      = G (t + 1) d false := by
-  unfold G
-  by_cases h0 : d ≤ t
-  · have h1 : d - 1 ≤ t := by omega
-    have h2 : d ≤ t + 1 := by omega
-    simp only [h0, h1, h2, if_true]
-    unfold H
-    generalize hq0 : (t - d) / 4 = q0
-    generalize hr0 : (t - d) % 4 = r0
-    generalize hq2 : (t - (d - 1)) / 4 = q2
-    generalize hr2 : (t - (d - 1)) % 4 = r2
-    generalize hq3 : (t + 1 - d) / 4 = q3
-    generalize hr3 : (t + 1 - d) % 4 = r3
-    generalize hs : t / 2 = s
-    generalize he : t % 2 = e
-    generalize hs1 : (t + 1) / 2 = s1
-    generalize he1 : (t + 1) % 2 = e1
-    by_cases h3 : d + 1 ≤ t
-    · simp only [h3, if_true]
-      generalize hq1 : (t - (d + 1)) / 4 = q1
-      generalize hr1 : (t - (d + 1)) % 4 = r1
-      have he2 : e = 0 ∨ e = 1 := by omega
-      have hr4 : r0 = 0 ∨ r0 = 1 ∨ r0 = 2 ∨ r0 = 3 := by omega
-      rcases he2 with rfl | rfl <;> rcases hr4 with rfl | rfl | rfl | rfl
-      all_goals try (exfalso; omega)
-      all_goals
-        try (have hh : s = s1 := (by omega); subst hh)
-        try (have hh : s + 1 = s1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : q0 = q1 := (by omega); subst hh)
-        try (have hh : q0 = q2 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q2 := (by omega); subst hh)
-        try (have hh : q0 = q3 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = q0 := (by omega); subst hh)
-      all_goals simp only [C, B_succ, B_zero, R]
-      all_goals
-        try generalize B s q0 = b0
-        try generalize B s (q0 + 1) = b1
-        try generalize B (s + 1) q0 = b2
-        try generalize B s q1 = b3
-        try generalize B s 1 = b4
-        try generalize B (s + 1) 1 = b5
-        try revert b0
-        try revert b1
-        try revert b2
-        try revert b3
-        try revert b4
-        try revert b5
-        try revert a1
-        try revert a2
-        decide
-
-    · simp only [h3, if_false]
-      have he2 : e = 0 ∨ e = 1 := by omega
-      have hr4 : r0 = 0 ∨ r0 = 1 ∨ r0 = 2 ∨ r0 = 3 := by omega
-      rcases he2 with rfl | rfl <;> rcases hr4 with rfl | rfl | rfl | rfl
-      all_goals try (exfalso; omega)
-      all_goals
-        try (have hh : s = s1 := (by omega); subst hh)
-        try (have hh : s + 1 = s1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : q0 = q1 := (by omega); subst hh)
-        try (have hh : q0 = q2 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q2 := (by omega); subst hh)
-        try (have hh : q0 = q3 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = q0 := (by omega); subst hh)
-      all_goals simp only [C, B_succ, B_zero, R]
-      all_goals
-        try generalize B s q0 = b0
-        try generalize B s (q0 + 1) = b1
-        try generalize B (s + 1) q0 = b2
-        try generalize B s q1 = b3
-        try generalize B s 1 = b4
-        try generalize B (s + 1) 1 = b5
-        try revert b0
-        try revert b1
-        try revert b2
-        try revert b3
-        try revert b4
-        try revert b5
-        try revert a1
-        try revert a2
-        decide
-  · have h1 : ¬ d + 1 ≤ t := by omega
-    simp only [h0, h1, if_false]
-    by_cases h4 : d = t + 1
-    · subst h4
-      have h5 : t + 1 - 1 = t := by omega
-      simp only [h5, le_refl, if_true, Nat.sub_self, H, C, B_zero, R]
-      split_ifs <;> simp_all [B_zero]
-    · have h5 : ¬ d - 1 ≤ t := by omega
-      have h6 : ¬ d ≤ t + 1 := by omega
-      simp [h5, h6, R]
+      = G (t + 1) d false := (L12 t d hd).1 a1 a2
 
 lemma L2 (t d : ℕ) (hd : 1 ≤ d) :
     R (G t d true) ((G t (d + 1) true).toNat + 2 * (G t (d + 1) false).toNat + (G t (d - 1) true).toNat)
-      = G (t + 1) d true := by
-  unfold G
-  by_cases h0 : d ≤ t
-  · have h1 : d - 1 ≤ t := by omega
-    have h2 : d ≤ t + 1 := by omega
-    simp only [h0, h1, h2, if_true]
-    unfold H
-    generalize hq0 : (t - d) / 4 = q0
-    generalize hr0 : (t - d) % 4 = r0
-    generalize hq2 : (t - (d - 1)) / 4 = q2
-    generalize hr2 : (t - (d - 1)) % 4 = r2
-    generalize hq3 : (t + 1 - d) / 4 = q3
-    generalize hr3 : (t + 1 - d) % 4 = r3
-    generalize hs : t / 2 = s
-    generalize he : t % 2 = e
-    generalize hs1 : (t + 1) / 2 = s1
-    generalize he1 : (t + 1) % 2 = e1
-    by_cases h3 : d + 1 ≤ t
-    · simp only [h3, if_true]
-      generalize hq1 : (t - (d + 1)) / 4 = q1
-      generalize hr1 : (t - (d + 1)) % 4 = r1
-      have he2 : e = 0 ∨ e = 1 := by omega
-      have hr4 : r0 = 0 ∨ r0 = 1 ∨ r0 = 2 ∨ r0 = 3 := by omega
-      rcases he2 with rfl | rfl <;> rcases hr4 with rfl | rfl | rfl | rfl
-      all_goals try (exfalso; omega)
-      all_goals
-        try (have hh : s = s1 := (by omega); subst hh)
-        try (have hh : s + 1 = s1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : q0 = q1 := (by omega); subst hh)
-        try (have hh : q0 = q2 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q2 := (by omega); subst hh)
-        try (have hh : q0 = q3 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = q0 := (by omega); subst hh)
-      all_goals simp only [C, B_succ, B_zero, R]
-      all_goals
-        try generalize B s q0 = b0
-        try generalize B s (q0 + 1) = b1
-        try generalize B (s + 1) q0 = b2
-        try generalize B s q1 = b3
-        try generalize B s 1 = b4
-        try generalize B (s + 1) 1 = b5
-        try revert b0
-        try revert b1
-        try revert b2
-        try revert b3
-        try revert b4
-        try revert b5
-        try revert a1
-        try revert a2
-        decide
-
-    · simp only [h3, if_false]
-      have he2 : e = 0 ∨ e = 1 := by omega
-      have hr4 : r0 = 0 ∨ r0 = 1 ∨ r0 = 2 ∨ r0 = 3 := by omega
-      rcases he2 with rfl | rfl <;> rcases hr4 with rfl | rfl | rfl | rfl
-      all_goals try (exfalso; omega)
-      all_goals
-        try (have hh : s = s1 := (by omega); subst hh)
-        try (have hh : s + 1 = s1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = e1 := (by omega); subst hh)
-        try (have hh : q0 = q1 := (by omega); subst hh)
-        try (have hh : q0 = q2 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q2 := (by omega); subst hh)
-        try (have hh : q0 = q3 := (by omega); subst hh)
-        try (have hh : q0 + 1 = q3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r1 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r2 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (1:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (2:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (3:ℕ) = r3 := (by omega); subst hh)
-        try (have hh : (0:ℕ) = q0 := (by omega); subst hh)
-      all_goals simp only [C, B_succ, B_zero, R]
-      all_goals
-        try generalize B s q0 = b0
-        try generalize B s (q0 + 1) = b1
-        try generalize B (s + 1) q0 = b2
-        try generalize B s q1 = b3
-        try generalize B s 1 = b4
-        try generalize B (s + 1) 1 = b5
-        try revert b0
-        try revert b1
-        try revert b2
-        try revert b3
-        try revert b4
-        try revert b5
-        try revert a1
-        try revert a2
-        decide
-  · have h1 : ¬ d + 1 ≤ t := by omega
-    simp only [h0, h1, if_false]
-    by_cases h4 : d = t + 1
-    · subst h4
-      have h5 : t + 1 - 1 = t := by omega
-      simp only [h5, le_refl, if_true, Nat.sub_self, H, C, B_zero, R]
-      split_ifs <;> simp_all [B_zero]
-    · have h5 : ¬ d - 1 ≤ t := by omega
-      have h6 : ¬ d ≤ t + 1 := by omega
-      simp [h5, h6, R]
-
+      = G (t + 1) d true := (L12 t d hd).2
 
 lemma L0 (t : ℕ) :
     R (G t 0 true) (4 * (G t 1 true).toNat) = G (t + 1) 0 true := by

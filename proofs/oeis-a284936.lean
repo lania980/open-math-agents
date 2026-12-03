@@ -156,26 +156,6 @@ theorem conjecture : ∀ n : ℕ, 1 ≤ n → (a n : ℤ) - 2 * n + 1 ∈ ({0, 1
   push_cast
   omega
 
-/-- Control: a(k) = m + 1 when position m + 1 holds a 0 of the fourth iterate (54 letters). -/
-theorem a_eq (k m : ℕ) (hm : m + 1 ≤ (iter 4).length)
-    (h1 : ((iter 4).take m).count 0 + 1 = k) (h2 : (iter 4).getD m 0 = 0) : a k = m + 1 := by
-  have hp : 1 ≤ m + 1 ∧ A284935 (m + 1) = 0 := by
-    refine ⟨by omega, ?_⟩
-    rw [agree 4 (m + 1) (by omega) hm, Nat.add_sub_cancel]
-    exact h2
-  have hc := count_eq 4 m (by omega)
-  unfold a
-  rw [← h1, Nat.add_sub_cancel, ← hc]
-  exact Nat.nth_count hp
-
-/-- Controls: a(1..8) = 1, 5, 6, 9, 10, 13, 14, 15, the entry's data. -/
-example : a 1 = 1 ∧ a 2 = 5 ∧ a 3 = 6 ∧ a 4 = 9 ∧ a 5 = 10 ∧ a 6 = 13 ∧ a 7 = 14 ∧ a 8 = 15 :=
-  ⟨a_eq 1 0 (by decide) (by decide) (by decide), a_eq 2 4 (by decide) (by decide) (by decide),
-    a_eq 3 5 (by decide) (by decide) (by decide), a_eq 4 8 (by decide) (by decide) (by decide),
-    a_eq 5 9 (by decide) (by decide) (by decide), a_eq 6 12 (by decide) (by decide) (by decide),
-    a_eq 7 13 (by decide) (by decide) (by decide),
-    a_eq 8 14 (by decide) (by decide) (by decide)⟩
-
 end OMA.S_oeis_a284936
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a284936.main :=

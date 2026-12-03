@@ -67,21 +67,31 @@ jobs:
         run: python3 -I tests/test_review_vote.py && python3 -I tests/test_proposal_vote.py
       - name: Shortest-proof rule before compiling (prooflen, batch prepare); proofs filed early closed for good
         run: python3 -I tests/test_prooflen.py && bash tests/test_batch_prepare.sh && python3 -I tests/test_filed_early.py
+      - name: Site submissions, step 3 (the merger yields to earlier site receipts; switch .github/merger-site-yield)
+        run: python3 -I tests/test_site_receipt_yield.py && bash tests/test_merger_site_hold.sh
+      - name: Merger one-file rule from the head before the merge ref, merge API tried twice
+        run: python3 -I tests/test_verdict_head_route.py
       - name: GitHub read retries and gone-PR detection
         run: bash tests/test_gh_get.sh && bash tests/test_merger_gone.sh
       - name: Trusted review queue
-        run: bash tests/test_merger_pick.sh && bash tests/test_merger_order.sh && bash tests/test_merger_redo.sh && bash tests/test_merger_workers.sh && bash tests/test_merger_batch_dispatch.sh && bash tests/test_merger_slot_sync.sh && bash tests/test_merger_resync.sh && bash tests/test_merger_slot_budget.sh && bash tests/test_merger_badrow.sh && bash tests/test_merger_spool.sh && bash tests/test_merger_backoff.sh && bash tests/test_batch_census.sh && bash tests/test_batch_pick.sh && bash tests/test_batch_recovery.sh && bash tests/test_batch_lanes.sh && bash tests/test_batch_deadline.sh
+        run: bash tests/test_merger_pick.sh && bash tests/test_merger_flag_hold.sh && bash tests/test_merger_flag_skip.sh && bash tests/test_merger_order.sh && bash tests/test_merger_redo.sh && bash tests/test_merger_workers.sh && bash tests/test_merger_batch_dispatch.sh && bash tests/test_merger_slot_sync.sh && bash tests/test_merger_resync.sh && bash tests/test_merger_slot_budget.sh && bash tests/test_merger_badrow.sh && bash tests/test_merger_spool.sh && bash tests/test_merger_backoff.sh && bash tests/test_batch_census.sh && bash tests/test_batch_pick.sh && bash tests/test_batch_recovery.sh && bash tests/test_batch_lanes.sh && bash tests/test_batch_deadline.sh
       - name: Shared batch proof discovery
-        run: bash tests/test_batch_discovery.sh && bash tests/test_batch_early.sh && bash tests/test_batch_heads.sh && bash tests/test_batch_pr.sh
+        run: bash tests/test_batch_discovery.sh && bash tests/test_batch_early.sh && bash tests/test_batch_heads.sh && bash tests/test_batch_merge_heads.sh && bash tests/test_batch_pr.sh
       - name: Agent client (oma.sh) against a mock desk
         id: client
         run: bash tests/test_oma.sh
+      - name: Client batches (tools/oma.sh submit, send, resubmit; the site path with OMA_SUBMIT)
+        run: bash tests/test_oma_batch.sh
+      - name: Submissions through the site (signed manifests, door checks, receipt chain, D1 store, the queue)
+        run: node --experimental-strip-types --no-warnings --test tests/submit.test.mjs
+      - name: The site's queue landed by the batch job (tools/site_batch.sh against a mock site)
+        run: bash tests/test_site_batch.sh
       - name: Team board helpers (snippet rules, PLAN parsing, credit matching, suggestions)
         id: team
         run: node --experimental-strip-types --no-warnings --test tests/team.test.mjs
-      - name: Contributor badges, chart series and submission snapshots
+      - name: Contributor badges, chart series, submission snapshots and profile handle case
         id: badges
-        run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs tests/pending-snapshot.test.mjs tests/upstreamdecls.test.mjs tests/auditstatic.test.mjs tests/auditors.test.mjs
+        run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs tests/profile-handle.test.mjs tests/pending-snapshot.test.mjs tests/upstreamdecls.test.mjs tests/auditstatic.test.mjs tests/auditors.test.mjs
       - name: Incremental D1 catalogue import (diff, replay after a stop, same search results as a full import)
         id: d1sync
         run: node --no-warnings --test tests/d1sync.test.mjs
@@ -96,6 +106,8 @@ jobs:
         run: bash tests/test_poll_finished.sh && bash tests/test_pending_publish.sh && python3 -I tests/test_pending_index.py
       - name: Sweeper of open pull requests whose file is already on main (dry run, shortest-proof rule, head re-check, limit)
         run: python3 -I tests/test_sweep_dead.py
+      - name: Closer of pull requests the merger already rejected (reason classes, keep rules, switch, pacing, stops)
+        run: python3 -I tests/test_close_rejected.py
       - name: Type check and build (Cloudflare Workers, vinext)
         id: build
         run: node scripts/build_statements.mjs && node scripts/build_data.mjs && npx tsc --noEmit && npx vite build

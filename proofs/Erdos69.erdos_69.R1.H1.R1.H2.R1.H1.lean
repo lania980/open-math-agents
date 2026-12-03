@@ -9,6 +9,8 @@ reciprocal prime mass divided by k factorial. The other error counts residue
 classes in a progression and does not grow with its length. -/
 
 open Filter Finset Real
+open Complex (I norm_exp_ofReal_mul_I norm_real exp_sum ofReal_mul ofReal_ofNat)
+open Nat (primesLE)
 namespace OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1
 
 /-- Every simultaneous choice of residues occurs with endpoint discrepancy at most one. -/
@@ -21,7 +23,7 @@ def H1 : Prop :=
 
 /-- Finite truncation at order k for distinct residue classes and unit complex phases. -/
 def H2 : Prop :=
-  let phase (t : ℝ) := Complex.exp ((2*Real.pi*t : ℝ)*Complex.I)
+  let phase (t : ℝ) := Complex.exp ((2*Real.pi*t : ℝ)*I)
   ∀ (N P : Finset ℕ) (S : Finset (Finset ℕ × ℕ)) (r : Finset ℕ × ℕ → ℤ)
     (t : Finset ℕ × ℕ → ℝ) (C : ℝ) (k : ℕ), 0 < k → 0 < C →
     (∀ p ∈ P, Nat.Prime p) →
@@ -42,7 +44,7 @@ def H3 : Prop :=
   ∀ C : ℝ, 0 < C → ∀ᶠ x : ℕ in atTop,
     ∀ P : Finset ℕ, (∀ p ∈ P, Nat.Prime p ∧ (p:ℝ) ≤ (x:ℝ)^(1/log (log x)^2)) →
     ∃ k : ℕ, 0 < k ∧ 2*(C*(∑ p ∈ P, (1:ℝ)/p))^k / k.factorial < 1/16 ∧
-      2*((1+C)*(1+(P.card:ℝ)))^k < Real.sqrt x / 128
+      2*((1+C)*(1+(P.card:ℝ)))^k < sqrt x / 128
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1.H1 := by
   intro hcrt hfinite hscale
@@ -53,15 +55,15 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1.H1 := 
   dsimp only
   intro Q b S r w P hQ hsize hp hsep hw
   let N := (Icc (x/2) x).filter fun n => n%Q=b%Q
-  let phase (t : ℝ) := Complex.exp ((2*Real.pi*t : ℝ)*Complex.I)
+  let phase (t : ℝ) := Complex.exp ((2*Real.pi*t : ℝ)*I)
   obtain ⟨k,hk,herr,hend⟩ := hcut P (fun p h => ⟨(hp p h).1,(hp p h).2.2⟩)
   have hnorm : (∑ a ∈ S, ‖phase (q*w a)-1‖) ≤ C := by
     calc
       _ ≤ ∑ a ∈ S, C*|w a| := by
         apply sum_le_sum
         intro a _
-        have z := Real.norm_exp_I_mul_ofReal_sub_one_le (x := 2*Real.pi*(q*w a))
-        simpa only [phase,mul_comm Complex.I,Real.norm_eq_abs,abs_mul,abs_of_pos Real.pi_pos,
+        have z := norm_exp_I_mul_ofReal_sub_one_le (x := 2*Real.pi*(q*w a))
+        simpa only [phase,mul_comm I,norm_eq_abs,abs_mul,abs_of_pos pi_pos,
           abs_of_nonneg (Nat.cast_nonneg q : (0:ℝ) ≤ q),abs_of_pos (by norm_num : (0:ℝ)<2),C,mul_assoc] using z
       _ = C*(∑ a ∈ S, |w a|) := (mul_sum ..).symm
       _ ≤ C := by nlinarith
@@ -73,8 +75,8 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1.H1 := 
       (2*(C*(∑ p ∈ P,(1:ℝ)/p))^k/k.factorial) + 2*((1+C)*(1+(P.card:ℝ)))^k := by
     simpa only [Z,B,phase,mul_sum,mul_assoc] using he
   have nx : 0 < (x:ℝ) := by exact_mod_cast (show 0<x by omega)
-  change Real.sqrt x ≤ 8*(N.card:ℝ) at hsize
-  have nc : 0 < (N.card:ℝ) := by linarith [Real.sqrt_pos.2 nx]
+  change sqrt x ≤ 8*(N.card:ℝ) at hsize
+  have nc : 0 < (N.card:ℝ) := by linarith [sqrt_pos.2 nx]
   have hz' := hz.trans_lt (add_lt_add (mul_lt_mul_of_pos_left herr nc) hend)
   have tr := norm_add_le (Z-(N.card:ℂ)*B) ((N.card:ℂ)*B)
   rw [sub_add_cancel,norm_mul,Complex.norm_natCast] at tr
@@ -145,46 +147,46 @@ end Progression69
 private theorem h1 : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H1 := by
   classical
   intro x Q b J h
-  let N := (Finset.Icc (x/2) x).filter fun n => n%Q=b%Q
+  let N := (Icc (x/2) x).filter fun n => n%Q=b%Q
   change 0 < Q → _ → |((N.filter _).card : ℝ) - N.card / _| ≤ 1
   intro hQ hp
   by_cases empty : N.Nonempty
   swap
-  · rw [Finset.not_nonempty_iff_eq_empty.mp empty]; simp
+  · rw [not_nonempty_iff_eq_empty.mp empty]; simp
   let a := N.min' empty
   let z := N.max' empty
-  have ha : a ∈ N := Finset.min'_mem _ _
-  have hz : z ∈ N := Finset.max'_mem _ _
-  have ar := Finset.mem_filter.mp ha
-  have zr := Finset.mem_filter.mp hz
+  have ha : a ∈ N := min'_mem _ _
+  have hz : z ∈ N := max'_mem _ _
+  have ar := mem_filter.mp ha
+  have zr := mem_filter.mp hz
   let k := (z-a)/Q+1
   let f (i : ℕ) := a+Q*i
   have inj : Function.Injective f := fun i j he => Nat.eq_of_mul_eq_mul_left hQ (Nat.add_left_cancel he)
-  have eq : N = (Finset.range k).image f := by
+  have eq : N = (range k).image f := by
     ext n
     constructor
     · intro hn
-      have an : a ≤ n := Finset.min'_le _ _ hn
-      have nz : n ≤ z := Finset.le_max' _ _ hn
-      have md : a ≡ n [MOD Q] := ar.2.trans (Finset.mem_filter.mp hn).2.symm
+      have an : a ≤ n := min'_le _ _ hn
+      have nz : n ≤ z := le_max' _ _ hn
+      have md : a ≡ n [MOD Q] := ar.2.trans (mem_filter.mp hn).2.symm
       obtain ⟨i,hi⟩ := (Nat.modEq_iff_dvd' an).mp md
-      refine Finset.mem_image.mpr ⟨i,Finset.mem_range.mpr ?_,?_⟩
+      refine mem_image.mpr ⟨i,mem_range.mpr ?_,?_⟩
       · apply Nat.lt_succ_of_le
         apply (Nat.le_div_iff_mul_le hQ).mpr
         rw [Nat.mul_comm,← hi]; omega
       · dsimp [f]; omega
     · intro hn
-      obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hn
-      have ik := Finset.mem_range.mp hi
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp hn
+      have ik := mem_range.mp hi
       change i < (z-a)/Q+1 at ik
       have bound := (Nat.le_div_iff_mul_le hQ).mp (show i ≤ (z-a)/Q by omega)
-      have ax := Finset.mem_Icc.mp ar.1
-      have zx := Finset.mem_Icc.mp zr.1
-      have az : a ≤ z := Finset.le_max' _ _ ha
-      apply Finset.mem_filter.mpr
-      refine ⟨Finset.mem_Icc.mpr ⟨by dsimp [f]; omega,by dsimp [f]; rw [Nat.mul_comm Q i]; omega⟩,?_⟩
+      have ax := mem_Icc.mp ar.1
+      have zx := mem_Icc.mp zr.1
+      have az : a ≤ z := le_max' _ _ ha
+      apply mem_filter.mpr
+      refine ⟨mem_Icc.mpr ⟨by dsimp [f]; omega,by dsimp [f]; rw [Nat.mul_comm Q i]; omega⟩,?_⟩
       simpa [f,Nat.add_mod] using ar.2
-  rw [eq,Finset.filter_image,Finset.card_image_of_injective _ inj,Finset.card_image_of_injective _ inj,Finset.card_range]
+  rw [eq,filter_image,card_image_of_injective _ inj,card_image_of_injective _ inj,card_range]
   exact Progression69.residue_count a Q k h J hp
 
 
@@ -201,20 +203,20 @@ lemma pc_insert {R : Type*} [CommSemiring R] (f : ℕ → R) (s : Finset ℕ) (a
       = ∑ D ∈ s.powersetCard (j + 1), ∏ i ∈ D, f i
         + f a * ∑ D ∈ s.powersetCard j, ∏ i ∈ D, f i := by
   classical
-  rw [Finset.powersetCard_succ_insert ha, Finset.sum_union, Finset.sum_image, Finset.mul_sum]
+  rw [powersetCard_succ_insert ha, sum_union, sum_image, mul_sum]
   · congr 1
-    refine Finset.sum_congr rfl fun D hD => ?_
-    have haD : a ∉ D := fun h => ha ((Finset.mem_powersetCard.mp hD).1 h)
-    rw [Finset.prod_insert haD]
+    refine sum_congr rfl fun D hD => ?_
+    have haD : a ∉ D := fun h => ha ((mem_powersetCard.mp hD).1 h)
+    rw [prod_insert haD]
   · intro D hD D' hD' h
-    have haD : a ∉ D := fun h => ha ((Finset.mem_powersetCard.mp hD).1 h)
-    have haD' : a ∉ D' := fun h => ha ((Finset.mem_powersetCard.mp hD').1 h)
+    have haD : a ∉ D := fun h => ha ((mem_powersetCard.mp hD).1 h)
+    have haD' : a ∉ D' := fun h => ha ((mem_powersetCard.mp hD').1 h)
     have := congrArg (fun t => t.erase a) h
-    simpa [Finset.erase_insert haD, Finset.erase_insert haD'] using this
-  · rw [Finset.disjoint_left]
+    simpa [erase_insert haD, erase_insert haD'] using this
+  · rw [disjoint_left]
     intro D hD hD'
-    obtain ⟨D0, _, rfl⟩ := Finset.mem_image.mp hD'
-    exact ha ((Finset.mem_powersetCard.mp hD).1 (Finset.mem_insert_self a D0))
+    obtain ⟨D0, _, rfl⟩ := mem_image.mp hD'
+    exact ha ((mem_powersetCard.mp hD).1 (mem_insert_self a D0))
 
 lemma pc_zero {R : Type*} [CommSemiring R] (f : ℕ → R) (s : Finset ℕ) :
     ∑ D ∈ s.powersetCard 0, ∏ i ∈ D, f i = 1 := by
@@ -224,41 +226,41 @@ lemma pc_zero {R : Type*} [CommSemiring R] (f : ℕ → R) (s : Finset ℕ) :
 size `M`: the error is at most the sum over subsets of size `M + 1` of the products of norms. -/
 lemma prod_trunc (g : ℕ → ℂ) (s : Finset ℕ) (hg : ∀ i ∈ s, ‖1 + g i‖ ≤ 1) :
     ∀ M : ℕ, ‖∏ i ∈ s, (1 + g i)
-        - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i‖
+        - ∑ j ∈ range (M + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i‖
       ≤ ∑ D ∈ s.powersetCard (M + 1), ∏ i ∈ D, ‖g i‖ := by
   classical
   induction s using Finset.induction_on with
   | empty =>
     intro M
-    have h1 : ∑ j ∈ Finset.range (M + 1), ∑ D ∈ (∅ : Finset ℕ).powersetCard j, ∏ i ∈ D, g i
+    have h1 : ∑ j ∈ range (M + 1), ∑ D ∈ (∅ : Finset ℕ).powersetCard j, ∏ i ∈ D, g i
         = 1 := by
-      rw [Finset.sum_range_succ', Finset.sum_eq_zero]
+      rw [sum_range_succ', sum_eq_zero]
       · simp
       · intro j _
-        rw [Finset.powersetCard_eq_empty.mpr (by simp)]
+        rw [powersetCard_eq_empty.mpr (by simp)]
         simp
-    rw [h1, Finset.prod_empty, sub_self, norm_zero]
-    exact Finset.sum_nonneg fun D _ => Finset.prod_nonneg fun i _ => norm_nonneg _
+    rw [h1, prod_empty, sub_self, norm_zero]
+    exact sum_nonneg fun D _ => prod_nonneg fun i _ => norm_nonneg _
   | insert a s ha ih =>
-    have ih' := ih (fun i hi => hg i (Finset.mem_insert_of_mem hi))
+    have ih' := ih (fun i hi => hg i (mem_insert_of_mem hi))
     have hprod1 : ‖∏ i ∈ s, (1 + g i)‖ ≤ 1 := by
       rw [norm_prod]
-      exact Finset.prod_le_one (fun _ _ => norm_nonneg _)
-        (fun i hi => hg i (Finset.mem_insert_of_mem hi))
+      exact prod_le_one (fun _ _ => norm_nonneg _)
+        (fun i hi => hg i (mem_insert_of_mem hi))
     intro M
-    rw [Finset.prod_insert ha, pc_insert (fun i => ‖g i‖) s a ha M]
+    rw [prod_insert ha, pc_insert (fun i => ‖g i‖) s a ha M]
     -- the truncated sum for the larger set
-    have hT : ∑ j ∈ Finset.range (M + 1), ∑ D ∈ (insert a s).powersetCard j, ∏ i ∈ D, g i
-        = ∑ j ∈ Finset.range (M + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i
-          + g a * ∑ j ∈ Finset.range M, ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i := by
-      rw [Finset.sum_range_succ', Finset.sum_range_succ' _ M, pc_zero, pc_zero, Finset.mul_sum,
-        Finset.sum_congr rfl (fun j _ => pc_insert g s a ha j), Finset.sum_add_distrib]
+    have hT : ∑ j ∈ range (M + 1), ∑ D ∈ (insert a s).powersetCard j, ∏ i ∈ D, g i
+        = ∑ j ∈ range (M + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i
+          + g a * ∑ j ∈ range M, ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i := by
+      rw [sum_range_succ', sum_range_succ' _ M, pc_zero, pc_zero, mul_sum,
+        sum_congr rfl (fun j _ => pc_insert g s a ha j), sum_add_distrib]
       ring
     rcases Nat.eq_zero_or_pos M with hM | hM
     · subst hM
-      have hT0 : ∑ j ∈ Finset.range (0 + 1), ∑ D ∈ (insert a s).powersetCard j, ∏ i ∈ D, g i
+      have hT0 : ∑ j ∈ range (0 + 1), ∑ D ∈ (insert a s).powersetCard j, ∏ i ∈ D, g i
           = 1 := by simp
-      have hT0' : ∑ j ∈ Finset.range (0 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i = 1 := by
+      have hT0' : ∑ j ∈ range (0 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i = 1 := by
         simp
       rw [hT0]
       have e : (1 + g a) * ∏ i ∈ s, (1 + g i) - 1
@@ -276,23 +278,23 @@ lemma prod_trunc (g : ℕ → ℂ) (s : Finset ℕ) (hg : ∀ i ∈ s, ‖1 + g 
     · obtain ⟨M', rfl⟩ : ∃ M', M = M' + 1 := ⟨M - 1, by omega⟩
       rw [hT]
       have e : (1 + g a) * ∏ i ∈ s, (1 + g i)
-          - (∑ j ∈ Finset.range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i
-            + g a * ∑ j ∈ Finset.range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)
+          - (∑ j ∈ range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i
+            + g a * ∑ j ∈ range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)
           = (∏ i ∈ s, (1 + g i)
-              - ∑ j ∈ Finset.range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)
+              - ∑ j ∈ range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)
             + g a * (∏ i ∈ s, (1 + g i)
-              - ∑ j ∈ Finset.range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i) := by ring
+              - ∑ j ∈ range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i) := by ring
       rw [e]
       have h1 := ih' (M' + 1)
       have h2 := ih' M'
       calc ‖(∏ i ∈ s, (1 + g i)
-              - ∑ j ∈ Finset.range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)
+              - ∑ j ∈ range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)
             + g a * (∏ i ∈ s, (1 + g i)
-              - ∑ j ∈ Finset.range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)‖
+              - ∑ j ∈ range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)‖
           ≤ ‖∏ i ∈ s, (1 + g i)
-              - ∑ j ∈ Finset.range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i‖
+              - ∑ j ∈ range (M' + 1 + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i‖
             + ‖g a * (∏ i ∈ s, (1 + g i)
-              - ∑ j ∈ Finset.range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)‖ :=
+              - ∑ j ∈ range (M' + 1), ∑ D ∈ s.powersetCard j, ∏ i ∈ D, g i)‖ :=
             norm_add_le _ _
         _ ≤ _ := by
             rw [norm_mul]
@@ -327,18 +329,18 @@ lemma esymm_le (x : ℕ → ℝ) (s : Finset ℕ) (hx : ∀ i ∈ s, 0 ≤ x i) 
     intro j
     rcases Nat.eq_zero_or_pos j with rfl | hj
     · simp
-    · rw [Finset.powersetCard_eq_empty.mpr (by simpa using hj)]
+    · rw [powersetCard_eq_empty.mpr (by simpa using hj)]
       simp
   | insert a s ha ih =>
-    have ih' := ih (fun i hi => hx i (Finset.mem_insert_of_mem hi))
-    have hxa : 0 ≤ x a := hx a (Finset.mem_insert_self a s)
+    have ih' := ih (fun i hi => hx i (mem_insert_of_mem hi))
+    have hxa : 0 ≤ x a := hx a (mem_insert_self a s)
     have hp : 0 ≤ ∑ i ∈ s, x i :=
-      Finset.sum_nonneg fun i hi => hx i (Finset.mem_insert_of_mem hi)
+      sum_nonneg fun i hi => hx i (mem_insert_of_mem hi)
     intro j
     rcases Nat.eq_zero_or_pos j with rfl | hj
     · simp
     · obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-      rw [pc_insert x s a ha j', Finset.sum_insert ha]
+      rw [pc_insert x s a ha j', sum_insert ha]
       have h1 := ih' (j' + 1)
       have h2 := ih' j'
       have hfac : ((j' + 1).factorial : ℝ) = (j' + 1) * (j'.factorial : ℝ) := by
@@ -371,7 +373,7 @@ private lemma moments {𝕜 : Type*} [RCLike 𝕜] (S : Finset (Finset ℕ × �
   | empty =>
     intro N w h
     have hh := h ∅ (by simp) 0
-    simp only [Finset.prod_empty, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_empty, pow_zero]
+    simp only [prod_empty, sum_const, nsmul_eq_mul, mul_one, card_empty, pow_zero]
     rw [show (N.card:𝕜) - (w:𝕜) = (((N.card:ℝ)-w:ℝ):𝕜) by push_cast; rfl,
       RCLike.norm_ofReal]
     simpa using hh
@@ -405,15 +407,15 @@ private lemma moments {𝕜 : Type*} [RCLike 𝕜] (S : Finset (Finset ℕ × �
           = ∑ α ∈ S, γ α * ((if (a : ℤ) ∣ (n : ℤ) + r α then (1 : 𝕜) else 0)
             * ∏ ℓ ∈ D, ∑ β ∈ S, γ β * (if (ℓ : ℤ) ∣ (n : ℤ) + r β then (1 : 𝕜) else 0)) := by
         intro n
-        rw [Finset.prod_insert ha, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun α _ => ?_
+        rw [prod_insert ha, sum_mul]
+        refine sum_congr rfl fun α _ => ?_
         ring
-      rw [Finset.sum_congr rfl (fun n _ => h1 n), Finset.sum_comm]
-      refine Finset.sum_congr rfl fun α _ => ?_
-      conv_lhs => rw [← Finset.mul_sum]
-      conv_rhs => rw [show Q α = N.filter (fun n : ℕ => (a:ℤ) ∣ (n:ℤ)+r α) from rfl, Finset.sum_filter]
+      rw [sum_congr rfl (fun n _ => h1 n), sum_comm]
+      refine sum_congr rfl fun α _ => ?_
+      conv_lhs => rw [← mul_sum]
+      conv_rhs => rw [show Q α = N.filter (fun n : ℕ => (a:ℤ) ∣ (n:ℤ)+r α) from rfl, sum_filter]
       congr 1
-      refine Finset.sum_congr rfl fun n _ => ?_
+      refine sum_congr rfl fun n _ => ?_
       split_ifs <;> simp
     have hmain : (w:𝕜) * ∏ ℓ ∈ insert a D, ((∑ β ∈ S, γ β)/(ℓ:𝕜))
         = ∑ α ∈ S, γ α * (((w/(a:ℝ):ℝ):𝕜) * ∏ ℓ ∈ D, ((∑ β ∈ S, γ β)/(ℓ:𝕜))) := by
@@ -433,9 +435,9 @@ private lemma moments {𝕜 : Type*} [RCLike 𝕜] (S : Finset (Finset ℕ × �
 lemma local_factor (S : Finset (Finset ℕ × ℕ)) (r : Finset ℕ × ℕ → ℤ) (wt : Finset ℕ × ℕ → ℝ)
     (q : ℝ) (ℓ n : ℕ)
     (hsep : ∀ a ∈ S, ∀ c ∈ S, a ≠ c → ¬ (ℓ : ℤ) ∣ r a - r c) :
-    Complex.exp (2 * Real.pi * Complex.I *
+    Complex.exp (2 * Real.pi * I *
         ((q * ∑ a ∈ S, wt a * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℝ) else 0) : ℝ) : ℂ))
-      = 1 + ∑ a ∈ S, (Complex.exp (2 * Real.pi * Complex.I * ((q * wt a : ℝ) : ℂ)) - 1)
+      = 1 + ∑ a ∈ S, (Complex.exp (2 * Real.pi * I * ((q * wt a : ℝ) : ℂ)) - 1)
           * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℂ) else 0) := by
   classical
   by_cases h : ∃ a ∈ S, (ℓ : ℤ) ∣ (n : ℤ) + r a
@@ -446,16 +448,16 @@ lemma local_factor (S : Finset (Finset ℕ × ℕ)) (r : Finset ℕ × ℕ → �
       have := dvd_sub hact hc'
       simpa using this
     have e1 : ∑ a ∈ S, wt a * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℝ) else 0) = wt a0 := by
-      rw [Finset.sum_eq_single a0]
+      rw [sum_eq_single a0]
       · rw [if_pos hact, mul_one]
       · intro c hc hne
         rw [if_neg (hother c hc hne), mul_zero]
       · intro h
         exact absurd ha0 h
-    have e2 : ∑ a ∈ S, (Complex.exp (2 * Real.pi * Complex.I * ((q * wt a : ℝ) : ℂ)) - 1)
+    have e2 : ∑ a ∈ S, (Complex.exp (2 * Real.pi * I * ((q * wt a : ℝ) : ℂ)) - 1)
           * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℂ) else 0)
-        = Complex.exp (2 * Real.pi * Complex.I * ((q * wt a0 : ℝ) : ℂ)) - 1 := by
-      rw [Finset.sum_eq_single a0]
+        = Complex.exp (2 * Real.pi * I * ((q * wt a0 : ℝ) : ℂ)) - 1 := by
+      rw [sum_eq_single a0]
       · rw [if_pos hact, mul_one]
       · intro c hc hne
         rw [if_neg (hother c hc hne), mul_zero]
@@ -465,27 +467,27 @@ lemma local_factor (S : Finset (Finset ℕ × ℕ)) (r : Finset ℕ × ℕ → �
     ring
   · push Not at h
     have e1 : ∑ a ∈ S, wt a * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℝ) else 0) = 0 :=
-      Finset.sum_eq_zero fun a ha => by rw [if_neg (h a ha), mul_zero]
-    have e2 : ∑ a ∈ S, (Complex.exp (2 * Real.pi * Complex.I * ((q * wt a : ℝ) : ℂ)) - 1)
+      sum_eq_zero fun a ha => by rw [if_neg (h a ha), mul_zero]
+    have e2 : ∑ a ∈ S, (Complex.exp (2 * Real.pi * I * ((q * wt a : ℝ) : ℂ)) - 1)
           * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℂ) else 0) = 0 :=
-      Finset.sum_eq_zero fun a ha => by rw [if_neg (h a ha), mul_zero]
+      sum_eq_zero fun a ha => by rw [if_neg (h a ha), mul_zero]
     rw [e1, e2]
     simp
 lemma card_le_of_sep (S : Finset (Finset ℕ × ℕ)) (r : Finset ℕ × ℕ → ℤ) (ℓ : ℕ) (hℓ : 0 < ℓ)
     (hsep : ∀ a ∈ S, ∀ c ∈ S, a ≠ c → ¬ (ℓ : ℤ) ∣ r a - r c) : S.card ≤ ℓ := by
   classical
   have hpos : (0 : ℤ) < ℓ := by exact_mod_cast hℓ
-  have h := Finset.card_le_card_of_injOn (s := S) (t := Finset.range ℓ)
+  have h := card_le_card_of_injOn (s := S) (t := range ℓ)
     (fun a => ((r a) % (ℓ : ℤ)).toNat) ?_ ?_
-  · rwa [Finset.card_range] at h
+  · rwa [card_range] at h
   · intro a _
-    rw [Finset.mem_coe, Finset.mem_range]
+    rw [mem_coe, mem_range]
     have h1 := Int.emod_lt_of_pos (r a) hpos
     have h2 := Int.emod_nonneg (r a) hpos.ne'
     exact (Int.toNat_lt h2).mpr h1
   · intro a ha c hc heq
     by_contra hne
-    apply hsep a (Finset.mem_coe.mp ha) c (Finset.mem_coe.mp hc) hne
+    apply hsep a (mem_coe.mp ha) c (mem_coe.mp hc) hne
     have h2a := Int.emod_nonneg (r a) hpos.ne'
     have h2c := Int.emod_nonneg (r c) hpos.ne'
     have heq' : (r a) % (ℓ : ℤ) = (r c) % (ℓ : ℤ) := by
@@ -500,7 +502,7 @@ lemma model_le_one (S : Finset (Finset ℕ × ℕ)) (e : Finset ℕ × ℕ → �
   have hℓC : (ℓ : ℂ) ≠ 0 := by exact_mod_cast hℓ0.ne'
   have e1 : 1 + (∑ a ∈ S, (e a - 1)) / (ℓ : ℂ)
       = ((((ℓ : ℝ) - S.card : ℝ) : ℂ) + ∑ a ∈ S, e a) / (ℓ : ℂ) := by
-    rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    rw [sum_sub_distrib, sum_const, nsmul_eq_mul]
     push_cast
     field_simp
     ring
@@ -510,20 +512,20 @@ lemma model_le_one (S : Finset (Finset ℕ × ℕ)) (e : Finset ℕ × ℕ → �
       ≤ ‖(((ℓ : ℝ) - S.card : ℝ) : ℂ)‖ + ‖∑ a ∈ S, e a‖ := norm_add_le _ _
     _ ≤ ((ℓ : ℝ) - S.card) + S.card := by
         refine add_le_add ?_ ?_
-        · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+        · rw [norm_real, norm_eq_abs, abs_of_nonneg (by linarith)]
         · calc ‖∑ a ∈ S, e a‖ ≤ ∑ a ∈ S, ‖e a‖ := norm_sum_le _ _
-            _ ≤ ∑ _a ∈ S, (1 : ℝ) := Finset.sum_le_sum he
-            _ = S.card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+            _ ≤ ∑ _a ∈ S, (1 : ℝ) := sum_le_sum he
+            _ = S.card := by rw [sum_const, nsmul_eq_mul, mul_one]
     _ = ℓ := by ring
 
-lemma phase_eq (θ : ℝ) : Complex.exp (2 * Real.pi * Complex.I * ((θ : ℝ) : ℂ))
-    = Complex.exp (((2 * Real.pi * θ : ℝ) : ℂ) * Complex.I) := by
+lemma phase_eq (θ : ℝ) : Complex.exp (2 * Real.pi * I * ((θ : ℝ) : ℂ))
+    = Complex.exp (((2 * Real.pi * θ : ℝ) : ℂ) * I) := by
   congr 1
   push_cast
   ring
 
-lemma phase_norm (θ : ℝ) : ‖Complex.exp (2 * Real.pi * Complex.I * ((θ : ℝ) : ℂ))‖ = 1 := by
-  rw [phase_eq, Complex.norm_exp_ofReal_mul_I]
+lemma phase_norm (θ : ℝ) : ‖Complex.exp (2 * Real.pi * I * ((θ : ℝ) : ℂ))‖ = 1 := by
+  rw [phase_eq, norm_exp_ofReal_mul_I]
 
 private lemma compare (N : Finset ℕ) (S : Finset (Finset ℕ × ℕ)) (r : Finset ℕ × ℕ → ℤ)
     (γ : Finset ℕ × ℕ → ℂ) (P : Finset ℕ) (M : ℕ) (hc : counts N P N.card)
@@ -544,7 +546,7 @@ private lemma compare (N : Finset ℕ) (S : Finset (Finset ℕ × ℕ)) (r : Fin
   rw [← hG, ← hΓ]
   rw [← hΓ] at hmodel
   simp only [← hg] at hunit ⊢
-  have hG0 : 0 ≤ G := by rw [hG]; exact Finset.sum_nonneg fun _ _ => norm_nonneg _
+  have hG0 : 0 ≤ G := by rw [hG]; exact sum_nonneg fun _ _ => norm_nonneg _
   have hΓG : ‖Γ‖ ≤ G := by rw [hΓ, hG]; exact norm_sum_le _ _
   have hNn : (0 : ℝ) ≤ N.card := Nat.cast_nonneg _
   have subcount (D : Finset ℕ) (hD : D ⊆ P) : counts N D N.card :=
@@ -563,111 +565,111 @@ private lemma compare (N : Finset ℕ) (S : Finset (Finset ℕ × ℕ)) (r : Fin
     rw [← hG] at h
     have hle : ∑ n ∈ N, ∏ ℓ ∈ D, ‖g ℓ n‖
         ≤ ∑ n ∈ N, ∏ ℓ ∈ D, ∑ a ∈ S, ‖γ a‖ * (if (ℓ : ℤ) ∣ (n : ℤ) + r a then (1 : ℝ) else 0) := by
-      refine Finset.sum_le_sum fun n _ => Finset.prod_le_prod (fun _ _ => norm_nonneg _) ?_
+      refine sum_le_sum fun n _ => prod_le_prod (fun _ _ => norm_nonneg _) ?_
       intro ℓ _
       rw [hg]
-      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+      refine (norm_sum_le _ _).trans (sum_le_sum fun a _ => ?_)
       rw [norm_mul]
       split_ifs <;> simp
     have hprod : ∏ ℓ ∈ D, (G / (ℓ : ℝ)) = G ^ D.card * ∏ ℓ ∈ D, (1 : ℝ) / ℓ := by
-      rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun ℓ _ => ?_
+      rw [← prod_const, ← prod_mul_distrib]
+      refine prod_congr rfl fun ℓ _ => ?_
       ring
-    rw [hprod, Real.norm_eq_abs, abs_le] at h
+    rw [hprod, norm_eq_abs, abs_le] at h
     linarith [h.2]
   -- truncation for each n
   have htrunc : ∀ n ∈ N, ‖∏ ℓ ∈ P, (1 + g ℓ n)
-      - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n‖
+      - ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n‖
       ≤ ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, ‖g ℓ n‖ := fun n hn =>
     prod_trunc (fun ℓ => g ℓ n) P (hunit n hn) M
   have htrunc' : ‖∏ ℓ ∈ P, (1 + Γ / (ℓ : ℂ))
-      - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, (Γ / (ℓ : ℂ))‖
+      - ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, (Γ / (ℓ : ℂ))‖
       ≤ ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, ‖Γ / (ℓ : ℂ)‖ :=
     prod_trunc (fun ℓ => Γ / (ℓ : ℂ)) P hmodel M
   have hsub : ∀ j, ∀ D ∈ P.powersetCard j, D ⊆ P ∧ D.card = j :=
-    fun j D hD => Finset.mem_powersetCard.mp hD
+    fun j D hD => mem_powersetCard.mp hD
   -- bound on the model remainder
   have hmodrem : ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, ‖Γ / (ℓ : ℂ)‖
       ≤ G ^ (M + 1) * ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, (1 : ℝ) / ℓ := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun D hD => ?_
+    rw [mul_sum]
+    refine sum_le_sum fun D hD => ?_
     obtain ⟨_, hcard⟩ := hsub _ D hD
-    rw [← hcard, ← Finset.prod_const, ← Finset.prod_mul_distrib]
-    refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun ℓ _ => ?_
+    rw [← hcard, ← prod_const, ← prod_mul_distrib]
+    refine prod_le_prod (fun _ _ => norm_nonneg _) fun ℓ _ => ?_
     rw [norm_div, Complex.norm_natCast, div_eq_mul_one_div]
     exact mul_le_mul_of_nonneg_right hΓG (by positivity)
   -- bound on the summed remainders
   have hrem : ∑ n ∈ N, ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, ‖g ℓ n‖
       ≤ (N.card : ℝ) * (G ^ (M + 1) * ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, (1 : ℝ) / ℓ)
         + 1 * ((P.card.choose (M + 1) : ℝ) * G ^ (M + 1)) := by
-    rw [Finset.sum_comm]
+    rw [sum_comm]
     calc ∑ D ∈ P.powersetCard (M + 1), ∑ n ∈ N, ∏ ℓ ∈ D, ‖g ℓ n‖
         ≤ ∑ D ∈ P.powersetCard (M + 1),
             ((N.card : ℝ) * (G ^ (M + 1) * ∏ ℓ ∈ D, (1 : ℝ) / ℓ) + 1 * G ^ (M + 1)) := by
-          refine Finset.sum_le_sum fun D hD => ?_
+          refine sum_le_sum fun D hD => ?_
           obtain ⟨hDP, hcard⟩ := hsub _ D hD
           have := hmaj D hDP
           rw [hcard] at this
           exact this
       _ = _ := by
-          rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_powersetCard, nsmul_eq_mul,
-            ← Finset.mul_sum, ← Finset.mul_sum]
+          rw [sum_add_distrib, sum_const, card_powersetCard, nsmul_eq_mul,
+            ← mul_sum, ← mul_sum]
           ring
   -- the error in the main terms
-  have hθ : ‖∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j,
+  have hθ : ‖∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j,
         (∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n - (N.card : ℂ) * ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))‖
-      ≤ 1 * ∑ j ∈ Finset.range (M + 1), (P.card.choose j : ℝ) * G ^ j := by
-    rw [Finset.mul_sum]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+      ≤ 1 * ∑ j ∈ range (M + 1), (P.card.choose j : ℝ) * G ^ j := by
+    rw [mul_sum]
+    refine (norm_sum_le _ _).trans (sum_le_sum fun j _ => ?_)
     refine (norm_sum_le _ _).trans ?_
     calc ∑ D ∈ P.powersetCard j,
           ‖∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n - (N.card : ℂ) * ∏ ℓ ∈ D, (Γ / (ℓ : ℂ))‖
         ≤ ∑ _D ∈ P.powersetCard j, 1 * G ^ j := by
-          refine Finset.sum_le_sum fun D hD => ?_
+          refine sum_le_sum fun D hD => ?_
           obtain ⟨hDP, hcard⟩ := hsub _ D hD
           have := hmom D hDP
           rw [hcard] at this
           exact this
       _ = 1 * ((P.card.choose j : ℝ) * G ^ j) := by
-          rw [Finset.sum_const, Finset.card_powersetCard, nsmul_eq_mul]
+          rw [sum_const, card_powersetCard, nsmul_eq_mul]
           ring
   -- algebraic decomposition
   have hdecomp : ∑ n ∈ N, ∏ ℓ ∈ P, (1 + g ℓ n)
       = (N.card : ℂ) * ∏ ℓ ∈ P, (1 + Γ / (ℓ : ℂ))
         - (N.card : ℂ) * (∏ ℓ ∈ P, (1 + Γ / (ℓ : ℂ))
-            - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))
-        + ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j,
+            - ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))
+        + ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j,
             (∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n - (N.card : ℂ) * ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))
         + ∑ n ∈ N, (∏ ℓ ∈ P, (1 + g ℓ n)
-            - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n) := by
-    have e1 : ∑ n ∈ N, ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n
-        = ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Finset.sum_comm]
-    have e2 : ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j,
+            - ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n) := by
+    have e1 : ∑ n ∈ N, ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n
+        = ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n := by
+      rw [sum_comm]
+      refine sum_congr rfl fun j _ => ?_
+      rw [sum_comm]
+    have e2 : ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j,
           (∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n - (N.card : ℂ) * ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))
-        = ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n
-          - (N.card : ℂ) * ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j,
+        = ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∑ n ∈ N, ∏ ℓ ∈ D, g ℓ n
+          - (N.card : ℂ) * ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j,
               ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    rw [e2, Finset.sum_sub_distrib, e1]
+      rw [mul_sum, ← sum_sub_distrib]
+      refine sum_congr rfl fun j _ => ?_
+      rw [mul_sum, ← sum_sub_distrib]
+    rw [e2, sum_sub_distrib, e1]
     ring
   have hn2 : ‖(N.card : ℂ) * (∏ ℓ ∈ P, (1 + Γ / (ℓ : ℂ))
-        - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))‖
+        - ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, (Γ / (ℓ : ℂ)))‖
       ≤ (N.card : ℝ) * (G ^ (M + 1) * ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, (1 : ℝ) / ℓ) := by
     rw [norm_mul, Complex.norm_natCast]
     exact mul_le_mul_of_nonneg_left (htrunc'.trans hmodrem) hNn
   have hn4 : ‖∑ n ∈ N, (∏ ℓ ∈ P, (1 + g ℓ n)
-        - ∑ j ∈ Finset.range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n)‖
+        - ∑ j ∈ range (M + 1), ∑ D ∈ P.powersetCard j, ∏ ℓ ∈ D, g ℓ n)‖
       ≤ (N.card : ℝ) * (G ^ (M + 1) * ∑ D ∈ P.powersetCard (M + 1), ∏ ℓ ∈ D, (1 : ℝ) / ℓ)
         + 1 * ((P.card.choose (M + 1) : ℝ) * G ^ (M + 1)) :=
-    ((norm_sum_le _ _).trans (Finset.sum_le_sum htrunc)).trans hrem
-  have hchoose : ∑ j ∈ Finset.range (M + 2), (P.card.choose j : ℝ) * G ^ j
-      = ∑ j ∈ Finset.range (M + 1), (P.card.choose j : ℝ) * G ^ j
-        + (P.card.choose (M + 1) : ℝ) * G ^ (M + 1) := Finset.sum_range_succ _ _
+    ((norm_sum_le _ _).trans (sum_le_sum htrunc)).trans hrem
+  have hchoose : ∑ j ∈ range (M + 2), (P.card.choose j : ℝ) * G ^ j
+      = ∑ j ∈ range (M + 1), (P.card.choose j : ℝ) * G ^ j
+        + (P.card.choose (M + 1) : ℝ) * G ^ (M + 1) := sum_range_succ _ _
   rw [hchoose]
   rw [hdecomp]
   have alg (A B E F : ℂ) : A-B+E+F-A = -B+E+F := by ring
@@ -694,31 +696,31 @@ open FiniteSieve Finset
 private theorem h2 : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H2 := by
   classical
   intro N P S r t C k hk hC hp hs hnorm hc
-  let e (a : Finset ℕ × ℕ) := Complex.exp (((2*Real.pi*t a : ℝ):ℂ)*Complex.I)
+  let e (a : Finset ℕ × ℕ) := Complex.exp (((2*Real.pi*t a : ℝ):ℂ)*I)
   let γ (a : Finset ℕ × ℕ) := e a - 1
   let G := ∑ a ∈ S, ‖γ a‖
   have hG : G ≤ C := hnorm
   have hG0 : 0 ≤ G := sum_nonneg fun _ _ => norm_nonneg _
-  have he (a) : ‖e a‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+  have he (a) : ‖e a‖ = 1 := norm_exp_ofReal_mul_I _
   have sep (p) (hp' : p ∈ P) := fun a ha b hb hne => hs a ha b hb hne p hp'
   have model (p) (h : p ∈ P) : ‖1+(∑ a ∈ S, γ a)/(p:ℂ)‖ ≤ 1 :=
     model_le_one S e (fun a _ => (he a).le) p (card_le_of_sep S r p (hp p h).pos (sep p h)) (hp p h).pos
   let v (p n : ℕ) := ∑ a ∈ S, t a * (if (p:ℤ) ∣ (n:ℤ)+r a then (1:ℝ) else 0)
   have localEq (p) (h : p ∈ P) (n) :
-      Complex.exp (((2*Real.pi*v p n : ℝ):ℂ)*Complex.I) =
+      Complex.exp (((2*Real.pi*v p n : ℝ):ℂ)*I) =
         1+∑ a ∈ S, γ a * (if (p:ℤ) ∣ (n:ℤ)+r a then (1:ℂ) else 0) := by
     simpa only [one_mul,phase_eq,v,e,γ] using local_factor S r t 1 p n (sep p h)
   have hu (n : ℕ) (_ : n ∈ N) (p) (h : p ∈ P) :
       ‖1+∑ a ∈ S, γ a * (if (p:ℤ) ∣ (n:ℤ)+r a then (1:ℂ) else 0)‖ ≤ 1 := by
-    rw [←localEq p h n,Complex.norm_exp_ofReal_mul_I]
+    rw [←localEq p h n,norm_exp_ofReal_mul_I]
   have ex (n : ℕ) :
       Complex.exp (((2*Real.pi*(∑ a ∈ S, t a *
-        ((P.filter fun (p : ℕ) => (p:ℤ) ∣ (n:ℤ)+r a).card:ℝ)):ℝ):ℂ)*Complex.I)
+        ((P.filter fun (p : ℕ) => (p:ℤ) ∣ (n:ℤ)+r a).card:ℝ)):ℝ):ℂ)*I)
       = ∏ p ∈ P, (1+∑ a ∈ S, γ a * (if (p:ℤ) ∣ (n:ℤ)+r a then (1:ℂ) else 0)) := by
     have hsum : (∑ a ∈ S, t a *
         ((P.filter fun (p : ℕ) => (p:ℤ) ∣ (n:ℤ)+r a).card:ℝ)) = ∑ p ∈ P, v p n := by
       rw [show (∑ p ∈ P, v p n) = ∑ a ∈ S, ∑ p ∈ P, t a *
-        (if (p:ℤ) ∣ (n:ℤ)+r a then (1:ℝ) else 0) from Finset.sum_comm]
+        (if (p:ℤ) ∣ (n:ℤ)+r a then (1:ℝ) else 0) from sum_comm]
       refine sum_congr rfl fun a _ => ?_
       rw [← mul_sum]
       congr 1
@@ -728,7 +730,7 @@ private theorem h2 : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H2 := by
     rw [sum_mul,Complex.exp_sum]
     apply prod_congr rfl
     intro p h
-    simpa only [Complex.ofReal_mul, Complex.ofReal_ofNat] using localEq p h n
+    simpa only [ofReal_mul, ofReal_ofNat] using localEq p h n
   obtain ⟨M,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
   have hh := FiniteSieve.compare N S r γ P M hc hu model
   rw [sum_congr rfl (fun n (_ : n ∈ N) => ex n)]
@@ -769,9 +771,9 @@ namespace OMALib.Mertens
 open Real Finset
 
 theorem log_factorial_eq_sum (N : ℕ) :
-    Real.log (N.factorial : ℝ) =
-      ∑ p ∈ Nat.primesLE N, ((N.factorial.factorization p : ℕ) : ℝ) * Real.log p := by
-  rw [Real.log_nat_eq_sum_factorization]
+    log (N.factorial : ℝ) =
+      ∑ p ∈ primesLE N, ((N.factorial.factorization p : ℕ) : ℝ) * log p := by
+  rw [log_nat_eq_sum_factorization]
   apply Finsupp.sum_of_support_subset
   · intro p hp
     rw [Nat.support_factorization, Nat.mem_primeFactors] at hp
@@ -789,7 +791,7 @@ theorem div_le_factorization_factorial {p : ℕ} (hp : p.Prime) (N : ℕ) :
     simp only [mem_Ico, le_refl, true_and]
     have := Nat.log_pos hp.one_lt h
     omega
-  have := Finset.single_le_sum (f := fun i => N / p ^ i) (fun i _ => Nat.zero_le _) h1
+  have := single_le_sum (f := fun i => N / p ^ i) (fun i _ => Nat.zero_le _) h1
   simpa using this
 
 theorem real_div_sub_one_le_nat_div (N p : ℕ) (hp : 0 < p) :
@@ -800,48 +802,48 @@ theorem real_div_sub_one_le_nat_div (N p : ℕ) (hp : 0 < p) :
   rw [div_sub_one hp'.ne', div_le_iff₀ hp']
   linarith
 
-theorem log_factorial_le (N : ℕ) : Real.log (N.factorial : ℝ) ≤ N * Real.log N := by
+theorem log_factorial_le (N : ℕ) : log (N.factorial : ℝ) ≤ N * log N := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp
-  rw [← Real.log_pow]
-  apply Real.log_le_log (by exact_mod_cast Nat.factorial_pos N)
+  rw [← log_pow]
+  apply log_le_log (by exact_mod_cast Nat.factorial_pos N)
   exact_mod_cast Nat.factorial_le_pow N
 
-theorem log_factorial_ge (N : ℕ) : N * Real.log N - N ≤ Real.log (N.factorial : ℝ) := by
+theorem log_factorial_ge (N : ℕ) : N * log N - N ≤ log (N.factorial : ℝ) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp
-  have h := Real.pow_div_factorial_le_exp (N : ℝ) (Nat.cast_nonneg N) N
+  have h := pow_div_factorial_le_exp (N : ℝ) (Nat.cast_nonneg N) N
   have hf : (0 : ℝ) < N.factorial := by exact_mod_cast Nat.factorial_pos N
   have hNp : (0 : ℝ) < (N : ℝ) ^ N := by positivity
-  have h2 := Real.log_le_log (by positivity) h
-  rw [Real.log_exp, Real.log_div hNp.ne' hf.ne', Real.log_pow] at h2
+  have h2 := log_le_log (by positivity) h
+  rw [log_exp, log_div hNp.ne' hf.ne', log_pow] at h2
   linarith
 
 
 theorem summable_log_div_mul_sub_one :
-    Summable (fun n : ℕ => Real.log n / ((n : ℝ) * ((n : ℝ) - 1))) := by
+    Summable (fun n : ℕ => log n / ((n : ℝ) * ((n : ℝ) - 1))) := by
   have hs : Summable (fun n : ℕ => 4 * ((n : ℝ) ^ (3 / 2 : ℝ))⁻¹) :=
-    (Real.summable_nat_rpow_inv.mpr (by norm_num)).mul_left 4
+    (summable_nat_rpow_inv.mpr (by norm_num)).mul_left 4
   refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_) hs
   · rcases Nat.lt_or_ge n 2 with h | h
     · interval_cases n <;> simp
     · have h2 : (2 : ℝ) ≤ n := by exact_mod_cast h
-      apply div_nonneg (Real.log_nonneg (by linarith))
+      apply div_nonneg (log_nonneg (by linarith))
       nlinarith
   · rcases Nat.lt_or_ge n 2 with h | h
     · interval_cases n <;> simp
     · have h2 : (2 : ℝ) ≤ n := by exact_mod_cast h
       have hn : (0 : ℝ) < n := by linarith
-      have hlog : Real.log n ≤ (n : ℝ) ^ (1 / 2 : ℝ) / (1 / 2) :=
-        Real.log_le_rpow_div hn.le (by norm_num)
+      have hlog : log n ≤ (n : ℝ) ^ (1 / 2 : ℝ) / (1 / 2) :=
+        log_le_rpow_div hn.le (by norm_num)
       have hsq : (n : ℝ) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (3 / 2 : ℝ) = n * n := by
-        rw [← Real.rpow_add hn]; norm_num; ring
-      have hpos : 0 < (n : ℝ) ^ (3 / 2 : ℝ) := Real.rpow_pos_of_pos hn _
+        rw [← rpow_add hn]; norm_num; ring
+      have hpos : 0 < (n : ℝ) ^ (3 / 2 : ℝ) := rpow_pos_of_pos hn _
       have hden : (n : ℝ) * n / 2 ≤ (n : ℝ) * ((n : ℝ) - 1) := by nlinarith
       have hden0 : 0 < (n : ℝ) * n / 2 := by positivity
-      calc Real.log n / ((n : ℝ) * ((n : ℝ) - 1))
-          ≤ Real.log n / ((n : ℝ) * n / 2) :=
-            div_le_div_of_nonneg_left (Real.log_nonneg (by linarith)) hden0 hden
+      calc log n / ((n : ℝ) * ((n : ℝ) - 1))
+          ≤ log n / ((n : ℝ) * n / 2) :=
+            div_le_div_of_nonneg_left (log_nonneg (by linarith)) hden0 hden
         _ ≤ ((n : ℝ) ^ (1 / 2 : ℝ) / (1 / 2)) / ((n : ℝ) * n / 2) :=
             div_le_div_of_nonneg_right hlog hden0.le
         _ = 4 * ((n : ℝ) ^ (3 / 2 : ℝ))⁻¹ := by
@@ -849,63 +851,63 @@ theorem summable_log_div_mul_sub_one :
 
 /-- Mertens' first theorem, upper half, over the naturals. -/
 theorem sum_log_div_le_nat (N : ℕ) :
-    ∑ p ∈ Nat.primesLE N, Real.log p / p ≤ Real.log N + Real.log 4 := by
+    ∑ p ∈ primesLE N, log p / p ≤ log N + log 4 := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
-  · simp only [Nat.primesLE_zero, Finset.sum_empty, Nat.cast_zero, Real.log_zero, zero_add]
-    exact Real.log_nonneg (by norm_num)
+  · simp only [Nat.primesLE_zero, sum_empty, Nat.cast_zero, log_zero, zero_add]
+    exact log_nonneg (by norm_num)
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-  have key : ∑ p ∈ Nat.primesLE N, Real.log p * ((N : ℝ) / p - 1) ≤ Real.log (N.factorial : ℝ) := by
+  have key : ∑ p ∈ primesLE N, log p * ((N : ℝ) / p - 1) ≤ log (N.factorial : ℝ) := by
     rw [log_factorial_eq_sum]
-    apply Finset.sum_le_sum
+    apply sum_le_sum
     intro p hp
     have hpp := (Nat.mem_primesLE.mp hp).2
-    have hl : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hpp.one_lt.le)
+    have hl : 0 ≤ log p := log_nonneg (by exact_mod_cast hpp.one_lt.le)
     rw [mul_comm]
     apply mul_le_mul_of_nonneg_right _ hl
     calc (N : ℝ) / p - 1 ≤ ((N / p : ℕ) : ℝ) := real_div_sub_one_le_nat_div N p hpp.pos
       _ ≤ _ := by exact_mod_cast div_le_factorization_factorial hpp N
-  have hsplit : ∑ p ∈ Nat.primesLE N, Real.log p * ((N : ℝ) / p - 1) =
-      N * ∑ p ∈ Nat.primesLE N, Real.log p / p - Chebyshev.theta N := by
-    rw [Chebyshev.theta_eq_sum_primesLE_log, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
+  have hsplit : ∑ p ∈ primesLE N, log p * ((N : ℝ) / p - 1) =
+      N * ∑ p ∈ primesLE N, log p / p - Chebyshev.theta N := by
+    rw [Chebyshev.theta_eq_sum_primesLE_log, mul_sum, ← sum_sub_distrib]
+    apply sum_congr rfl
     intro p _
     ring
   have hth := Chebyshev.theta_le_log4_mul_x (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
   have hf := log_factorial_le N
   rw [hsplit] at key
-  have : (N : ℝ) * ∑ p ∈ Nat.primesLE N, Real.log p / p ≤ N * (Real.log N + Real.log 4) := by
+  have : (N : ℝ) * ∑ p ∈ primesLE N, log p / p ≤ N * (log N + log 4) := by
     nlinarith
   exact le_of_mul_le_mul_left this hNr
 
 /-- The convergent sum over primes of `log p / (p (p - 1))`, which bounds the contribution of
 higher prime powers in Legendre's formula. -/
-noncomputable def primePowerConst : ℝ := ∑' n : ℕ, Real.log n / ((n : ℝ) * ((n : ℝ) - 1))
+noncomputable def primePowerConst : ℝ := ∑' n : ℕ, log n / ((n : ℝ) * ((n : ℝ) - 1))
 
 theorem sum_log_div_mul_sub_one_le (s : Finset ℕ) :
-    ∑ p ∈ s, Real.log p / ((p : ℝ) * ((p : ℝ) - 1)) ≤ primePowerConst := by
+    ∑ p ∈ s, log p / ((p : ℝ) * ((p : ℝ) - 1)) ≤ primePowerConst := by
   apply summable_log_div_mul_sub_one.sum_le_tsum s
   intro n _
   rcases Nat.lt_or_ge n 2 with h | h
   · interval_cases n <;> simp
   · have h2 : (2 : ℝ) ≤ n := by exact_mod_cast h
-    apply div_nonneg (Real.log_nonneg (by linarith))
+    apply div_nonneg (log_nonneg (by linarith))
     nlinarith
 
 /-- Mertens' first theorem, lower half, over the naturals. -/
 theorem sum_log_div_ge_nat (N : ℕ) :
-    Real.log N - 1 - primePowerConst ≤ ∑ p ∈ Nat.primesLE N, Real.log p / p := by
+    log N - 1 - primePowerConst ≤ ∑ p ∈ primesLE N, log p / p := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · have := sum_log_div_mul_sub_one_le ∅
     simp at this ⊢
     linarith
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-  have key : Real.log (N.factorial : ℝ) ≤
-      ∑ p ∈ Nat.primesLE N, Real.log p * ((N : ℝ) / p + N / ((p : ℝ) * ((p : ℝ) - 1))) := by
+  have key : log (N.factorial : ℝ) ≤
+      ∑ p ∈ primesLE N, log p * ((N : ℝ) / p + N / ((p : ℝ) * ((p : ℝ) - 1))) := by
     rw [log_factorial_eq_sum]
-    apply Finset.sum_le_sum
+    apply sum_le_sum
     intro p hp
     have hpp := (Nat.mem_primesLE.mp hp).2
-    have hl : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hpp.one_lt.le)
+    have hl : 0 ≤ log p := log_nonneg (by exact_mod_cast hpp.one_lt.le)
     have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpp.two_le
     rw [mul_comm]
     apply mul_le_mul_of_nonneg_left _ hl
@@ -921,17 +923,17 @@ theorem sum_log_div_ge_nat (N : ℕ) :
       field_simp
       ring
     linarith
-  have hsplit : ∑ p ∈ Nat.primesLE N, Real.log p * ((N : ℝ) / p + N / ((p : ℝ) * ((p : ℝ) - 1))) =
-      N * (∑ p ∈ Nat.primesLE N, Real.log p / p +
-        ∑ p ∈ Nat.primesLE N, Real.log p / ((p : ℝ) * ((p : ℝ) - 1))) := by
-    rw [← Finset.sum_add_distrib, Finset.mul_sum]
-    apply Finset.sum_congr rfl
+  have hsplit : ∑ p ∈ primesLE N, log p * ((N : ℝ) / p + N / ((p : ℝ) * ((p : ℝ) - 1))) =
+      N * (∑ p ∈ primesLE N, log p / p +
+        ∑ p ∈ primesLE N, log p / ((p : ℝ) * ((p : ℝ) - 1))) := by
+    rw [← sum_add_distrib, mul_sum]
+    apply sum_congr rfl
     intro p _
     ring
   rw [hsplit] at key
-  have hK := sum_log_div_mul_sub_one_le (Nat.primesLE N)
+  have hK := sum_log_div_mul_sub_one_le (primesLE N)
   have hf := log_factorial_ge N
-  have : (N : ℝ) * (Real.log N - 1 - primePowerConst) ≤ N * ∑ p ∈ Nat.primesLE N, Real.log p / p := by
+  have : (N : ℝ) * (log N - 1 - primePowerConst) ≤ N * ∑ p ∈ primesLE N, log p / p := by
     nlinarith
   exact le_of_mul_le_mul_left this hNr
 
@@ -941,35 +943,35 @@ theorem primePowerConst_nonneg : 0 ≤ primePowerConst := by
   simpa using this
 
 /-- The constant in Mertens' first theorem proved here. -/
-noncomputable def mertens1Const : ℝ := Real.log 4 + 1 + primePowerConst
+noncomputable def mertens1Const : ℝ := log 4 + 1 + primePowerConst
 
 theorem abs_sum_log_div_sub_log_le_nat (N : ℕ) :
-    |∑ p ∈ Nat.primesLE N, Real.log p / p - Real.log N| ≤ mertens1Const := by
+    |∑ p ∈ primesLE N, log p / p - log N| ≤ mertens1Const := by
   have h1 := sum_log_div_le_nat N
   have h2 := sum_log_div_ge_nat N
   have h3 := primePowerConst_nonneg
-  have h4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  have h4 : 0 ≤ log 4 := log_nonneg (by norm_num)
   rw [abs_le]; unfold mertens1Const; constructor <;> linarith
 
 theorem sum_succ_eq (N : ℕ) (f : ℕ → ℝ) :
-    ∑ p ∈ Nat.primesLE (N + 1), f p =
-      (∑ p ∈ Nat.primesLE N, f p) + if (N + 1).Prime then f (N + 1) else 0 := by
+    ∑ p ∈ primesLE (N + 1), f p =
+      (∑ p ∈ primesLE N, f p) + if (N + 1).Prime then f (N + 1) else 0 := by
   rw [Nat.primesLE_succ]
   split_ifs with h
-  · rw [Finset.sum_insert, add_comm]
+  · rw [sum_insert, add_comm]
     intro hm
     have := (Nat.mem_primesLE.mp hm).1
     omega
   · simp
 
 theorem recip_step (N : ℕ) :
-    (∑ p ∈ Nat.primesLE (N + 1), (1 : ℝ) / p) - ∑ p ∈ Nat.primesLE N, (1 : ℝ) / p =
-      ((∑ p ∈ Nat.primesLE (N + 1), Real.log p / p) - ∑ p ∈ Nat.primesLE N, Real.log p / p) /
-        Real.log ((N + 1 : ℕ) : ℝ) := by
+    (∑ p ∈ primesLE (N + 1), (1 : ℝ) / p) - ∑ p ∈ primesLE N, (1 : ℝ) / p =
+      ((∑ p ∈ primesLE (N + 1), log p / p) - ∑ p ∈ primesLE N, log p / p) /
+        log ((N + 1 : ℕ) : ℝ) := by
   rw [sum_succ_eq, sum_succ_eq]
   split_ifs with h
-  · have hl : 0 < Real.log ((N + 1 : ℕ) : ℝ) :=
-      Real.log_pos (by exact_mod_cast h.one_lt)
+  · have hl : 0 < log ((N + 1 : ℕ) : ℝ) :=
+      log_pos (by exact_mod_cast h.one_lt)
     field_simp
     ring
   · simp
@@ -977,12 +979,12 @@ theorem recip_step (N : ℕ) :
 
 /-- Elementary comparison of `log b - log a` with `(b - a) / b`, for `0 < a ≤ b ≤ a + 1`. -/
 theorem abs_log_sub_log_sub_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ a + 1) :
-    |(b - a) / b - (Real.log b - Real.log a)| ≤ 1 / a - 1 / b := by
+    |(b - a) / b - (log b - log a)| ≤ 1 / a - 1 / b := by
   have hb : 0 < b := by linarith
   have hq : 0 < b / a := div_pos hb ha
-  have hlog : Real.log b - Real.log a = Real.log (b / a) := (Real.log_div hb.ne' ha.ne').symm
-  have hup := Real.log_le_sub_one_of_pos hq
-  have hlo := Real.one_sub_inv_le_log_of_pos hq
+  have hlog : log b - log a = log (b / a) := (log_div hb.ne' ha.ne').symm
+  have hup := log_le_sub_one_of_pos hq
+  have hlo := one_sub_inv_le_log_of_pos hq
   rw [inv_div] at hlo
   rw [hlog]
   have e1 : (b - a) / b = 1 - a / b := by field_simp
@@ -997,37 +999,37 @@ theorem abs_log_sub_log_sub_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb1 : b
 
 /-- Partial sums used in the proof of Mertens' second theorem. -/
 noncomputable def mertensG (N : ℕ) : ℝ :=
-  (∑ p ∈ Nat.primesLE N, (1 : ℝ) / p) - Real.log (Real.log N) -
-    ((∑ p ∈ Nat.primesLE N, Real.log p / p) - Real.log N) / Real.log N
+  (∑ p ∈ primesLE N, (1 : ℝ) / p) - log (log N) -
+    ((∑ p ∈ primesLE N, log p / p) - log N) / log N
 
 theorem mertensG_step (N : ℕ) (hN : 2 ≤ N) :
     |mertensG (N + 1) - mertensG N| ≤
-      (mertens1Const + 1) * (1 / Real.log N - 1 / Real.log ((N + 1 : ℕ) : ℝ)) := by
-  set a := Real.log N with ha_def
-  set b := Real.log ((N + 1 : ℕ) : ℝ) with hb_def
+      (mertens1Const + 1) * (1 / log N - 1 / log ((N + 1 : ℕ) : ℝ)) := by
+  set a := log N with ha_def
+  set b := log ((N + 1 : ℕ) : ℝ) with hb_def
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have ha : 0 < a := Real.log_pos (by linarith)
-  have hab : a ≤ b := Real.log_le_log (by linarith) (by push_cast; linarith)
+  have ha : 0 < a := log_pos (by linarith)
+  have hab : a ≤ b := log_le_log (by linarith) (by push_cast; linarith)
   have hb : 0 < b := by linarith
   have hb1 : b ≤ a + 1 := by
-    have h1 : b - a = Real.log (((N + 1 : ℕ) : ℝ) / N) :=
-      (Real.log_div (by positivity) (by positivity)).symm
-    have h2 := Real.log_le_sub_one_of_pos (x := ((N + 1 : ℕ) : ℝ) / N) (by positivity)
+    have h1 : b - a = log (((N + 1 : ℕ) : ℝ) / N) :=
+      (log_div (by positivity) (by positivity)).symm
+    have h2 := log_le_sub_one_of_pos (x := ((N + 1 : ℕ) : ℝ) / N) (by positivity)
     have h3 : ((N + 1 : ℕ) : ℝ) / N - 1 ≤ 1 := by
       push_cast
       rw [div_sub_one (by linarith), div_le_iff₀ (by linarith)]
       linarith
     linarith
-  set S0 := ∑ p ∈ Nat.primesLE N, Real.log p / p
-  set S1 := ∑ p ∈ Nat.primesLE (N + 1), Real.log p / p
-  set F0 := ∑ p ∈ Nat.primesLE N, (1 : ℝ) / p
-  set F1 := ∑ p ∈ Nat.primesLE (N + 1), (1 : ℝ) / p
+  set S0 := ∑ p ∈ primesLE N, log p / p
+  set S1 := ∑ p ∈ primesLE (N + 1), log p / p
+  set F0 := ∑ p ∈ primesLE N, (1 : ℝ) / p
+  set F1 := ∑ p ∈ primesLE (N + 1), (1 : ℝ) / p
   have hstep : F1 - F0 = (S1 - S0) / b := recip_step N
   have hR : |S0 - a| ≤ mertens1Const := abs_sum_log_div_sub_log_le_nat N
   have hdiff : mertensG (N + 1) - mertensG N =
-      (S0 - a) * (1 / a - 1 / b) + ((b - a) / b - (Real.log b - Real.log a)) := by
+      (S0 - a) * (1 / a - 1 / b) + ((b - a) / b - (log b - log a)) := by
     have e : mertensG (N + 1) - mertensG N =
-        (F1 - F0) - (Real.log b - Real.log a) - (S1 - b) / b + (S0 - a) / a := by
+        (F1 - F0) - (log b - log a) - (S1 - b) / b + (S0 - a) / a := by
       simp only [mertensG]
       ring
     rw [e, hstep]
@@ -1037,8 +1039,8 @@ theorem mertensG_step (N : ℕ) (hN : 2 ≤ N) :
   have hpos : 0 ≤ 1 / a - 1 / b := by
     rw [sub_nonneg]; exact one_div_le_one_div_of_le ha hab
   rw [hdiff]
-  calc |(S0 - a) * (1 / a - 1 / b) + ((b - a) / b - (Real.log b - Real.log a))|
-      ≤ |(S0 - a) * (1 / a - 1 / b)| + |(b - a) / b - (Real.log b - Real.log a)| := abs_add_le _ _
+  calc |(S0 - a) * (1 / a - 1 / b) + ((b - a) / b - (log b - log a))|
+      ≤ |(S0 - a) * (1 / a - 1 / b)| + |(b - a) / b - (log b - log a)| := abs_add_le _ _
     _ ≤ mertens1Const * (1 / a - 1 / b) + (1 / a - 1 / b) := by
       rw [abs_mul, abs_of_nonneg hpos]
       gcongr
@@ -1067,7 +1069,7 @@ lemma Gdiff (m n : ℕ) (hm : 2 ≤ m) (hn : m ≤ n) :
       _ = _ := by ring
 lemma logTop : Tendsto (fun n : ℕ => log n) atTop atTop :=
   tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-lemma natMertens : ∃ b : ℝ, Tendsto (fun n : ℕ => (∑ p ∈ Nat.primesLE n, (1:ℝ)/p) -
+lemma natMertens : ∃ b : ℝ, Tendsto (fun n : ℕ => (∑ p ∈ primesLE n, (1:ℝ)/p) -
     log (log n)) atTop (𝓝 b) := by
   have hC : CauchySeq mertensG := by
     rw [Metric.cauchySeq_iff']
@@ -1076,21 +1078,21 @@ lemma natMertens : ∃ b : ℝ, Tendsto (fun n : ℕ => (∑ p ∈ Nat.primesLE 
       tendsto_const_nhds.div_atTop logTop
     obtain ⟨m,hm,he⟩ := ((eventually_ge_atTop 2).and (hlim.eventually_lt_const hε)).exists
     refine ⟨m,fun n hn => ?_⟩
-    rw [Real.dist_eq]
+    rw [dist_eq]
     apply (Gdiff m n hm hn).trans_lt
     have hn' : (1:ℝ)<n := by exact_mod_cast (show 1<n by omega)
     have hp : 0≤(mertens1Const+1)*(1/log n) := mul_nonneg (by linarith [Cpos]) (by positivity [log_pos hn'])
     rw [mul_sub,←div_eq_mul_one_div]
     linarith
   obtain ⟨b,hb⟩ := cauchySeq_tendsto_of_complete hC
-  let R (n : ℕ) := ((∑ p ∈ Nat.primesLE n, log p / p)-log n)/log n
+  let R (n : ℕ) := ((∑ p ∈ primesLE n, log p / p)-log n)/log n
   have hR : Tendsto R atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
     apply squeeze_zero' (Eventually.of_forall (fun _ => norm_nonneg _)) _
       (show Tendsto (fun n : ℕ => mertens1Const/log n) atTop (𝓝 0) from tendsto_const_nhds.div_atTop logTop)
     filter_upwards [logTop.eventually_gt_atTop 0] with n hn
     dsimp only [R]
-    rw [Real.norm_eq_abs, abs_div,abs_of_pos hn]
+    rw [norm_eq_abs, abs_div,abs_of_pos hn]
     exact div_le_div_of_nonneg_right (abs_sum_log_div_sub_log_le_nat n) hn.le
   refine ⟨b,?_⟩
   simpa [R,mertensG] using hb.add hR
@@ -1103,8 +1105,8 @@ private lemma truncation_term (k : ℕ) (v : ℝ) (hv : 0 ≤ v) (hk : 6 ≤ k)
     (hlarge : 2*v*exp 1 ≤ k) : 2*v^k / k.factorial < 1/16 := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
   have hroot : 1 ≤ sqrt (2 * π * k) := by
-    apply (Real.le_sqrt (by norm_num) (by positivity)).2
-    nlinarith [mul_le_mul_of_nonneg_left hk' (by positivity : 0 ≤ 2*π), Real.pi_gt_three]
+    apply (le_sqrt (by norm_num) (by positivity)).2
+    nlinarith [mul_le_mul_of_nonneg_left hk' (by positivity : 0 ≤ 2*π), pi_gt_three]
   have hv' : 2*v ≤ k/exp 1 := (le_div_iff₀ (exp_pos _)).2 hlarge
   have hf : (2*v)^k ≤ (k.factorial : ℝ) := calc
     _ ≤ ((k:ℝ)/exp 1)^k := pow_le_pow_left₀ (by positivity) hv' k
@@ -1126,7 +1128,7 @@ private theorem h3 : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H3 := by
   obtain ⟨b,hM⟩ := Mass377.natMertens
   let y (n : ℕ) := log (log n)
   have hyTop : Tendsto y atTop atTop := tendsto_log_atTop.comp Mass377.logTop
-  have hzTop := (Real.tendsto_exp_div_pow_atTop 2).comp hyTop
+  have hzTop := (tendsto_exp_div_pow_atTop 2).comp hyTop
   filter_upwards [hyTop.eventually_ge_atTop (max (max 1 (b+1)) (8*(D+7))),
     hzTop.eventually_ge_atTop (log (2*(1+C))), Mass377.logTop.eventually_gt_atTop (4*log 256),
     hM.eventually_lt_const (show b < b+1 by linarith), eventually_ge_atTop 2] with x hy hz hx hm hx2
@@ -1136,33 +1138,33 @@ private theorem h3 : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H3 := by
   have hyd := (le_max_right _ _).trans hy
   have hx' : (1:ℝ)<x := by exact_mod_cast (show 1<x by omega)
   have hx0 : 0 < (x : ℝ) := by positivity
-  have hlog := Real.log_pos hx'
+  have hlog := log_pos hx'
   let z := log x / (y x)^2
   change log (2*(1+C)) ≤ exp (log (log x)) / (y x)^2 at hz
-  rw [Real.exp_log hlog] at hz
-  have hz' : 2*(1+C) ≤ exp z := (Real.log_le_iff_le_exp (by positivity)).mp hz
+  rw [exp_log hlog] at hz
+  have hz' : 2*(1+C) ≤ exp z := (log_le_iff_le_exp (by positivity)).mp hz
   have hscale : (x:ℝ)^(1/(log (log x))^2 : ℝ) = exp z := by
-    rw [Real.rpow_def_of_pos hx0]
+    rw [rpow_def_of_pos hx0]
     congr 1
     dsimp [z,y]
     ring
   have hz1 : 1 ≤ exp z := by linarith
   have hpow : 1/(y x)^2 ≤ 1 := (div_le_one (by positivity [show 0 < y x by linarith])).2
     (by nlinarith [sq_nonneg (y x - 1)])
-  have hP : P ⊆ Nat.primesLE x := by
+  have hP : P ⊆ primesLE x := by
     intro p h
     apply Nat.mem_primesLE.mpr
     refine ⟨?_,(hp p h).1⟩
     have hh := (hp p h).2
-    have he := Real.rpow_le_rpow_of_exponent_le hx'.le hpow
-    rw [Real.rpow_one] at he
+    have he := rpow_le_rpow_of_exponent_le hx'.le hpow
+    rw [rpow_one] at he
     exact_mod_cast hh.trans he
   let m := ∑ p ∈ P, (1:ℝ)/p
   have hm0 : 0 ≤ m := by dsimp [m]; positivity
   have hm' : m ≤ 2*y x := by
-    have hsub : m ≤ ∑ p ∈ Nat.primesLE x, (1:ℝ)/p :=
+    have hsub : m ≤ ∑ p ∈ primesLE x, (1:ℝ)/p :=
       sum_le_sum_of_subset_of_nonneg hP (by intros; positivity)
-    change (∑ p ∈ Nat.primesLE x, (1:ℝ)/p) - y x < b+1 at hm
+    change (∑ p ∈ primesLE x, (1:ℝ)/p) - y x < b+1 at hm
     linarith
   let k := ⌈D*y x⌉₊ + 6
   have hK : (k:ℝ) = (⌈D*y x⌉₊ : ℝ) + 6 := by simp [k]
@@ -1197,11 +1199,11 @@ private theorem h3 : OMA.R_Erdos69_erdos_69_R1_H1_R1_H2_R1_H1_R1.H3 := by
       nlinarith [mul_le_mul_of_nonneg_left hk8 hlog.le]
     have hsum : ((1+C)*(1+(P.card:ℝ)))^k ≤ exp (log x/4) := calc
       _ ≤ (exp z * exp z)^k := pow_le_pow_left₀ (by positivity) hb k
-      _ = exp ((z+z)*(k:ℝ)) := by rw [← Real.exp_add, mul_comm, Real.exp_nat_mul]
-      _ ≤ _ := Real.exp_le_exp.mpr hlogk
-    have h256 : 256 < exp (log x/4) := (Real.log_lt_iff_lt_exp (by norm_num)).mp (by linarith)
+      _ = exp ((z+z)*(k:ℝ)) := by rw [← exp_add, mul_comm, exp_nat_mul]
+      _ ≤ _ := exp_le_exp.mpr hlogk
+    have h256 : 256 < exp (log x/4) := (log_lt_iff_lt_exp (by norm_num)).mp (by linarith)
     have heq : sqrt (x:ℝ) = exp (log x/4)*exp (log x/4) := by
-      rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx0, ← Real.exp_add]
+      rw [sqrt_eq_rpow, rpow_def_of_pos hx0, ← exp_add]
       congr 1
       ring
     rw [heq]

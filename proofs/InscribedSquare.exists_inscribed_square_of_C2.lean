@@ -277,12 +277,6 @@ namespace ProbabilitySimplex
 
 variable {ι : Type*} [Fintype ι]
 
-theorem coordinate_nonneg (a : ProbabilitySimplex ι) (i : ι) : 0 ≤ a.val i :=
-  a.property.1 i
-
-theorem sum_coordinates (a : ProbabilitySimplex ι) : ∑ i, a.val i = 1 :=
-  a.property.2
-
 noncomputable def pointMass (i : ι) : ProbabilitySimplex ι := by
   classical
   exact ⟨Pi.single i 1, single_mem_probabilitySimplexSet i⟩
@@ -290,51 +284,7 @@ noncomputable def pointMass (i : ι) : ProbabilitySimplex ι := by
 instance [Nonempty ι] : Nonempty (ProbabilitySimplex ι) :=
   ⟨pointMass (Classical.choice ‹Nonempty ι›)⟩
 
-theorem exists_positive_coordinate (a : ProbabilitySimplex ι) :
-    ∃ i, 0 < a.val i := by
-  classical
-  by_contra h
-  have hz : a.val = 0 := by
-    funext i
-    exact le_antisymm (le_of_not_gt (fun hi => h ⟨i, hi⟩)) (a.coordinate_nonneg i)
-  have hs := a.sum_coordinates
-  simp [hz] at hs
-
-theorem eq_of_coordinate_le (a b : ProbabilitySimplex ι)
-    (hab : ∀ i, a.val i ≤ b.val i) : a = b := by
-  classical
-  have hnonneg : ∀ i ∈ (Finset.univ : Finset ι), 0 ≤ b.val i - a.val i :=
-    fun i _ => sub_nonneg.mpr (hab i)
-  have hsum : ∑ i, (b.val i - a.val i) = 0 := by
-    rw [Finset.sum_sub_distrib, b.sum_coordinates, a.sum_coordinates, sub_self]
-  have hz := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hsum
-  apply Subtype.ext
-  funext i
-  exact (sub_eq_zero.mp (hz i (Finset.mem_univ i))).symm
-
 end ProbabilitySimplex
-
-theorem exists_positive_dominating_coordinate {ι : Type*} [Fintype ι]
-    (a b : ProbabilitySimplex ι) :
-    ∃ i, 0 < a.val i ∧ b.val i ≤ a.val i := by
-  classical
-  by_contra h
-  have hstrict : ∀ i, 0 < a.val i → a.val i < b.val i := by
-    intro i hi
-    exact lt_of_not_ge (fun hle => h ⟨i, hi, hle⟩)
-  have hweak : ∀ i, a.val i ≤ b.val i := by
-    intro i
-    by_cases hi : 0 < a.val i
-    · exact (hstrict i hi).le
-    · have hz : a.val i = 0 :=
-        le_antisymm (le_of_not_gt hi) (a.coordinate_nonneg i)
-      rw [hz]
-      exact b.coordinate_nonneg i
-  obtain ⟨i, hi⟩ := a.exists_positive_coordinate
-  have hsum : (∑ j, a.val j) < ∑ j, b.val j :=
-    Finset.sum_lt_sum (fun j _ => hweak j) ⟨i, Finset.mem_univ i, hstrict i hi⟩
-  rw [a.sum_coordinates, b.sum_coordinates] at hsum
-  exact (lt_irrefl (1 : ℝ)) hsum
 
 end Tingley
 
@@ -394,44 +344,6 @@ theorem probabilitySimplexReindex_symm_apply_val (e : ι ≃ κ) (y : Probabilit
     ((probabilitySimplexReindex e).symm y).val i = y.val (e i) := rfl
 
 variable [Nonempty ι]
-
-/-- Coordinate inequalities at points in shrinking cells produce an actual fixed point.
-
-Only one sequence is passed to compactness. The mesh estimate forces all the coordinate-labelled
-sequences along that same subsequence to converge to the same simplex point. -/
-theorem probabilitySimplex_fixedPoint_of_shrinking_family
-    (P : ProbabilitySimplex ι → ProbabilitySimplex ι) (hP : Continuous P)
-    (a : ℕ → ι → ProbabilitySimplex ι) (δ : ℕ → ℝ)
-    (hδ : Tendsto δ atTop (𝓝 0))
-    (hmesh : ∀ k i j, dist (a k i) (a k j) ≤ δ k)
-    (hcoordinate : ∀ k i, (P (a k i)).val i ≤ (a k i).val i) :
-    ∃ x, P x = x := by
-  classical
-  let i₀ : ι := Classical.choice inferInstance
-  obtain ⟨x, φ, hφ, hx⟩ := CompactSpace.tendsto_subseq (fun k => a k i₀)
-  have hδφ : Tendsto (fun k => δ (φ k)) atTop (𝓝 0) :=
-    hδ.comp hφ.tendsto_atTop
-  have ha : ∀ i, Tendsto (fun k => a (φ k) i) atTop (𝓝 x) := by
-    intro i
-    apply hx.congr_dist
-    exact squeeze_zero (fun _ => dist_nonneg)
-      (fun k => hmesh (φ k) i₀ i) hδφ
-  have hle : ∀ i, (P x).val i ≤ x.val i := by
-    intro i
-    have hc : Continuous (fun y : ProbabilitySimplex ι => y.val i) :=
-      (continuous_apply i).comp continuous_subtype_val
-    exact le_of_tendsto_of_tendsto'
-      (((hc.comp hP).tendsto x).comp (ha i))
-      ((hc.tendsto x).comp (ha i))
-      (fun k => hcoordinate (φ k) i)
-  have hsum : (∑ i, (x.val i - (P x).val i)) = 0 := by
-    rw [Finset.sum_sub_distrib, x.property.2, (P x).property.2, sub_self]
-  have hzero : ∀ i ∈ Finset.univ, x.val i - (P x).val i = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sub_nonneg.mpr (hle i))).mp hsum
-  refine ⟨x, ?_⟩
-  apply Subtype.ext
-  funext i
-  exact (sub_eq_zero.mp (hzero i (Finset.mem_univ i))).symm
 
 end Tingley
 
@@ -526,15 +438,6 @@ def incidentTop (K : FiniteComplex V) (m : ℕ) (s : Finset V) : Finset (Finset 
 def CardBound (K : FiniteComplex V) (m : ℕ) : Prop :=
   ∀ s ∈ K.faces, s.card ≤ m + 1
 
-def Pure (K : FiniteComplex V) (m : ℕ) : Prop :=
-  ∀ s ∈ K.faces, ∃ t ∈ K.topCells m, s ⊆ t
-
-theorem Pure.cardBound {K : FiniteComplex V} {m : ℕ} (h : K.Pure m) :
-    K.CardBound m := by
-  intro s hs
-  obtain ⟨t, ht, hst⟩ := h s hs
-  exact (Finset.card_le_card hst).trans_eq (mem_topCells.mp ht).2
-
 variable {I : Type v} [DecidableEq I]
 
 def faceCarrier (carrier : V → Finset I) (s : Finset V) : Finset I :=
@@ -561,13 +464,6 @@ omit [Fintype V] [DecidableEq V] in
 
 def sdCarrier (K : FiniteComplex V) (carrier : V → Finset I) :
     FaceVertex K → Finset I := fun s => faceCarrier carrier s.val
-
-theorem sdCarrier_nonempty {K : FiniteComplex V} {carrier : V → Finset I}
-    (h : ∀ v, (carrier v).Nonempty) (s : FaceVertex K) :
-    (K.sdCarrier carrier s).Nonempty := by
-  obtain ⟨v, hv⟩ := s.property.2
-  obtain ⟨i, hi⟩ := h v
-  exact ⟨i, mem_faceCarrier.mpr ⟨v, hv, hi⟩⟩
 
 end FiniteComplex
 
@@ -627,19 +523,6 @@ theorem ranks_subset {m : ℕ} (hK : K.CardBound m) (c : Finset (FaceVertex K)) 
   obtain ⟨a, _, rfl⟩ := mem_ranks.mp hr
   exact Finset.mem_Icc.mpr
     ⟨Finset.card_pos.mpr a.property.2, hK a.val a.property.1⟩
-
-theorem sd_cardBound {m : ℕ} (hK : K.CardBound m) : K.sd.CardBound m := by
-  intro c hc
-  have h := Finset.card_le_card (ranks_subset hK c)
-  rw [card_ranks (mem_sd_iff.mp hc)] at h
-  simpa using h
-
-theorem top_ranks {m : ℕ} (hK : K.CardBound m) {c : Finset (FaceVertex K)}
-    (hc : c ∈ K.sd.topCells m) : K.ranks c = Finset.Icc 1 (m + 1) := by
-  obtain ⟨hc, hcard⟩ := mem_topCells.mp hc
-  apply Finset.eq_of_subset_of_card_le (ranks_subset hK c)
-  rw [card_ranks (mem_sd_iff.mp hc), hcard]
-  simp
 
 theorem missing_rank {m : ℕ} (hK : K.CardBound m) {c : Finset (FaceVertex K)}
     (hc : c ∈ K.sd.codimFaces m) :
@@ -787,19 +670,6 @@ def incidentTop (m k : ℕ) (s : Finset (IterVertex m k)) :
       t ∈ iterComplex m k ∧ t.card = m + 1 ∧ s ⊆ t :=
   FiniteComplex.mem_incidentTop
 
-theorem iterComplex_empty_mem (m k : ℕ) : ∅ ∈ iterComplex m k :=
-  (iterData (Fin (m + 1)) k).complex.empty_mem
-
-theorem iterComplex_down_closed {m k : ℕ} {s t : Finset (IterVertex m k)}
-    (hs : s ∈ iterComplex m k) (ht : t ⊆ s) : t ∈ iterComplex m k :=
-  (iterData (Fin (m + 1)) k).complex.down_closed hs ht
-
-theorem iterData_carrier_nonempty (I : Type) [Fintype I] [DecidableEq I] (k : ℕ) :
-    ∀ v : (iterData I k).Vertex, ((iterData I k).carrier v).Nonempty := by
-  induction k with
-  | zero => intro v; exact Finset.singleton_nonempty v
-  | succ k ih => exact FiniteComplex.sdCarrier_nonempty ih
-
 theorem iterData_card_le_carrier (I : Type) [Fintype I] [DecidableEq I] (k : ℕ) :
     ∀ s ∈ (iterData I k).complex.faces,
       s.card ≤ (FiniteComplex.faceCarrier (iterData I k).carrier s).card := by
@@ -827,15 +697,6 @@ theorem top_faceCarrier {m k : ℕ} {s : Finset (IterVertex m k)}
   obtain ⟨hs, hcard⟩ := mem_topCells.mp hs
   apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
   simpa [hcard] using iter_card_le_carrier hs
-
-theorem codim_faceCarrier_card {m k : ℕ} {s : Finset (IterVertex m k)}
-    (hs : s ∈ codimFaces m k) :
-    (faceCarrier m k s).card = m ∨ (faceCarrier m k s).card = m + 1 := by
-  obtain ⟨hs, hcard⟩ := mem_codimFaces.mp hs
-  have hlo := iter_card_le_carrier hs
-  have hhi : (faceCarrier m k s).card ≤ m + 1 := by
-    simpa using Finset.card_le_univ (faceCarrier m k s)
-  omega
 
 end Tingley
 
@@ -879,13 +740,6 @@ theorem finiteBarycenter_eq_centerMass (p : V → E) (S : Finset V) :
     finiteBarycenter p {v} = p v := by
   simp [finiteBarycenter]
 
-theorem finiteBarycenter_congr {p q : V → E} {S : Finset V}
-    (h : ∀ v ∈ S, p v = q v) :
-    finiteBarycenter p S = finiteBarycenter q S := by
-  unfold finiteBarycenter
-  congr 1
-  exact Finset.sum_congr rfl h
-
 theorem finiteBarycenter_mem_convex {K : Set E} (hK : Convex ℝ K)
     {p : V → E} {S : Finset V} (hs : S.Nonempty)
     (hp : ∀ v ∈ S, p v ∈ K) : finiteBarycenter p S ∈ K := by
@@ -902,20 +756,6 @@ theorem finiteBarycenter_mem_convexHull {p : V → E} {S T : Finset V}
   apply finiteBarycenter_mem_convex (convex_convexHull ℝ _) hs
   intro v hv
   exact subset_convexHull ℝ _ ⟨v, hst hv, rfl⟩
-
-theorem map_finiteBarycenter (L : E →ₗ[ℝ] F) (p : V → E) (S : Finset V) :
-    L (finiteBarycenter p S) = finiteBarycenter (L ∘ p) S := by
-  simp [finiteBarycenter]
-
-theorem finiteBarycenter_map (e : V ↪ W) (p : W → E) (S : Finset V) :
-    finiteBarycenter p (S.map e) = finiteBarycenter (p ∘ e) S := by
-  simp [finiteBarycenter]
-
-theorem finiteBarycenter_map_of_eq (e : V ↪ W) (p : V → E) (q : W → E)
-    (S : Finset V) (h : ∀ v ∈ S, q (e v) = p v) :
-    finiteBarycenter q (S.map e) = finiteBarycenter p S := by
-  rw [finiteBarycenter_map]
-  exact finiteBarycenter_congr h
 
 theorem finiteBarycenter_apply {ι : Type*} [Fintype ι]
     (p : V → ι → ℝ) (S : Finset V) (i : ι) :
@@ -957,36 +797,6 @@ def positiveCarrier (x : ι → ℝ) : Finset ι :=
     i ∈ positiveCarrier x ↔ 0 < x i := by
   simp [positiveCarrier]
 
-/-- Outside the positive carrier, a nonnegative vector has zero coordinates. -/
-theorem not_mem_positiveCarrier_iff {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (i : ι) :
-    i ∉ positiveCarrier x ↔ x i = 0 := by
-  rw [mem_positiveCarrier, not_lt]
-  exact ⟨fun h => le_antisymm h (hx i), fun h => h.le⟩
-
-/-- Containment in a coordinate face is exactly vanishing outside that face. -/
-theorem positiveCarrier_subset_iff {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i)
-    (I : Finset ι) :
-    positiveCarrier x ⊆ I ↔ ∀ i, i ∉ I → x i = 0 := by
-  constructor
-  · intro h i hi
-    apply (not_mem_positiveCarrier_iff hx i).mp
-    intro hix
-    exact hi (h hix)
-  · intro h i hi
-    by_contra hn
-    have hzero := h i hn
-    have hpos := mem_positiveCarrier.mp hi
-    rw [hzero] at hpos
-    exact (lt_irrefl (0 : ℝ)) hpos
-
-/-- Finite averaging preserves nonnegative coordinates, including for the empty set. -/
-theorem finiteBarycenter_apply_nonneg (p : V → ι → ℝ) (S : Finset V)
-    (hp : ∀ v ∈ S, ∀ i, 0 ≤ p v i) (i : ι) :
-    0 ≤ finiteBarycenter p S i := by
-  rw [finiteBarycenter_apply]
-  exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg S.card))
-    (Finset.sum_nonneg (fun v hv => hp v hv i))
-
 /-- A nonempty finite average stays in the standard simplex. -/
 theorem finiteBarycenter_mem_stdSimplex (p : V → ι → ℝ) {S : Finset V}
     (hs : S.Nonempty) (hp : ∀ v ∈ S, p v ∈ probabilitySimplexSet ι) :
@@ -1024,27 +834,6 @@ theorem positiveCarrier_finiteBarycenter (p : V → ι → ℝ) {S : Finset V}
   simp only [mem_positiveCarrier, Finset.mem_biUnion]
   exact finiteBarycenter_pos_iff p hs hp i
 
-/-- The new vertex belongs to an original coordinate face exactly when every
-averaged vertex belongs to that face. -/
-theorem positiveCarrier_finiteBarycenter_subset_iff (p : V → ι → ℝ)
-    {S : Finset V} (hs : S.Nonempty) (hp : ∀ v ∈ S, ∀ i, 0 ≤ p v i)
-    (I : Finset ι) :
-    positiveCarrier (finiteBarycenter p S) ⊆ I ↔
-      ∀ v ∈ S, positiveCarrier (p v) ⊆ I := by
-  rw [positiveCarrier_finiteBarycenter p hs hp]
-  exact Finset.biUnion_subset
-
-/-- A simplex vector has a positive coordinate because its total mass is one. -/
-theorem positiveCarrier_nonempty_of_mem_stdSimplex {x : ι → ℝ}
-    (hx : x ∈ probabilitySimplexSet ι) : (positiveCarrier x).Nonempty := by
-  by_contra hn
-  have hzero : ∀ i, x i = 0 := by
-    intro i
-    apply le_antisymm _ (hx.1 i)
-    exact le_of_not_gt (fun hpos => hn ⟨i, mem_positiveCarrier.mpr hpos⟩)
-  have hsum : ∑ i, x i = 0 := Finset.sum_eq_zero (fun i _ => hzero i)
-  exact one_ne_zero (hx.2.symm.trans hsum)
-
 end Tingley
 
 end
@@ -1070,15 +859,6 @@ theorem DiameterLE.convexHull {A : Set E} {δ : ℝ} (h : DiameterLE A δ) :
   intro x hx y hy
   obtain ⟨x', hx', y', hy', hxy⟩ := convexHull_exists_dist_ge2 hx hy
   exact hxy.trans (h x' hx' y' hy')
-
-/-- A norm bound on a set also holds on its convex hull. -/
-theorem norm_le_of_mem_convexHull {A : Set E} {R : ℝ}
-    (hR : ∀ x ∈ A, ‖x‖ ≤ R) {x : E} (hx : x ∈ convexHull ℝ A) : ‖x‖ ≤ R := by
-  have hsub : A ⊆ Metric.closedBall (0 : E) R := by
-    intro y hy
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hR y hy
-  have hxball := convexHull_min hsub (convex_closedBall (0 : E) R) hx
-  simpa only [Metric.mem_closedBall, dist_zero_right] using hxball
 
 end Tingley
 
@@ -1218,22 +998,6 @@ theorem norm_finiteBarycenter_sub_le_mesh {p : V → E}
     linarith
   exact (norm_finiteBarycenter_sub_le_card hs hst hpair).trans
     (mul_le_mul_of_nonneg_right hfactor hD)
-
-theorem norm_finiteBarycenter_sub_le_of_comparable {p : V → E}
-    {S T U : Finset V} {D : ℝ} (m : ℕ) (hD : 0 ≤ D)
-    (hs : S.Nonempty) (ht : T.Nonempty) (hsu : S ⊆ U) (htu : T ⊆ U)
-    (hcmp : S ⊆ T ∨ T ⊆ S) (hcard : U.card ≤ m + 1)
-    (hpair : ∀ u ∈ U, ∀ v ∈ U, ‖p u - p v‖ ≤ D) :
-    ‖finiteBarycenter p S - finiteBarycenter p T‖ ≤
-      ((m : ℝ) / (m + 1 : ℝ)) * D := by
-  rcases hcmp with hst | hts
-  · exact norm_finiteBarycenter_sub_le_mesh m hD hs hst
-      ((Finset.card_le_card htu).trans hcard)
-      (fun u hu v hv => hpair u (htu hu) v (htu hv))
-  · simpa only [norm_sub_rev] using
-      norm_finiteBarycenter_sub_le_mesh m hD ht hts
-        ((Finset.card_le_card hsu).trans hcard)
-        (fun u hu v hv => hpair u (hsu hu) v (hsu hv))
 
 end Tingley
 
@@ -1902,38 +1666,6 @@ theorem mapped_good_family_card_of_map {n : ℕ} (e : W ↪ V)
     higherFamily = lowerFamily.map (Finset.mapEmbedding e).toEmbedding := hfamily
     _ = lowerFamily.image (fun σ => σ.map e) := Finset.map_eq_image _ _
 
-omit [DecidableEq W] in
-/-- The same count transport with a membership characterization of the raw
-boundary family, rather than an equality already assembled by the caller. -/
-theorem mapped_good_family_card_of_mem_iff {n : ℕ} (e : W ↪ V)
-    (label : V → Fin (n + 1)) (lowerLabel : W → Fin n)
-    (hlabel : ∀ w, label (e w) = (lowerLabel w).castSucc)
-    (lowerFamily : Finset (Finset W)) (higherFamily : Finset (Finset V))
-    (hfamily : ∀ τ, τ ∈ higherFamily ↔ ∃ σ ∈ lowerFamily, σ.map e = τ) :
-    (higherFamily.filter (fun τ => τ.image label = spernerSmallLabels n)).card =
-      (lowerFamily.filter (fun σ => σ.image lowerLabel = Finset.univ)).card := by
-  classical
-  apply mapped_good_family_card e label lowerLabel hlabel lowerFamily higherFamily
-  ext τ
-  exact (hfamily τ).trans Finset.mem_image.symm
-
-omit [DecidableEq W] in
-/-- The exact good-boundary expression used in the incidence count becomes the
-fully labelled lower-dimensional expression. -/
-theorem good_boundary_family_card {n : ℕ} (e : W ↪ V)
-    (label : V → Fin (n + 1)) (lowerLabel : W → Fin n)
-    (hlabel : ∀ w, label (e w) = (lowerLabel w).castSucc)
-    (lowerFamily : Finset (Finset W)) (higherFamily : Finset (Finset V))
-    (boundary : Finset V → Prop) [DecidablePred boundary]
-    (hfamily : higherFamily.filter boundary = lowerFamily.image (fun σ => σ.map e)) :
-    (higherFamily.filter
-      (fun τ => τ.image label = spernerSmallLabels n ∧ boundary τ)).card =
-      (lowerFamily.filter (fun σ => σ.image lowerLabel = Finset.univ)).card := by
-  classical
-  simpa only [Finset.filter_filter, and_comm] using
-    mapped_good_family_card e label lowerLabel hlabel lowerFamily
-      (higherFamily.filter boundary) hfamily
-
 end Tingley
 
 end OAI
@@ -2303,17 +2035,6 @@ theorem rank_ne_of_missing {m r : ℕ} {c : Finset (FaceVertex K)}
   rw [hr] at h
   exact (Finset.mem_erase.mp h).1
 
-theorem missing_rank_unique {m r s : ℕ} {c : Finset (FaceVertex K)}
-    (hr₁ : 1 ≤ r) (hr₂ : r ≤ m + 1)
-    (hr : K.ranks c = (Finset.Icc 1 (m + 1)).erase r)
-    (hs : K.ranks c = (Finset.Icc 1 (m + 1)).erase s) : r = s := by
-  by_contra hrs
-  have hmem : r ∈ K.ranks c := by
-    rw [hs]
-    exact Finset.mem_erase.mpr ⟨hrs, Finset.mem_Icc.mpr ⟨hr₁, hr₂⟩⟩
-  rw [hr] at hmem
-  exact (Finset.mem_erase.mp hmem).1 rfl
-
 theorem insertionVertices_card_eq_missing {m r : ℕ} (hK : K.CardBound m)
     {c : Finset (FaceVertex K)}
     (hr : K.ranks c = (Finset.Icc 1 (m + 1)).erase r)
@@ -2674,21 +2395,6 @@ theorem sd_topCells_zero_card (hK : K.CardBound 0) :
     congr 1
   exact (Finset.card_bij f hf hinj hsurj).symm
 
-theorem sd_pure_zero (hK : K.Pure 0) : K.sd.Pure 0 := by
-  classical
-  intro c hc
-  rcases c.eq_empty_or_nonempty with rfl | hne
-  · obtain ⟨s, hs, _⟩ := hK ∅ K.empty_mem
-    let a : FaceVertex K := ⟨s, (mem_topCells.mp hs).1,
-      Finset.card_pos.mp (by have h := (mem_topCells.mp hs).2; omega)⟩
-    refine ⟨{a}, mem_topCells.mpr ⟨mem_sd_iff.mpr ?_, by simp⟩,
-      Finset.empty_subset _⟩
-    simp [chain]
-  · refine ⟨c, mem_topCells.mpr ⟨hc, ?_⟩, Finset.Subset.refl _⟩
-    have hlo := Finset.card_pos.mpr hne
-    have hhi := sd_cardBound hK.cardBound c hc
-    omega
-
 end Tingley.FiniteComplex
 
 namespace Tingley
@@ -2718,14 +2424,6 @@ theorem iter_topCells_zero_card (k : ℕ) : (topCells 0 k).card = 1 := by
         exact iter_card_le (m := 0) (k := k) hs
       rw [FiniteComplex.sd_topCells_zero_card hK]
       exact ih
-
-theorem iter_incidentTop_zero_card (k : ℕ) {c : Finset (IterVertex 0 k)}
-    (hc : c ∈ codimFaces 0 k) : (incidentTop 0 k c).card = 1 := by
-  have hczero : c = ∅ := Finset.card_eq_zero.mp (mem_codimFaces.mp hc).2
-  subst c
-  change ((iterData (Fin 1) k).complex.incidentTop 0 ∅).card = 1
-  rw [FiniteComplex.incidentTop_empty]
-  exact iter_topCells_zero_card k
 
 end Tingley
 
@@ -2818,21 +2516,6 @@ theorem iterated_sperner_odd (m k : ℕ)
         rw [hboundaryCard]
         exact ih lowerLabel hlower
 
-/-- Each actual subdivision contains an actual fully labelled top cell. -/
-theorem iterated_sperner_exists (m k : ℕ)
-    (label : IterVertex m k → Fin (m + 1))
-    (hlabel : ∀ v, label v ∈ iterCarrier m k v) :
-    ∃ σ, σ ∈ topCells m k ∧ σ.image label = Finset.univ := by
-  classical
-  have hodd := iterated_sperner_odd m k label hlabel
-  have hcard : ((topCells m k).filter
-      (fun σ => σ.image label = Finset.univ)).card ≠ 0 := by
-    intro hzero
-    rw [hzero] at hodd
-    simp at hodd
-  obtain ⟨σ, hσ⟩ := Finset.card_ne_zero.mp hcard
-  exact ⟨σ, (Finset.mem_filter.mp hσ).1, (Finset.mem_filter.mp hσ).2⟩
-
 end Tingley
 
 end OAI
@@ -2873,20 +2556,6 @@ theorem liftCurve_eq_iff {γ : Circle → ℝ²} (hγ : IsSmoothEmbedding (𝓡 
     have hs : s = t + (k : ℝ) := by linarith
     rw [hs]
     ring
-
-theorem liftCurve_injOn {γ : Circle → ℝ²} (hγ : IsSmoothEmbedding (𝓡 1) (𝓡 2) 2 γ) :
-    Set.InjOn (liftCurve γ) (Set.Ico 0 1) := by
-  intro s hs t ht hst
-  obtain ⟨k, hk⟩ := (liftCurve_eq_iff hγ s t).mp hst
-  have h1 : (-1 : ℝ) < (k : ℝ) := by linarith [hs.1, ht.2]
-  have h2 : (k : ℝ) < 1 := by linarith [hs.2, ht.1]
-  have hk0 : k = 0 := by
-    have h1' : (-1 : ℤ) < k := by exact_mod_cast h1
-    have h2' : k < (1 : ℤ) := by exact_mod_cast h2
-    omega
-  subst hk0
-  simp only [Int.cast_zero] at hk
-  linarith
 
 private theorem liftCurve_contDiff {γ : Circle → ℝ²} (hγ : IsSmoothEmbedding (𝓡 1) (𝓡 2) 2 γ) :
     ContDiff ℝ 2 (liftCurve γ) := by

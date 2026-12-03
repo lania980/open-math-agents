@@ -1,15 +1,10 @@
 import OMAReductions.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H2_R1
 import Mathlib
 
-/-!
-Combined proof for hypothesis H1 of reduction
-Arxiv.1601.03081.crystals_components_unique.R1.H1.R1.H2.R1.
-
-Assembles sub-reduction R1 with proved hypotheses H1 and H2.
--/
 
 
-/- The quotient-four branch of crystal component uniqueness. -/
+
+
 
 namespace CrystalQuotientFour
 
@@ -102,61 +97,6 @@ theorem prime_mod_eight_of_quotient_four {a b p : ℕ}
   rcases hpd with hpd | hpd
   · exact prime_mod_eight_of_twice_square hp hp2 hpd hta
   · exact prime_mod_eight_of_twice_square hp hp2 hpd htb
-
-
-theorem scaled_difference_congruence {g x y z : ℕ} {r s : ℤ}
-    (hgy : Odd (g*y)) (hxz : Odd (x*z)) (ho : g*y ≤ x*z)
-    (hq : (g*y+x*z)^2 = 4*((g*y+1)*(x*z+1)))
-    (hs : ((x : ℤ)*z+1)*s = ((g : ℤ)*y-1)^2) :
-    (y : ℤ) ∣ (((x : ℤ)^3*s-(y : ℤ)^3*r)-3*(x : ℤ)^3)^2-8*(x : ℤ)^6 := by
-  obtain ⟨t, hfirst, hsecond⟩ := consecutive_squares hgy hxz ho hq
-  have hfirst' : (g : ℤ)*y+1 = 2*(t : ℤ)^2 := by exact_mod_cast hfirst
-  have hsecond' : (x : ℤ)*z+1 = 2*((t : ℤ)+1)^2 := by exact_mod_cast hsecond
-  have hs' : s = 2*((t : ℤ)-1)^2 := by
-    have hsub : (g : ℤ)*y-1 = 2*(t : ℤ)^2-2 := by linarith only [hfirst']
-    apply mul_left_cancel₀ (show (x : ℤ)*z+1 ≠ 0 by positivity)
-    rw [hs, hsub, hsecond']
-    ring
-  have ht : (y : ℤ) ∣ 2*(t : ℤ)^2-1 := ⟨g, by linear_combination -hfirst'⟩
-  let U := (x : ℤ)^3*s-(y : ℤ)^3*r-3*(x : ℤ)^3
-  let V := 4*(x : ℤ)^3*t
-  have hUV : (y : ℤ) ∣ U+V := ⟨(g : ℤ)*x^3-(y : ℤ)^2*r, by
-    dsimp [U,V]
-    linear_combination (x : ℤ)^3*hs'-(x : ℤ)^3*hfirst'⟩
-  change (y : ℤ) ∣ U^2-8*(x : ℤ)^6
-  rw [show U^2-8*(x : ℤ)^6 =
-      (U-V)*(U+V)+(8*(x : ℤ)^6)*(2*(t : ℤ)^2-1) by dsimp [V]; ring]
-  exact dvd_add (dvd_mul_of_dvd_right hUV (U-V))
-    (dvd_mul_of_dvd_right ht (8*(x : ℤ)^6))
-
-
-theorem fixed_difference_bound {y : ℕ} {d : ℤ}
-    (h : (y : ℤ) ∣ (d-3)^2-8) : y ≤ ((d-3)^2-8).natAbs := by
-  have hn : (d-3)^2-8 ≠ 0 := by
-    intro he
-    have he' : (d-3)^2 = 8 := sub_eq_zero.mp he
-    have hs : (d-3).natAbs^2 = 8 := by
-      calc
-        (d-3).natAbs^2 = ((d-3)^2).natAbs := (Int.natAbs_pow _ _).symm
-        _ = (8 : ℤ).natAbs := congrArg Int.natAbs he'
-        _ = 8 := by decide +kernel
-    have hroot : (d-3).natAbs = 2 := by
-      rw [← Nat.sqrt_eq' (d-3).natAbs, hs]
-      exact (Nat.eq_sqrt'.2 ⟨by decide, by decide⟩).symm
-    rw [hroot] at hs
-    norm_num at hs
-  have hpos : 0 < ((d-3)^2-8).natAbs := Int.natAbs_pos.mpr hn
-  obtain ⟨k,hk⟩ := h
-  have hk' : ((d-3)^2-8).natAbs = y*k.natAbs := by
-    simpa only [Int.natAbs_mul, Int.natAbs_natCast] using congrArg Int.natAbs hk
-  exact Nat.le_of_dvd hpos ⟨k.natAbs,hk'⟩
-
-theorem difference_at_least_ten {y d : ℕ} (hy : 33 ≤ y) (hd : 0 < d)
-    (he : d % 2 = 0) (hc : (y : ℤ) ∣ ((d : ℤ)-3)^2-8) : 10 ≤ d := by
-  by_contra! hl
-  have hb := fixed_difference_bound hc
-  interval_cases d <;> (try norm_num at he) <;> norm_num at hb <;> omega
-
 
 
 theorem largeComponent_dvd (a b : ℕ)
@@ -321,7 +261,7 @@ namespace OMA.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H2_R1_H1_R1
 open Arxiv.«1601.03081»
 open CrystalQuotientFour
 
-/-- The non-diagonal quotient-four case with odd square parameter. -/
+
 def H1 : Prop :=
   ∀ a c m p t : ℕ, a < c → 21 ≤ m → Odd m → a.Coprime c →
     c ≤ m*a → 3 ≤ a → 5 ≤ c →
@@ -333,7 +273,7 @@ def H1 : Prop :=
     ((m*c : ℤ)+1) ∣ ((a : ℤ)-1)^2 → 16 ≤ p →
     c % 8 = 1 ∧ (m*a) % 8 = 7 → Odd t → False
 
-/-- The non-diagonal quotient-four case with even square parameter. -/
+
 def H2 : Prop :=
   ∀ a c m p t : ℕ, a < c → 21 ≤ m → Odd m → a.Coprime c →
     c ≤ m*a → 3 ≤ a → 5 ≤ c →
@@ -386,12 +326,7 @@ theorem main : H1 → H2 →
 
 end OMA.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H2_R1_H1_R1
 
-/- Direct proof of the odd-`t` quotient-four exclusion. With X = m*c+1 = 2*m*t^2-m+1 one has
-m^2*(a-1) = X + Y, Y = 4*m*t-(m-1)^2, so X ∣ Y^2; since (m-1)*Z = 8*m*X - Y^2 with
-Z = 8*m*(m-1)*t - 8*m - (m-1)^3 and gcd(X, m-1)-free bookkeeping gives X*w = (m-1)*Z with
-w ≡ -1 (mod m), forcing t < 4*(m-1); then X ≤ (a-1)^2 forces m ≤ 37, and the remaining
-finite range (m < 38, t < 148) is checked by kernel `decide`. Only the hypotheses
-a < c, 21 ≤ m, 3 ≤ a, 5 ≤ c, the two square equations and the divisibility are used. -/
+
 
 namespace OMA.CrystalQ4Odd
 
@@ -418,7 +353,7 @@ lemma fin_check (m t : ℕ) (hm38 : m < 38) (ht : t < 148) (hm : 21 ≤ m)
   · exact h2 (Nat.mod_eq_zero_of_dvd hX)
 
 set_option maxHeartbeats 1600000 in
-/-- Integer core: the divisibility forces `T < 4(M-1)` and `M ≤ 37`. -/
+
 theorem core_int (M T A C : ℤ) (hM21 : 21 ≤ M) (hT2 : 2 ≤ T) (hA3 : 3 ≤ A) (hAC : A + 1 ≤ C)
     (hC : C = 2*T^2 - 1) (hMA : M*A = 2*T^2 + 4*T + 1)
     (hdiv : (M*C + 1) ∣ (A-1)^2) : T < 4*(M-1) ∧ M ≤ 37 := by
@@ -505,7 +440,7 @@ theorem core_int (M T A C : ℤ) (hM21 : 21 ≤ M) (hT2 : 2 ≤ T) (hA3 : 3 ≤ 
   have := mul_pos (sub_pos.2 h6) hT2pos
   nlinarith [this]
 
-/-- Core: no solutions of the divisibility system. -/
+
 theorem core (a c m t : ℕ) (hac : a < c) (hm : 21 ≤ m) (ha : 3 ≤ a) (hc : 5 ≤ c)
     (hct : c+1 = 2*t^2) (hmat : m*a+1 = 2*(t+1)^2)
     (hdiv : ((m*c : ℤ)+1) ∣ ((a : ℤ)-1)^2) : False := by
@@ -544,9 +479,9 @@ theorem h1_proved : OMA.R_Arxiv_1601_03081_crystals_components_unique_R1_H1_R1_H
   exact OMA.CrystalQ4Odd.core a c m t hac hm ha hc hct hmat hdiv
 
 
--- Step Arxiv.1601.03081.crystals_components_unique.R1.H1.R1.H2.R1.H1.R1.H2: hypothesis H2 of reduction Arxiv.1601.03081.crystals_components_unique.R1.H1.R1.H2.R1.H1.R1
--- Credit: @sebastianbachmaier
--- H2 := ∀ a c m p t : ℕ, a < c → 21 ≤ m → Odd m → a.Coprime c →     c ≤ m*a → 3 ≤ a → 5 ≤ c →     (a+m*c)^2 = p*((a+1)*(m*c+1)) →     (c+m*a)^2 = 4*((c+1)*(m*a+1)) →     c+1 = 2*t^2 → m*a+1 = 2*(t+1)^2 → Nat.Coprime c (m*a) →     (∀ ell : ℕ, ell.Prime → ell ∣ m ∨ ell ∣ c ∨ ell ∣ (m*a) →       ell % 8 = 1 ∨ ell % 8 = 7) →     ((m*c : ℤ)+1) ∣ ((a : ℤ)-1)^2 → 16 ≤ p →     c % 8 = 7 ∧ (m*a) % 8 = 1 → Even t → False
+
+
+
 
 namespace CrystalFinite
 

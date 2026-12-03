@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a250141
 
 open PowerSeries
 
-
-
-
-
 section Patterns
 
 variable {k : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P]
@@ -125,10 +121,6 @@ def pcs (j : ℕ) (v : Fin j) : ℕ :=
     Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
       P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
 
-theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
-  unfold pc pcs
-  exact card_by_head (fun g : Fin (k + 1) → Fin j => Function.Surjective g ∧ P (fun i => (g i : ℕ)))
-
 end Head
 
 lemma ch2 (n : ℕ) : ((n + 1).choose 2 : ℚ) = (n + 1) * n / 2 := by
@@ -244,22 +236,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Hardin's empirical formula, for all n. -/
-theorem empirical (n : ℕ) : (a n : ℚ) = (2 / 3) * n ^ 4 + (10 / 3) * n ^ 3 + (16 / 3) * n ^ 2 + (11 / 3) * n + 1 := by
-  rw [a_eq]
-  ring
-
-/-- Controls: the entry's data a(1..34). -/
-theorem controls : a 1 = 14 ∧ a 2 = 67 ∧ a 3 = 204 ∧ a 4 = 485 ∧ a 5 = 986 ∧ a 6 = 1799 ∧ a 7 = 3032
-    ∧ a 8 = 4809 ∧ a 9 = 7270 ∧ a 10 = 10571 ∧ a 11 = 14884 ∧ a 12 = 20397 ∧ a 13 = 27314 ∧ a 14 =
-    35855 ∧ a 15 = 46256 ∧ a 16 = 58769 ∧ a 17 = 73662 ∧ a 18 = 91219 ∧ a 19 = 111740 ∧ a 20 =
-    135541 ∧ a 21 = 162954 ∧ a 22 = 194327 ∧ a 23 = 230024 ∧ a 24 = 270425 ∧ a 25 = 315926 ∧ a 26 =
-    366939 ∧ a 27 = 423892 ∧ a 28 = 487229 ∧ a 29 = 557410 ∧ a 30 = 634911 ∧ a 31 = 720224 ∧ a 32 =
-    813857 ∧ a 33 = 916334 ∧ a 34 = 1028195 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · rw [← Nat.cast_inj (R := ℚ), a_eq]
-    norm_num
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

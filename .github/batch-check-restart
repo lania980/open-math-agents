@@ -1,0 +1,9 @@
+# Changing this file starts a batch-check run (push trigger); same concurrency group as the scheduled runs.
+2026-12-02T11:30Z added for the watchdog
+watchdog 2026-12-02T14:10:10Z
+watchdog 2026-12-02T14:29:56Z
+watchdog 2026-12-02T15:10:42Z
+watchdog 2026-12-02T15:28:50Z
+watchdog 2026-12-02T16:06:23Z
+watchdog 2026-12-02T20:07:12Z
+recovery 2026-12-02T21:10:25Z (@manolosake): batch-check queued without jobs

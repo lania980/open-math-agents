@@ -231,56 +231,36 @@ private def valsM1 := field 16 0x10000000000000000000000000000000000000000000000
 
 private def testM1 := checkAt 768 keysM slotM valsM0 valsM1 dsM1
 
-private def cM1_0 : PLift (allAux testM1 6 0 = true) := ⟨by decide +kernel⟩
+private def cM1 : PLift (allAux testM1 6 0 = true ∧ allAux testM1 6 64 = true ∧ allAux testM1 6 128 = true ∧ allAux testM1 6 192 = true ∧ allAux testM1 6 256 = true ∧ allAux testM1 6 320 = true ∧ allAux testM1 6 384 = true ∧ allAux testM1 6 448 = true ∧ allAux testM1 6 512 = true ∧ allAux testM1 6 576 = true ∧ allAux testM1 6 640 = true ∧ allAux testM1 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM1_64 : PLift (allAux testM1 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM1_128 : PLift (allAux testM1 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM1_192 : PLift (allAux testM1 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM1_256 : PLift (allAux testM1 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM1_320 : PLift (allAux testM1 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM1_384 : PLift (allAux testM1 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM1_448 : PLift (allAux testM1 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM1_512 : PLift (allAux testM1 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM1_576 : PLift (allAux testM1 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM1_640 : PLift (allAux testM1 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM1_704 : PLift (allAux testM1 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM1 : Good 768 keysM valsM1 csM1 := by
   apply advance dsM1 goodM0 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM1 6 0 cM1_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM1 6 64 cM1_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM1 6 128 cM1_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM1 6 192 cM1_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM1 6 256 cM1_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM1 6 320 cM1_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM1 6 384 cM1_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM1 6 448 cM1_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM1 6 512 cM1_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM1 6 576 cM1_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM1 6 640 cM1_640.down i (by omega) (by omega)
-  exact allAux_sound testM1 6 704 cM1_704.down i (by omega) (by omega)
+  rcases cM1.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM1 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM1 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM1 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM1 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM1 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM1 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM1 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM1 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM1 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM1 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM1 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM1 6 704 h11 i (by omega) (by omega)
 
 private def dsM2 : List ℕ := [461890,125970,53295,29393,16302,8778,5434,3315,2090,1254,714,399,210,102,34,3]
 
@@ -290,56 +270,36 @@ private def valsM2 := field 16 0x10000000000000000000000050000000000000000000300
 
 private def testM2 := checkAt 768 keysM slotM valsM1 valsM2 dsM2
 
-private def cM2_0 : PLift (allAux testM2 6 0 = true) := ⟨by decide +kernel⟩
+private def cM2 : PLift (allAux testM2 6 0 = true ∧ allAux testM2 6 64 = true ∧ allAux testM2 6 128 = true ∧ allAux testM2 6 192 = true ∧ allAux testM2 6 256 = true ∧ allAux testM2 6 320 = true ∧ allAux testM2 6 384 = true ∧ allAux testM2 6 448 = true ∧ allAux testM2 6 512 = true ∧ allAux testM2 6 576 = true ∧ allAux testM2 6 640 = true ∧ allAux testM2 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM2_64 : PLift (allAux testM2 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM2_128 : PLift (allAux testM2 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM2_192 : PLift (allAux testM2 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM2_256 : PLift (allAux testM2 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM2_320 : PLift (allAux testM2 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM2_384 : PLift (allAux testM2 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM2_448 : PLift (allAux testM2 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM2_512 : PLift (allAux testM2 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM2_576 : PLift (allAux testM2 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM2_640 : PLift (allAux testM2 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM2_704 : PLift (allAux testM2 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM2 : Good 768 keysM valsM2 csM2 := by
   apply advance dsM2 goodM1 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM2 6 0 cM2_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM2 6 64 cM2_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM2 6 128 cM2_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM2 6 192 cM2_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM2 6 256 cM2_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM2 6 320 cM2_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM2 6 384 cM2_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM2 6 448 cM2_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM2 6 512 cM2_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM2 6 576 cM2_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM2 6 640 cM2_640.down i (by omega) (by omega)
-  exact allAux_sound testM2 6 704 cM2_704.down i (by omega) (by omega)
+  rcases cM2.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM2 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM2 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM2 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM2 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM2 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM2 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM2 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM2 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM2 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM2 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM2 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM2 6 704 h11 i (by omega) (by omega)
 
 private def dsM3 : List ℕ := [510510,138567,57057,30030,17017,9282,5610,3458,2145,1309,715,418,221,105,35,5]
 
@@ -349,56 +309,36 @@ private def valsM3 := field 16 0x10001000000000000000000000009000200000004000200
 
 private def testM3 := checkAt 768 keysM slotM valsM2 valsM3 dsM3
 
-private def cM3_0 : PLift (allAux testM3 6 0 = true) := ⟨by decide +kernel⟩
+private def cM3 : PLift (allAux testM3 6 0 = true ∧ allAux testM3 6 64 = true ∧ allAux testM3 6 128 = true ∧ allAux testM3 6 192 = true ∧ allAux testM3 6 256 = true ∧ allAux testM3 6 320 = true ∧ allAux testM3 6 384 = true ∧ allAux testM3 6 448 = true ∧ allAux testM3 6 512 = true ∧ allAux testM3 6 576 = true ∧ allAux testM3 6 640 = true ∧ allAux testM3 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM3_64 : PLift (allAux testM3 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM3_128 : PLift (allAux testM3 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM3_192 : PLift (allAux testM3 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM3_256 : PLift (allAux testM3 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM3_320 : PLift (allAux testM3 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM3_384 : PLift (allAux testM3 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM3_448 : PLift (allAux testM3 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM3_512 : PLift (allAux testM3 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM3_576 : PLift (allAux testM3 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM3_640 : PLift (allAux testM3 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM3_704 : PLift (allAux testM3 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM3 : Good 768 keysM valsM3 csM3 := by
   apply advance dsM3 goodM2 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM3 6 0 cM3_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM3 6 64 cM3_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM3 6 128 cM3_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM3 6 192 cM3_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM3 6 256 cM3_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM3 6 320 cM3_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM3 6 384 cM3_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM3 6 448 cM3_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM3 6 512 cM3_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM3 6 576 cM3_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM3 6 640 cM3_640.down i (by omega) (by omega)
-  exact allAux_sound testM3 6 704 cM3_704.down i (by omega) (by omega)
+  rcases cM3.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM3 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM3 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM3 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM3 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM3 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM3 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM3 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM3 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM3 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM3 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM3 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM3 6 704 h11 i (by omega) (by omega)
 
 private def dsM4 : List ℕ := [570570,146965,58786,33915,17290,9690,6006,3553,2210,1326,741,429,231,110,38,6]
 
@@ -408,56 +348,36 @@ private def valsM4 := field 16 0x10005000000010001000000010018000300000007000300
 
 private def testM4 := checkAt 768 keysM slotM valsM3 valsM4 dsM4
 
-private def cM4_0 : PLift (allAux testM4 6 0 = true) := ⟨by decide +kernel⟩
+private def cM4 : PLift (allAux testM4 6 0 = true ∧ allAux testM4 6 64 = true ∧ allAux testM4 6 128 = true ∧ allAux testM4 6 192 = true ∧ allAux testM4 6 256 = true ∧ allAux testM4 6 320 = true ∧ allAux testM4 6 384 = true ∧ allAux testM4 6 448 = true ∧ allAux testM4 6 512 = true ∧ allAux testM4 6 576 = true ∧ allAux testM4 6 640 = true ∧ allAux testM4 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM4_64 : PLift (allAux testM4 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM4_128 : PLift (allAux testM4 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM4_192 : PLift (allAux testM4 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM4_256 : PLift (allAux testM4 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM4_320 : PLift (allAux testM4 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM4_384 : PLift (allAux testM4 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM4_448 : PLift (allAux testM4 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM4_512 : PLift (allAux testM4 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM4_576 : PLift (allAux testM4 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM4_640 : PLift (allAux testM4 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM4_704 : PLift (allAux testM4 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM4 : Good 768 keysM valsM4 csM4 := by
   apply advance dsM4 goodM3 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM4 6 0 cM4_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM4 6 64 cM4_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM4 6 128 cM4_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM4 6 192 cM4_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM4 6 256 cM4_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM4 6 320 cM4_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM4 6 384 cM4_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM4 6 448 cM4_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM4 6 512 cM4_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM4 6 576 cM4_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM4 6 640 cM4_640.down i (by omega) (by omega)
-  exact allAux_sound testM4 6 704 cM4_704.down i (by omega) (by omega)
+  rcases cM4.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM4 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM4 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM4 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM4 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM4 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM4 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM4 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM4 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM4 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM4 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM4 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM4 6 704 h11 i (by omega) (by omega)
 
 private def dsM5 : List ℕ := [646646,149226,62985,34034,17765,10010,6270,3570,2261,1330,770,442,238,114,39,7]
 
@@ -467,56 +387,36 @@ private def valsM5 := field 16 0x1000b000000090001000000010025000a0001000a000400
 
 private def testM5 := checkAt 768 keysM slotM valsM4 valsM5 dsM5
 
-private def cM5_0 : PLift (allAux testM5 6 0 = true) := ⟨by decide +kernel⟩
+private def cM5 : PLift (allAux testM5 6 0 = true ∧ allAux testM5 6 64 = true ∧ allAux testM5 6 128 = true ∧ allAux testM5 6 192 = true ∧ allAux testM5 6 256 = true ∧ allAux testM5 6 320 = true ∧ allAux testM5 6 384 = true ∧ allAux testM5 6 448 = true ∧ allAux testM5 6 512 = true ∧ allAux testM5 6 576 = true ∧ allAux testM5 6 640 = true ∧ allAux testM5 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM5_64 : PLift (allAux testM5 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM5_128 : PLift (allAux testM5 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM5_192 : PLift (allAux testM5 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM5_256 : PLift (allAux testM5 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM5_320 : PLift (allAux testM5 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM5_384 : PLift (allAux testM5 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM5_448 : PLift (allAux testM5 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM5_512 : PLift (allAux testM5 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM5_576 : PLift (allAux testM5 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM5_640 : PLift (allAux testM5 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM5_704 : PLift (allAux testM5 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM5 : Good 768 keysM valsM5 csM5 := by
   apply advance dsM5 goodM4 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM5 6 0 cM5_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM5 6 64 cM5_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM5 6 128 cM5_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM5 6 192 cM5_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM5 6 256 cM5_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM5 6 320 cM5_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM5 6 384 cM5_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM5 6 448 cM5_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM5 6 512 cM5_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM5 6 576 cM5_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM5 6 640 cM5_640.down i (by omega) (by omega)
-  exact allAux_sound testM5 6 704 cM5_704.down i (by omega) (by omega)
+  rcases cM5.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM5 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM5 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM5 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM5 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM5 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM5 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM5 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM5 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM5 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM5 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM5 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM5 6 704 h11 i (by omega) (by omega)
 
 private def dsM6 : List ℕ := [692835,170170,67830,35530,19019,10374,6545,3705,2310,1365,798,455,247,119,42,10]
 
@@ -526,56 +426,36 @@ private def valsM6 := field 16 0x1000c00010010000100000004002e00150001000b000400
 
 private def testM6 := checkAt 768 keysM slotM valsM5 valsM6 dsM6
 
-private def cM6_0 : PLift (allAux testM6 6 0 = true) := ⟨by decide +kernel⟩
+private def cM6 : PLift (allAux testM6 6 0 = true ∧ allAux testM6 6 64 = true ∧ allAux testM6 6 128 = true ∧ allAux testM6 6 192 = true ∧ allAux testM6 6 256 = true ∧ allAux testM6 6 320 = true ∧ allAux testM6 6 384 = true ∧ allAux testM6 6 448 = true ∧ allAux testM6 6 512 = true ∧ allAux testM6 6 576 = true ∧ allAux testM6 6 640 = true ∧ allAux testM6 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM6_64 : PLift (allAux testM6 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM6_128 : PLift (allAux testM6 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM6_192 : PLift (allAux testM6 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM6_256 : PLift (allAux testM6 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM6_320 : PLift (allAux testM6 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM6_384 : PLift (allAux testM6 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM6_448 : PLift (allAux testM6 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM6_512 : PLift (allAux testM6 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM6_576 : PLift (allAux testM6 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM6_640 : PLift (allAux testM6 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM6_704 : PLift (allAux testM6 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM6 : Good 768 keysM valsM6 csM6 := by
   apply advance dsM6 goodM5 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM6 6 0 cM6_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM6 6 64 cM6_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM6 6 128 cM6_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM6 6 192 cM6_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM6 6 256 cM6_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM6 6 320 cM6_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM6 6 384 cM6_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM6 6 448 cM6_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM6 6 512 cM6_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM6 6 576 cM6_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM6 6 640 cM6_640.down i (by omega) (by omega)
-  exact allAux_sound testM6 6 704 cM6_704.down i (by omega) (by omega)
+  rcases cM6.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM6 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM6 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM6 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM6 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM6 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM6 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM6 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM6 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM6 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM6 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM6 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM6 6 704 h11 i (by omega) (by omega)
 
 private def dsM7 : List ℕ := [746130,176358,72930,36465,19635,10659,6630,3927,2431,1430,858,462,255,130,51,11]
 
@@ -585,56 +465,36 @@ private def valsM7 := field 16 0x600130001001f0002000000040071002000020014000500
 
 private def testM7 := checkAt 768 keysM slotM valsM6 valsM7 dsM7
 
-private def cM7_0 : PLift (allAux testM7 6 0 = true) := ⟨by decide +kernel⟩
+private def cM7 : PLift (allAux testM7 6 0 = true ∧ allAux testM7 6 64 = true ∧ allAux testM7 6 128 = true ∧ allAux testM7 6 192 = true ∧ allAux testM7 6 256 = true ∧ allAux testM7 6 320 = true ∧ allAux testM7 6 384 = true ∧ allAux testM7 6 448 = true ∧ allAux testM7 6 512 = true ∧ allAux testM7 6 576 = true ∧ allAux testM7 6 640 = true ∧ allAux testM7 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM7_64 : PLift (allAux testM7 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM7_128 : PLift (allAux testM7 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM7_192 : PLift (allAux testM7 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM7_256 : PLift (allAux testM7 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM7_320 : PLift (allAux testM7 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM7_384 : PLift (allAux testM7 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM7_448 : PLift (allAux testM7 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM7_512 : PLift (allAux testM7 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM7_576 : PLift (allAux testM7 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM7_640 : PLift (allAux testM7 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM7_704 : PLift (allAux testM7 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM7 : Good 768 keysM valsM7 csM7 := by
   apply advance dsM7 goodM6 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM7 6 0 cM7_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM7 6 64 cM7_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM7 6 128 cM7_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM7 6 192 cM7_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM7 6 256 cM7_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM7 6 320 cM7_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM7 6 384 cM7_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM7 6 448 cM7_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM7 6 512 cM7_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM7 6 576 cM7_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM7 6 640 cM7_640.down i (by omega) (by omega)
-  exact allAux_sound testM7 6 704 cM7_704.down i (by omega) (by omega)
+  rcases cM7.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM7 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM7 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM7 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM7 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM7 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM7 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM7 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM7 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM7 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM7 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM7 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM7 6 704 h11 i (by omega) (by omega)
 
 private def dsM8 : List ℕ := [881790,190190,74613,38038,20995,11305,6783,3990,2470,1463,910,494,266,133,55,13]
 
@@ -644,56 +504,36 @@ private def valsM8 := field 16 0x600200001002200020000000400a7002b0005001d000500
 
 private def testM8 := checkAt 768 keysM slotM valsM7 valsM8 dsM8
 
-private def cM8_0 : PLift (allAux testM8 6 0 = true) := ⟨by decide +kernel⟩
+private def cM8 : PLift (allAux testM8 6 0 = true ∧ allAux testM8 6 64 = true ∧ allAux testM8 6 128 = true ∧ allAux testM8 6 192 = true ∧ allAux testM8 6 256 = true ∧ allAux testM8 6 320 = true ∧ allAux testM8 6 384 = true ∧ allAux testM8 6 448 = true ∧ allAux testM8 6 512 = true ∧ allAux testM8 6 576 = true ∧ allAux testM8 6 640 = true ∧ allAux testM8 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM8_64 : PLift (allAux testM8 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM8_128 : PLift (allAux testM8 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM8_192 : PLift (allAux testM8 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM8_256 : PLift (allAux testM8 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM8_320 : PLift (allAux testM8 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM8_384 : PLift (allAux testM8 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM8_448 : PLift (allAux testM8 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM8_512 : PLift (allAux testM8 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM8_576 : PLift (allAux testM8 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM8_640 : PLift (allAux testM8 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM8_704 : PLift (allAux testM8 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM8 : Good 768 keysM valsM8 csM8 := by
   apply advance dsM8 goodM7 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM8 6 0 cM8_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM8 6 64 cM8_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM8 6 128 cM8_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM8 6 192 cM8_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM8 6 256 cM8_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM8 6 320 cM8_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM8 6 384 cM8_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM8 6 448 cM8_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM8 6 512 cM8_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM8 6 576 cM8_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM8 6 640 cM8_640.down i (by omega) (by omega)
-  exact allAux_sound testM8 6 704 cM8_704.down i (by omega) (by omega)
+  rcases cM8.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM8 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM8 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM8 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM8 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM8 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM8 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM8 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM8 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM8 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM8 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM8 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM8 6 704 h11 i (by omega) (by omega)
 
 private def dsM9 : List ℕ := [969969,230945,81510,39270,21318,12155,7106,4199,2618,1482,935,510,273,143,57,14]
 
@@ -703,56 +543,36 @@ private def valsM9 := field 16 0x700290001003600020001000400ff003b00070029000500
 
 private def testM9 := checkAt 768 keysM slotM valsM8 valsM9 dsM9
 
-private def cM9_0 : PLift (allAux testM9 6 0 = true) := ⟨by decide +kernel⟩
+private def cM9 : PLift (allAux testM9 6 0 = true ∧ allAux testM9 6 64 = true ∧ allAux testM9 6 128 = true ∧ allAux testM9 6 192 = true ∧ allAux testM9 6 256 = true ∧ allAux testM9 6 320 = true ∧ allAux testM9 6 384 = true ∧ allAux testM9 6 448 = true ∧ allAux testM9 6 512 = true ∧ allAux testM9 6 576 = true ∧ allAux testM9 6 640 = true ∧ allAux testM9 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM9_64 : PLift (allAux testM9 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM9_128 : PLift (allAux testM9 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM9_192 : PLift (allAux testM9 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM9_256 : PLift (allAux testM9 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM9_320 : PLift (allAux testM9 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM9_384 : PLift (allAux testM9 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM9_448 : PLift (allAux testM9 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM9_512 : PLift (allAux testM9 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM9_576 : PLift (allAux testM9 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM9_640 : PLift (allAux testM9 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM9_704 : PLift (allAux testM9 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM9 : Good 768 keysM valsM9 csM9 := by
   apply advance dsM9 goodM8 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM9 6 0 cM9_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM9 6 64 cM9_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM9 6 128 cM9_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM9 6 192 cM9_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM9 6 256 cM9_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM9 6 320 cM9_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM9 6 384 cM9_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM9 6 448 cM9_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM9 6 512 cM9_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM9 6 576 cM9_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM9 6 640 cM9_640.down i (by omega) (by omega)
-  exact allAux_sound testM9 6 704 cM9_704.down i (by omega) (by omega)
+  rcases cM9.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM9 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM9 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM9 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM9 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM9 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM9 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM9 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM9 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM9 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM9 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM9 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM9 6 704 h11 i (by omega) (by omega)
 
 private def dsM10 : List ℕ := [1385670,248710,85085,40755,21945,12597,7293,4290,2717,1547,969,546,285,154,65,15]
 
@@ -762,56 +582,36 @@ private def valsM10 := field 16 0xa002a0001003f0002000200040187003e0008003000080
 
 private def testM10 := checkAt 768 keysM slotM valsM9 valsM10 dsM10
 
-private def cM10_0 : PLift (allAux testM10 6 0 = true) := ⟨by decide +kernel⟩
+private def cM10 : PLift (allAux testM10 6 0 = true ∧ allAux testM10 6 64 = true ∧ allAux testM10 6 128 = true ∧ allAux testM10 6 192 = true ∧ allAux testM10 6 256 = true ∧ allAux testM10 6 320 = true ∧ allAux testM10 6 384 = true ∧ allAux testM10 6 448 = true ∧ allAux testM10 6 512 = true ∧ allAux testM10 6 576 = true ∧ allAux testM10 6 640 = true ∧ allAux testM10 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM10_64 : PLift (allAux testM10 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM10_128 : PLift (allAux testM10 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM10_192 : PLift (allAux testM10 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM10_256 : PLift (allAux testM10 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM10_320 : PLift (allAux testM10 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM10_384 : PLift (allAux testM10 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM10_448 : PLift (allAux testM10 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM10_512 : PLift (allAux testM10 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM10_576 : PLift (allAux testM10 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM10_640 : PLift (allAux testM10 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM10_704 : PLift (allAux testM10 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM10 : Good 768 keysM valsM10 csM10 := by
   apply advance dsM10 goodM9 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM10 6 0 cM10_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM10 6 64 cM10_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM10 6 128 cM10_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM10 6 192 cM10_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM10 6 256 cM10_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM10 6 320 cM10_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM10 6 384 cM10_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM10 6 448 cM10_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM10 6 512 cM10_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM10 6 576 cM10_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM10 6 640 cM10_640.down i (by omega) (by omega)
-  exact allAux_sound testM10 6 704 cM10_704.down i (by omega) (by omega)
+  rcases cM10.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM10 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM10 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM10 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM10 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM10 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM10 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM10 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM10 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM10 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM10 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM10 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM10 6 704 h11 i (by omega) (by omega)
 
 private def dsM11 : List ℕ := [1616615,255255,88179,41990,22610,13090,7315,4389,2730,1615,1001,561,286,165,66,17]
 
@@ -821,56 +621,36 @@ private def valsM11 := field 16 0xd00360001005c000300020004026d005f0009005100090
 
 private def testM11 := checkAt 768 keysM slotM valsM10 valsM11 dsM11
 
-private def cM11_0 : PLift (allAux testM11 6 0 = true) := ⟨by decide +kernel⟩
+private def cM11 : PLift (allAux testM11 6 0 = true ∧ allAux testM11 6 64 = true ∧ allAux testM11 6 128 = true ∧ allAux testM11 6 192 = true ∧ allAux testM11 6 256 = true ∧ allAux testM11 6 320 = true ∧ allAux testM11 6 384 = true ∧ allAux testM11 6 448 = true ∧ allAux testM11 6 512 = true ∧ allAux testM11 6 576 = true ∧ allAux testM11 6 640 = true ∧ allAux testM11 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM11_64 : PLift (allAux testM11 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM11_128 : PLift (allAux testM11 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM11_192 : PLift (allAux testM11 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM11_256 : PLift (allAux testM11 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM11_320 : PLift (allAux testM11 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM11_384 : PLift (allAux testM11 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM11_448 : PLift (allAux testM11 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM11_512 : PLift (allAux testM11 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM11_576 : PLift (allAux testM11 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM11_640 : PLift (allAux testM11 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM11_704 : PLift (allAux testM11 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM11 : Good 768 keysM valsM11 csM11 := by
   apply advance dsM11 goodM10 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM11 6 0 cM11_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM11 6 64 cM11_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM11 6 128 cM11_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM11 6 192 cM11_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM11 6 256 cM11_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM11 6 320 cM11_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM11 6 384 cM11_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM11 6 448 cM11_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM11 6 512 cM11_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM11 6 576 cM11_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM11 6 640 cM11_640.down i (by omega) (by omega)
-  exact allAux_sound testM11 6 704 cM11_704.down i (by omega) (by omega)
+  rcases cM11.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM11 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM11 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM11 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM11 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM11 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM11 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM11 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM11 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM11 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM11 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM11 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM11 6 704 h11 i (by omega) (by omega)
 
 private def dsM12 : List ℕ := [1939938,277134,92378,43890,23205,13566,7410,4522,2805,1729,1045,570,323,170,70,19]
 
@@ -880,56 +660,36 @@ private def valsM12 := field 16 0xd00410001006d000300020005038100a00009007c00090
 
 private def testM12 := checkAt 768 keysM slotM valsM11 valsM12 dsM12
 
-private def cM12_0 : PLift (allAux testM12 6 0 = true) := ⟨by decide +kernel⟩
+private def cM12 : PLift (allAux testM12 6 0 = true ∧ allAux testM12 6 64 = true ∧ allAux testM12 6 128 = true ∧ allAux testM12 6 192 = true ∧ allAux testM12 6 256 = true ∧ allAux testM12 6 320 = true ∧ allAux testM12 6 384 = true ∧ allAux testM12 6 448 = true ∧ allAux testM12 6 512 = true ∧ allAux testM12 6 576 = true ∧ allAux testM12 6 640 = true ∧ allAux testM12 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM12_64 : PLift (allAux testM12 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM12_128 : PLift (allAux testM12 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM12_192 : PLift (allAux testM12 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM12_256 : PLift (allAux testM12 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM12_320 : PLift (allAux testM12 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM12_384 : PLift (allAux testM12 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM12_448 : PLift (allAux testM12 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM12_512 : PLift (allAux testM12 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM12_576 : PLift (allAux testM12 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM12_640 : PLift (allAux testM12 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM12_704 : PLift (allAux testM12 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM12 : Good 768 keysM valsM12 csM12 := by
   apply advance dsM12 goodM11 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM12 6 0 cM12_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM12 6 64 cM12_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM12 6 128 cM12_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM12 6 192 cM12_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM12 6 256 cM12_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM12 6 320 cM12_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM12 6 384 cM12_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM12 6 448 cM12_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM12 6 512 cM12_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM12 6 576 cM12_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM12 6 640 cM12_640.down i (by omega) (by omega)
-  exact allAux_sound testM12 6 704 cM12_704.down i (by omega) (by omega)
+  rcases cM12.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM12 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM12 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM12 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM12 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM12 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM12 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM12 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM12 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM12 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM12 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM12 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM12 6 704 h11 i (by omega) (by omega)
 
 private def dsM13 : List ℕ := [3233230,285285,95095,46189,24310,13585,7735,4641,2926,1785,1105,595,330,182,77,21]
 
@@ -939,56 +699,36 @@ private def valsM13 := field 16 0xd00410001007900030002000503a400b1000b007e000f0
 
 private def testM13 := checkAt 768 keysM slotM valsM12 valsM13 dsM13
 
-private def cM13_0 : PLift (allAux testM13 6 0 = true) := ⟨by decide +kernel⟩
+private def cM13 : PLift (allAux testM13 6 0 = true ∧ allAux testM13 6 64 = true ∧ allAux testM13 6 128 = true ∧ allAux testM13 6 192 = true ∧ allAux testM13 6 256 = true ∧ allAux testM13 6 320 = true ∧ allAux testM13 6 384 = true ∧ allAux testM13 6 448 = true ∧ allAux testM13 6 512 = true ∧ allAux testM13 6 576 = true ∧ allAux testM13 6 640 = true ∧ allAux testM13 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM13_64 : PLift (allAux testM13 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM13_128 : PLift (allAux testM13 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM13_192 : PLift (allAux testM13 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM13_256 : PLift (allAux testM13 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM13_320 : PLift (allAux testM13 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM13_384 : PLift (allAux testM13 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM13_448 : PLift (allAux testM13 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM13_512 : PLift (allAux testM13 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM13_576 : PLift (allAux testM13 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM13_640 : PLift (allAux testM13 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM13_704 : PLift (allAux testM13 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM13 : Good 768 keysM valsM13 csM13 := by
   apply advance dsM13 goodM12 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM13 6 0 cM13_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM13 6 64 cM13_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM13 6 128 cM13_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM13 6 192 cM13_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM13 6 256 cM13_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM13 6 320 cM13_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM13 6 384 cM13_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM13 6 448 cM13_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM13 6 512 cM13_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM13 6 576 cM13_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM13 6 640 cM13_640.down i (by omega) (by omega)
-  exact allAux_sound testM13 6 704 cM13_704.down i (by omega) (by omega)
+  rcases cM13.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM13 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM13 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM13 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM13 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM13 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM13 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM13 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM13 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM13 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM13 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM13 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM13 6 704 h11 i (by omega) (by omega)
 
 private def dsM14 : List ℕ := [4849845,293930,102102,46410,24871,14586,7854,4845,3003,1870,1122,627,357,187,78,22]
 
@@ -998,56 +738,36 @@ private def valsM14 := field 16 0xd005e000100c1000700060005047d00ef000b00a4000f0
 
 private def testM14 := checkAt 768 keysM slotM valsM13 valsM14 dsM14
 
-private def cM14_0 : PLift (allAux testM14 6 0 = true) := ⟨by decide +kernel⟩
+private def cM14 : PLift (allAux testM14 6 0 = true ∧ allAux testM14 6 64 = true ∧ allAux testM14 6 128 = true ∧ allAux testM14 6 192 = true ∧ allAux testM14 6 256 = true ∧ allAux testM14 6 320 = true ∧ allAux testM14 6 384 = true ∧ allAux testM14 6 448 = true ∧ allAux testM14 6 512 = true ∧ allAux testM14 6 576 = true ∧ allAux testM14 6 640 = true ∧ allAux testM14 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM14_64 : PLift (allAux testM14 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM14_128 : PLift (allAux testM14 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM14_192 : PLift (allAux testM14 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM14_256 : PLift (allAux testM14 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM14_320 : PLift (allAux testM14 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM14_384 : PLift (allAux testM14 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM14_448 : PLift (allAux testM14 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM14_512 : PLift (allAux testM14 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM14_576 : PLift (allAux testM14 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM14_640 : PLift (allAux testM14 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM14_704 : PLift (allAux testM14 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM14 : Good 768 keysM valsM14 csM14 := by
   apply advance dsM14 goodM13 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM14 6 0 cM14_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM14 6 64 cM14_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM14 6 128 cM14_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM14 6 192 cM14_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM14 6 256 cM14_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM14 6 320 cM14_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM14 6 384 cM14_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM14 6 448 cM14_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM14 6 512 cM14_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM14 6 576 cM14_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM14 6 640 cM14_640.down i (by omega) (by omega)
-  exact allAux_sound testM14 6 704 cM14_704.down i (by omega) (by omega)
+  rcases cM14.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM14 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM14 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM14 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM14 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM14 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM14 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM14 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM14 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM14 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM14 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM14 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM14 6 704 h11 i (by omega) (by omega)
 
 private def dsM15 : List ℕ := [9699690,323323,106590,49742,25194,14630,8151,4862,3094,1938,1155,646,374,190,85,26]
 
@@ -1057,56 +777,36 @@ private def valsM15 := field 16 0xe006f000100d6000700070006054e012e000b00c400100
 
 private def testM15 := checkAt 768 keysM slotM valsM14 valsM15 dsM15
 
-private def cM15_0 : PLift (allAux testM15 6 0 = true) := ⟨by decide +kernel⟩
+private def cM15 : PLift (allAux testM15 6 0 = true ∧ allAux testM15 6 64 = true ∧ allAux testM15 6 128 = true ∧ allAux testM15 6 192 = true ∧ allAux testM15 6 256 = true ∧ allAux testM15 6 320 = true ∧ allAux testM15 6 384 = true ∧ allAux testM15 6 448 = true ∧ allAux testM15 6 512 = true ∧ allAux testM15 6 576 = true ∧ allAux testM15 6 640 = true ∧ allAux testM15 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM15_64 : PLift (allAux testM15 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM15_128 : PLift (allAux testM15 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM15_192 : PLift (allAux testM15 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM15_256 : PLift (allAux testM15 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM15_320 : PLift (allAux testM15 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM15_384 : PLift (allAux testM15 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM15_448 : PLift (allAux testM15 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM15_512 : PLift (allAux testM15 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM15_576 : PLift (allAux testM15 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM15_640 : PLift (allAux testM15 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM15_704 : PLift (allAux testM15 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM15 : Good 768 keysM valsM15 csM15 := by
   apply advance dsM15 goodM14 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM15 6 0 cM15_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM15 6 64 cM15_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM15 6 128 cM15_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM15 6 192 cM15_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM15 6 256 cM15_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM15 6 320 cM15_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM15 6 384 cM15_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM15 6 448 cM15_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM15 6 512 cM15_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM15 6 576 cM15_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM15 6 640 cM15_640.down i (by omega) (by omega)
-  exact allAux_sound testM15 6 704 cM15_704.down i (by omega) (by omega)
+  rcases cM15.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM15 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM15 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM15 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM15 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM15 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM15 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM15 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM15 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM15 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM15 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM15 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM15 6 704 h11 i (by omega) (by omega)
 
 private def dsM16 : List ℕ := [373065,114114,51051,25935,15015,8398,5005,3135,1995,1190,663,385,195,91,30]
 
@@ -1116,56 +816,36 @@ private def valsM16 := field 16 0x10006f000100eb00070007000705fa0137000f00cb0010
 
 private def testM16 := checkAt 768 keysM slotM valsM15 valsM16 dsM16
 
-private def cM16_0 : PLift (allAux testM16 6 0 = true) := ⟨by decide +kernel⟩
+private def cM16 : PLift (allAux testM16 6 0 = true ∧ allAux testM16 6 64 = true ∧ allAux testM16 6 128 = true ∧ allAux testM16 6 192 = true ∧ allAux testM16 6 256 = true ∧ allAux testM16 6 320 = true ∧ allAux testM16 6 384 = true ∧ allAux testM16 6 448 = true ∧ allAux testM16 6 512 = true ∧ allAux testM16 6 576 = true ∧ allAux testM16 6 640 = true ∧ allAux testM16 6 704 = true) := ⟨by decide +kernel⟩
 
-private def cM16_64 : PLift (allAux testM16 6 64 = true) := ⟨by decide +kernel⟩
-
-private def cM16_128 : PLift (allAux testM16 6 128 = true) := ⟨by decide +kernel⟩
-
-private def cM16_192 : PLift (allAux testM16 6 192 = true) := ⟨by decide +kernel⟩
-
-private def cM16_256 : PLift (allAux testM16 6 256 = true) := ⟨by decide +kernel⟩
-
-private def cM16_320 : PLift (allAux testM16 6 320 = true) := ⟨by decide +kernel⟩
-
-private def cM16_384 : PLift (allAux testM16 6 384 = true) := ⟨by decide +kernel⟩
-
-private def cM16_448 : PLift (allAux testM16 6 448 = true) := ⟨by decide +kernel⟩
-
-private def cM16_512 : PLift (allAux testM16 6 512 = true) := ⟨by decide +kernel⟩
-
-private def cM16_576 : PLift (allAux testM16 6 576 = true) := ⟨by decide +kernel⟩
-
-private def cM16_640 : PLift (allAux testM16 6 640 = true) := ⟨by decide +kernel⟩
-
-private def cM16_704 : PLift (allAux testM16 6 704 = true) := ⟨by decide +kernel⟩
 
 private theorem goodM16 : Good 768 keysM valsM16 csM16 := by
   apply advance dsM16 goodM15 (slot := slotM)
   intro i hi
-  by_cases h0 : i < 64
-  · exact allAux_sound testM16 6 0 cM16_0.down i (by omega) (by omega)
-  by_cases h64 : i < 128
-  · exact allAux_sound testM16 6 64 cM16_64.down i (by omega) (by omega)
-  by_cases h128 : i < 192
-  · exact allAux_sound testM16 6 128 cM16_128.down i (by omega) (by omega)
-  by_cases h192 : i < 256
-  · exact allAux_sound testM16 6 192 cM16_192.down i (by omega) (by omega)
-  by_cases h256 : i < 320
-  · exact allAux_sound testM16 6 256 cM16_256.down i (by omega) (by omega)
-  by_cases h320 : i < 384
-  · exact allAux_sound testM16 6 320 cM16_320.down i (by omega) (by omega)
-  by_cases h384 : i < 448
-  · exact allAux_sound testM16 6 384 cM16_384.down i (by omega) (by omega)
-  by_cases h448 : i < 512
-  · exact allAux_sound testM16 6 448 cM16_448.down i (by omega) (by omega)
-  by_cases h512 : i < 576
-  · exact allAux_sound testM16 6 512 cM16_512.down i (by omega) (by omega)
-  by_cases h576 : i < 640
-  · exact allAux_sound testM16 6 576 cM16_576.down i (by omega) (by omega)
-  by_cases h640 : i < 704
-  · exact allAux_sound testM16 6 640 cM16_640.down i (by omega) (by omega)
-  exact allAux_sound testM16 6 704 cM16_704.down i (by omega) (by omega)
+  rcases cM16.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
+  by_cases hb0 : i < 64
+  · exact allAux_sound testM16 6 0 h0 i (by omega) (by omega)
+  by_cases hb1 : i < 128
+  · exact allAux_sound testM16 6 64 h1 i (by omega) (by omega)
+  by_cases hb2 : i < 192
+  · exact allAux_sound testM16 6 128 h2 i (by omega) (by omega)
+  by_cases hb3 : i < 256
+  · exact allAux_sound testM16 6 192 h3 i (by omega) (by omega)
+  by_cases hb4 : i < 320
+  · exact allAux_sound testM16 6 256 h4 i (by omega) (by omega)
+  by_cases hb5 : i < 384
+  · exact allAux_sound testM16 6 320 h5 i (by omega) (by omega)
+  by_cases hb6 : i < 448
+  · exact allAux_sound testM16 6 384 h6 i (by omega) (by omega)
+  by_cases hb7 : i < 512
+  · exact allAux_sound testM16 6 448 h7 i (by omega) (by omega)
+  by_cases hb8 : i < 576
+  · exact allAux_sound testM16 6 512 h8 i (by omega) (by omega)
+  by_cases hb9 : i < 640
+  · exact allAux_sound testM16 6 576 h9 i (by omega) (by omega)
+  by_cases hb10 : i < 704
+  · exact allAux_sound testM16 6 640 h10 i (by omega) (by omega)
+  exact allAux_sound testM16 6 704 h11 i (by omega) (by omega)
 
 def candidatesM := csM16
 

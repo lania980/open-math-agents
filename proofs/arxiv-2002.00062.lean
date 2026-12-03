@@ -171,15 +171,8 @@ theorem part1 : ∀ (n k : ℕ), 1 ≤ n → k ≤ 2 ^ n → ∀ r : Fin k → �
         rw [e2, abs_neg, abs_mul, hs, abs_of_pos (by linarith [hr i, hr j]), mul_one] at this
         exact this
 
-theorem main_proof :
-    (∀ (n k : ℕ), 1 ≤ n → k ≤ 2 ^ n → ∀ r : Fin k → ℝ, (∀ i, 0 < r i) →
-      ∃ f : Option (Fin k) → (Fin n → ℝ), ∀ p q, dist (f p) (f q) = starDist r p q) ∧
-    (∀ (n : ℕ) (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
-      G.IsTree → ∀ f : V → (Fin n → ℝ), (∀ u v, dist (f u) (f v) = G.dist u v) →
-      (Finset.univ.filter (fun v => G.degree v = 1)).card ≤ 2 ^ n) :=
-  ⟨part1, part2⟩
-
 end OMA.P_arxiv_2002_00062
 
-theorem OMA.solution : type_of% @OMA.S_arxiv_2002_00062.main := by
-  exact OMA.P_arxiv_2002_00062.main_proof
+open OMA.S_arxiv_2002_00062 OMA.P_arxiv_2002_00062 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_2002_00062.main :=
+  ⟨part1, part2⟩

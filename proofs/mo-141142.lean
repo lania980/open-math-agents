@@ -59,14 +59,10 @@ private theorem all_differences (k : ℕ) (hk : 3 ≤ k) (d : ZMod (2 * k)) :
     rw [← neg_sub, he]
     linear_combination -hsum
 
-private theorem main : ∀ k : ℕ, 3 ≤ k →
-    (∀ a : ZMod (2 * k), (edge k a).card = k) ∧
-    (∀ a b : ZMod (2 * k), edge k (a + b) = (edge k a).image (fun x => b + x)) ∧
-    (∀ u v : ZMod (2 * k), ∃ a, u ∈ edge k a ∧ v ∈ edge k a) ∧
-    (∀ a b : ZMod (2 * k), ∃ v, v ∈ edge k a ∧ v ∈ edge k b) ∧
-    ¬ ∃ M : Finset (ZMod (2 * k)),
-      (∀ a ∈ M, ∀ b ∈ M, a ≠ b → Disjoint (edge k a) (edge k b)) ∧
-      (∀ v : ZMod (2 * k), ∃ a ∈ M, v ∈ edge k a) := by
+end OMA.MO141142
+
+open OMA.S_mo_141142 OMA.MO141142 in
+theorem OMA.solution : type_of% @OMA.S_mo_141142.main := by
   intro k hk
   let : NeZero (2 * k) := ⟨by omega⟩
   have hcard (a : ZMod (2 * k)) : (edge k a).card = k := by
@@ -102,7 +98,3 @@ private theorem main : ∀ k : ℕ, 3 ≤ k →
   have hle := Finset.card_le_card hsub
   rw [hcard a, Finset.card_univ, ZMod.card] at hle
   omega
-
-end OMA.MO141142
-
-theorem OMA.solution : type_of% @OMA.S_mo_141142.main := OMA.MO141142.main

@@ -46,11 +46,6 @@ def br (x y : L) : L :=
 
 instance : Bracket L L := ⟨br⟩
 
-lemma c_br (x y : L) : (c ⁅x, y⁆ 0 = 0) ∧ (c ⁅x, y⁆ 1 = 0) ∧
-    (c ⁅x, y⁆ 2 = c x 0 * c y 2 - c x 2 * c y 0) ∧
-    (c ⁅x, y⁆ 3 = c x 0 * c y 3 - c x 3 * c y 0 + c x 1 * c y 2 - c x 2 * c y 1) :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
 @[simp] lemma c_br0 (x y : L) : c ⁅x, y⁆ 0 = 0 := rfl
 @[simp] lemma c_br1 (x y : L) : c ⁅x, y⁆ 1 = 0 := rfl
 @[simp] lemma c_br2 (x y : L) : c ⁅x, y⁆ 2 = c x 0 * c y 2 - c x 2 * c y 0 := rfl
@@ -84,12 +79,10 @@ def D : LieDerivation (ZMod 2) L L where
   toLinearMap := Dlin
   leibniz' a b := by
     show Dlin ⁅a, b⁆ = ⁅a, Dlin b⁆ - ⁅b, Dlin a⁆
-    apply ext'
-    · simp only [c_add, c_sub, c_neg, c_zero, c_smul, c_br0, c_br1, c_br2, c_br3, c_D0, c_D1, c_D2, c_D3]; ring
-    · simp only [c_add, c_sub, c_neg, c_zero, c_smul, c_br0, c_br1, c_br2, c_br3, c_D0, c_D1, c_D2, c_D3]; ring
-    · simp only [c_add, c_sub, c_neg, c_zero, c_smul, c_br0, c_br1, c_br2, c_br3, c_D0, c_D1, c_D2, c_D3]; ring
-    · simp only [c_add, c_sub, c_neg, c_zero, c_smul, c_br0, c_br1, c_br2, c_br3, c_D0, c_D1, c_D2, c_D3]
-      linear_combination (-(c a 1 * c b 3 - c a 3 * c b 1)) * two_eq
+    apply ext' <;>
+      simp only [c_add, c_sub, c_neg, c_zero, c_smul, c_br0, c_br1, c_br2, c_br3,
+        c_D0, c_D1, c_D2, c_D3] <;>
+      first | (ring; done) | linear_combination (-(c a 1 * c b 3 - c a 3 * c b 1)) * two_eq
 
 /-- The ideal `t h, e, t e`. -/
 def N : LieIdeal (ZMod 2) L where

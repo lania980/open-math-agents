@@ -1195,25 +1195,21 @@ end ZComponents
 /-! Explicit finite component certificates. Each closed finite test is checked by the kernel. -/
 namespace ZComponents
 set_option maxHeartbeats 0 in
+section
 set_option maxRecDepth 100000 in
+section
 private theorem node_0 : Impossible ⟨61,1,8192,{47,61}⟩ := by
   apply certify (h:=⟨63,504,7,2/190,fun f=>if f=47 then 2/503 else if f=61 then 2/486 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_1 : Impossible ⟨47,1,4096,{31,47}⟩ := by
   apply certify (h:=⟨63,252,7,2/190,fun f=>if f=31 then 2/251 else if f=47 then 2/251 else 0⟩) (kids:=[⟨61,1,8192,{47,61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_2 : Impossible ⟨61,2,512,{61}⟩ := by
   apply certify (h:=⟨63,252,7,2/140,fun f=>if f=61 then 2/251 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_3 : Impossible ⟨31,2,256,{31}⟩ := by
   apply certify (h:=⟨63,126,7,2/125,fun f=>if f=31 then 2/125 else 0⟩) (kids:=[⟨47,1,4096,{31,47}⟩,⟨61,2,512,{61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1221,37 +1217,23 @@ private theorem node_3 : Impossible ⟨31,2,256,{31}⟩ := by
   rcases hq with rfl|rfl
   · exact node_1
   · exact node_2
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_4 : Impossible ⟨31,1,1024,{11,31}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_5 : Impossible ⟨127,1,4096,{11,127}⟩ := by
   apply certify (h:=⟨130,520,13,2/173,fun f=>if f=11 then 2/519 else if f=127 then 2/519 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_6 : Impossible ⟨23,0,256,{11,23}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_7 : Impossible ⟨6007,0,8388608,{11,127,6007}⟩ := by
   apply certify (h:=⟨6069,388416,13,2/388415,fun f=>if f=11 then 2/388415 else if f=127 then 2/388415 else if f=6007 then 2/388415 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_8 : Impossible ⟨751,0,1048576,{11,127,751}⟩ := by
   apply certify (h:=⟨6029,48232,13,2/48231,fun f=>if f=11 then 2/48231 else if f=127 then 2/48231 else if f=751 then 2/48231 else 0⟩) (kids:=[⟨6007,0,8388608,{11,127,6007}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_9 : Impossible ⟨1033,0,131072,{127,1033}⟩ := by
   apply certify (h:=⟨1119,8952,13,2/8951,fun f=>if f=127 then 2/8951 else if f=1033 then 2/8262 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_10 : Impossible ⟨127,0,65536,{11,47,127}⟩ := by
   apply certify (h:=⟨1038,4152,13,2/4151,fun f=>if f=11 then 2/4151 else if f=47 then 2/4151 else if f=127 then 2/4151 else 0⟩) (kids:=[⟨751,0,1048576,{11,127,751}⟩,⟨1033,0,131072,{127,1033}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1259,32 +1241,20 @@ private theorem node_10 : Impossible ⟨127,0,65536,{11,47,127}⟩ := by
   rcases hq with rfl|rfl
   · exact node_8
   · exact node_9
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_11 : Impossible ⟨47,0,512,{11,47}⟩ := by
   apply certify (h:=⟨128,512,13,2/511,fun f=>if f=11 then 2/511 else if f=47 then 2/511 else 0⟩) (kids:=[⟨127,0,65536,{11,47,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_10
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_12 : Impossible ⟨127,1,16384,{43,127}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_13 : Impossible ⟨47,0,2048,{43,47}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_14 : Impossible ⟨191,0,8192,{43,191}⟩ := by
   apply certify (h:=⟨397,3176,13,2/3175,fun f=>if f=43 then 2/3175 else if f=191 then 2/3175 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_15 : Impossible ⟨257,0,256,{257}⟩ := by
   apply certify (h:=⟨259,1036,13,2/1035,fun f=>if f=257 then 2/1035 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_16 : Impossible ⟨43,1,128,{43}⟩ := by
   apply certify (h:=⟨258,1032,13,2/382,fun f=>if f=43 then 2/1031 else 0⟩) (kids:=[⟨127,1,16384,{43,127}⟩,⟨47,0,2048,{43,47}⟩,⟨191,0,8192,{43,191}⟩,⟨257,0,256,{257}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1294,8 +1264,6 @@ private theorem node_16 : Impossible ⟨43,1,128,{43}⟩ := by
   · exact node_13
   · exact node_14
   · exact node_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_17 : Impossible ⟨11,1,32,{11}⟩ := by
   apply certify (h:=⟨128,256,13,2/190,fun f=>if f=11 then 2/255 else 0⟩) (kids:=[⟨31,1,1024,{11,31}⟩,⟨127,1,4096,{11,127}⟩,⟨23,0,256,{11,23}⟩,⟨47,0,512,{11,47}⟩,⟨43,1,128,{43}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1306,33 +1274,17 @@ private theorem node_17 : Impossible ⟨11,1,32,{11}⟩ := by
   · exact node_6
   · exact node_11
   · exact node_16
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_18 : Impossible ⟨127,0,4194304,{23,31,47,127}⟩ := by
   apply certify (h:=⟨140,1120,13,2/1119,fun f=>if f=23 then 2/366 else if f=31 then 2/990 else if f=47 then 2/750 else if f=127 then 2/1119 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_19 : Impossible ⟨127,0,8388608,{23,47,61,127}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_20 : Impossible ⟨751,0,16777216,{61,367,751}⟩ := by
   apply certify (h:=⟨763,6104,13,2/6103,fun f=>if f=61 then 2/1950 else if f=367 then 2/6103 else if f=751 then 2/6006 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_21 : Impossible ⟨8191,0,1099511627776,{367,487,751,8191}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_22 : Impossible ⟨11743,0,4294967296,{487,751,11743}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_23 : Impossible ⟨15583,0,4294967296,{367,751,15583}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_24 : Impossible ⟨6007,0,1073741824,{367,487,6007}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_25 : Impossible ⟨751,0,134217728,{367,487,751}⟩ := by
   apply certify (h:=⟨26380,211040,17,2/211039,fun f=>if f=367 then 2/211039 else if f=487 then 2/211039 else if f=751 then 2/211039 else 0⟩) (kids:=[⟨8191,0,1099511627776,{367,487,751,8191}⟩,⟨11743,0,4294967296,{487,751,11743}⟩,⟨15583,0,4294967296,{367,751,15583}⟩,⟨6007,0,1073741824,{367,487,6007}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1342,30 +1294,18 @@ private theorem node_25 : Impossible ⟨751,0,134217728,{367,487,751}⟩ := by
   · exact node_22
   · exact node_23
   · exact node_24
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_26 : Impossible ⟨8191,0,137438953472,{47,487,733,8191}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_27 : Impossible ⟨137803,0,8796093022208,{487,131071,137803}⟩ := by
   apply certify (h:=⟨149253,1194024,19,2/1194023,fun f=>if f=487 then 2/1194023 else if f=131071 then 2/1194023 else if f=137803 then 2/1194023 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_28 : Impossible ⟨131071,0,2199023255552,{47,487,733,131071}⟩ := by
   apply certify (h:=⟨138727,1109816,19,2/1109815,fun f=>if f=47 then 2/770046 else if f=487 then 2/1109815 else if f=733 then 2/1109815 else if f=131071 then 2/1109815 else 0⟩) (kids:=[⟨137803,0,8796093022208,{487,131071,137803}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_27
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_29 : Impossible ⟨751,0,268435456,{487,733,751}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_30 : Impossible ⟨15583,0,536870912,{47,733,15583}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_31 : Impossible ⟨733,0,16777216,{47,487,733}⟩ := by
   apply certify (h:=⟨132631,530524,19,2/530523,fun f=>if f=47 then 2/275604 else if f=487 then 2/530523 else if f=733 then 2/275604 else 0⟩) (kids:=[⟨8191,0,137438953472,{47,487,733,8191}⟩,⟨131071,0,2199023255552,{47,487,733,131071}⟩,⟨751,0,268435456,{487,733,751}⟩,⟨15583,0,536870912,{47,733,15583}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1375,8 +1315,6 @@ private theorem node_31 : Impossible ⟨733,0,16777216,{47,487,733}⟩ := by
   · exact node_28
   · exact node_29
   · exact node_30
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_32 : Impossible ⟨487,0,8388608,{47,367,487}⟩ := by
   apply certify (h:=⟨1097,8776,13,2/8775,fun f=>if f=47 then 2/8775 else if f=367 then 2/8775 else if f=487 then 2/8775 else 0⟩) (kids:=[⟨751,0,134217728,{367,487,751}⟩,⟨733,0,16777216,{47,487,733}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1384,24 +1322,16 @@ private theorem node_32 : Impossible ⟨487,0,8388608,{47,367,487}⟩ := by
   rcases hq with rfl|rfl
   · exact node_25
   · exact node_31
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_33 : Impossible ⟨16381,0,140737488355328,{733,751,15607,16381}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_34 : Impossible ⟨15607,0,70368744177664,{733,751,8191,15607}⟩ := by
   apply certify (h:=⟨43101,344808,17,2/344807,fun f=>if f=733 then 2/344807 else if f=751 then 2/344807 else if f=8191 then 2/262110 else if f=15607 then 2/344807 else 0⟩) (kids:=[⟨16381,0,140737488355328,{733,751,15607,16381}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_33
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_35 : Impossible ⟨16381,0,17592186044416,{733,751,1951,16381}⟩ := by
   apply certify (h:=⟨40500,324000,17,2/323999,fun f=>if f=733 then 2/323999 else if f=751 then 2/323999 else if f=1951 then 2/249726 else if f=16381 then 2/323999 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_36 : Impossible ⟨8191,0,8796093022208,{733,751,1951,8191}⟩ := by
   apply certify (h:=⟨18267,146136,17,2/146135,fun f=>if f=733 then 2/146135 else if f=751 then 2/146135 else if f=1951 then 2/146135 else if f=8191 then 2/146135 else 0⟩) (kids:=[⟨15607,0,70368744177664,{733,751,8191,15607}⟩,⟨16381,0,17592186044416,{733,751,1951,16381}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1409,36 +1339,22 @@ private theorem node_36 : Impossible ⟨8191,0,8796093022208,{733,751,1951,8191}
   rcases hq with rfl|rfl
   · exact node_34
   · exact node_35
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_37 : Impossible ⟨8191,0,70368744177664,{733,1951,6007,8191}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_38 : Impossible ⟨131071,0,9007199254740992,{733,6007,15607,131071}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_39 : Impossible ⟨1048573,0,72057594037927936,{733,6007,15607,1048573}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_40 : Impossible ⟨524287,0,36028797018963968,{733,6007,15607,524287}⟩ := by
   apply certify (h:=⟨2418814,9675256,31,2/9675255,fun f=>if f=733 then 2/9675255 else if f=6007 then 2/9675255 else if f=15607 then 2/9675255 else if f=524287 then 2/9675255 else 0⟩) (kids:=[⟨1048573,0,72057594037927936,{733,6007,15607,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_39
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_41 : Impossible ⟨524287,0,1152921504606846976,{733,6007,499423,524287}⟩ := abundant _ (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_42 : Impossible ⟨499423,0,2199023255552,{733,6007,499423}⟩ := by
   apply certify (h:=⟨2045396,8181584,31,2/8181583,fun f=>if f=733 then 2/8181583 else if f=6007 then 2/8181583 else if f=499423 then 2/8181583 else 0⟩) (kids:=[⟨524287,0,1152921504606846976,{733,6007,499423,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_41
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_43 : Impossible ⟨15607,0,68719476736,{733,6007,15607}⟩ := by
   apply certify (h:=⟨554557,2218228,31,2/2218227,fun f=>if f=733 then 2/2218227 else if f=6007 then 2/2218227 else if f=15607 then 2/2218227 else 0⟩) (kids:=[⟨131071,0,9007199254740992,{733,6007,15607,131071}⟩,⟨524287,0,36028797018963968,{733,6007,15607,524287}⟩,⟨499423,0,2199023255552,{733,6007,499423}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1447,8 +1363,6 @@ private theorem node_43 : Impossible ⟨15607,0,68719476736,{733,6007,15607}⟩ 
   · exact node_38
   · exact node_40
   · exact node_42
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_44 : Impossible ⟨6007,0,8589934592,{733,1951,6007}⟩ := by
   apply certify (h:=⟨22799,182392,17,2/182391,fun f=>if f=733 then 2/182391 else if f=1951 then 2/182391 else if f=6007 then 2/182391 else 0⟩) (kids:=[⟨8191,0,70368744177664,{733,1951,6007,8191}⟩,⟨15607,0,68719476736,{733,6007,15607}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1456,8 +1370,6 @@ private theorem node_44 : Impossible ⟨6007,0,8589934592,{733,1951,6007}⟩ := 
   rcases hq with rfl|rfl
   · exact node_37
   · exact node_43
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_45 : Impossible ⟨1951,0,1073741824,{733,751,1951}⟩ := by
   apply certify (h:=⟨8238,65904,17,2/65903,fun f=>if f=733 then 2/65903 else if f=751 then 2/65903 else if f=1951 then 2/15606 else 0⟩) (kids:=[⟨8191,0,8796093022208,{733,751,1951,8191}⟩,⟨6007,0,8589934592,{733,1951,6007}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1465,24 +1377,18 @@ private theorem node_45 : Impossible ⟨1951,0,1073741824,{733,751,1951}⟩ := b
   rcases hq with rfl|rfl
   · exact node_36
   · exact node_44
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_46 : Impossible ⟨751,0,33554432,{61,733,751}⟩ := by
   apply certify (h:=⟨2043,130752,13,2/130751,fun f=>if f=61 then 2/31230 else if f=733 then 2/130751 else if f=751 then 2/6006 else 0⟩) (kids:=[⟨1951,0,1073741824,{733,751,1951}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_45
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_47 : Impossible ⟨733,0,2097152,{47,61,733}⟩ := by
   apply certify (h:=⟨757,6056,13,2/6055,fun f=>if f=47 then 2/6055 else if f=61 then 2/1950 else if f=733 then 2/6055 else 0⟩) (kids:=[⟨751,0,33554432,{61,733,751}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_46
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_48 : Impossible ⟨367,0,1048576,{47,61,367}⟩ := by
   apply certify (h:=⟨758,3032,13,2/3031,fun f=>if f=47 then 2/3031 else if f=61 then 2/1950 else if f=367 then 2/3031 else 0⟩) (kids:=[⟨751,0,16777216,{61,367,751}⟩,⟨487,0,8388608,{47,367,487}⟩,⟨733,0,2097152,{47,61,733}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1491,21 +1397,15 @@ private theorem node_48 : Impossible ⟨367,0,1048576,{47,61,367}⟩ := by
   · exact node_20
   · exact node_32
   · exact node_47
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_49 : Impossible ⟨751,0,8388608,{23,487,751}⟩ := by
   apply certify (h:=⟨763,6104,13,2/6103,fun f=>if f=23 then 2/1470 else if f=487 then 2/6103 else if f=751 then 2/6006 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_50 : Impossible ⟨487,0,524288,{23,47,487}⟩ := by
   apply certify (h:=⟨753,3012,13,2/3011,fun f=>if f=23 then 2/1470 else if f=47 then 2/3011 else if f=487 then 2/3011 else 0⟩) (kids:=[⟨751,0,8388608,{23,487,751}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_49
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_51 : Impossible ⟨61,0,65536,{23,47,61}⟩ := by
   apply certify (h:=⟨488,1952,13,2/1951,fun f=>if f=23 then 2/1470 else if f=47 then 2/750 else if f=61 then 2/1950 else 0⟩) (kids:=[⟨127,0,8388608,{23,47,61,127}⟩,⟨367,0,1048576,{47,61,367}⟩,⟨487,0,524288,{23,47,487}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1514,8 +1414,6 @@ private theorem node_51 : Impossible ⟨61,0,65536,{23,47,61}⟩ := by
   · exact node_19
   · exact node_48
   · exact node_50
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_52 : Impossible ⟨47,0,32768,{23,31,47}⟩ := by
   apply certify (h:=⟨129,516,13,2/515,fun f=>if f=23 then 2/366 else if f=31 then 2/515 else if f=47 then 2/515 else 0⟩) (kids:=[⟨127,0,4194304,{23,31,47,127}⟩,⟨61,0,65536,{23,47,61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1523,18 +1421,12 @@ private theorem node_52 : Impossible ⟨47,0,32768,{23,31,47}⟩ := by
   rcases hq with rfl|rfl
   · exact node_18
   · exact node_51
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_53 : Impossible ⟨191,0,33554432,{23,61,127,191}⟩ := by
   apply certify (h:=⟨195,1560,13,2/1559,fun f=>if f=23 then 2/366 else if f=61 then 2/486 else if f=127 then 2/1559 else if f=191 then 2/1559 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_54 : Impossible ⟨137,0,1048576,{61,127,137}⟩ := by
   apply certify (h:=⟨140,560,13,2/559,fun f=>if f=61 then 2/486 else if f=127 then 2/559 else if f=137 then 2/546 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_55 : Impossible ⟨127,1,524288,{23,61,127}⟩ := by
   apply certify (h:=⟨193,772,13,2/382,fun f=>if f=23 then 2/366 else if f=61 then 2/486 else if f=127 then 2/771 else 0⟩) (kids:=[⟨191,0,33554432,{23,61,127,191}⟩,⟨137,0,1048576,{61,127,137}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1542,16 +1434,12 @@ private theorem node_55 : Impossible ⟨127,1,524288,{23,61,127}⟩ := by
   rcases hq with rfl|rfl
   · exact node_53
   · exact node_54
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_56 : Impossible ⟨61,1,4096,{23,61}⟩ := by
   apply certify (h:=⟨128,256,13,2/190,fun f=>if f=23 then 2/255 else if f=61 then 2/255 else 0⟩) (kids:=[⟨127,1,524288,{23,61,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_55
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_57 : Impossible ⟨31,1,2048,{23,31}⟩ := by
   apply certify (h:=⟨63,504,7,2/190,fun f=>if f=23 then 2/366 else if f=31 then 2/503 else 0⟩) (kids:=[⟨47,0,32768,{23,31,47}⟩,⟨61,1,4096,{23,61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
@@ -1559,16 +1447,14 @@ private theorem node_57 : Impossible ⟨31,1,2048,{23,31}⟩ := by
   rcases hq with rfl|rfl
   · exact node_52
   · exact node_56
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem node_58 : Impossible ⟨23,1,64,{23}⟩ := by
   apply certify (h:=⟨32,512,7,2/46,fun f=>if f=23 then 2/366 else 0⟩) (kids:=[⟨31,1,2048,{23,31}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl
   · exact node_57
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+end
+end
 private theorem node_59 : Impossible ⟨3,2,8,∅⟩ := by
   apply certify (h:=⟨32,64,7,2/46,fun f=>0⟩) (kids:=[⟨31,2,256,{31}⟩,⟨11,1,32,{11}⟩,⟨23,1,64,{23}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   intro q hq

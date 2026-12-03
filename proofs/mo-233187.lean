@@ -59,7 +59,6 @@ lemma no_arrow_product : ¬ HasProduct arrow arrow := by
   have hfg : f true = g false := congrFun (hfk.trans hgk.symm) ()
   exact (P.edge_parts fedge).2 (hfg.symm ▸ (P.edge_parts gedge).1)
 
-
 def disjointUnion (G H : BiGraph) : BiGraph where
   V := G.V ⊕ H.V
   place := {v | Sum.elim (· ∈ G.place) (· ∈ H.place) v}
@@ -74,24 +73,6 @@ def disjointUnion (G H : BiGraph) : BiGraph where
     · exact e.elim
     · exact e.elim
     · exact H.edge_parts e
-
-lemma has_coproduct (G H : BiGraph) : HasCoproduct G H := by
-  refine ⟨disjointUnion G H, Sum.inl, Sum.inr, ?_, ?_, ?_⟩
-  · intro U hU p t ht e
-    exact hU ht e
-  · intro U hU p t ht e
-    exact hU ht e
-  · intro Z f g hf hg
-    refine ⟨Sum.elim f g, ⟨?_, fun _ => rfl, fun _ => rfl⟩, ?_⟩
-    · intro U hU p t ht e
-      cases p <;> cases t
-      · exact hf U hU ht e
-      · exact e.elim
-      · exact e.elim
-      · exact hg U hU ht e
-    · rintro h ⟨_, hl, hr⟩
-      funext v
-      exact Sum.rec hl hr v
 
 end BigraphAux
 

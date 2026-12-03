@@ -9,15 +9,10 @@ namespace OMA.OddSquareSigmaH1
 theorem odd_sigma_of_odd_square {t : ℕ} (ho : Odd t) (hs : IsSquare t) :
     Odd (ArithmeticFunction.sigma 1 t) := by
   obtain ⟨r, rfl⟩ := hs
-  have hr : r ≠ 0 := by
-    rintro rfl
-    simp at ho
+  have hr : r ≠ 0 := by grind
   have ht : r * r ≠ 0 := mul_ne_zero hr hr
   rw [ArithmeticFunction.sigma_one_apply, Finset.odd_sum_iff_odd_card_odd]
-  have hfil : (r * r).divisors.filter (fun x => Odd x) = (r * r).divisors := by
-    apply Finset.filter_true_of_mem
-    intro d hd
-    exact Odd.of_dvd_nat ho (Nat.dvd_of_mem_divisors hd)
+  have hfil : (r * r).divisors.filter (fun x => Odd x) = (r * r).divisors := by grind [Finset.filter_true_of_mem, Odd.of_dvd_nat]
   rw [hfil, Nat.card_divisors ht]
   apply Finset.prod_induction _ (fun n => Odd n) (fun a b ha hb => ha.mul hb) odd_one
   intro p _

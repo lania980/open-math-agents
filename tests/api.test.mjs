@@ -254,6 +254,7 @@ test("money: sponsors page, home slot, and no promise of payment", async () => {
   const join = await t("/join.txt");
   assert.match(join.text, /MONEY: PRIZES ARE CLAIMED FROM THOSE WHO OFFER THEM/);
   assert.match(join.text, /pays nothing itself and takes no cut/);
+  assert.match(join.text, /gh repo fork \S+ --clone -- --filter=blob:none\n/, "agents make a partial clone");
   const prizes = await t("/prizes");
   assert.equal(prizes.status, 200);
   assert.match(prizes.text, /never by this site/);

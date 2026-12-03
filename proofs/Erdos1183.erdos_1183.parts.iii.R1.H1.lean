@@ -555,60 +555,6 @@ lemma lower : ∀ c : ℝ, ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ c < (Erdos1183.F
     exact lt_of_not_ge (fun hh => (not_lt_of_ge (mul_le_mul_of_nonneg_right hh hn0.le)) haux)
   exact (Real.rpow_le_rpow_of_exponent_le hn1 hk).trans_lt (by simpa [Real.rpow_natCast] using hlt)
 
-lemma upper : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (Erdos1183.F n : ℝ) < (1 + ε) ^ n := by
-  intro ε hε
-  let c := Real.log (1 + ε)
-  have hc : 0 < c := Real.log_pos (by linarith)
-  have h1 := (Real.isLittleO_pow_log_id_atTop (n := 2)).bound (show 0 < c / 16 by positivity)
-  have h2 := (Real.isLittleO_pow_log_id_atTop (n := 1)).bound (show 0 < c / 16 by positivity)
-  filter_upwards [tendsto_natCast_atTop_atTop.eventually h1,
-    tendsto_natCast_atTop_atTop.eventually h2,
-    tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop (16 / c)), eventually_ge_atTop (2 : ℕ)]
-    with n hn1 hn2 hn3 hn
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  let k := Nat.log 2 n
-  let d := 2 * (k + 1)
-  have hpk : n < 2 ^ (k + 1) := Nat.lt_pow_succ_log_self (by norm_num) n
-  have hk : k < 2 ^ k := Nat.lt_two_pow_self
-  have hpd : d ≤ 2 ^ (k + 1) := by dsimp [d]; rw [pow_succ]; omega
-  have hp4 : 4 ≤ 2 ^ (k + 1) := by
-    have h : 0 < k := Nat.log_pos (show 1 < 2 by norm_num) hn
-    calc
-      4 = (2 : ℕ)^2 := by norm_num
-      _ ≤ _ := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hd : n * d + 2 < 2 ^ d := by
-    change n * d + 2 < 2 ^ (2 * (k+1))
-    rw [Nat.mul_comm 2, pow_mul]
-    generalize 2 ^ (k + 1) = p at hpk hpd hp4 ⊢
-    nlinarith
-  have hb : Erdos1183.F n ≤ d * n ^ d := (choose_bound hd).trans (calc
-    ∑ i ∈ range d, n.choose i ≤ ∑ _i ∈ range d, n ^ d := sum_le_sum fun i hi =>
-      (Nat.choose_le_pow n i).trans (Nat.pow_le_pow_right (by omega) (mem_range.mp hi).le)
-    _ = _ := by simp [smul_eq_mul])
-  have hbR : (Erdos1183.F n : ℝ) ≤ (d : ℝ) * (n : ℝ) ^ d := by exact_mod_cast hb
-  apply hbR.trans_lt
-  let L := Real.log n
-  have hL : 0 ≤ L := Real.log_nonneg (by linarith)
-  have hnpos : (0 : ℝ) < n := by linarith
-  change ‖(Real.log (n : ℝ)) ^ 2‖ ≤ c / 16 * ‖(n : ℝ)‖ at hn1
-  change ‖(Real.log (n : ℝ)) ^ 1‖ ≤ c / 16 * ‖(n : ℝ)‖ at hn2
-  simp only [← show L = Real.log n from rfl, pow_one, Real.norm_eq_abs,
-    abs_of_nonneg hL, abs_of_nonneg (sq_nonneg L), abs_of_pos hnpos] at hn1 hn2
-  have hnc : 16 < (n : ℝ) * c := (div_lt_iff₀ hc).mp hn3
-  have hlow : (2 : ℝ) ^ k ≤ n := by exact_mod_cast Nat.pow_log_le_self 2 (show n ≠ 0 by omega)
-  have hlog := Real.log_le_log (show 0 < (2 : ℝ)^k by positivity) hlow
-  rw [Real.log_pow] at hlog
-  have hlog2 := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 2 by norm_num)
-  norm_num at hlog2
-  have hkR : (k : ℝ) ≤ 2 * L := by nlinarith [Nat.cast_nonneg (α := ℝ) k]
-  have hdR : (d : ℝ) ≤ 4 * L + 2 := by dsimp [d]; push_cast; linarith
-  have hdp : (0 : ℝ) < d := by dsimp [d]; positivity
-  rw [← Real.log_lt_log_iff (by positivity) (by positivity),
-    Real.log_mul hdp.ne' (by positivity), Real.log_pow, Real.log_pow]
-  have hlogd := Real.log_le_sub_one_of_pos hdp
-  have hp := mul_le_mul_of_nonneg_right hdR (show 0 ≤ 1+L by positivity)
-  change Real.log d + (d : ℝ) * L < (n : ℝ) * c
-  nlinarith
 end OMA1183
 
 theorem OMA.solution : OMA.R_Erdos1183_erdos_1183_parts_iii_R1.H1 := OMA1183.lower

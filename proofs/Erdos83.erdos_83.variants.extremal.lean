@@ -5,6 +5,9 @@ import FormalConjectures.ErdosProblems.«83»
 -- Credit: @kenanwienberg (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
+/-! Original proof by @kenanwienberg. This shortening inlines the complement count
+and consolidates the three-way filter partition. -/
+
 open Finset
 
 private def halfSet (n : ℕ) : Finset (Fin (4 * n)) :=
@@ -12,10 +15,6 @@ private def halfSet (n : ℕ) : Finset (Fin (4 * n)) :=
 
 private lemma halfSet_card (n : ℕ) : (halfSet n).card = 2 * n := by
   simp [halfSet]
-
-private lemma halfSet_compl_card (n : ℕ) : (halfSet n)ᶜ.card = 2 * n := by
-  rw [card_compl, halfSet_card, Fintype.card_fin]
-  omega
 
 private lemma card_inter_compl_add (n : ℕ) (A : Finset (Fin (4 * n))) :
     (Aᶜ ∩ halfSet n).card + (A ∩ halfSet n).card = 2 * n := by
@@ -57,7 +56,7 @@ theorem OMA.solution : type_of% @Erdos83.erdos_83.variants.extremal := by
         exact ⟨this.1, by omega⟩
     have hE_card : E.card = (2 * n).choose n ^ 2 := by
       have hP : (H.powersetCard n ×ˢ Hᶜ.powersetCard n).card = (2 * n).choose n ^ 2 := by
-        rw [card_product, card_powersetCard, card_powersetCard, halfSet_card, halfSet_compl_card, sq]
+        simp [H, card_product, card_powersetCard, card_compl, halfSet_card, show 4 * n - 2 * n = 2 * n by omega, sq]
       -- A pair of halves is recovered from its union by intersecting with `H` and `Hᶜ`.
       have key : ∀ p ∈ H.powersetCard n ×ˢ Hᶜ.powersetCard n,
           (p.1 ∪ p.2) ∩ H = p.1 ∧ (p.1 ∪ p.2) ∩ Hᶜ = p.2 ∧ (p.1 ∪ p.2).card = 2 * n := by
@@ -84,12 +83,9 @@ theorem OMA.solution : type_of% @Erdos83.erdos_83.variants.extremal := by
         exact ⟨⟨inter_subset_right, hA.2⟩, inter_subset_right, by omega⟩
     -- `U` splits into `F`, `E` and `G` by the size of `A ∩ H`.
     have h1 := card_filter_add_card_filter_not (s := U) fun A => n + 1 ≤ (A ∩ H).card
-    have h2 := card_filter_add_card_filter_not (s := U.filter fun A => ¬ n + 1 ≤ (A ∩ H).card)
-      fun A => (A ∩ H).card = n
-    have e1 : (U.filter fun A => ¬ n + 1 ≤ (A ∩ H).card ∧ (A ∩ H).card = n) = E :=
-      filter_congr fun A _ => by omega
-    have e2 : (U.filter fun A => ¬ n + 1 ≤ (A ∩ H).card ∧ ¬ (A ∩ H).card = n) = G :=
-      filter_congr fun A _ => by omega
-    rw [filter_filter, filter_filter, e1, e2] at h2
+    have h2 : E.card + G.card = (U.filter fun A => ¬ n + 1 ≤ (A ∩ H).card).card := by
+      convert card_filter_add_card_filter_not
+        (s := U.filter fun A => ¬ n + 1 ≤ (A ∩ H).card) (fun A => (A ∩ H).card = n) using 2 <;>
+        congr 1 <;> simp only [E, G, filter_filter] <;> apply filter_congr <;> intro A hA <;> omega
     change F.card + _ = _ at h1
     omega

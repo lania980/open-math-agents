@@ -531,53 +531,9 @@ theorem recurrence0 (n : ℕ) (hn : 6 ≤ n) : (ca n : ℤ) = (((ca (n - 2) : �
 
 
 lemma gfrec1 (n : ℕ) (hn : 6 ≤ n) : (ca n : ℚ) = ((1 : ℚ)) * (ca (n - 2) : ℚ) + ((100000000 : ℚ)) * (ca (n - 4) : ℚ) + ((-100000000 : ℚ)) * (ca (n - 6) : ℚ) := by
-  rcases Nat.lt_or_ge n 13 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13] at *
-  · rcases (by omega : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3) with hpar | hpar | hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 16 + 4 * q := ⟨(n - 16) / 4, by omega⟩
-      have c0 := cfn0 (16 + 4 * q) (by omega) (by omega)
-      rw [show 16 + 4 * q - 2 = 14 + 4 * q by omega]
-      have c2 := cfn2 (14 + 4 * q) (by omega) (by omega)
-      rw [show 16 + 4 * q - 4 = 12 + 4 * q by omega]
-      have c4 := cfn0 (12 + 4 * q) (by omega) (by omega)
-      rw [show 16 + 4 * q - 6 = 10 + 4 * q by omega]
-      have c6 := cfn2 (10 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
-      linear_combination (1 / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c0 + (-((1 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c2 + (-((100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c4 + (-((-100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c6
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 13 + 4 * q := ⟨(n - 13) / 4, by omega⟩
-      have c0 := cfn1 (13 + 4 * q) (by omega) (by omega)
-      rw [show 13 + 4 * q - 2 = 11 + 4 * q by omega]
-      have c2 := cfn3 (11 + 4 * q) (by omega) (by omega)
-      rw [show 13 + 4 * q - 4 = 9 + 4 * q by omega]
-      have c4 := cfn1 (9 + 4 * q) (by omega) (by omega)
-      rw [show 13 + 4 * q - 6 = 7 + 4 * q by omega]
-      have c6 := cfn3 (7 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
-      linear_combination (1 / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c0 + (-((1 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c2 + (-((100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c4 + (-((-100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c6
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 14 + 4 * q := ⟨(n - 14) / 4, by omega⟩
-      have c0 := cfn2 (14 + 4 * q) (by omega) (by omega)
-      rw [show 14 + 4 * q - 2 = 12 + 4 * q by omega]
-      have c2 := cfn0 (12 + 4 * q) (by omega) (by omega)
-      rw [show 14 + 4 * q - 4 = 10 + 4 * q by omega]
-      have c4 := cfn2 (10 + 4 * q) (by omega) (by omega)
-      rw [show 14 + 4 * q - 6 = 8 + 4 * q by omega]
-      have c6 := cfn0 (8 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
-      linear_combination (1 / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c0 + (-((1 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c2 + (-((100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c4 + (-((-100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c6
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 15 + 4 * q := ⟨(n - 15) / 4, by omega⟩
-      have c0 := cfn3 (15 + 4 * q) (by omega) (by omega)
-      rw [show 15 + 4 * q - 2 = 13 + 4 * q by omega]
-      have c2 := cfn1 (13 + 4 * q) (by omega) (by omega)
-      rw [show 15 + 4 * q - 4 = 11 + 4 * q by omega]
-      have c4 := cfn3 (11 + 4 * q) (by omega) (by omega)
-      rw [show 15 + 4 * q - 6 = 9 + 4 * q by omega]
-      have c6 := cfn1 (9 + 4 * q) (by omega) (by omega)
-      try simp only [pow_add, pow_mul, one_mul] at c0 c2 c4 c6 ⊢
-      push_cast at c0 c2 c4 c6 ⊢
-      linear_combination (1 / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c0 + (-((1 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c2 + (-((100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c4 + (-((-100000000 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c6
+  have h := congrArg (Int.cast : ℤ → ℚ) (recurrence0 n hn)
+  push_cast at h
+  linarith
 
 open PowerSeries in
 /-- G.f.: (1+10099*x^2+10011*x^3-10100*x^4+11101100*x^5) / ((1-x)*(1+x)*(1-100*x)*(1+100*x)*(1+10000*x^2)) -/

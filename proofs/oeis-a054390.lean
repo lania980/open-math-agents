@@ -1,48 +1,28 @@
 import OMAStatements.S_oeis_a054390
-import Mathlib.Logic.Equiv.Fin.Basic
-
-/-!
-Weight-preserving bijection by @wtho704, pinned commit
-1c01ffbf471b1aef4bd8c9e2fedce9f9d17091bd (linked from PR21186).
-Original port by @rodolfoquint (#28309).
-
-The binary digits of a multiplicity in {0,1,2,3} select the parts w and 2w.
-For the powers of 3 the resulting parts are pairwise distinct.
-
-Sources: https://oeis.org/A054390 and https://oeis.org/A038754
--/
 
 open OMA.S_oeis_a054390
 
-private def membershipEquiv {α : Type*} [Fintype α] [DecidableEq α] :
-    Finset α ≃ (α → Bool) where
-  toFun s i := decide (i ∈ s)
-  invFun b := Finset.univ.filter fun i => b i
-  left_inv s := by ext i; simp
-  right_inv b := by funext i; simp
-
-private def binaryDigit : (Bool → Bool) ≃ Fin 4 :=
-  (Equiv.boolArrowEquivProd Bool).trans <| (Equiv.prodComm Bool Bool).trans <|
-    (finTwoEquiv.symm.prodCongr finTwoEquiv.symm).trans finProdFinEquiv
-
-private def selectionEquiv {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    Finset (ι × Bool) ≃ (ι → Fin 4) :=
-  membershipEquiv.trans <| (Equiv.curry ι Bool Bool).trans <|
-    Equiv.piCongrRight fun _ => binaryDigit
-
-private theorem selection_preserves {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (w : ι → ℕ) (s : Finset (ι × Bool)) :
-    distinctWeight w s = boundedWeight w (selectionEquiv s) := by
-  unfold distinctWeight boundedWeight
-  conv_lhs => rw [← Finset.univ_inter s, ← Finset.sum_ite_mem, Fintype.sum_prod_type]
-  apply Finset.sum_congr rfl
-  intro i _
+theorem OMA.solution : type_of% @OMA.S_oeis_a054390.main := fun n => by
+  refine Fintype.card_congr (Equiv.subtypeEquiv
+    { toFun := fun d => Finset.univ.filter fun p =>
+        if p.2 then 2 ≤ (d p.1 : ℕ) else (d p.1 : ℕ) % 2 = 1
+      invFun := fun s i =>
+        ⟨(if (i, false) ∈ s then 1 else 0) + (if (i, true) ∈ s then 2 else 0), by
+          split <;> split <;> omega⟩
+      left_inv := fun d => by
+        funext i; apply Fin.ext; have := (d i).2; simp; split <;> split <;> omega
+      right_inv := fun s => by
+        ext ⟨i, b⟩
+        cases b <;> by_cases h₁ : (i, false) ∈ s <;> by_cases h₂ : (i, true) ∈ s <;>
+          simp [h₁, h₂] <;> omega }
+    fun d => ?_)
+  dsimp [boundedWeight, distinctWeight]
+  rw [Finset.sum_filter, Fintype.sum_prod_type]
+  refine iff_of_eq (congrArg (· = n) (Finset.sum_congr rfl fun i _ => ?_))
   rw [Fintype.sum_bool]
-  change _ = ((finTwoEquiv.symm (decide ((i, false) ∈ s)) : ℕ) +
-    2 * (finTwoEquiv.symm (decide ((i, true) ∈ s)) : ℕ)) * w i
-  by_cases h₁ : (i, false) ∈ s <;> by_cases h₂ : (i, true) ∈ s <;>
-    simp [finTwoEquiv, h₁, h₂]
-  omega
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a054390.main := fun _ =>
-  Fintype.card_congr (selectionEquiv.subtypeEquiv fun _ => by rw [selection_preserves]).symm
+  generalize d i = x
+  have := x.2
+  have h : (x : ℕ) = (if 2 ≤ (x : ℕ) then 2 else 0) + (if (x : ℕ) % 2 = 1 then 1 else 0) := by
+    split <;> split <;> omega
+  conv_lhs => rw [h, Nat.add_mul]
+  by_cases h₁ : 2 ≤ (x : ℕ) <;> by_cases h₂ : (x : ℕ) % 2 = 1 <;> simp [h₁, h₂]

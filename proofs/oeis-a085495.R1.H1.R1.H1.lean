@@ -472,28 +472,12 @@ private theorem rootsNodup : roots.Nodup := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem move0Checked : checkMove Q roots move0 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move1Checked : checkMove Q roots move1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move2Checked : checkMove Q roots move2 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem movesChecked : moves.all (checkMove Q roots) = true := by
-  simp only [moves, List.all_cons, List.all_nil,
-    move0Checked, move1Checked, move2Checked, Bool.true_and]
+  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit0Checked : checkOrbit Q roots moves [] 0 orbit0 = true := by
+private theorem orbitsChecked : (checkOrbit Q roots moves [] 0 orbit0 = true) ∧ (checkOrbit Q roots moves [0] 1 orbit1 = true) := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
@@ -506,11 +490,6 @@ private theorem roster0Card : (roster Q roots [] 0).card = 6 := by
     _ = ((List.range roots.length).filter (eligible Q roots [] 0)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 6 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit1Checked : checkOrbit Q roots moves [0] 1 orbit1 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -535,7 +514,7 @@ theorem order : Nat.card (symmetries Q roots) = 12 := by
       ([].map (rootAt roots))) = (roster Q roots [] 0).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbit0Checked
+    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbitsChecked.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -544,7 +523,7 @@ theorem order : Nat.card (symmetries Q roots) = 12 := by
       ([0].map (rootAt roots))) = (roster Q roots [0] 1).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbit1Checked
+    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbitsChecked.2
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -766,43 +745,12 @@ private theorem rootsNodup : roots.Nodup := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem move0Checked : checkMove Q roots move0 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move1Checked : checkMove Q roots move1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move2Checked : checkMove Q roots move2 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move3Checked : checkMove Q roots move3 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move4Checked : checkMove Q roots move4 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move5Checked : checkMove Q roots move5 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem movesChecked : moves.all (checkMove Q roots) = true := by
-  simp only [moves, List.all_cons, List.all_nil,
-    move0Checked, move1Checked, move2Checked, move3Checked, move4Checked, move5Checked, Bool.true_and]
+  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit0Checked : checkOrbit Q roots moves [] 0 orbit0 = true := by
+private theorem orbitsChecked : (checkOrbit Q roots moves [] 0 orbit0 = true) ∧ (checkOrbit Q roots moves [0] 3 orbit1 = true) ∧ (checkOrbit Q roots moves [3, 0] 1 orbit2 = true) ∧ (checkOrbit Q roots moves [1, 3, 0] 2 orbit3 = true) := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
@@ -818,11 +766,6 @@ private theorem roster0Card : (roster Q roots [] 0).card = 24 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit1Checked : checkOrbit Q roots moves [0] 3 orbit1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster1Card : (roster Q roots [0] 3).card = 6 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [0] 3)).map
@@ -834,11 +777,6 @@ private theorem roster1Card : (roster Q roots [0] 3).card = 6 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit2Checked : checkOrbit Q roots moves [3, 0] 1 orbit2 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster2Card : (roster Q roots [3, 0] 1).card = 4 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [3, 0] 1)).map
@@ -847,11 +785,6 @@ private theorem roster2Card : (roster Q roots [3, 0] 1).card = 4 := by
     _ = ((List.range roots.length).filter (eligible Q roots [3, 0] 1)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 4 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit3Checked : checkOrbit Q roots moves [1, 3, 0] 2 orbit3 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -876,7 +809,7 @@ theorem order : Nat.card (symmetries Q roots) = 1152 := by
       ([].map (rootAt roots))) = (roster Q roots [] 0).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbit0Checked
+    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbitsChecked.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -885,7 +818,7 @@ theorem order : Nat.card (symmetries Q roots) = 1152 := by
       ([0].map (rootAt roots))) = (roster Q roots [0] 3).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([3, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 3) ?_ (by decide +kernel) orbit1Checked
+    apply count_step movesChecked (s := 3) ?_ (by decide +kernel) orbitsChecked.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -894,7 +827,7 @@ theorem order : Nat.card (symmetries Q roots) = 1152 := by
       ([3, 0].map (rootAt roots))) = (roster Q roots [3, 0] 1).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([1, 3, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbit2Checked
+    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbitsChecked.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([3, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -903,7 +836,7 @@ theorem order : Nat.card (symmetries Q roots) = 1152 := by
       ([1, 3, 0].map (rootAt roots))) = (roster Q roots [1, 3, 0] 2).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([2, 1, 3, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 2) ?_ (by decide +kernel) orbit3Checked
+    apply count_step movesChecked (s := 2) ?_ (by decide +kernel) orbitsChecked.2.2.2
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([1, 3, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -1236,38 +1169,12 @@ private theorem rootsNodup : roots.Nodup := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem move0Checked : checkMove Q roots move0 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move1Checked : checkMove Q roots move1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move2Checked : checkMove Q roots move2 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move3Checked : checkMove Q roots move3 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move4Checked : checkMove Q roots move4 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem movesChecked : moves.all (checkMove Q roots) = true := by
-  simp only [moves, List.all_cons, List.all_nil,
-    move0Checked, move1Checked, move2Checked, move3Checked, move4Checked, Bool.true_and]
+  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit0Checked : checkOrbit Q roots moves [] 0 orbit0 = true := by
+private theorem orbitsChecked : (checkOrbit Q roots moves [] 0 orbit0 = true) ∧ (checkOrbit Q roots moves [0] 1 orbit1 = true) ∧ (checkOrbit Q roots moves [1, 0] 2 orbit2 = true) ∧ (checkOrbit Q roots moves [2, 1, 0] 3 orbit3 = true) ∧ (checkOrbit Q roots moves [3, 2, 1, 0] 12 orbit4 = true) ∧ (checkOrbit Q roots moves [12, 3, 2, 1, 0] 4 orbit5 = true) := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
@@ -1283,11 +1190,6 @@ private theorem roster0Card : (roster Q roots [] 0).card = 72 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit1Checked : checkOrbit Q roots moves [0] 1 orbit1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster1Card : (roster Q roots [0] 1).card = 20 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [0] 1)).map
@@ -1296,11 +1198,6 @@ private theorem roster1Card : (roster Q roots [0] 1).card = 20 := by
     _ = ((List.range roots.length).filter (eligible Q roots [0] 1)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 20 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit2Checked : checkOrbit Q roots moves [1, 0] 2 orbit2 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -1315,11 +1212,6 @@ private theorem roster2Card : (roster Q roots [1, 0] 2).card = 9 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit3Checked : checkOrbit Q roots moves [2, 1, 0] 3 orbit3 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster3Card : (roster Q roots [2, 1, 0] 3).card = 4 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [2, 1, 0] 3)).map
@@ -1331,11 +1223,6 @@ private theorem roster3Card : (roster Q roots [2, 1, 0] 3).card = 4 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit4Checked : checkOrbit Q roots moves [3, 2, 1, 0] 12 orbit4 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster4Card : (roster Q roots [3, 2, 1, 0] 12).card = 1 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [3, 2, 1, 0] 12)).map
@@ -1344,11 +1231,6 @@ private theorem roster4Card : (roster Q roots [3, 2, 1, 0] 12).card = 1 := by
     _ = ((List.range roots.length).filter (eligible Q roots [3, 2, 1, 0] 12)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 1 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit5Checked : checkOrbit Q roots moves [12, 3, 2, 1, 0] 4 orbit5 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -1373,7 +1255,7 @@ theorem order : Nat.card (symmetries Q roots) = 103680 := by
       ([].map (rootAt roots))) = (roster Q roots [] 0).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbit0Checked
+    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbitsChecked.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -1382,7 +1264,7 @@ theorem order : Nat.card (symmetries Q roots) = 103680 := by
       ([0].map (rootAt roots))) = (roster Q roots [0] 1).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbit1Checked
+    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbitsChecked.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -1391,7 +1273,7 @@ theorem order : Nat.card (symmetries Q roots) = 103680 := by
       ([1, 0].map (rootAt roots))) = (roster Q roots [1, 0] 2).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 2) ?_ (by decide +kernel) orbit2Checked
+    apply count_step movesChecked (s := 2) ?_ (by decide +kernel) orbitsChecked.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -1400,7 +1282,7 @@ theorem order : Nat.card (symmetries Q roots) = 103680 := by
       ([2, 1, 0].map (rootAt roots))) = (roster Q roots [2, 1, 0] 3).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([3, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 3) ?_ (by decide +kernel) orbit3Checked
+    apply count_step movesChecked (s := 3) ?_ (by decide +kernel) orbitsChecked.2.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -1409,7 +1291,7 @@ theorem order : Nat.card (symmetries Q roots) = 103680 := by
       ([3, 2, 1, 0].map (rootAt roots))) = (roster Q roots [3, 2, 1, 0] 12).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([12, 3, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 12) ?_ (by decide +kernel) orbit4Checked
+    apply count_step movesChecked (s := 12) ?_ (by decide +kernel) orbitsChecked.2.2.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([3, 2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -1418,7 +1300,7 @@ theorem order : Nat.card (symmetries Q roots) = 103680 := by
       ([12, 3, 2, 1, 0].map (rootAt roots))) = (roster Q roots [12, 3, 2, 1, 0] 4).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([4, 12, 3, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 4) ?_ (by decide +kernel) orbit5Checked
+    apply count_step movesChecked (s := 4) ?_ (by decide +kernel) orbitsChecked.2.2.2.2.2
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([12, 3, 2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2326,58 +2208,12 @@ private theorem rootsNodup : roots.Nodup := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem move0Checked : checkMove Q roots move0 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move1Checked : checkMove Q roots move1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move2Checked : checkMove Q roots move2 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move3Checked : checkMove Q roots move3 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move4Checked : checkMove Q roots move4 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move5Checked : checkMove Q roots move5 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move6Checked : checkMove Q roots move6 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move7Checked : checkMove Q roots move7 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem move8Checked : checkMove Q roots move8 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem movesChecked : moves.all (checkMove Q roots) = true := by
-  simp only [moves, List.all_cons, List.all_nil,
-    move0Checked, move1Checked, move2Checked, move3Checked, move4Checked, move5Checked, move6Checked, move7Checked, move8Checked, Bool.true_and]
+  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit0Checked : checkOrbit Q roots moves [] 0 orbit0 = true := by
+private theorem orbitsChecked : (checkOrbit Q roots moves [] 0 orbit0 = true) ∧ (checkOrbit Q roots moves [0] 1 orbit1 = true) ∧ (checkOrbit Q roots moves [1, 0] 2 orbit2 = true) ∧ (checkOrbit Q roots moves [2, 1, 0] 11 orbit3 = true) ∧ (checkOrbit Q roots moves [11, 2, 1, 0] 3 orbit4 = true) ∧ (checkOrbit Q roots moves [3, 11, 2, 1, 0] 14 orbit5 = true) ∧ (checkOrbit Q roots moves [14, 3, 11, 2, 1, 0] 4 orbit6 = true) ∧ (checkOrbit Q roots moves [4, 14, 3, 11, 2, 1, 0] 5 orbit7 = true) := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
@@ -2393,11 +2229,6 @@ private theorem roster0Card : (roster Q roots [] 0).card = 240 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit1Checked : checkOrbit Q roots moves [0] 1 orbit1 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster1Card : (roster Q roots [0] 1).card = 56 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [0] 1)).map
@@ -2406,11 +2237,6 @@ private theorem roster1Card : (roster Q roots [0] 1).card = 56 := by
     _ = ((List.range roots.length).filter (eligible Q roots [0] 1)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 56 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit2Checked : checkOrbit Q roots moves [1, 0] 2 orbit2 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -2425,11 +2251,6 @@ private theorem roster2Card : (roster Q roots [1, 0] 2).card = 27 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit3Checked : checkOrbit Q roots moves [2, 1, 0] 11 orbit3 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster3Card : (roster Q roots [2, 1, 0] 11).card = 10 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [2, 1, 0] 11)).map
@@ -2438,11 +2259,6 @@ private theorem roster3Card : (roster Q roots [2, 1, 0] 11).card = 10 := by
     _ = ((List.range roots.length).filter (eligible Q roots [2, 1, 0] 11)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 10 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit4Checked : checkOrbit Q roots moves [11, 2, 1, 0] 3 orbit4 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -2457,11 +2273,6 @@ private theorem roster4Card : (roster Q roots [11, 2, 1, 0] 3).card = 8 := by
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit5Checked : checkOrbit Q roots moves [3, 11, 2, 1, 0] 14 orbit5 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster5Card : (roster Q roots [3, 11, 2, 1, 0] 14).card = 4 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [3, 11, 2, 1, 0] 14)).map
@@ -2473,11 +2284,6 @@ private theorem roster5Card : (roster Q roots [3, 11, 2, 1, 0] 14).card = 4 := b
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
-private theorem orbit6Checked : checkOrbit Q roots moves [14, 3, 11, 2, 1, 0] 4 orbit6 = true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private theorem roster6Card : (roster Q roots [14, 3, 11, 2, 1, 0] 4).card = 3 := by
   unfold roster
   change (((List.range roots.length).filter (eligible Q roots [14, 3, 11, 2, 1, 0] 4)).map
@@ -2486,11 +2292,6 @@ private theorem roster6Card : (roster Q roots [14, 3, 11, 2, 1, 0] 4).card = 3 :
     _ = ((List.range roots.length).filter (eligible Q roots [14, 3, 11, 2, 1, 0] 4)).length :=
       RootGroupCount.filtered_index_map_card roots rootsNodup 0 _
     _ = 3 := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private theorem orbit7Checked : checkOrbit Q roots moves [4, 14, 3, 11, 2, 1, 0] 5 orbit7 = true := by
-  decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 12000 in
@@ -2515,7 +2316,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([].map (rootAt roots))) = (roster Q roots [] 0).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbit0Checked
+    apply count_step movesChecked (s := 0) ?_ (by decide +kernel) orbitsChecked.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2524,7 +2325,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([0].map (rootAt roots))) = (roster Q roots [0] 1).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbit1Checked
+    apply count_step movesChecked (s := 1) ?_ (by decide +kernel) orbitsChecked.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2533,7 +2334,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([1, 0].map (rootAt roots))) = (roster Q roots [1, 0] 2).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 2) ?_ (by decide +kernel) orbit2Checked
+    apply count_step movesChecked (s := 2) ?_ (by decide +kernel) orbitsChecked.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2542,7 +2343,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([2, 1, 0].map (rootAt roots))) = (roster Q roots [2, 1, 0] 11).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([11, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 11) ?_ (by decide +kernel) orbit3Checked
+    apply count_step movesChecked (s := 11) ?_ (by decide +kernel) orbitsChecked.2.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2551,7 +2352,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([11, 2, 1, 0].map (rootAt roots))) = (roster Q roots [11, 2, 1, 0] 3).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([3, 11, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 3) ?_ (by decide +kernel) orbit4Checked
+    apply count_step movesChecked (s := 3) ?_ (by decide +kernel) orbitsChecked.2.2.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([11, 2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2560,7 +2361,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([3, 11, 2, 1, 0].map (rootAt roots))) = (roster Q roots [3, 11, 2, 1, 0] 14).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([14, 3, 11, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 14) ?_ (by decide +kernel) orbit5Checked
+    apply count_step movesChecked (s := 14) ?_ (by decide +kernel) orbitsChecked.2.2.2.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([3, 11, 2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2569,7 +2370,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([14, 3, 11, 2, 1, 0].map (rootAt roots))) = (roster Q roots [14, 3, 11, 2, 1, 0] 4).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([4, 14, 3, 11, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 4) ?_ (by decide +kernel) orbit6Checked
+    apply count_step movesChecked (s := 4) ?_ (by decide +kernel) orbitsChecked.2.2.2.2.2.2.1
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([14, 3, 11, 2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true
@@ -2578,7 +2379,7 @@ theorem order : Nat.card (symmetries Q roots) = 696729600 := by
       ([4, 14, 3, 11, 2, 1, 0].map (rootAt roots))) = (roster Q roots [4, 14, 3, 11, 2, 1, 0] 5).card *
       Nat.card (RootGroupCount.fixed (G := symmetries Q roots)
         ([5, 4, 14, 3, 11, 2, 1, 0].map (rootAt roots))) := by
-    apply count_step movesChecked (s := 5) ?_ (by decide +kernel) orbit7Checked
+    apply count_step movesChecked (s := 5) ?_ (by decide +kernel) orbitsChecked.2.2.2.2.2.2.2
     intro j hj
     exact of_decide_eq_true (List.all_eq_true.mp
       (show ([4, 14, 3, 11, 2, 1, 0] : List ℕ).all (fun k => decide (k < roots.length)) = true

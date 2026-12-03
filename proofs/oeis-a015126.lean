@@ -1,233 +1,98 @@
 import OMAStatements.S_oeis_a015126
-namespace Trial015126
+import Mathlib.Tactic.NormNum.Prime
 
+/-! The prime support determines an inverse totient by Euler's product identity.
+Using the witnesses of @sturdy4days (desk note 142972), we certify the exact least preimage. -/
+-- uses note #142972
 
-def target : ℕ := 75058848464896
-def oddWitness : ℕ := 151221503489655
-def evenWitness : ℕ := 150126286864384
+namespace TotientSupport
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma prime17477 : Nat.Prime 17477 := by norm_num
+private abbrev t : ℕ := 25387551686656
+private abbrev oddWitness : ℕ := 51878909956305
+private abbrev evenWitness : ℕ := 50973714157568
+private def possible : Finset ℕ := {2, 3, 5, 17, 47, 257, 11777, 65537, 188417, 12348030977}
+private def divisorsToTry : Finset ℕ :=
+  {2, 3, 5, 7, 11, 17, 19, 31, 37, 67, 97, 149, 499, 641, 647, 1031, 1123, 552841}
+private def oddParts : Finset ℕ := {1, 23, 257, 5911}
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma evenWitness_totient : Nat.totient evenWitness = target := by
-  have hc : Nat.Coprime ((2 : ℕ) ^ 33) 17477 := by norm_num
-  rw [show evenWitness = (2 : ℕ) ^ 33 * 17477 by norm_num [evenWitness]]
-  rw [Nat.totient_mul hc, Nat.totient_prime_pow (by norm_num : Nat.Prime 2) (by omega),
-    Nat.totient_prime prime17477]
-  norm_num [target]
+private theorem block (p a n : ℕ) (hp : p.Prime) (ha : 0 < a) (hc : (p^a).Coprime n) :
+    (p^a * n).totient = p^(a-1) * (p-1) * n.totient := by
+  rw [Nat.totient_mul hc, Nat.totient_prime_pow hp ha]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma oddWitness_totient : Nat.totient oddWitness = target := by
-  rw [show oddWitness = (((3 * 5 * 17 * 137) * 257 ^ 2) * 65537 : ℕ) by norm_num [oddWitness]]
-  rw [Nat.totient_mul (by norm_num : Nat.Coprime (3 * 5 * 17 * 137 * 257 ^ 2) 65537)]
-  rw [Nat.totient_mul (by norm_num : Nat.Coprime (3 * 5 * 17 * 137) (257 ^ 2))]
-  rw [Nat.totient_mul (by norm_num : Nat.Coprime (3 * 5 * 17) 137)]
-  rw [Nat.totient_mul (by norm_num : Nat.Coprime (3 * 5) 17)]
-  rw [Nat.totient_mul (by norm_num : Nat.Coprime 3 5)]
-  rw [Nat.totient_prime_pow (by norm_num : Nat.Prime 257) (by omega)]
-  rw [Nat.totient_prime (by norm_num : Nat.Prime 3),
-    Nat.totient_prime (by norm_num : Nat.Prime 5),
-    Nat.totient_prime (by norm_num : Nat.Prime 17),
-    Nat.totient_prime (by norm_num : Nat.Prime 137),
-    Nat.totient_prime (by norm_num : Nat.Prime 65537)]
-  norm_num [target]
+private theorem odd_totient : oddWitness.totient = t := by
+  rw [show oddWitness = 3^1*(5^1*(17^1*(47^1*(257^2*(65537^1*1))))) by rfl]
+  repeat rw [block _ _ _ (by norm_num) (by decide) (by decide)]
+  decide
 
+private theorem even_totient : evenWitness.totient = t := by
+  rw [show evenWitness = 2^12*(257^2*(188417^1*1)) by rfl]
+  repeat rw [block _ _ _ (by norm_num) (by decide) (by decide)]
+  decide
 
+private theorem odd_parts {d : ℕ} (hd : d ∣ 5911) : d ∈ oddParts := by
+  obtain ⟨x, y, hx, hy, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul (show d ∣ 23*257 from hd)
+  rcases (Nat.dvd_prime (by norm_num : Nat.Prime 23)).1 hx with rfl | rfl <;>
+    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 257)).1 hy with rfl | rfl <;> decide
 
-def tp (p e : ℕ) : ℕ := if e = 0 then 1 else p ^ (e - 1) * (p - 1)
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma exponent_bound {n p t b : ℕ} (hn : n ≠ 0)
-    (hphi : Nat.totient n = t) (hnot : ¬ p ^ b ∣ t) : n.factorization p ≤ b := by
-  by_contra h
-  have he : b + 1 ≤ n.factorization p := by omega
-  have hp : Nat.Prime p := Nat.prime_of_mem_primeFactors
-    (Finsupp.mem_support_iff.2 (by omega : n.factorization p ≠ 0))
-  have hd : p ^ (b + 1) ∣ n := (hp.pow_dvd_iff_le_factorization hn).2 he
-  have ht := Nat.totient_dvd_of_dvd hd
-  rw [Nat.totient_prime_pow_succ hp, hphi] at ht
-  exact hnot (dvd_trans (dvd_mul_right _ _) ht)
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma prod_repr {n : ℕ} {s : Finset ℕ} (hn : n ≠ 0)
-    (hs : n.factorization.support ⊆ s) :
-    n = ∏ p ∈ s, p ^ n.factorization p := by
-  exact (Nat.prod_factorization_pow_eq_self hn).symm.trans
-    (Finsupp.prod_of_support_subset _ hs (fun p e => p ^ e) (by simp))
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma totient_repr {n : ℕ} {s : Finset ℕ} (hn : n ≠ 0)
-    (hs : n.factorization.support ⊆ s) :
-    Nat.totient n = ∏ p ∈ s, tp p (n.factorization p) := by
-  rw [Nat.totient_eq_prod_factorization hn]
-  calc
-    _ = n.factorization.prod tp := by
-      apply Finsupp.prod_congr
-      intro p hp
-      simp only [Finsupp.mem_support_iff] at hp
-      simp [tp, hp]
-    _ = _ := Finsupp.prod_of_support_subset _ hs _ (by simp [tp])
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma finite_certificate : ∀ (a b : Fin 2) (c : Fin 3) (d : Fin 2) (e : Fin 3)
-    (f g h i : Fin 2),
-    tp 3 a * tp 5 b * tp 17 c * tp 137 d * tp 257 e *
-      tp 17477 f * tp 65537 g * tp 557057 h * tp 2281701377 i = 75058848464896 →
-    (a.val = 1 ∧ b.val = 1 ∧ c.val = 1 ∧ d.val = 1 ∧ e.val = 2 ∧
-      f.val = 0 ∧ g.val = 1 ∧ h.val = 0 ∧ i.val = 0) := by
+set_option maxRecDepth 10000 in
+private theorem sieve : ∀ i : Fin 33, ∀ b ∈ oddParts,
+    let p := 2^i.val*b+1
+    p ∈ possible ∨ ∃ q ∈ divisorsToTry, 1 < q ∧ q < p ∧ q ∣ p := by
   decide +kernel
 
-
-/- An elementary complete divisor decomposition of the target totient. -/
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma divisor_target_form {d : ℕ} (hd : d ∣ 75058848464896) :
-    ∃ a b c : ℕ, a ≤ 34 ∧ (b = 1 ∨ b = 17) ∧ (c = 1 ∨ c = 257) ∧
-      d = 2^a*b*c := by
-  have hd' : d ∣ (2^34 * 17) * 257 := by norm_num at ⊢; exact hd
-  obtain ⟨x, c, hx, hc, hdc⟩ := exists_dvd_and_dvd_of_dvd_mul hd'
-  obtain ⟨u, b, hu, hb, hxb⟩ := exists_dvd_and_dvd_of_dvd_mul hx
-  obtain ⟨a, ha, hua⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hu
-  refine ⟨a, b, c, ha, (Nat.dvd_prime (by norm_num : Nat.Prime 17)).mp hb,
-    (Nat.dvd_prime (by norm_num : Nat.Prime 257)).mp hc, ?_⟩
-  rw [hdc, hxb, hua]
-
-def eligible : Finset ℕ := {3, 5, 17, 137, 257, 17477, 65537, 557057, 2281701377}
-
-private def candidate (a : Fin 35) (b c : Bool) : ℕ :=
-  2 ^ a.val * (if b then 17 else 1) * (if c then 257 else 1) + 1
-
--- Each row lists proper factors by the exponent of 2 in the predecessor.
--- A zero entry marks 2 or a candidate already in the eligible set.
-private def candidateFactors : Bool → Bool → List ℕ
-  | false, false =>
-    [0, 0, 0, 3, 0, 3, 5, 3, 0, 3, 5, 3, 17, 3,
-     5, 3, 0, 3, 5, 3, 17, 3, 5, 3, 97, 3, 5, 3,
-     17, 3, 5, 3, 641, 3, 5]
-  | false, true =>
-    [2, 5, 3, 11, 3, 5, 3, 67, 3, 5, 3, 7, 3, 5,
-     3, 1123, 3, 5, 3, 17, 3, 5, 3, 7, 3, 5, 3, 17,
-     3, 5, 3, 1031, 3, 5, 3]
-  | true, false =>
-    [2, 5, 3, 0, 3, 5, 3, 7, 3, 5, 3, 37, 3, 5,
-     3, 0, 3, 5, 3, 7, 3, 5, 3, 9871, 3, 5, 3, 0,
-     3, 5, 3, 7, 3, 5, 3]
-  | true, true =>
-    [2, 3, 0, 3, 5, 3, 13, 3, 5, 3, 443, 3, 5, 3,
-     11, 3, 5, 3, 13, 3, 5, 3, 23, 3, 5, 3, 79, 3,
-     5, 3, 13, 3, 5, 3, 11]
-
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
-private theorem candidateCertificate : ∀ (a : Fin 35) (b c : Bool),
-    let p := candidate a b c
-    let d := (candidateFactors b c)[a.val]?.getD 0
-    p = 2 ∨ p ∈ eligible ∨ (1 < d ∧ d < p ∧ d ∣ p) := by
-  decide +kernel
-
-theorem prime_predecessor_dvd_target {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
-    (hd : p - 1 ∣ 75058848464896) : p ∈ eligible := by
-  obtain ⟨a, b, c, ha, hb, hc, heq⟩ := divisor_target_form hd
-  obtain ⟨x, rfl⟩ : ∃ x : Bool, b = (if x then 17 else 1) := by
-    rcases hb with rfl | rfl
-    · exact ⟨false, rfl⟩
-    · exact ⟨true, rfl⟩
-  obtain ⟨y, rfl⟩ : ∃ y : Bool, c = (if y then 257 else 1) := by
-    rcases hc with rfl | rfl
-    · exact ⟨false, rfl⟩
-    · exact ⟨true, rfl⟩
-  let i : Fin 35 := ⟨a, by omega⟩
-  have hpos := hp.one_lt
-  have he : p = candidate i x y := by
-    dsimp [candidate, i]
-    omega
-  have h := candidateCertificate i x y
-  dsimp only at h
-  rw [← he] at h
-  rcases h with h | h | ⟨h1, h2, h3⟩
-  · exact (hp2 h).elim
-  · exact h
-  · rcases hp.eq_one_or_self_of_dvd _ h3 with h | h <;> omega
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma odd_inverse_support {n : ℕ} (hodd : Odd n) (hphi : Nat.totient n = target) :
-    n.factorization.support ⊆ eligible := by
-  intro p hmem
-  have hp := Nat.prime_of_mem_primeFactors hmem
-  have hd := Nat.dvd_of_mem_primeFactors hmem
-  have hp2 : p ≠ 2 := by
-    intro h
-    subst p
-    have he : Even n := even_iff_two_dvd.mpr hd
-    exact (Nat.not_even_iff_odd.mpr hodd) he
+private theorem support {n : ℕ} (ht : n.totient = t) : n.primeFactors ⊆ possible := by
+  intro p h
+  have hp := Nat.prime_of_mem_primeFactors h
+  have hd := Nat.dvd_of_mem_primeFactors h
   have hpred := Nat.totient_dvd_of_dvd hd
-  rw [Nat.totient_prime hp, hphi] at hpred
-  exact prime_predecessor_dvd_target hp hp2 hpred
+  rw [Nat.totient_prime hp, ht] at hpred
+  obtain ⟨a, b, ha, hb, hab⟩ := exists_dvd_and_dvd_of_dvd_mul (show p-1 ∣ 2^32*5911 from hpred)
+  obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 ha
+  have hs := sieve ⟨i, by omega⟩ b (odd_parts hb)
+  dsimp only at hs
+  have he : 2^i*b+1 = p := by have := hp.one_lt; omega
+  rw [he] at hs
+  rcases hs with h | ⟨q, hq, h1, hlt, hdiv⟩
+  · exact h
+  · rcases hp.eq_one_or_self_of_dvd _ hdiv with h | h <;> omega
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
-lemma unique_odd_inverse {n : ℕ} (hodd : Odd n) (hphi : Nat.totient n = target) :
-    n = oddWitness := by
-  have hn : n ≠ 0 := by intro h; subst n; norm_num at hodd
-  have hs := odd_inverse_support hodd hphi
-  have h3 := exponent_bound hn hphi (by norm_num [target] : ¬ (3 : ℕ)^1 ∣ target)
-  have h5 := exponent_bound hn hphi (by norm_num [target] : ¬ (5 : ℕ)^1 ∣ target)
-  have h17 := exponent_bound hn hphi (by norm_num [target] : ¬ (17 : ℕ)^2 ∣ target)
-  have h137 := exponent_bound hn hphi (by norm_num [target] : ¬ (137 : ℕ)^1 ∣ target)
-  have h257 := exponent_bound hn hphi (by norm_num [target] : ¬ (257 : ℕ)^2 ∣ target)
-  have h17477 := exponent_bound hn hphi (by norm_num [target] : ¬ (17477 : ℕ)^1 ∣ target)
-  have h65537 := exponent_bound hn hphi (by norm_num [target] : ¬ (65537 : ℕ)^1 ∣ target)
-  have h557057 := exponent_bound hn hphi (by norm_num [target] : ¬ (557057 : ℕ)^1 ∣ target)
-  have h2281701377 := exponent_bound hn hphi (by norm_num [target] : ¬ (2281701377 : ℕ)^1 ∣ target)
-  have ht := (totient_repr hn hs).symm.trans hphi
-  simp [eligible] at ht
-  have hcert := finite_certificate
-    ⟨n.factorization 3, by omega⟩ ⟨n.factorization 5, by omega⟩
-    ⟨n.factorization 17, by omega⟩ ⟨n.factorization 137, by omega⟩
-    ⟨n.factorization 257, by omega⟩ ⟨n.factorization 17477, by omega⟩
-    ⟨n.factorization 65537, by omega⟩ ⟨n.factorization 557057, by omega⟩
-    ⟨n.factorization 2281701377, by omega⟩ (by simpa only [mul_assoc, target] using ht)
-  obtain ⟨ha,hb,hc,hd,he,hf,hg,hh,hi⟩ := hcert
-  simp only at ha hb hc hd he hf hg hh hi
-  have hnprod := prod_repr hn hs
-  norm_num [eligible, ha,hb,hc,hd,he,hf,hg,hh,hi] at hnprod
-  change n = 151221503489655
-  exact hnprod
+private def prodP (s : Finset ℕ) := ∏ p ∈ s, p
+private def prodPred (s : Finset ℕ) := ∏ p ∈ s, (p-1)
+private def candidate (s : Finset ℕ) := t * prodP s / prodPred s
 
+set_option maxRecDepth 20000 in
+private theorem test_supports : ∀ s ∈ possible.powerset,
+    let m := candidate s
+    t * prodP s = m * prodPred s →
+    (2 ∣ m → 2 ∈ s) → (23 ∣ m → 23 ∈ s) → (257 ∣ m → 257 ∈ s) → evenWitness ≤ m := by
+  decide +kernel
 
-end Trial015126
+private theorem lower_bound {n : ℕ} (ht : n.totient = t) : evenWitness ≤ n := by
+  have hn : n ≠ 0 := by rintro rfl; norm_num [t] at ht
+  let s := n.primeFactors
+  have hprod : t * prodP s = n * prodPred s := ht ▸ Nat.totient_mul_prod_primeFactors n
+  have hpos : 0 < prodPred s :=
+    Finset.prod_pos fun p hp => Nat.sub_pos_of_lt (Nat.prime_of_mem_primeFactors hp).one_lt
+  have hc : candidate s = n := by rw [candidate, hprod, Nat.mul_div_cancel _ hpos]
+  have h := test_supports s (Finset.mem_powerset.mpr (support ht))
+  dsimp only at h
+  rw [hc] at h
+  exact h hprod (fun hd => Nat.prime_two.mem_primeFactors hd hn)
+    (fun hd => (by norm_num : Nat.Prime 23).mem_primeFactors hd hn)
+    (fun hd => (by norm_num : Nat.Prime 257).mem_primeFactors hd hn)
 
-open Trial015126
+open OMA.S_oeis_a015126 in
+theorem least_preimage : aSeq 51878909956305 = 50973714157568 := by
+  apply Nat.le_antisymm
+  · exact Nat.find_min' _ (even_totient.trans odd_totient.symm)
+  · have he : (aSeq oddWitness).totient = oddWitness.totient :=
+      Nat.find_spec (⟨oddWitness, rfl⟩ : ∃ k : ℕ, k.totient = oddWitness.totient)
+    exact lower_bound (he.trans odd_totient)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-set_option synthInstance.maxSize 10000 in
+end TotientSupport
+
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a015126.main) := by
-  intro hall
-  have ho := hall oddWitness (by norm_num [oddWitness] : Odd oddWitness)
-  have hf : Nat.totient (OMA.S_oeis_a015126.aSeq oddWitness) = Nat.totient oddWitness :=
-    Nat.find_spec (⟨oddWitness, rfl⟩ : ∃ k : ℕ, Nat.totient k = Nat.totient oddWitness)
-  have hu := unique_odd_inverse ho (hf.trans oddWitness_totient)
-  have hle : OMA.S_oeis_a015126.aSeq oddWitness ≤ evenWitness :=
-    Nat.find_min' (⟨oddWitness, rfl⟩ : ∃ k : ℕ, Nat.totient k = Nat.totient oddWitness)
-      (evenWitness_totient.trans oddWitness_totient.symm)
-  rw [hu] at hle
-  norm_num [oddWitness, evenWitness] at hle
+  intro h
+  have ho := h 51878909956305 (by decide)
+  rw [TotientSupport.least_preimage] at ho
+  exact (by decide : ¬ Odd 50973714157568) ho

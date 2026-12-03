@@ -880,9 +880,11 @@ theorem chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (holes : List (List
 def xa_0 : List ℕ := [80263, 15607, 8191, 1951, 823, 127, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_0 : List ℕ := [262111, 131071, 34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
+def chk (holes : List (List ℕ × List ℕ × ℕ)) (f : ℕ) (X Y : List ℕ) (N : ℕ) : Bool :=
+  search holes f X Y N (opens X) (succProd X) X.prod (cands X N)
+
 set_option maxHeartbeats 0 in
-theorem ca_0 : search []
-    100000 xa_0 ya_0 160525 (opens xa_0) (succProd xa_0) xa_0.prod (cands xa_0 160525) = true := by
+theorem ca_0 : chk [] 100000 xa_0 ya_0 160525 = true := by
   decide +kernel
 
 theorem da_0 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_0 ya_0 160525 → False :=
@@ -893,8 +895,7 @@ def xa_1 : List ℕ := [524221, 499423, 262111, 131071, 15607, 8191, 1951, 823, 
 def ya_1 : List ℕ := [80263, 34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_1 : search []
-    100000 xa_1 ya_1 524221 (opens xa_1) (succProd xa_1) xa_1.prod (cands xa_1 524221) = true := by
+theorem ca_1 : chk [] 100000 xa_1 ya_1 524221 = true := by
   decide +kernel
 
 theorem da_1 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_1 ya_1 524221 → False :=
@@ -905,8 +906,7 @@ def xa_2 : List ℕ := [262111, 131071, 15607, 8191, 1951, 823, 127, 103, 79, 61
 def ya_2 : List ℕ := [499423, 80263, 34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_2 : search []
-    100000 xa_2 ya_2 262111 (opens xa_2) (succProd xa_2) xa_2.prod (cands xa_2 262111) = true := by
+theorem ca_2 : chk [] 100000 xa_2 ya_2 262111 = true := by
   decide +kernel
 
 theorem da_2 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_2 ya_2 262111 → False :=
@@ -917,8 +917,7 @@ def xa_3 : List ℕ := [499423, 131071, 15607, 8191, 1951, 823, 127, 103, 79, 61
 def ya_3 : List ℕ := [262111, 80263, 34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_3 : search []
-    100000 xa_3 ya_3 499423 (opens xa_3) (succProd xa_3) xa_3.prod (cands xa_3 499423) = true := by
+theorem ca_3 : chk [] 100000 xa_3 ya_3 499423 = true := by
   decide +kernel
 
 theorem da_3 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_3 ya_3 499423 → False :=
@@ -928,8 +927,7 @@ def xa_4 : List ℕ := [131071, 15607, 8191, 1951, 823, 127, 103, 79, 61, 31, 17
 def ya_4 : List ℕ := [262111, 80263, 34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_4 : search [(xa_3, ya_3, 499423)]
-    100000 xa_4 ya_4 131071 (opens xa_4) (succProd xa_4) xa_4.prod (cands xa_4 131071) = true := by
+theorem ca_4 : chk [(xa_3, ya_3, 499423)] 100000 xa_4 ya_4 131071 = true := by
   decide +kernel
 
 theorem da_4 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_4 ya_4 131071 → False :=
@@ -943,8 +941,7 @@ def xa_5 : List ℕ := [15607, 8191, 1951, 823, 127, 103, 79, 61, 31, 17, 5, 7, 
 def ya_5 : List ℕ := [131071, 80263, 34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_5 : search []
-    100000 xa_5 ya_5 124849 (opens xa_5) (succProd xa_5) xa_5.prod (cands xa_5 124849) = true := by
+theorem ca_5 : chk [] 100000 xa_5 ya_5 124849 = true := by
   decide +kernel
 
 theorem da_5 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_5 ya_5 124849 → False :=
@@ -954,8 +951,7 @@ def xa_6 : List ℕ := [80263, 15607, 8191, 1951, 823, 127, 103, 79, 61, 31, 17,
 def ya_6 : List ℕ := [34543, 21487, 16381, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_6 : search [(xa_0, ya_0, 160525)]
-    100000 xa_6 ya_6 80263 (opens xa_6) (succProd xa_6) xa_6.prod (cands xa_6 80263) = true := by
+theorem ca_6 : chk [(xa_0, ya_0, 160525)] 100000 xa_6 ya_6 80263 = true := by
   decide +kernel
 
 theorem da_6 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_6 ya_6 80263 → False :=
@@ -970,8 +966,7 @@ def xa_7 : List ℕ := [1048573, 524287, 131071, 80263, 16381, 8191, 1951, 823, 
 def ya_7 : List ℕ := [895423, 249727, 132667, 34543, 21487, 15607, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_7 : search []
-    100000 xa_7 ya_7 1048573 (opens xa_7) (succProd xa_7) xa_7.prod (cands xa_7 1048573) = true := by
+theorem ca_7 : chk [] 100000 xa_7 ya_7 1048573 = true := by
   decide +kernel
 
 theorem da_7 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_7 ya_7 1048573 → False :=
@@ -982,8 +977,7 @@ def xa_8 : List ℕ := [524287, 131071, 80263, 16381, 8191, 1951, 823, 127, 103,
 def ya_8 : List ℕ := [895423, 249727, 132667, 34543, 21487, 15607, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_8 : search [(xa_7, ya_7, 1048573)]
-    100000 xa_8 ya_8 524287 (opens xa_8) (succProd xa_8) xa_8.prod (cands xa_8 524287) = true := by
+theorem ca_8 : chk [(xa_7, ya_7, 1048573)] 100000 xa_8 ya_8 524287 = true := by
   decide +kernel
 
 theorem da_8 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_8 ya_8 524287 → False :=
@@ -997,8 +991,7 @@ def xa_9 : List ℕ := [80263, 16381, 8191, 1951, 823, 127, 103, 79, 61, 31, 17,
 def ya_9 : List ℕ := [34543, 21487, 15607, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_9 : search [(xa_8, ya_8, 524287)]
-    100000 xa_9 ya_9 80263 (opens xa_9) (succProd xa_9) xa_9.prod (cands xa_9 80263) = true := by
+theorem ca_9 : chk [(xa_8, ya_8, 524287)] 100000 xa_9 ya_9 80263 = true := by
   decide +kernel
 
 theorem da_9 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_9 ya_9 80263 → False :=
@@ -1012,8 +1005,7 @@ def xa_10 : List ℕ := [8191, 1951, 823, 127, 103, 79, 61, 31, 17, 5, 7, 13, 11
 def ya_10 : List ℕ := [15607, 10111, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_10 : search [(xa_9, ya_9, 80263)]
-    100000 xa_10 ya_10 8191 (opens xa_10) (succProd xa_10) xa_10.prod (cands xa_10 8191) = true := by
+theorem ca_10 : chk [(xa_9, ya_9, 80263)] 100000 xa_10 ya_10 8191 = true := by
   decide +kernel
 
 theorem da_10 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_10 ya_10 8191 → False :=
@@ -1027,8 +1019,7 @@ def xa_11 : List ℕ := [1951, 823, 127, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 
 def ya_11 : List ℕ := [8191, 1087, 631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_11 : search []
-    100000 xa_11 ya_11 7801 (opens xa_11) (succProd xa_11) xa_11.prod (cands xa_11 7801) = true := by
+theorem ca_11 : chk [] 100000 xa_11 ya_11 7801 = true := by
   decide +kernel
 
 theorem da_11 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_11 ya_11 7801 → False :=
@@ -1038,8 +1029,7 @@ def xa_12 : List ℕ := [127, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 23, 13
 def ya_12 : List ℕ := [631, 487, 271, 157, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_12 : search [(xa_6, ya_6, 80263), (xa_1, ya_1, 524221), (xa_2, ya_2, 262111), (xa_4, ya_4, 131071), (xa_5, ya_5, 124849), (xa_10, ya_10, 8191), (xa_11, ya_11, 7801)]
-    100000 xa_12 ya_12 505 (opens xa_12) (succProd xa_12) xa_12.prod (cands xa_12 505) = true := by
+theorem ca_12 : chk [(xa_6, ya_6, 80263), (xa_1, ya_1, 524221), (xa_2, ya_2, 262111), (xa_4, ya_4, 131071), (xa_5, ya_5, 124849), (xa_10, ya_10, 8191), (xa_11, ya_11, 7801)] 100000 xa_12 ya_12 505 = true := by
   decide +kernel
 
 theorem da_12 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_12 ya_12 505 → False :=
@@ -1060,8 +1050,7 @@ def xa_13 : List ℕ := [499711, 262111, 131071, 40063, 13183, 8191, 313, 157, 1
 def ya_13 : List ℕ := [524221, 265471, 31231, 21283, 16381, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_13 : search []
-    100000 xa_13 ya_13 499711 (opens xa_13) (succProd xa_13) xa_13.prod (cands xa_13 499711) = true := by
+theorem ca_13 : chk [] 100000 xa_13 ya_13 499711 = true := by
   decide +kernel
 
 theorem da_13 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_13 ya_13 499711 → False :=
@@ -1073,8 +1062,7 @@ def ya_14 : List ℕ := [4194271, 2724283, 1114111, 1048573, 896443, 499711, 265
     823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_14 : search []
-    100000 xa_14 ya_14 2097145 (opens xa_14) (succProd xa_14) xa_14.prod (cands xa_14 2097145) = true := by
+theorem ca_14 : chk [] 100000 xa_14 ya_14 2097145 = true := by
   decide +kernel
 
 theorem da_14 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_14 ya_14 2097145 → False :=
@@ -1086,8 +1074,7 @@ def ya_15 : List ℕ := [1048573, 896443, 524221, 499711, 265471, 31231, 21283, 
     67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_15 : search []
-    100000 xa_15 ya_15 1048573 (opens xa_15) (succProd xa_15) xa_15.prod (cands xa_15 1048573) = true := by
+theorem ca_15 : chk [] 100000 xa_15 ya_15 1048573 = true := by
   decide +kernel
 
 theorem da_15 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_15 ya_15 1048573 → False :=
@@ -1098,8 +1085,7 @@ def xa_16 : List ℕ := [524221, 262111, 131071, 40063, 13183, 8191, 313, 157, 1
 def ya_16 : List ℕ := [499711, 265471, 31231, 21283, 16381, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_16 : search [(xa_14, ya_14, 2097145)]
-    100000 xa_16 ya_16 524221 (opens xa_16) (succProd xa_16) xa_16.prod (cands xa_16 524221) = true := by
+theorem ca_16 : chk [(xa_14, ya_14, 2097145)] 100000 xa_16 ya_16 524221 = true := by
   decide +kernel
 
 theorem da_16 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_16 ya_16 524221 → False :=
@@ -1114,8 +1100,7 @@ def xa_17 : List ℕ := [262111, 131071, 40063, 13183, 8191, 313, 157, 103, 79, 
 def ya_17 : List ℕ := [499711, 265471, 31231, 21283, 16381, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_17 : search [(xa_16, ya_16, 524221), (xa_15, ya_15, 1048573)]
-    100000 xa_17 ya_17 262111 (opens xa_17) (succProd xa_17) xa_17.prod (cands xa_17 262111) = true := by
+theorem ca_17 : chk [(xa_16, ya_16, 524221), (xa_15, ya_15, 1048573)] 100000 xa_17 ya_17 262111 = true := by
   decide +kernel
 
 theorem da_17 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_17 ya_17 262111 → False :=
@@ -1131,8 +1116,7 @@ def xa_18 : List ℕ := [499711, 131071, 40063, 13183, 8191, 313, 157, 103, 79, 
 def ya_18 : List ℕ := [265471, 262111, 31231, 21283, 16381, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_18 : search []
-    100000 xa_18 ya_18 499711 (opens xa_18) (succProd xa_18) xa_18.prod (cands xa_18 499711) = true := by
+theorem ca_18 : chk [] 100000 xa_18 ya_18 499711 = true := by
   decide +kernel
 
 theorem da_18 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_18 ya_18 499711 → False :=
@@ -1142,8 +1126,7 @@ def xa_19 : List ℕ := [131071, 40063, 13183, 8191, 313, 157, 103, 79, 61, 31, 
 def ya_19 : List ℕ := [262111, 31231, 21283, 16381, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_19 : search [(xa_18, ya_18, 499711)]
-    100000 xa_19 ya_19 131071 (opens xa_19) (succProd xa_19) xa_19.prod (cands xa_19 131071) = true := by
+theorem ca_19 : chk [(xa_18, ya_18, 499711)] 100000 xa_19 ya_19 131071 = true := by
   decide +kernel
 
 theorem da_19 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_19 ya_19 131071 → False :=
@@ -1157,8 +1140,7 @@ def xa_20 : List ℕ := [13183, 8191, 313, 157, 103, 79, 61, 31, 17, 5, 7, 13, 1
 def ya_20 : List ℕ := [31231, 21283, 16381, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_20 : search [(xa_13, ya_13, 499711), (xa_17, ya_17, 262111), (xa_19, ya_19, 131071)]
-    100000 xa_20 ya_20 26365 (opens xa_20) (succProd xa_20) xa_20.prod (cands xa_20 26365) = true := by
+theorem ca_20 : chk [(xa_13, ya_13, 499711), (xa_17, ya_17, 262111), (xa_19, ya_19, 131071)] 100000 xa_20 ya_20 26365 = true := by
   decide +kernel
 
 theorem da_20 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_20 ya_20 26365 → False :=
@@ -1174,8 +1156,7 @@ def xa_21 : List ℕ := [16381, 8191, 313, 157, 103, 79, 61, 31, 17, 5, 7, 13, 1
 def ya_21 : List ℕ := [21283, 13183, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_21 : search []
-    100000 xa_21 ya_21 16381 (opens xa_21) (succProd xa_21) xa_21.prod (cands xa_21 16381) = true := by
+theorem ca_21 : chk [] 100000 xa_21 ya_21 16381 = true := by
   decide +kernel
 
 theorem da_21 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_21 ya_21 16381 → False :=
@@ -1185,8 +1166,7 @@ def xa_22 : List ℕ := [8191, 313, 157, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 
 def ya_22 : List ℕ := [13183, 2503, 1951, 1087, 823, 487, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_22 : search [(xa_21, ya_21, 16381)]
-    100000 xa_22 ya_22 8191 (opens xa_22) (succProd xa_22) xa_22.prod (cands xa_22 8191) = true := by
+theorem ca_22 : chk [(xa_21, ya_21, 16381)] 100000 xa_22 ya_22 8191 = true := by
   decide +kernel
 
 theorem da_22 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_22 ya_22 8191 → False :=
@@ -1200,8 +1180,7 @@ def xa_23 : List ℕ := [823, 487, 157, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 2
 def ya_23 : List ℕ := [313, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_23 : search []
-    100000 xa_23 ya_23 823 (opens xa_23) (succProd xa_23) xa_23.prod (cands xa_23 823) = true := by
+theorem ca_23 : chk [] 100000 xa_23 ya_23 823 = true := by
   decide +kernel
 
 theorem da_23 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_23 ya_23 823 → False :=
@@ -1211,8 +1190,7 @@ def xa_24 : List ℕ := [157, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 23, 13
 def ya_24 : List ℕ := [313, 271, 127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_24 : search [(xa_23, ya_23, 823)]
-    100000 xa_24 ya_24 313 (opens xa_24) (succProd xa_24) xa_24.prod (cands xa_24 313) = true := by
+theorem ca_24 : chk [(xa_23, ya_23, 823)] 100000 xa_24 ya_24 313 = true := by
   decide +kernel
 
 theorem da_24 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_24 ya_24 313 → False :=
@@ -1226,8 +1204,7 @@ def xa_25 : List ℕ := [157, 103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 23, 13
 def ya_25 : List ℕ := [127, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_25 : search [(xa_20, ya_20, 26365), (xa_22, ya_22, 8191), (xa_24, ya_24, 313)]
-    100000 xa_25 ya_25 157 (opens xa_25) (succProd xa_25) xa_25.prod (cands xa_25 157) = true := by
+theorem ca_25 : chk [(xa_20, ya_20, 26365), (xa_22, ya_22, 8191), (xa_24, ya_24, 313)] 100000 xa_25 ya_25 157 = true := by
   decide +kernel
 
 theorem da_25 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_25 ya_25 157 → False :=
@@ -1244,8 +1221,7 @@ def xa_26 : List ℕ := [3405823, 1048573, 524287, 262111, 131071, 8191, 2503, 1
 def ya_26 : List ℕ := [1689607, 1221463, 524221, 499711, 31231, 20023, 16381, 15493, 1951, 883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_26 : search []
-    100000 xa_26 ya_26 3405823 (opens xa_26) (succProd xa_26) xa_26.prod (cands xa_26 3405823) = true := by
+theorem ca_26 : chk [] 100000 xa_26 ya_26 3405823 = true := by
   decide +kernel
 
 theorem da_26 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_26 ya_26 3405823 → False :=
@@ -1256,8 +1232,7 @@ def xa_27 : List ℕ := [1048573, 524287, 262111, 131071, 8191, 2503, 1663, 1087
 def ya_27 : List ℕ := [524221, 499711, 31231, 20023, 16381, 15493, 1951, 883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_27 : search [(xa_26, ya_26, 3405823)]
-    100000 xa_27 ya_27 1048573 (opens xa_27) (succProd xa_27) xa_27.prod (cands xa_27 1048573) = true := by
+theorem ca_27 : chk [(xa_26, ya_26, 3405823)] 100000 xa_27 ya_27 1048573 = true := by
   decide +kernel
 
 theorem da_27 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_27 ya_27 1048573 → False :=
@@ -1272,8 +1247,7 @@ def xa_28 : List ℕ := [262111, 131071, 8191, 2503, 1663, 1087, 313, 157, 127, 
 def ya_28 : List ℕ := [31231, 20023, 16381, 15493, 1951, 883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_28 : search [(xa_27, ya_27, 1048573)]
-    100000 xa_28 ya_28 262111 (opens xa_28) (succProd xa_28) xa_28.prod (cands xa_28 262111) = true := by
+theorem ca_28 : chk [(xa_27, ya_27, 1048573)] 100000 xa_28 ya_28 262111 = true := by
   decide +kernel
 
 theorem da_28 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_28 ya_28 262111 → False :=
@@ -1287,8 +1261,7 @@ def xa_29 : List ℕ := [131071, 8191, 2503, 1663, 1087, 313, 157, 127, 79, 61, 
 def ya_29 : List ℕ := [31231, 20023, 16381, 15493, 1951, 883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_29 : search [(xa_28, ya_28, 262111)]
-    100000 xa_29 ya_29 131071 (opens xa_29) (succProd xa_29) xa_29.prod (cands xa_29 131071) = true := by
+theorem ca_29 : chk [(xa_28, ya_28, 262111)] 100000 xa_29 ya_29 131071 = true := by
   decide +kernel
 
 theorem da_29 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_29 ya_29 131071 → False :=
@@ -1302,8 +1275,7 @@ def xa_30 : List ℕ := [1951, 1087, 313, 157, 127, 79, 61, 31, 17, 5, 7, 13, 11
 def ya_30 : List ℕ := [2503, 1663, 883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_30 : search []
-    100000 xa_30 ya_30 1951 (opens xa_30) (succProd xa_30) xa_30.prod (cands xa_30 1951) = true := by
+theorem ca_30 : chk [] 100000 xa_30 ya_30 1951 = true := by
   decide +kernel
 
 theorem da_30 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_30 ya_30 1951 → False :=
@@ -1313,8 +1285,7 @@ def xa_31 : List ℕ := [1087, 313, 157, 127, 79, 61, 31, 17, 5, 7, 13, 11, 43, 
 def ya_31 : List ℕ := [1663, 883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_31 : search [(xa_30, ya_30, 1951)]
-    100000 xa_31 ya_31 1087 (opens xa_31) (succProd xa_31) xa_31.prod (cands xa_31 1087) = true := by
+theorem ca_31 : chk [(xa_30, ya_30, 1951)] 100000 xa_31 ya_31 1087 = true := by
   decide +kernel
 
 theorem da_31 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_31 ya_31 1087 → False :=
@@ -1328,8 +1299,7 @@ def xa_32 : List ℕ := [313, 157, 127, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 2
 def ya_32 : List ℕ := [883, 487, 271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_32 : search [(xa_29, ya_29, 131071), (xa_31, ya_31, 1087)]
-    100000 xa_32 ya_32 625 (opens xa_32) (succProd xa_32) xa_32.prod (cands xa_32 625) = true := by
+theorem ca_32 : chk [(xa_29, ya_29, 131071), (xa_31, ya_31, 1087)] 100000 xa_32 ya_32 625 = true := by
   decide +kernel
 
 theorem da_32 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_32 ya_32 625 → False :=
@@ -1344,8 +1314,7 @@ def xa_33 : List ℕ := [313, 157, 127, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 2
 def ya_33 : List ℕ := [271, 103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_33 : search [(xa_32, ya_32, 625)]
-    100000 xa_33 ya_33 313 (opens xa_33) (succProd xa_33) xa_33.prod (cands xa_33 313) = true := by
+theorem ca_33 : chk [(xa_32, ya_32, 625)] 100000 xa_33 ya_33 313 = true := by
   decide +kernel
 
 theorem da_33 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_33 ya_33 313 → False :=
@@ -1359,8 +1328,7 @@ def xa_34 : List ℕ := [271, 157, 127, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 2
 def ya_34 : List ℕ := [103, 67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_34 : search []
-    100000 xa_34 ya_34 271 (opens xa_34) (succProd xa_34) xa_34.prod (cands xa_34 271) = true := by
+theorem ca_34 : chk [] 100000 xa_34 ya_34 271 = true := by
   decide +kernel
 
 theorem da_34 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_34 ya_34 271 → False :=
@@ -1370,8 +1338,7 @@ def xa_35 : List ℕ := [103, 79, 61, 31, 17, 5, 7, 13, 11, 43, 257, 23, 137, 54
 def ya_35 : List ℕ := [67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_35 : search [(xa_12, ya_12, 505), (xa_25, ya_25, 157)]
-    100000 xa_35 ya_35 103 (opens xa_35) (succProd xa_35) xa_35.prod (cands xa_35 103) = true := by
+theorem ca_35 : chk [(xa_12, ya_12, 505), (xa_25, ya_25, 157)] 100000 xa_35 ya_35 103 = true := by
   decide +kernel
 
 theorem da_35 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_35 ya_35 103 → False :=
@@ -1386,8 +1353,7 @@ def xa_36 : List ℕ := [61, 31, 17, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_36 : List ℕ := [67, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_36 : search [(xa_35, ya_35, 103), (xa_34, ya_34, 271), (xa_33, ya_33, 313)]
-    100000 xa_36 ya_36 61 (opens xa_36) (succProd xa_36) xa_36.prod (cands xa_36 61) = true := by
+theorem ca_36 : chk [(xa_35, ya_35, 103), (xa_34, ya_34, 271), (xa_33, ya_33, 313)] 100000 xa_36 ya_36 61 = true := by
   decide +kernel
 
 theorem da_36 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_36 ya_36 61 → False :=
@@ -1404,8 +1370,7 @@ def xa_37 : List ℕ := [33548287, 8123383, 1048573, 1015423, 524287, 131071, 11
 def ya_37 : List ℕ := [33292033, 4194271, 3528991, 882247, 68071, 63463, 34303, 2143, 991, 157, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_37 : search []
-    100000 xa_37 ya_37 33548287 (opens xa_37) (succProd xa_37) xa_37.prod (cands xa_37 33548287) = true := by
+theorem ca_37 : chk [] 100000 xa_37 ya_37 33548287 = true := by
   decide +kernel
 
 theorem da_37 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_37 ya_37 33548287 → False :=
@@ -1416,8 +1381,7 @@ def xa_38 : List ℕ := [1048573, 1015423, 524287, 131071, 110281, 16381, 8191, 
 def ya_38 : List ℕ := [882247, 68071, 63463, 34303, 2143, 991, 157, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_38 : search [(xa_37, ya_37, 33548287)]
-    100000 xa_38 ya_38 1048573 (opens xa_38) (succProd xa_38) xa_38.prod (cands xa_38 1048573) = true := by
+theorem ca_38 : chk [(xa_37, ya_37, 33548287)] 100000 xa_38 ya_38 1048573 = true := by
   decide +kernel
 
 theorem da_38 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_38 ya_38 1048573 → False :=
@@ -1431,8 +1395,7 @@ def xa_39 : List ℕ := [16381, 8191, 7933, 3967, 823, 631, 127, 103, 79, 67, 31
 def ya_39 : List ℕ := [68071, 63463, 34303, 2143, 991, 157, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_39 : search [(xa_38, ya_38, 1048573)]
-    100000 xa_39 ya_39 65521 (opens xa_39) (succProd xa_39) xa_39.prod (cands xa_39 65521) = true := by
+theorem ca_39 : chk [(xa_38, ya_38, 1048573)] 100000 xa_39 ya_39 65521 = true := by
   decide +kernel
 
 theorem da_39 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_39 ya_39 65521 → False :=
@@ -1446,8 +1409,7 @@ def xa_40 : List ℕ := [8191, 7927, 2143, 991, 631, 127, 103, 79, 67, 31, 17, 5
 def ya_40 : List ℕ := [16381, 13183, 823, 157, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_40 : search []
-    100000 xa_40 ya_40 16381 (opens xa_40) (succProd xa_40) xa_40.prod (cands xa_40 16381) = true := by
+theorem ca_40 : chk [] 100000 xa_40 ya_40 16381 = true := by
   decide +kernel
 
 theorem da_40 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_40 ya_40 16381 → False :=
@@ -1457,8 +1419,7 @@ def xa_41 : List ℕ := [823, 631, 127, 103, 79, 67, 31, 17, 5, 7, 13, 11, 43, 2
 def ya_41 : List ℕ := [157, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_41 : search [(xa_39, ya_39, 65521)]
-    100000 xa_41 ya_41 823 (opens xa_41) (succProd xa_41) xa_41.prod (cands xa_41 823) = true := by
+theorem ca_41 : chk [(xa_39, ya_39, 65521)] 100000 xa_41 ya_41 823 = true := by
   decide +kernel
 
 theorem da_41 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_41 ya_41 823 → False :=
@@ -1473,8 +1434,7 @@ def xa_42 : List ℕ := [253951, 160183, 131071, 20023, 2503, 823, 313, 157, 103
 def ya_42 : List ℕ := [110281, 66463, 63487, 34303, 8191, 4153, 3967, 2143, 991, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_42 : search []
-    100000 xa_42 ya_42 253951 (opens xa_42) (succProd xa_42) xa_42.prod (cands xa_42 253951) = true := by
+theorem ca_42 : chk [] 100000 xa_42 ya_42 253951 = true := by
   decide +kernel
 
 theorem da_42 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_42 ya_42 253951 → False :=
@@ -1484,8 +1444,7 @@ def xa_43 : List ℕ := [131071, 20023, 2503, 823, 313, 157, 103, 79, 67, 31, 17
 def ya_43 : List ℕ := [110281, 66463, 63487, 34303, 8191, 4153, 3967, 2143, 991, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_43 : search [(xa_42, ya_42, 253951)]
-    100000 xa_43 ya_43 131071 (opens xa_43) (succProd xa_43) xa_43.prod (cands xa_43 131071) = true := by
+theorem ca_43 : chk [(xa_42, ya_42, 253951)] 100000 xa_43 ya_43 131071 = true := by
   decide +kernel
 
 theorem da_43 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_43 ya_43 131071 → False :=
@@ -1499,8 +1458,7 @@ def xa_44 : List ℕ := [110281, 20023, 2503, 823, 313, 157, 103, 79, 67, 31, 17
 def ya_44 : List ℕ := [66463, 63487, 34303, 8191, 4153, 3967, 2143, 991, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_44 : search []
-    100000 xa_44 ya_44 110281 (opens xa_44) (succProd xa_44) xa_44.prod (cands xa_44 110281) = true := by
+theorem ca_44 : chk [] 100000 xa_44 ya_44 110281 = true := by
   decide +kernel
 
 theorem da_44 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_44 ya_44 110281 → False :=
@@ -1510,8 +1468,7 @@ def xa_45 : List ℕ := [16381, 8191, 3967, 823, 313, 157, 103, 79, 67, 31, 17, 
 def ya_45 : List ℕ := [40063, 34303, 7933, 2503, 2143, 991, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_45 : search []
-    100000 xa_45 ya_45 32761 (opens xa_45) (succProd xa_45) xa_45.prod (cands xa_45 32761) = true := by
+theorem ca_45 : chk [] 100000 xa_45 ya_45 32761 = true := by
   decide +kernel
 
 theorem da_45 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_45 ya_45 32761 → False :=
@@ -1521,8 +1478,7 @@ def xa_46 : List ℕ := [3967, 823, 313, 157, 103, 79, 67, 31, 17, 5, 7, 13, 11,
 def ya_46 : List ℕ := [7933, 2503, 2143, 991, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_46 : search [(xa_45, ya_45, 32761)]
-    100000 xa_46 ya_46 7933 (opens xa_46) (succProd xa_46) xa_46.prod (cands xa_46 7933) = true := by
+theorem ca_46 : chk [(xa_45, ya_45, 32761)] 100000 xa_46 ya_46 7933 = true := by
   decide +kernel
 
 theorem da_46 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_46 ya_46 7933 → False :=
@@ -1536,8 +1492,7 @@ def xa_47 : List ℕ := [2503, 823, 313, 157, 103, 79, 67, 31, 17, 5, 7, 13, 11,
 def ya_47 : List ℕ := [2143, 991, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_47 : search [(xa_44, ya_44, 110281), (xa_43, ya_43, 131071)]
-    100000 xa_47 ya_47 2503 (opens xa_47) (succProd xa_47) xa_47.prod (cands xa_47 2503) = true := by
+theorem ca_47 : chk [(xa_44, ya_44, 110281), (xa_43, ya_43, 131071)] 100000 xa_47 ya_47 2503 = true := by
   decide +kernel
 
 theorem da_47 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_47 ya_47 2503 → False :=
@@ -1553,8 +1508,7 @@ def xa_48 : List ℕ := [274423, 131071, 34303, 20023, 16381, 8191, 2503, 991, 3
 def ya_48 : List ℕ := [210943, 160183, 13183, 7927, 2143, 823, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_48 : search []
-    100000 xa_48 ya_48 274423 (opens xa_48) (succProd xa_48) xa_48.prod (cands xa_48 274423) = true := by
+theorem ca_48 : chk [] 100000 xa_48 ya_48 274423 = true := by
   decide +kernel
 
 theorem da_48 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_48 ya_48 274423 → False :=
@@ -1564,8 +1518,7 @@ def xa_49 : List ℕ := [16381, 8191, 2503, 991, 313, 157, 103, 79, 67, 31, 17, 
 def ya_49 : List ℕ := [13183, 7927, 2143, 823, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_49 : search [(xa_48, ya_48, 274423)]
-    100000 xa_49 ya_49 16381 (opens xa_49) (succProd xa_49) xa_49.prod (cands xa_49 16381) = true := by
+theorem ca_49 : chk [(xa_48, ya_48, 274423)] 100000 xa_49 ya_49 16381 = true := by
   decide +kernel
 
 theorem da_49 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_49 ya_49 16381 → False :=
@@ -1579,8 +1532,7 @@ def xa_50 : List ℕ := [7927, 2503, 991, 313, 157, 103, 79, 67, 31, 17, 5, 7, 1
 def ya_50 : List ℕ := [2143, 823, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_50 : search []
-    100000 xa_50 ya_50 7927 (opens xa_50) (succProd xa_50) xa_50.prod (cands xa_50 7927) = true := by
+theorem ca_50 : chk [] 100000 xa_50 ya_50 7927 = true := by
   decide +kernel
 
 theorem da_50 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_50 ya_50 7927 → False :=
@@ -1590,8 +1542,7 @@ def xa_51 : List ℕ := [2143, 991, 313, 157, 103, 79, 67, 31, 17, 5, 7, 13, 11,
 def ya_51 : List ℕ := [823, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_51 : search []
-    100000 xa_51 ya_51 2143 (opens xa_51) (succProd xa_51) xa_51.prod (cands xa_51 2143) = true := by
+theorem ca_51 : chk [] 100000 xa_51 ya_51 2143 = true := by
   decide +kernel
 
 theorem da_51 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_51 ya_51 2143 → False :=
@@ -1601,8 +1552,7 @@ def xa_52 : List ℕ := [313, 157, 103, 79, 67, 31, 17, 5, 7, 13, 11, 43, 257, 2
 def ya_52 : List ℕ := [823, 127, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_52 : search [(xa_51, ya_51, 2143), (xa_50, ya_50, 7927), (xa_49, ya_49, 16381)]
-    100000 xa_52 ya_52 625 (opens xa_52) (succProd xa_52) xa_52.prod (cands xa_52 625) = true := by
+theorem ca_52 : chk [(xa_51, ya_51, 2143), (xa_50, ya_50, 7927), (xa_49, ya_49, 16381)] 100000 xa_52 ya_52 625 = true := by
   decide +kernel
 
 theorem da_52 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_52 ya_52 625 → False :=
@@ -1618,8 +1568,7 @@ def xa_53 : List ℕ := [127, 103, 79, 67, 31, 17, 5, 7, 13, 11, 43, 257, 23, 13
 def ya_53 : List ℕ := [61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_53 : search [(xa_41, ya_41, 823), (xa_40, ya_40, 16381)]
-    100000 xa_53 ya_53 127 (opens xa_53) (succProd xa_53) xa_53.prod (cands xa_53 127) = true := by
+theorem ca_53 : chk [(xa_41, ya_41, 823), (xa_40, ya_40, 16381)] 100000 xa_53 ya_53 127 = true := by
   decide +kernel
 
 theorem da_53 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_53 ya_53 127 → False :=
@@ -1634,8 +1583,7 @@ def xa_54 : List ℕ := [79, 67, 31, 17, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_54 : List ℕ := [61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_54 : search [(xa_53, ya_53, 127), (xa_47, ya_47, 2503), (xa_46, ya_46, 7933), (xa_52, ya_52, 625)]
-    100000 xa_54 ya_54 79 (opens xa_54) (succProd xa_54) xa_54.prod (cands xa_54 79) = true := by
+theorem ca_54 : chk [(xa_53, ya_53, 127), (xa_47, ya_47, 2503), (xa_46, ya_46, 7933), (xa_52, ya_52, 625)] 100000 xa_54 ya_54 79 = true := by
   decide +kernel
 
 theorem da_54 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_54 ya_54 79 → False :=
@@ -1652,8 +1600,7 @@ def xa_55 : List ℕ := [127, 103, 79, 31, 17, 5, 7, 13, 11, 43, 257, 23, 137, 5
 def ya_55 : List ℕ := [67, 61, 19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_55 : search []
-    100000 xa_55 ya_55 127 (opens xa_55) (succProd xa_55) xa_55.prod (cands xa_55 127) = true := by
+theorem ca_55 : chk [] 100000 xa_55 ya_55 127 = true := by
   decide +kernel
 
 theorem da_55 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_55 ya_55 127 → False :=
@@ -1663,8 +1610,7 @@ def xa_56 : List ℕ := [17, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_56 : List ℕ := [19, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_56 : search [(xa_36, ya_36, 61), (xa_54, ya_54, 79), (xa_55, ya_55, 127)]
-    100000 xa_56 ya_56 17 (opens xa_56) (succProd xa_56) xa_56.prod (cands xa_56 17) = true := by
+theorem ca_56 : chk [(xa_36, ya_36, 61), (xa_54, ya_54, 79), (xa_55, ya_55, 127)] 100000 xa_56 ya_56 17 = true := by
   decide +kernel
 
 theorem da_56 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_56 ya_56 17 → False :=
@@ -1680,8 +1626,7 @@ def xa_57 : List ℕ := [103, 61, 37, 31, 19, 5, 7, 13, 11, 43, 257, 23, 137, 54
 def ya_57 : List ℕ := [823, 487, 127, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_57 : search []
-    100000 xa_57 ya_57 817 (opens xa_57) (succProd xa_57) xa_57.prod (cands xa_57 817) = true := by
+theorem ca_57 : chk [] 100000 xa_57 ya_57 817 = true := by
   decide +kernel
 
 theorem da_57 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_57 ya_57 817 → False :=
@@ -1691,8 +1636,7 @@ def xa_58 : List ℕ := [75181, 59743, 37591, 8191, 1951, 1867, 467, 127, 61, 37
 def ya_58 : List ℕ := [16381, 15607, 9397, 3733, 487, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_58 : search []
-    100000 xa_58 ya_58 75181 (opens xa_58) (succProd xa_58) xa_58.prod (cands xa_58 75181) = true := by
+theorem ca_58 : chk [] 100000 xa_58 ya_58 75181 = true := by
   decide +kernel
 
 theorem da_58 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_58 ya_58 75181 → False :=
@@ -1702,8 +1646,7 @@ def xa_59 : List ℕ := [37591, 8191, 1951, 1867, 467, 127, 61, 37, 31, 19, 5, 7
 def ya_59 : List ℕ := [16381, 15607, 9397, 3733, 487, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_59 : search [(xa_58, ya_58, 75181)]
-    100000 xa_59 ya_59 37591 (opens xa_59) (succProd xa_59) xa_59.prod (cands xa_59 37591) = true := by
+theorem ca_59 : chk [(xa_58, ya_58, 75181)] 100000 xa_59 ya_59 37591 = true := by
   decide +kernel
 
 theorem da_59 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_59 ya_59 37591 → False :=
@@ -1717,8 +1660,7 @@ def xa_60 : List ℕ := [1951, 1867, 467, 127, 61, 37, 31, 19, 5, 7, 13, 11, 43,
 def ya_60 : List ℕ := [487, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_60 : search [(xa_59, ya_59, 37591)]
-    100000 xa_60 ya_60 1951 (opens xa_60) (succProd xa_60) xa_60.prod (cands xa_60 1951) = true := by
+theorem ca_60 : chk [(xa_59, ya_59, 37591)] 100000 xa_60 ya_60 1951 = true := by
   decide +kernel
 
 theorem da_60 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_60 ya_60 1951 → False :=
@@ -1733,8 +1675,7 @@ def xa_61 : List ℕ := [262111, 75181, 37591, 15583, 8191, 4603, 1151, 487, 127
 def ya_61 : List ℕ := [131071, 119677, 16381, 15391, 9397, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_61 : search []
-    100000 xa_61 ya_61 262111 (opens xa_61) (succProd xa_61) xa_61.prod (cands xa_61 262111) = true := by
+theorem ca_61 : chk [] 100000 xa_61 ya_61 262111 = true := by
   decide +kernel
 
 theorem da_61 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_61 ya_61 262111 → False :=
@@ -1745,8 +1686,7 @@ def xa_62 : List ℕ := [131071, 75181, 37591, 15583, 8191, 4603, 1151, 487, 127
 def ya_62 : List ℕ := [119677, 16381, 15391, 9397, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_62 : search []
-    100000 xa_62 ya_62 131071 (opens xa_62) (succProd xa_62) xa_62.prod (cands xa_62 131071) = true := by
+theorem ca_62 : chk [] 100000 xa_62 ya_62 131071 = true := by
   decide +kernel
 
 theorem da_62 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_62 ya_62 131071 → False :=
@@ -1756,8 +1696,7 @@ def xa_63 : List ℕ := [37591, 15583, 8191, 4603, 1151, 487, 127, 61, 37, 31, 1
 def ya_63 : List ℕ := [75181, 16381, 15391, 9397, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_63 : search []
-    100000 xa_63 ya_63 75181 (opens xa_63) (succProd xa_63) xa_63.prod (cands xa_63 75181) = true := by
+theorem ca_63 : chk [] 100000 xa_63 ya_63 75181 = true := by
   decide +kernel
 
 theorem da_63 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_63 ya_63 75181 → False :=
@@ -1769,8 +1708,7 @@ def ya_64 : List ℕ := [478711, 202591, 119677, 50647, 36037, 15583, 15391, 939
     17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_64 : search []
-    100000 xa_64 ya_64 810367 (opens xa_64) (succProd xa_64) xa_64.prod (cands xa_64 810367) = true := by
+theorem ca_64 : chk [] 100000 xa_64 ya_64 810367 = true := by
   decide +kernel
 
 theorem da_64 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_64 ya_64 810367 → False :=
@@ -1780,8 +1718,7 @@ def xa_65 : List ℕ := [16381, 8191, 4603, 1151, 487, 127, 61, 37, 31, 19, 5, 7
 def ya_65 : List ℕ := [36037, 15583, 15391, 9397, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_65 : search [(xa_64, ya_64, 810367)]
-    100000 xa_65 ya_65 32761 (opens xa_65) (succProd xa_65) xa_65.prod (cands xa_65 32761) = true := by
+theorem ca_65 : chk [(xa_64, ya_64, 810367)] 100000 xa_65 ya_65 32761 = true := by
   decide +kernel
 
 theorem da_65 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_65 ya_65 32761 → False :=
@@ -1795,8 +1732,7 @@ def xa_66 : List ℕ := [8191, 4603, 1151, 487, 127, 61, 37, 31, 19, 5, 7, 13, 1
 def ya_66 : List ℕ := [15583, 15391, 9397, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_66 : search [(xa_65, ya_65, 32761)]
-    100000 xa_66 ya_66 8191 (opens xa_66) (succProd xa_66) xa_66.prod (cands xa_66 8191) = true := by
+theorem ca_66 : chk [(xa_65, ya_65, 32761)] 100000 xa_66 ya_66 8191 = true := by
   decide +kernel
 
 theorem da_66 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_66 ya_66 8191 → False :=
@@ -1810,8 +1746,7 @@ def xa_67 : List ℕ := [8191, 4603, 1151, 487, 127, 61, 37, 31, 19, 5, 7, 13, 1
 def ya_67 : List ℕ := [9397, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_67 : search [(xa_62, ya_62, 131071), (xa_61, ya_61, 262111), (xa_63, ya_63, 75181), (xa_66, ya_66, 8191)]
-    100000 xa_67 ya_67 8191 (opens xa_67) (succProd xa_67) xa_67.prod (cands xa_67 8191) = true := by
+theorem ca_67 : chk [(xa_62, ya_62, 131071), (xa_61, ya_61, 262111), (xa_63, ya_63, 75181), (xa_66, ya_66, 8191)] 100000 xa_67 ya_67 8191 = true := by
   decide +kernel
 
 theorem da_67 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_67 ya_67 8191 → False :=
@@ -1828,8 +1763,7 @@ def xa_68 : List ℕ := [4603, 1151, 487, 127, 61, 37, 31, 19, 5, 7, 13, 11, 43,
 def ya_68 : List ℕ := [8191, 3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_68 : search []
-    100000 xa_68 ya_68 4603 (opens xa_68) (succProd xa_68) xa_68.prod (cands xa_68 4603) = true := by
+theorem ca_68 : chk [] 100000 xa_68 ya_68 4603 = true := by
   decide +kernel
 
 theorem da_68 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_68 ya_68 4603 → False :=
@@ -1839,8 +1773,7 @@ def xa_69 : List ℕ := [1151, 487, 127, 61, 37, 31, 19, 5, 7, 13, 11, 43, 257, 
 def ya_69 : List ℕ := [3847, 3301, 1663, 467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_69 : search [(xa_67, ya_67, 8191), (xa_68, ya_68, 4603)]
-    100000 xa_69 ya_69 2301 (opens xa_69) (succProd xa_69) xa_69.prod (cands xa_69 2301) = true := by
+theorem ca_69 : chk [(xa_67, ya_67, 8191), (xa_68, ya_68, 4603)] 100000 xa_69 ya_69 2301 = true := by
   decide +kernel
 
 theorem da_69 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_69 ya_69 2301 → False :=
@@ -1855,8 +1788,7 @@ def xa_70 : List ℕ := [1151, 487, 127, 61, 37, 31, 19, 5, 7, 13, 11, 43, 257, 
 def ya_70 : List ℕ := [467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_70 : search [(xa_69, ya_69, 2301)]
-    100000 xa_70 ya_70 1151 (opens xa_70) (succProd xa_70) xa_70.prod (cands xa_70 1151) = true := by
+theorem ca_70 : chk [(xa_69, ya_69, 2301)] 100000 xa_70 ya_70 1151 = true := by
   decide +kernel
 
 theorem da_70 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_70 ya_70 1151 → False :=
@@ -1870,8 +1802,7 @@ def xa_71 : List ℕ := [487, 127, 61, 37, 31, 19, 5, 7, 13, 11, 43, 257, 23, 13
 def ya_71 : List ℕ := [467, 233, 103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_71 : search [(xa_70, ya_70, 1151)]
-    100000 xa_71 ya_71 487 (opens xa_71) (succProd xa_71) xa_71.prod (cands xa_71 487) = true := by
+theorem ca_71 : chk [(xa_70, ya_70, 1151)] 100000 xa_71 ya_71 487 = true := by
   decide +kernel
 
 theorem da_71 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_71 ya_71 487 → False :=
@@ -1885,8 +1816,7 @@ def xa_72 : List ℕ := [61, 37, 31, 19, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_72 : List ℕ := [103, 73, 71, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_72 : search [(xa_60, ya_60, 1951), (xa_71, ya_71, 487)]
-    100000 xa_72 ya_72 61 (opens xa_72) (succProd xa_72) xa_72.prod (cands xa_72 61) = true := by
+theorem ca_72 : chk [(xa_60, ya_60, 1951), (xa_71, ya_71, 487)] 100000 xa_72 ya_72 61 = true := by
   decide +kernel
 
 theorem da_72 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_72 ya_72 61 → False :=
@@ -1901,8 +1831,7 @@ def xa_73 : List ℕ := [103, 71, 37, 31, 19, 5, 7, 13, 11, 43, 257, 23, 137, 54
 def ya_73 : List ℕ := [73, 61, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_73 : search []
-    100000 xa_73 ya_73 103 (opens xa_73) (succProd xa_73) xa_73.prod (cands xa_73 103) = true := by
+theorem ca_73 : chk [] 100000 xa_73 ya_73 103 = true := by
   decide +kernel
 
 theorem da_73 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_73 ya_73 103 → False :=
@@ -1912,8 +1841,7 @@ def xa_74 : List ℕ := [37, 31, 19, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_74 : List ℕ := [71, 61, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_74 : search []
-    100000 xa_74 ya_74 37 (opens xa_74) (succProd xa_74) xa_74.prod (cands xa_74 37) = true := by
+theorem ca_74 : chk [] 100000 xa_74 ya_74 37 = true := by
   decide +kernel
 
 theorem da_74 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_74 ya_74 37 → False :=
@@ -1923,8 +1851,7 @@ def xa_75 : List ℕ := [607, 283, 127, 103, 71, 61, 31, 19, 5, 7, 13, 11, 43, 2
 def ya_75 : List ℕ := [487, 151, 37, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_75 : search []
-    100000 xa_75 ya_75 607 (opens xa_75) (succProd xa_75) xa_75.prod (cands xa_75 607) = true := by
+theorem ca_75 : chk [] 100000 xa_75 ya_75 607 = true := by
   decide +kernel
 
 theorem da_75 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_75 ya_75 607 → False :=
@@ -1934,8 +1861,7 @@ def xa_76 : List ℕ := [61, 31, 19, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_76 : List ℕ := [37, 17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_76 : search [(xa_75, ya_75, 607)]
-    100000 xa_76 ya_76 61 (opens xa_76) (succProd xa_76) xa_76.prod (cands xa_76 61) = true := by
+theorem ca_76 : chk [(xa_75, ya_75, 607)] 100000 xa_76 ya_76 61 = true := by
   decide +kernel
 
 theorem da_76 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_76 ya_76 61 → False :=
@@ -1949,8 +1875,7 @@ def xa_77 : List ℕ := [31, 19, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_77 : List ℕ := [17, 3]
 
 set_option maxHeartbeats 0 in
-theorem ca_77 : search [(xa_57, ya_57, 817), (xa_72, ya_72, 61), (xa_73, ya_73, 103), (xa_74, ya_74, 37), (xa_76, ya_76, 61)]
-    100000 xa_77 ya_77 31 (opens xa_77) (succProd xa_77) xa_77.prod (cands xa_77 31) = true := by
+theorem ca_77 : chk [(xa_57, ya_57, 817), (xa_72, ya_72, 61), (xa_73, ya_73, 103), (xa_74, ya_74, 37), (xa_76, ya_76, 61)] 100000 xa_77 ya_77 31 = true := by
   decide +kernel
 
 theorem da_77 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_77 ya_77 31 → False :=
@@ -1968,8 +1893,7 @@ def xa_78 : List ℕ := [17, 5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_78 : List ℕ := [3]
 
 set_option maxHeartbeats 0 in
-theorem ca_78 : search [(xa_56, ya_56, 17)]
-    100000 xa_78 ya_78 17 (opens xa_78) (succProd xa_78) xa_78.prod (cands xa_78 17) = true := by
+theorem ca_78 : chk [(xa_56, ya_56, 17)] 100000 xa_78 ya_78 17 = true := by
   decide +kernel
 
 theorem da_78 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_78 ya_78 17 → False :=
@@ -1983,8 +1907,7 @@ def xa_79 : List ℕ := [5, 7, 13, 11, 43, 257, 23, 137, 547]
 def ya_79 : List ℕ := [3]
 
 set_option maxHeartbeats 0 in
-theorem ca_79 : search [(xa_78, ya_78, 17), (xa_77, ya_77, 31)]
-    100000 xa_79 ya_79 3 (opens xa_79) (succProd xa_79) xa_79.prod (cands xa_79 3) = true := by
+theorem ca_79 : chk [(xa_78, ya_78, 17), (xa_77, ya_77, 31)] 100000 xa_79 ya_79 3 = true := by
   decide +kernel
 
 theorem da_79 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P xa_79 ya_79 3 → False :=

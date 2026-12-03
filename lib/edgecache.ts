@@ -4,7 +4,6 @@
  * For public, read-only values only.
  */
 import * as cfWorkers from "cloudflare:workers";
-const MEM = new Map<string, { at: number; value: unknown }>();
 const INFLIGHT = new Map<string, Flight>();
 
 /**
@@ -33,13 +32,17 @@ export function joinFlight<T>(flights: Map<string, Flight>, key: string, again: 
 }
 const ORIGIN = (process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://lefttosolve.com").replace(/\/$/, "");
 
-function edgeCache(): Cache | null {
+/** The data centre's Cache API (caches.default), or null where the runtime has none. */
+export function edgeCache(): Cache | null {
   try {
     return (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default ?? null;
   } catch {
     return null;
   }
 }
+
+/** The data centre's cache key of a JSON value (never served to visitors: only these modules read it). */
+export const jsonCacheRequest = (key: string) => new Request(`${ORIGIN}/__json_cache/${encodeURIComponent(key)}`);
 
 /** ctx.waitUntil of the current request (cloudflare:workers exports it), or null where the runtime has none. */
 function waitUntilFn(): ((p: Promise<unknown>) => void) | null {
@@ -51,12 +54,65 @@ function waitUntilFn(): ((p: Promise<unknown>) => void) | null {
   }
 }
 
-type Entry<T> = { at: number; value: T };
+/** Runs p after the response where the runtime allows it (waitUntil), else lets it run on; its failure is logged only. */
+export function inBackground(p: Promise<unknown>, label: string) {
+  const safe = p.catch((e) => console.error(label, e));
+  const later = waitUntilFn();
+  if (!later) return;
+  try {
+    later(safe);
+  } catch {
+    // no request context to wait in: it runs on as it is
+  }
+}
+
+/** chars: this isolate's measure of a copy's size, the length of its JSON, counted twice when the JSON has a character
+ * outside Latin-1 (V8 then keeps such a string at two bytes a character). */
+type Entry<T> = { at: number; value: T; chars?: number };
 const ageOf = (e: { at: number }) => Date.now() - e.at;
+const charsOf = (json: string) => (/[^\u0000-\u00ff]/.test(json) ? 2 * json.length : json.length);
+
+/**
+ * This isolate's copies, in two pools, each least recently used first and bounded by count and by size (chars): values
+ * of LARGE_CHARS or more (the merged solved list, ~13.6M; the stats, ~2.2M; the boards) and the others (one per
+ * problem, query or handle). The whole cache used to be cleared once it passed 500 keys, so the per-problem keys kept
+ * pushing the large shared values out, and every isolate fetched and parsed them again (or recomputed them). Only the
+ * least recently used copy of a full pool goes now, and small values never evict a large one. A copy's age still
+ * decides whether it is used (ttl), as before; a value larger than its whole pool is kept alone. The large pool holds
+ * the solved list and the stats together even when both count double (27.2M + 4.4M).
+ */
+type Pool = { map: Map<string, Entry<unknown>>; chars: number; maxKeys: number; maxChars: number };
+const LARGE_CHARS = 256 * 1024;
+const LARGE: Pool = { map: new Map(), chars: 0, maxKeys: 8, maxChars: 48_000_000 };
+const SMALL: Pool = { map: new Map(), chars: 0, maxKeys: 500, maxChars: 8_000_000 };
+
+/** This isolate's copy of key (whatever its age), now the most recently used. */
+function recall<T>(key: string): Entry<T> | undefined {
+  for (const pool of [LARGE, SMALL]) {
+    const e = pool.map.get(key);
+    if (!e) continue;
+    pool.map.delete(key);
+    pool.map.set(key, e);
+    return e as Entry<T>;
+  }
+  return undefined;
+}
 
 function remember(key: string, e: Entry<unknown>) {
-  if (MEM.size > 500) MEM.clear();
-  MEM.set(key, e);
+  for (const pool of [LARGE, SMALL]) {
+    const old = pool.map.get(key);
+    if (!old) continue;
+    pool.map.delete(key);
+    pool.chars -= old.chars ?? 0;
+  }
+  const pool = (e.chars ?? 0) >= LARGE_CHARS ? LARGE : SMALL;
+  pool.map.set(key, e);
+  pool.chars += e.chars ?? 0;
+  while (pool.map.size > 1 && (pool.map.size > pool.maxKeys || pool.chars > pool.maxChars)) {
+    const [k, oldest] = pool.map.entries().next().value as [string, Entry<unknown>];
+    pool.map.delete(k);
+    pool.chars -= oldest.chars ?? 0;
+  }
 }
 
 /** The data centre's copy of a key (stored by any isolate there), or null. */
@@ -64,7 +120,16 @@ async function fromColo<T>(req: Request): Promise<Entry<T> | null> {
   const cache = edgeCache();
   if (!cache) return null;
   const hit = await cache.match(req).catch(() => undefined);
-  return hit ? ((await hit.json().catch(() => null)) as Entry<T> | null) : null;
+  if (!hit) return null;
+  const text = await hit.text().catch(() => null);
+  if (text === null) return null;
+  try {
+    const e = JSON.parse(text) as Entry<T> | null;
+    if (e && typeof e === "object") e.chars = charsOf(text);
+    return e;
+  } catch {
+    return null;
+  }
 }
 
 /** Computes the value and stores it in this isolate and in the data centre's cache (kept ttl + keep seconds there, so
@@ -72,11 +137,19 @@ async function fromColo<T>(req: Request): Promise<Entry<T> | null> {
 async function computeAndStore<T>(key: string, req: Request, ttl: number, keep: number, compute: () => Promise<T>): Promise<T> {
   const value = await compute();
   const at = Date.now();
-  remember(key, { at, value });
   const cache = edgeCache();
+  let body: string | null = null;
+  let failed: unknown = null;
+  try {
+    body = JSON.stringify({ at, value });
+  } catch (e) {
+    failed = e;
+  }
+  remember(key, { at, value, chars: body === null ? 0 : charsOf(body) });
   if (cache) {
+    if (body === null) throw failed;
     await cache
-      .put(req, new Response(JSON.stringify({ at, value }), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ttl + keep}` } }))
+      .put(req, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ttl + keep}` } }))
       .catch(() => undefined);
   }
   return value;
@@ -168,13 +241,13 @@ function computeOrJoin<T>(key: string, req: Request, ttl: number, keep: number, 
 export async function cachedJSON<T>(key: string, ttl: number, compute: () => Promise<T>, opts: { staleFor?: number; keepFor?: number } = {}): Promise<T> {
   const staleFor = Math.max(0, opts.staleFor ?? 0);
   const keep = Math.max(staleFor, opts.keepFor ?? 0);
-  const m = MEM.get(key) as Entry<T> | undefined;
+  const m = recall<T>(key);
   if (m && ageOf(m) < ttl * 1000) return m.value;
   // A reader with staleFor may be answered with a stale value: readers without it never join its flight.
   const flight = staleFor > 0 ? `${key}\u0000stale` : key;
   const running = joinFlight(INFLIGHT, flight, () => cachedJSON(key, ttl, compute, opts));
   if (running) return running;
-  const req = new Request(`${ORIGIN}/__json_cache/${encodeURIComponent(key)}`);
+  const req = jsonCacheRequest(key);
   const p = (async () => {
     const got = await fromColo<T>(req);
     if (got && ageOf(got) < ttl * 1000) {
@@ -182,7 +255,7 @@ export async function cachedJSON<T>(key: string, ttl: number, compute: () => Pro
       return got.value;
     }
     if (staleFor > 0) {
-      const mine = MEM.get(key) as Entry<T> | undefined;
+      const mine = recall<T>(key);
       const best = mine && (!got || mine.at >= got.at) ? mine : got;
       if (best && ageOf(best) < (ttl + staleFor) * 1000 && refreshLater(key, req, ttl, keep, compute)) {
         if (best !== mine) remember(key, best);

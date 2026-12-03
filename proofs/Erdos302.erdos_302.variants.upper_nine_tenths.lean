@@ -1,6 +1,7 @@
 import FormalConjectures.ErdosProblems.«302»
 
-/-! A disjoint family of scaled unit-fraction triples gives an upper density bound of 9/10. -/
+/-! A disjoint family of scaled unit-fraction triples gives an upper density bound of 9/10.
+Original formalization by @Genbox. This shortening checks the finite table's injectivity directly. -/
 
 open Filter Finset Function
 open scoped BigOperators
@@ -18,16 +19,12 @@ def Q (i : Fin 23) : ℕ := 116640000 / (30 * C i 2)
 
 theorem OMA.solution : type_of% @Erdos302.erdos_302.variants.upper_nine_tenths := by
   classical
-  have hM : M.Nodup := by decide
   have hC : ∀ (i : Fin 23) (j : Fin 3), 0 < C i j ∧ C i j ≤ C i 2 ∧ C i j ∣ 3888000 := by decide
   have hX : ∀ i : Fin 23, C i 1 * C i 2 = C i 0 * (C i 1 + C i 2) := by decide
   have hR : ∀ r : Fin 8, 0 < R r ∧ R r < 30 ∧ (R r).Coprime 30 := by decide
   have hRi : Injective R := by decide
   have hQ : (∀ i : Fin 23, Q i * (30 * C i 2) = 116640000) ∧ (∑ i : Fin 23, 8 * Q i) = 11674120 := by decide
-  have hCi : Injective fun p : Fin 23 × Fin 3 => C p.1 p.2 := fun i j hij => by
-    have hv := congrArg Fin.val (List.nodup_iff_injective_get.1 hM hij)
-    change 3 * i.1.1 + i.2.1 = 3 * j.1.1 + j.2.1 at hv
-    exact Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
+  have hCi : Injective fun p : Fin 23 × Fin 3 => C p.1 p.2 := by decide
   intro f hf ε hε
   obtain ⟨K, hK⟩ := exists_nat_ge ((11674120 : ℝ) / ε)
   filter_upwards [eventually_ge_atTop K] with N hKN

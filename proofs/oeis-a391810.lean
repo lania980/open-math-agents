@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a391810
 import Mathlib
+open Finset Nat Int
 -- Problem: A391810: Irregular triangle, read by rows, where row n lists the coefficients of nonpositive powers of x in the doubly infinite series Sum_
 -- Credit: @sobrien032
 
@@ -56,10 +57,10 @@ theorem mono_ne (a : ℤ) : mono a ≠ 0 := HahnSeries.single_ne_zero one_ne_zer
 
 theorem x_zpow (j : ℤ) : x ^ j = mono j := by
   rcases j with m | m
-  · rw [Int.ofNat_eq_natCast, zpow_natCast, x, HahnSeries.single_pow]
+  · rw [ofNat_eq_natCast, zpow_natCast, x, HahnSeries.single_pow]
     simp
   · rw [zpow_negSucc, x, HahnSeries.single_pow, HahnSeries.inv_single]
-    simp [Int.negSucc_eq]
+    simp [negSucc_eq]
 
 theorem coeff_one_sub_mono (a e : ℤ) :
     (1 - mono a).coeff e = (if e = 0 then 1 else 0) - (if e = a then 1 else 0) := by
@@ -109,9 +110,9 @@ theorem order_inv' (y : LaurentSeries ℚ) (hy : y ≠ 0) : (y⁻¹).order = -y.
 theorem order_zpow' (y : LaurentSeries ℚ) (hy : y ≠ 0) (z : ℤ) :
     (y ^ z).order = z * y.order := by
   rcases z with N | N
-  · rw [Int.ofNat_eq_natCast, zpow_natCast]
+  · rw [ofNat_eq_natCast, zpow_natCast]
     exact order_pow' y hy N
-  · rw [zpow_negSucc, order_inv' _ (pow_ne_zero _ hy), order_pow' y hy, Int.negSucc_eq]
+  · rw [zpow_negSucc, order_inv' _ (pow_ne_zero _ hy), order_pow' y hy, negSucc_eq]
     push_cast
     ring
 
@@ -161,12 +162,12 @@ theorem coeff_term_boundary (n k : ℕ) :
 
 /-- The summand with j = -(m+1), for m < n, as a finite sum of monomials (binomial theorem). -/
 theorem term_mid (n m : ℕ) (hm : m < n) :
-    term n (-((m : ℤ) + 1)) = ∑ i ∈ Finset.range (n - (m + 1) + 1),
+    term n (-((m : ℤ) + 1)) = ∑ i ∈ range (n - (m + 1) + 1),
       HahnSeries.single (-(((m + 1) * (i + 1) : ℕ) : ℤ))
         ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) := by
   rw [term_eq, show (n : ℤ) + -((m : ℤ) + 1) = ((n - (m + 1) : ℕ) : ℤ) by omega, zpow_natCast,
-    sub_eq_neg_add, add_pow, Finset.mul_sum]
-  apply Finset.sum_congr rfl
+    sub_eq_neg_add, add_pow, mul_sum]
+  apply sum_congr rfl
   intro i _
   rw [one_pow, mul_one, mono, ← HahnSeries.single_neg, HahnSeries.single_pow,
     ← HahnSeries.single_zero_natCast, HahnSeries.single_mul_single, HahnSeries.single_mul_single]
@@ -176,10 +177,10 @@ theorem term_mid (n m : ℕ) (hm : m < n) :
   · ring
 
 theorem coeff_term_mid (n m k : ℕ) (hm : m < n) :
-    (term n (-((m : ℤ) + 1))).coeff (-(k : ℤ)) = ∑ i ∈ Finset.range (n - (m + 1) + 1),
+    (term n (-((m : ℤ) + 1))).coeff (-(k : ℤ)) = ∑ i ∈ range (n - (m + 1) + 1),
       (if (m + 1) * (i + 1) = k then (-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ) else 0) := by
   rw [term_mid n m hm, HahnSeries.coeff_sum]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro i _
   rw [HahnSeries.coeff_single]
   congr 1
@@ -189,7 +190,7 @@ theorem coeff_term_mid (n m k : ℕ) (hm : m < n) :
 /-- The coefficient of y^k in -1 + Σ_{m<n} y^(m+1) (1 - y^(m+1))^(n-(m+1)):
 -[k = 0] + Σ_{m<n} Σ_{i ≤ n-(m+1)} [(m+1)(i+1) = k] (-1)^i C(n-(m+1), i). -/
 noncomputable def c (n k : ℕ) : ℚ :=
-  (∑ m ∈ Finset.range n, ∑ i ∈ Finset.range (n - (m + 1) + 1),
+  (∑ m ∈ range n, ∑ i ∈ range (n - (m + 1) + 1),
     (if (m + 1) * (i + 1) = k then (-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ) else 0)) -
     (if k = 0 then 1 else 0)
 
@@ -198,9 +199,9 @@ theorem support_subset (n k : ℕ) (hn : 1 ≤ n) :
       ↑((Finset.range (n + 1)).image (fun m : ℕ => -((m : ℤ) + 1))) := by
   intro j hj
   rw [Function.mem_support] at hj
-  rw [Finset.coe_image, Set.mem_image]
+  rw [coe_image, Set.mem_image]
   refine ⟨(-j - 1).toNat, ?_, ?_⟩
-  · rw [Finset.mem_coe, Finset.mem_range]
+  · rw [mem_coe, mem_range]
     by_contra h
     exact hj (coeff_term_far n j _ (by omega) (by omega))
   · have h1 : j < 0 := by
@@ -211,12 +212,12 @@ theorem support_subset (n k : ℕ) (hn : 1 ≤ n) :
     omega
 
 theorem T_eq (n k : ℕ) (hn : 1 ≤ n) : T n k = c n k := by
-  rw [T, coeffS, finsum_eq_sum_of_support_subset _ (support_subset n k hn), Finset.sum_image]
-  · rw [Finset.sum_range_succ, coeff_term_boundary, c, sub_eq_add_neg]
+  rw [T, coeffS, finsum_eq_sum_of_support_subset _ (support_subset n k hn), sum_image]
+  · rw [sum_range_succ, coeff_term_boundary, c, sub_eq_add_neg]
     congr 1
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro m hm
-    exact coeff_term_mid n m k (Finset.mem_range.mp hm)
+    exact coeff_term_mid n m k (mem_range.mp hm)
   · intro a _ b _ h
     simp only at h
     omega
@@ -231,33 +232,33 @@ theorem prod_le (a b q : ℕ) (h : a + b ≤ 2 * q) : a * b ≤ q ^ 2 := by
   exact_mod_cast this
 
 theorem moment_expand (n : ℕ) (w : ℕ → ℚ) :
-    ∑ k ∈ Finset.range (((n + 1) / 2) ^ 2 + 1), w k * c n k =
-      (∑ m ∈ Finset.range n, ∑ i ∈ Finset.range (n - (m + 1) + 1),
+    ∑ k ∈ range (((n + 1) / 2) ^ 2 + 1), w k * c n k =
+      (∑ m ∈ range n, ∑ i ∈ range (n - (m + 1) + 1),
         (if (m + 1) * (i + 1) ∈ Finset.range (((n + 1) / 2) ^ 2 + 1) then
           w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) else 0)) -
         w 0 := by
-  simp only [c, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
+  simp only [c, mul_sub, sum_sub_distrib, mul_sum]
   congr 1
   · rw [Finset.sum_comm (s := Finset.range (((n + 1) / 2) ^ 2 + 1))]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro m _
-    rw [Finset.sum_comm (s := Finset.range (((n + 1) / 2) ^ 2 + 1))]
-    apply Finset.sum_congr rfl
+    rw [sum_comm (s := range (((n + 1) / 2) ^ 2 + 1))]
+    apply sum_congr rfl
     intro i _
     simp only [mul_ite, mul_zero]
-    rw [Finset.sum_ite_eq]
+    rw [sum_ite_eq]
   · simp
 
 theorem top_cancel (n : ℕ) (w : ℕ → ℚ) :
-    ∑ m ∈ Finset.range n, (-1 : ℚ) ^ (n - (m + 1)) *
+    ∑ m ∈ range n, (-1 : ℚ) ^ (n - (m + 1)) *
       (if (m + 1) * (n - m) ≤ ((n + 1) / 2) ^ 2 then 0 else w ((m + 1) * (n - m))) = 0 := by
   rcases Nat.even_or_odd n with ⟨h, hh⟩ | ⟨h, hh⟩
   · set F : ℕ → ℚ := fun m => (-1 : ℚ) ^ (n - (m + 1)) *
       (if (m + 1) * (n - m) ≤ ((n + 1) / 2) ^ 2 then 0 else w ((m + 1) * (n - m))) with hF
-    have hrefl := Finset.sum_range_reflect F n
+    have hrefl := sum_range_reflect F n
     have hneg : ∀ m ∈ Finset.range n, F (n - 1 - m) = -F m := by
       intro m hm
-      have hm' := Finset.mem_range.mp hm
+      have hm' := mem_range.mp hm
       simp only [hF]
       have e1 : n - (n - 1 - m + 1) = m := by omega
       have e2 : (n - 1 - m + 1) * (n - (n - 1 - m)) = (m + 1) * (n - m) := by
@@ -270,36 +271,36 @@ theorem top_cancel (n : ℕ) (w : ℕ → ℚ) :
         · rw [Odd.neg_one_pow ⟨t, ht⟩, Even.neg_one_pow ⟨h - t - 1, by omega⟩]
       rw [hs]
       ring
-    rw [Finset.sum_congr rfl hneg, Finset.sum_neg_distrib] at hrefl
+    rw [sum_congr rfl hneg, sum_neg_distrib] at hrefl
     linarith
-  · apply Finset.sum_eq_zero
+  · apply sum_eq_zero
     intro m hm
-    have hm' := Finset.mem_range.mp hm
+    have hm' := mem_range.mp hm
     rw [if_pos (prod_le _ _ _ (by omega)), mul_zero]
 
 theorem trunc (n : ℕ) (w : ℕ → ℚ) :
-    (∑ m ∈ Finset.range n, ∑ i ∈ Finset.range (n - (m + 1) + 1),
+    (∑ m ∈ range n, ∑ i ∈ range (n - (m + 1) + 1),
         (if (m + 1) * (i + 1) ∈ Finset.range (((n + 1) / 2) ^ 2 + 1) then
           w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) else 0)) =
-      ∑ m ∈ Finset.range n, ∑ i ∈ Finset.range (n - (m + 1) + 1),
+      ∑ m ∈ range n, ∑ i ∈ range (n - (m + 1) + 1),
         w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) := by
   have key : ∀ m ∈ Finset.range n,
-      (∑ i ∈ Finset.range (n - (m + 1) + 1),
+      (∑ i ∈ range (n - (m + 1) + 1),
         (if (m + 1) * (i + 1) ∈ Finset.range (((n + 1) / 2) ^ 2 + 1) then
           w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) else 0)) =
-      (∑ i ∈ Finset.range (n - (m + 1) + 1),
+      (∑ i ∈ range (n - (m + 1) + 1),
         w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ))) -
       (-1 : ℚ) ^ (n - (m + 1)) *
         (if (m + 1) * (n - m) ≤ ((n + 1) / 2) ^ 2 then 0 else w ((m + 1) * (n - m))) := by
     intro m hm
-    have hm' := Finset.mem_range.mp hm
-    rw [Finset.sum_range_succ, Finset.sum_range_succ]
+    have hm' := mem_range.mp hm
+    rw [sum_range_succ, sum_range_succ]
     have hlow : ∀ i ∈ Finset.range (n - (m + 1)),
         (if (m + 1) * (i + 1) ∈ Finset.range (((n + 1) / 2) ^ 2 + 1) then
           w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) else 0) =
         w ((m + 1) * (i + 1)) * ((-1 : ℚ) ^ i * ((n - (m + 1)).choose i : ℚ)) := by
       intro i hi
-      have hi' := Finset.mem_range.mp hi
+      have hi' := mem_range.mp hi
       rw [if_pos]
       rw [Finset.mem_range, Nat.lt_succ_iff]
       exact prod_le _ _ _ (by omega)
@@ -312,50 +313,50 @@ theorem trunc (n : ℕ) (w : ℕ → ℚ) :
     · rw [Finset.mem_range, Nat.lt_succ_iff] at h1
       exact absurd h2 h1
     · ring
-  rw [Finset.sum_congr rfl key, Finset.sum_sub_distrib, top_cancel, sub_zero]
+  rw [sum_congr rfl key, sum_sub_distrib, top_cancel, sub_zero]
 
 /-! ### Alternating binomial sums -/
 
 /-- S r e = Σ_{i ≤ e} (-1)^i C(e,i) (i+1)^r. -/
 noncomputable def S (r e : ℕ) : ℚ :=
-  ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * ((i : ℚ) + 1) ^ r
+  ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * ((i : ℚ) + 1) ^ r
 
 theorem pascal (e : ℕ) (f : ℕ → ℚ) :
-    ∑ i ∈ Finset.range (e + 1 + 1), (-1 : ℚ) ^ i * ((e + 1).choose i : ℚ) * f i =
-      ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * (f i - f (i + 1)) := by
-  have hA : ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose (i + 1) : ℚ) * f (i + 1) +
-      f 0 = ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i := by
-    have h1 := Finset.sum_range_succ' (fun i => (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i) (e + 1)
-    have h2 := Finset.sum_range_succ (fun i => (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i) (e + 1)
+    ∑ i ∈ range (e + 1 + 1), (-1 : ℚ) ^ i * ((e + 1).choose i : ℚ) * f i =
+      ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * (f i - f (i + 1)) := by
+  have hA : ∑ i ∈ range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose (i + 1) : ℚ) * f (i + 1) +
+      f 0 = ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i := by
+    have h1 := sum_range_succ' (fun i => (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i) (e + 1)
+    have h2 := sum_range_succ (fun i => (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i) (e + 1)
     simp only [Nat.choose_zero_right, Nat.choose_succ_self, Nat.cast_zero, Nat.cast_one, pow_zero,
       mul_zero, zero_mul, add_zero, one_mul] at h1 h2
     linarith
-  have hL : ∑ i ∈ Finset.range (e + 1 + 1), (-1 : ℚ) ^ i * ((e + 1).choose i : ℚ) * f i =
-      ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose i : ℚ) * f (i + 1) +
-      (∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose (i + 1) : ℚ) * f (i + 1) +
+  have hL : ∑ i ∈ range (e + 1 + 1), (-1 : ℚ) ^ i * ((e + 1).choose i : ℚ) * f i =
+      ∑ i ∈ range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose i : ℚ) * f (i + 1) +
+      (∑ i ∈ range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose (i + 1) : ℚ) * f (i + 1) +
         f 0) := by
-    rw [Finset.sum_range_succ', ← add_assoc, ← Finset.sum_add_distrib]
+    rw [sum_range_succ', ← add_assoc, ← sum_add_distrib]
     simp only [Nat.choose_succ_succ', Nat.cast_add, Nat.choose_zero_right, Nat.cast_one, pow_zero,
       one_mul]
     congr 1
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro i _
     ring
-  have hR : ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * (f i - f (i + 1)) =
-      ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i +
-      ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose i : ℚ) * f (i + 1) := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+  have hR : ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * (f i - f (i + 1)) =
+      ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) * f i +
+      ∑ i ∈ range (e + 1), (-1 : ℚ) ^ (i + 1) * (e.choose i : ℚ) * f (i + 1) := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
     intro i _
     ring
   rw [hL, hR, hA]
   ring
 
 theorem S_succ (r e : ℕ) : S r (e + 1) =
-    ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) *
+    ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) *
       (((i : ℚ) + 1) ^ r - ((i : ℚ) + 2) ^ r) := by
   rw [S, pascal e (fun i => ((i : ℚ) + 1) ^ r)]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro i _
   push_cast
   ring
@@ -370,10 +371,10 @@ theorem S1 (e : ℕ) : S 1 e = if e = 0 then 1 else if e = 1 then -1 else 0 := b
   | zero => simp [S]
   | succ e =>
     rw [S_succ]
-    have h : ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) *
+    have h : ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) *
         (((i : ℚ) + 1) ^ 1 - ((i : ℚ) + 2) ^ 1) = -S 0 e := by
-      rw [S, ← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
+      rw [S, ← sum_neg_distrib]
+      apply sum_congr rfl
       intro i _
       ring
     rw [h, S0]
@@ -385,10 +386,10 @@ theorem S2 (e : ℕ) :
   | zero => simp [S]
   | succ e =>
     rw [S_succ]
-    have h : ∑ i ∈ Finset.range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) *
+    have h : ∑ i ∈ range (e + 1), (-1 : ℚ) ^ i * (e.choose i : ℚ) *
         (((i : ℚ) + 1) ^ 2 - ((i : ℚ) + 2) ^ 2) = -2 * S 1 e - S 0 e := by
-      rw [S, S, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
+      rw [S, S, mul_sum, ← sum_sub_distrib]
+      apply sum_congr rfl
       intro i _
       ring
     rw [h, S0, S1]
@@ -401,23 +402,23 @@ theorem S2 (e : ℕ) :
 /-! ### The three moments -/
 
 theorem inner_eq (r m e : ℕ) :
-    ∑ i ∈ Finset.range (e + 1),
+    ∑ i ∈ range (e + 1),
         (((m + 1) * (i + 1) : ℕ) : ℚ) ^ r * ((-1 : ℚ) ^ i * (e.choose i : ℚ)) =
       ((m : ℚ) + 1) ^ r * S r e := by
-  rw [S, Finset.mul_sum]
-  apply Finset.sum_congr rfl
+  rw [S, mul_sum]
+  apply sum_congr rfl
   intro i _
   push_cast
   rw [mul_pow]
   ring
 
 theorem reflect_sum (r n : ℕ) :
-    ∑ m ∈ Finset.range n, ((m : ℚ) + 1) ^ r * S r (n - (m + 1)) =
-      ∑ m ∈ Finset.range n, ((n : ℚ) - m) ^ r * S r m := by
-  rw [← Finset.sum_range_reflect]
-  apply Finset.sum_congr rfl
+    ∑ m ∈ range n, ((m : ℚ) + 1) ^ r * S r (n - (m + 1)) =
+      ∑ m ∈ range n, ((n : ℚ) - m) ^ r * S r m := by
+  rw [← sum_range_reflect]
+  apply sum_congr rfl
   intro m hm
-  have hm' := Finset.mem_range.mp hm
+  have hm' := mem_range.mp hm
   have h1 : n - (n - 1 - m + 1) = m := by omega
   have h2 : ((n - 1 - m : ℕ) : ℚ) + 1 = (n : ℚ) - m := by
     have h3 : (n - 1 - m) + 1 + m = n := by omega
@@ -426,46 +427,46 @@ theorem reflect_sum (r n : ℕ) :
   rw [h1, h2]
 
 theorem moment_c (r n : ℕ) :
-    ∑ k ∈ Finset.range (((n + 1) / 2) ^ 2 + 1), ((k : ℕ) : ℚ) ^ r * c n k =
+    ∑ k ∈ range (((n + 1) / 2) ^ 2 + 1), ((k : ℕ) : ℚ) ^ r * c n k =
       (∑ m ∈ Finset.range n, ((n : ℚ) - m) ^ r * S r m) - (0 : ℚ) ^ r := by
   have h1 := moment_expand n (fun k => ((k : ℕ) : ℚ) ^ r)
   have h2 := trunc n (fun k => ((k : ℕ) : ℚ) ^ r)
   beta_reduce at h1 h2
   rw [h1, h2, Nat.cast_zero, ← reflect_sum]
   congr 1
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro m _
   exact inner_eq r m (n - (m + 1))
 
 theorem sum_T (r n : ℕ) (hn : 1 ≤ n) :
     ∑ k ∈ Finset.Icc 0 (((n + 1) / 2) ^ 2), ((k : ℕ) : ℚ) ^ r * T n k =
-      (∑ m ∈ Finset.range n, ((n : ℚ) - m) ^ r * S r m) - (0 : ℚ) ^ r := by
-  rw [← Nat.range_succ_eq_Icc_zero, ← moment_c]
-  apply Finset.sum_congr rfl
+      (∑ m ∈ range n, ((n : ℚ) - m) ^ r * S r m) - (0 : ℚ) ^ r := by
+  rw [← range_succ_eq_Icc_zero, ← moment_c]
+  apply sum_congr rfl
   intro k _
   rw [T_eq n k hn]
 
-theorem eval0 (n : ℕ) (hn : 1 ≤ n) : ∑ m ∈ Finset.range n, ((n : ℚ) - m) ^ 0 * S 0 m = 1 := by
+theorem eval0 (n : ℕ) (hn : 1 ≤ n) : ∑ m ∈ range n, ((n : ℚ) - m) ^ 0 * S 0 m = 1 := by
   obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
-  rw [Finset.sum_range_succ']
+  rw [sum_range_succ']
   simp [S0]
 
-theorem eval1 (n : ℕ) (hn : 1 ≤ n) : ∑ m ∈ Finset.range n, ((n : ℚ) - m) ^ 1 * S 1 m = 1 := by
-  rcases Nat.lt_or_ge n 2 with h | h
+theorem eval1 (n : ℕ) (hn : 1 ≤ n) : ∑ m ∈ range n, ((n : ℚ) - m) ^ 1 * S 1 m = 1 := by
+  rcases lt_or_ge n 2 with h | h
   · obtain rfl : n = 1 := by omega
     simp [S1]
   · obtain ⟨N, rfl⟩ : ∃ N, n = N + 2 := ⟨n - 2, by omega⟩
-    rw [Finset.sum_range_succ', Finset.sum_range_succ']
+    rw [sum_range_succ', sum_range_succ']
     simp [S1]
 
 theorem eval2 (n : ℕ) (hn : 2 ≤ n) :
-    ∑ m ∈ Finset.range n, ((n : ℚ) - m) ^ 2 * S 2 m = -(2 * (n : ℚ) - 5) := by
-  rcases Nat.lt_or_ge n 3 with h | h
+    ∑ m ∈ range n, ((n : ℚ) - m) ^ 2 * S 2 m = -(2 * (n : ℚ) - 5) := by
+  rcases lt_or_ge n 3 with h | h
   · obtain rfl : n = 2 := by omega
-    simp [S2, Finset.sum_range_succ]
+    simp [S2, sum_range_succ]
     norm_num
   · obtain ⟨N, rfl⟩ : ∃ N, n = N + 3 := ⟨n - 3, by omega⟩
-    rw [Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_range_succ']
+    rw [sum_range_succ', sum_range_succ', sum_range_succ']
     simp [S2]
     ring
 

@@ -60,15 +60,6 @@ theorem join [Fintype V] [DecidableEq V] {m r : Multiset ℕ} (hg : G ≤ K) (hh
     split_ifs <;> tauto
   · simp [lengths, Multiset.map_map]
 
-theorem join_complement [Fintype V] [DecidableEq V] {m r : Multiset ℕ}
-    (a : Realizes G m) (b : Realizes Gᶜ r) : Realizes (completeGraph V) (m + r) := by
-  apply join (K := completeGraph V) le_top le_top _ a b
-  intro e he
-  induction e using Sym2.ind with
-  | h u v =>
-    change u ≠ v at he
-    exact and_iff_right he
-
 end TwoHams
 end
 
@@ -128,34 +119,6 @@ private theorem step_shift (p t : Fin n) (d : ℕ) :
     Sym2.map (fun x => x+t) (stepEdge p d) = stepEdge (p+t) d := by
   simp [stepEdge, add_right_comm]
 
-theorem develop (short : Short n S) (c : Cycle (Circulant n S)) (origin : ℕ → Fin n)
-    (starter : ∀ e, e ∈ c.edges ↔ ∃ d ∈ S, e = stepEdge (origin d) d) :
-    Realizes (Circulant n S) (Multiset.replicate n c.length) := by
-  classical
-  have shifted (t : Fin n) (e : Sym2 (Fin n)) :
-      e ∈ (shiftCycle t c).edges ↔ ∃ d ∈ S, e = stepEdge (origin d+t) d := by
-    change e ∈ (c.walk.map (shift t)).edges ↔ _
-    rw [Walk.edges_map, List.mem_map]
-    constructor
-    · rintro ⟨f,hf,rfl⟩
-      obtain ⟨d,hd,rfl⟩ := (starter f).mp hf
-      exact ⟨d,hd,step_shift ..⟩
-    · rintro ⟨d,hd,rfl⟩
-      exact ⟨_,(starter _).mpr ⟨d,hd,rfl⟩,step_shift ..⟩
-  refine ⟨Finset.univ.val.map (fun t => shiftCycle t c), ?_, ?_⟩
-  · intro e he
-    obtain ⟨d,hd,p,rfl⟩ := (circulant_edge_iff short e).mp (mem_edgeFinset.mp he)
-    rw [Multiset.filter_map, Multiset.card_map]
-    change (Finset.univ.filter _).card = 1
-    apply Finset.card_eq_one_iff_existsUnique.mpr
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply, shifted]
-    refine ⟨p-origin d, ⟨d, hd, by simp⟩, ?_⟩
-    rintro t ⟨f,hf,ht⟩
-    obtain ⟨hpos,rfl⟩ := step_unique (short d hd) (short f hf) ht
-    rw [hpos]
-    abel
-  · simp [lengths, Function.comp_def]; rfl
-
 end TwoHams
 end
 
@@ -179,23 +142,6 @@ theorem relabel_edges (f : G ≃g H) (c : Cycle G) (e : Sym2 V) :
   rw [Walk.edges_map, List.mem_map]
   exact ⟨fun ⟨d,hd,he⟩ => (Sym2.map.injective f.injective he) ▸ hd,
     fun h => ⟨e,h,rfl⟩⟩
-
-theorem relabel [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-    (f : G ≃g H) {m : Multiset ℕ} (hm : Realizes G m) : Realizes H m := by
-  classical
-  obtain ⟨C,hC,rfl⟩ := hm
-  refine ⟨C.map (relabelCycle f), ?_, ?_⟩
-  · intro e he
-    induction e using Sym2.ind with
-    | h x y =>
-      obtain ⟨u,rfl⟩ := f.surjective x
-      obtain ⟨v,rfl⟩ := f.surjective y
-      have hg : s(u,v) ∈ G.edgeFinset :=
-        mem_edgeFinset.mpr (f.map_rel_iff.mp (mem_edgeFinset.mp he))
-      change (Multiset.filter (fun c : Cycle H => Sym2.map f s(u,v) ∈ c.edges) _).card = 1
-      rw [Multiset.filter_map, Multiset.card_map]
-      simpa only [Function.comp_def, relabel_edges] using hC s(u,v) hg
-  · simp [lengths, Multiset.map_map]
 
 end TwoHams
 end
@@ -518,8 +464,6 @@ namespace TwoHams
 
 def smallList (n x y z l : ℕ) (E : Multiset ℕ) := parts x y z + E + rep l n
 
-def bulk (n t q r h : ℕ) := parts (t*n) (q*n) (r*n) + rep h n
-
 end TwoHams
 end
 
@@ -640,18 +584,6 @@ theorem pack_available (hs : Short n S) {w pad : ℕ} (positive : 0 < w)
     rw [Nat.mul_sub,Nat.mul_sub,Nat.mul_sub,Nat.mul_sub]
     omega
 
-theorem pack_tiles (hs : Short n S) {w pad : ℕ} (positive : 0 < w)
-    (B : List ClosedTile) (P : ℕ → ℕ → ℕ → Prop)
-    (bound : ∀ d ∈ S, o d+d ≤ pad+1)
-    (tables : ∀ p ∈ B, p.Checked w pad S o) (room : ∀ p ∈ B, p.cells+pad+1 ≤ n)
-    (peel : ∀ x y z, P x y z → 0<x+y+z → (3*x+4*y+5*z)%w=0 →
-      ∃ p ∈ B, p.Usable P x y z)
-    (t x y z : ℕ) (total : 3*x+4*y+5*z=w*t) (ok : P x y z) :
-    Pack n S o t (parts x y z) := by
-  apply pack_available hs positive B P tables _ peel t x y z total ok
-  intro p hp
-  simpa using ClosedTile.packWith hs bound (room p hp) (tables p hp)
-
 theorem fill_available {w pad k x y z : ℕ} {p : ClosedTile}
     (hs : Short n S) 
     (table : p.CheckedWith {k} w pad S o) (lower : p.cells ≤ n)
@@ -668,16 +600,6 @@ theorem fill_available {w pad k x y z : ℕ} {p : ClosedTile}
   rw [Nat.sub_add_cancel lower,←add_assoc,←parts_add,Nat.sub_add_cancel hx,
     Nat.sub_add_cancel hy,Nat.sub_add_cancel hz] at both
   exact both.finish hs
-
-theorem fill_middle {w pad k x y z : ℕ} {p : ClosedTile}
-    (hs : Short n S) (bound : ∀ d ∈ S, o d+d ≤ pad+1)
-    (table : p.CheckedWith {k} w pad S o) (room : p.cells+pad+1 ≤ n)
-    (hx : p.x ≤ x) (hy : p.y ≤ y) (hz : p.z ≤ z)
-    (total : 3*x+4*y+5*z+k=w*n)
-    (fill : ∀ t i j l, 3*i+4*j+5*l = w*t → Pack n S o t (parts i j l)) :
-    Realizes (Circulant n S) (parts x y z + {k}) := by
-  exact fill_available hs table (by omega) (ClosedTile.packWith hs bound room table)
-    hx hy hz total fill
 
 end TwoHams.JGraph
 end
@@ -1139,33 +1061,6 @@ def ClosedTile.Fits (p : ClosedTile) (x y z : ℕ) :=
 
 instance (p : ClosedTile) (x y z : ℕ) : Decidable (p.Fits x y z) := by
   unfold ClosedTile.Fits; infer_instance
-
-theorem choose_middle {w k X Y Z : ℕ} (B : List ClosedTile)
-    (bounds : ∀ n x y z : ℕ, 3*x+4*y+5*z+k=w*n →
-      (n<k+5 ∨ (x<w ∧ y<w ∧ z<w)) → x<X ∧ y<Y ∧ z<Z)
-    (finite : ∀ i : Fin X, ∀ j : Fin Y, ∀ l : Fin Z,
-      let s := 3*i.val+4*j.val+5*l.val+k
-      w*k ≤ s → s%w=0 → ∃ p ∈ B, p.Fits i j l)
-    (n x y z : ℕ) (kn : k≤n) (total : 3*x+4*y+5*z+k=w*n) :
-    ∃ p ∈ B, p.Fits x y z := by
-  induction n using Nat.strong_induction_on generalizing x y z with
-  | h n ih =>
-    by_cases base : n<k+5 ∨ (x<w ∧ y<w ∧ z<w)
-    · obtain ⟨hx,hy,hz⟩ := bounds n x y z total base
-      exact finite ⟨x,hx⟩ ⟨y,hy⟩ ⟨z,hz⟩ (by
-        change w*k ≤ 3*x+4*y+5*z+k; rw [total]; exact Nat.mul_le_mul_left w kn)
-        (by change (3*x+4*y+5*z+k)%w=0; simp [total])
-    by_cases hx : w ≤ x
-    · obtain ⟨p,hp,px,py,pz⟩ := ih (n-3) (by omega) (x-w) y z (by omega) (by
-        rw [Nat.mul_sub,Nat.mul_sub,Nat.mul_comm w 3]; omega)
-      exact ⟨p,hp,by omega,py,pz⟩
-    by_cases hy : w ≤ y
-    · obtain ⟨p,hp,px,py,pz⟩ := ih (n-4) (by omega) x (y-w) z (by omega) (by
-        rw [Nat.mul_sub,Nat.mul_sub,Nat.mul_comm w 4]; omega)
-      exact ⟨p,hp,px,by omega,pz⟩
-    obtain ⟨p,hp,px,py,pz⟩ := ih (n-5) (by omega) x y (z-w) (by omega) (by
-      rw [Nat.mul_sub,Nat.mul_sub,Nat.mul_comm w 5]; omega)
-    exact ⟨p,hp,px,py,by omega⟩
 
 end TwoHams.JGraph
 end

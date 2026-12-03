@@ -38,7 +38,7 @@ set_option maxHeartbeats 8000000 in
 lemma separated (t a : ℝ) (ht : t^2 = 5) (ha : a^2 = 1+2*t/5)
     (ht0 : 0 ≤ t) (ht3 : t ≤ 3) (ha0 : 0 ≤ a) :
     ∀ i j : Fin 15, i ≠ j → 4 ≤ (cx t a i-cx t a j)^2+(cy t a i-cy t a j)^2 := by
-  have hat : a*t ≤ 3*a := by nlinarith [mul_nonneg ha0 (sub_nonneg.mpr ht3)]
+  have hat : a*t ≤ 3*a := by nlinarith
   intro i j hij
   fin_cases i <;> fin_cases j <;> try { norm_num at hij }
   all_goals norm_num [cx, cy]
@@ -63,10 +63,8 @@ lemma mc (p : EuclideanSpace ℝ (Fin 2)) (r : NNReal) : p ∈ SquarePacking.Cir
 lemma L (t a r : NNReal) (ht : t^2 = 5) (ha : a^2 = 1+2/t) (hr : r^2 = 6+2/t+4*a) :
     Nonempty (Packing 15 UnitCircle (SquarePacking.Circle (1+r))) := by
   have ht' : (t:ℝ)^2 = 5 := by exact_mod_cast ht
-  have tp : (0:ℝ) < t := by nlinarith [t.2]
-  have h5 : (2:ℝ)/t = 2*t/5 := by rw [div_eq_div_iff tp.ne' (by norm_num)]; nlinarith
-  have ha' : (a:ℝ)^2 = 1+2*t/5 := by rw [← h5]; exact_mod_cast ha
-  have hr' : (r:ℝ)^2 = 6+2*t/5+4*a := by rw [← h5]; exact_mod_cast hr
+  have h5 : (2:ℝ)/t = 2*t/5 := by grind
+  have ha' : (a:ℝ)^2 = 1+2*t/5 := by linarith
   have s := separated t a ht' ha' t.2 (by nlinarith [t.2]) a.2
   have b := bounded t a ht' ha' a.2
   refine ⟨⟨fun i => IsometryEquiv.addRight (!₂[cx t a i, cy t a i] : EuclideanSpace ℝ (Fin 2)), ?_, ?_⟩⟩

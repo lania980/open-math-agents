@@ -1,3 +1,4 @@
+-- Shorter encoding proof, retaining the counting construction and analytic argument of MMexicann (PR #41799).
 import OMAStatements.S_mo_101140
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Data.Fintype.BigOperators
@@ -63,36 +64,30 @@ private def CodeMem {n l b : ℕ} (c : Code n l b) (i : Fin (n+2)) (x : Fin (n+2
 private noncomputable def decode {n l b : ℕ} (c : Code n l b) (i : Fin (n+2)) (j : Fin n) : Bool :=
   Classical.propDecidable (CodeMem c i (Fin.castAdd 2 j)) |>.decide
 
+private theorem splitExists {n m : ℕ} (P : Fin (n+m) → Prop) :
+    (∃ i, P i) ↔ (∃ i, P (Fin.castAdd m i)) ∨ ∃ i, P (Fin.natAdd n i) := by
+  constructor
+  · rintro ⟨i, hi⟩
+    induction i using Fin.addCases with
+    | left j => exact Or.inl ⟨_,hi⟩
+    | right j => exact Or.inr ⟨_,hi⟩
+  · rintro (⟨i,h⟩|⟨i,h⟩) <;> exact ⟨_,h⟩
 private theorem can_pad {n l b L B : ℕ} (hl : l ≤ L) (hb : b ≤ B) (c : Code n l b) :
     ∃ c' : Code n L B, ∀ i x, CodeMem c' i x ↔ CodeMem c i x := by
-  let extend (j : Fin L) : Fin (n+2) := if hj : j.val < l then c.1 ⟨j.val, hj⟩ else 0
-  have hl' : l + 1 ≤ L + 1 := Nat.succ_le_succ hl
-  let extendEnds (i : Fin (n+2)) (u : Fin B) : Fin (L+1) × Fin (L+1) :=
-    if hu : u.val < b then
-      (Fin.castLE hl' (c.2 i ⟨u.val, hu⟩).1, Fin.castLE hl' (c.2 i ⟨u.val, hu⟩).2)
-    else (0,0)
-  refine ⟨⟨extend, extendEnds⟩, ?_⟩
+  obtain ⟨z, rfl⟩ := Nat.exists_eq_add_of_le hl
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hb
+  let castEnd (v : Fin (l+1)) : Fin (l+z+1) := Fin.castLE (by omega) v
+  let word : Fin (l+z) → Fin (n+2) := Fin.addCases c.1 (fun _ : Fin z => 0)
+  let ends (i : Fin (n+2)) : Fin (b+t) → Fin (l+z+1) × Fin (l+z+1) := Fin.addCases
+    (fun v : Fin b => (castEnd (c.2 i v).1, castEnd (c.2 i v).2))
+    (fun _ : Fin t => ((0,0) : Fin (l+z+1) × Fin (l+z+1)))
+  refine ⟨(word,ends), ?_⟩
   intro i x
-  constructor
-  · rintro ⟨u, j, ha, hz, hx⟩
-    change j.val < ((extendEnds i u).2 : ℕ) at hz
-    by_cases hu : u.val < b
-    · let v : Fin b := ⟨u.val, hu⟩
-      have hz' : j.val < ((c.2 i v).2 : ℕ) := by simpa [extendEnds, hu, v] using hz
-      have hj : j.val < l := by have := (c.2 i v).2.isLt; omega
-      refine ⟨v, ⟨j.val, hj⟩, ?_, hz', ?_⟩
-      · change ((extendEnds i u).1 : ℕ) ≤ j.val at ha
-        simpa [extendEnds, hu, v] using ha
-      · simpa [extend, hj] using hx
-    · simp [extendEnds, hu] at hz
-  · rintro ⟨u, j, ha, hz, hx⟩
-    refine ⟨Fin.castLE hb u, Fin.castLE hl j, ?_, ?_, ?_⟩
-    · change ((extendEnds i (Fin.castLE hb u)).1 : ℕ) ≤ j.val
-      simpa [extendEnds, u.isLt] using ha
-    · change j.val < ((extendEnds i (Fin.castLE hb u)).2 : ℕ)
-      simpa [extendEnds, u.isLt] using hz
-    · change extend (Fin.castLE hl j) = x
-      simpa [extend, j.isLt] using hx
+  have outside (v : Fin b) (u : Fin z) : ¬ l+u.val < ((c.2 i v).2).val := by
+    have := ((c.2 i v).2).isLt
+    omega
+  simp [CodeMem, splitExists (n:=b) (m:=t), splitExists (n:=l) (m:=z),
+    word, ends, castEnd, outside]
 
 private theorem encoding_bound {n L B : ℕ}
     (h : ∀ bits : Fin (n+2) → Fin n → Bool,
@@ -123,6 +118,15 @@ private theorem eventually_small_log {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
   simpa only [Real.norm_of_nonneg (Real.log_nonneg hx1),
     Real.norm_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) _)] using hx
 
+private theorem small_floor_log {r d c : ℝ} (hr : r < d) (hc : 0 < c) :
+    ∀ᶠ x : ℝ in atTop, (⌊x ^ r⌋₊ : ℝ) * Real.log x ≤ c * x ^ d := by
+  filter_upwards [eventually_small_log (sub_pos.mpr hr) hc, eventually_ge_atTop (1 : ℝ)] with x h hx
+  have hp : 0 < x := by linarith
+  calc
+    _ ≤ x ^ r * (c * x ^ (d-r)) := mul_le_mul (Nat.floor_le (Real.rpow_nonneg hp.le _))
+      h (Real.log_nonneg hx) (Real.rpow_nonneg hp.le _)
+    _ = _ := by rw [mul_left_comm, ← Real.rpow_add hp, add_sub_cancel]
+
 private theorem too_few_codes (α β : ℝ) (ha : α < 2) (hb : β < 1) :
     ∃ n : ℕ, let x := ((n + 2 : ℕ) : ℝ)
       let L := ⌊x ^ α⌋₊
@@ -131,25 +135,23 @@ private theorem too_few_codes (α β : ℝ) (ha : α < 2) (hb : β < 1) :
   let c := Real.log 2 / 32
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hc : 0 < c := by dsimp [c]; positivity
-  obtain ⟨A, hA⟩ := eventually_atTop.mp (eventually_small_log (sub_pos.mpr ha) hc)
-  obtain ⟨D, hD⟩ := eventually_atTop.mp (eventually_small_log (sub_pos.mpr hb) hc)
-  obtain ⟨n, hn⟩ := exists_nat_gt (max 4 (max A D))
+  obtain ⟨A, hA⟩ := eventually_atTop.mp ((small_floor_log ha hc).and (small_floor_log hb hc))
+  obtain ⟨n, hn⟩ := exists_nat_gt (max 4 A)
+  rw [max_lt_iff] at hn
   refine ⟨n, ?_⟩
   let x := ((n + 2 : ℕ) : ℝ)
   let L := ⌊x ^ α⌋₊
   let B := ⌊x ^ β⌋₊
   change (n+2)^L * (L+1)^(2*B*(n+2)) < 2^(n*(n+2))
-  have hnA : A < (n : ℝ) := (le_max_left _ _).trans_lt ((le_max_right _ _).trans_lt hn)
-  have hnD : D < (n : ℝ) := (le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt hn)
-  have hn4 : 4 < (n : ℝ) := (le_max_left _ _).trans_lt hn
   have hx : x = (n : ℝ) + 2 := by simp [x]
-  have hx1 : 1 ≤ x := by linarith
+  have hx1 : 1 ≤ x := by linarith [hn.1]
   have hxp : 0 < x := by linarith
-  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
-  have hlogA : Real.log x ≤ c * x ^ (2 - α) := hA x (by linarith)
-  have hlogD : Real.log x ≤ c * x ^ (1 - β) := hD x (by linarith)
+  obtain ⟨hpart₁,hpart₂⟩ := hA x (by linarith [hn.2])
+  change (L : ℝ) * Real.log x ≤ c * x ^ (2 : ℝ) at hpart₁
+  change (B : ℝ) * Real.log x ≤ c * x ^ (1 : ℝ) at hpart₂
+  rw [Real.rpow_two] at hpart₁
+  rw [Real.rpow_one] at hpart₂
   have hL : (L : ℝ) ≤ x ^ α := Nat.floor_le (Real.rpow_nonneg hxp.le _)
-  have hB : (B : ℝ) ≤ x ^ β := Nat.floor_le (Real.rpow_nonneg hxp.le _)
   have hL2 : (L : ℝ) ≤ x ^ 2 := hL.trans (by
     rw [← Real.rpow_natCast]
     exact Real.rpow_le_rpow_of_exponent_le hx1 (by simpa using ha.le))
@@ -157,24 +159,10 @@ private theorem too_few_codes (α β : ℝ) (ha : α < 2) (hb : β < 1) :
     rw [← show Real.log (x ^ (3 : ℕ)) = 3 * Real.log x by rw [Real.log_pow]; norm_num]
     apply Real.log_le_log (by positivity)
     have h₁ : 1 ≤ x ^ 2 := by nlinarith [sq_nonneg (x-1)]
-    have h₂ : 1 ≤ x - 1 := by linarith
+    have h₂ : 1 ≤ x - 1 := by linarith [hn.1]
     have hprod := mul_le_mul h₁ h₂ (by norm_num : (0 : ℝ) ≤ 1) (by positivity : 0 ≤ x ^ 2)
     nlinarith
-  have hpowerA : x ^ α * x ^ (2 - α) = x ^ (2 : ℕ) := by
-    rw [← Real.rpow_add hxp, show α + (2 - α) = 2 by ring, Real.rpow_two]
-  have hpowerD : x ^ β * x ^ (1 - β) = x := by
-    rw [← Real.rpow_add hxp, show β + (1 - β) = 1 by ring, Real.rpow_one]
-  have hpart₁ : (L : ℝ) * Real.log x ≤ c * x ^ 2 := calc
-    _ ≤ x ^ α * Real.log x := mul_le_mul_of_nonneg_right hL hlog
-    _ ≤ x ^ α * (c * x ^ (2 - α)) :=
-      mul_le_mul_of_nonneg_left hlogA (Real.rpow_nonneg hxp.le _)
-    _ = _ := by rw [mul_left_comm, hpowerA]
-  have hpart₂ : (B : ℝ) * Real.log x ≤ c * x := calc
-    _ ≤ x ^ β * Real.log x := mul_le_mul_of_nonneg_right hB hlog
-    _ ≤ x ^ β * (c * x ^ (1 - β)) :=
-      mul_le_mul_of_nonneg_left hlogD (Real.rpow_nonneg hxp.le _)
-    _ = _ := by rw [mul_left_comm, hpowerD]
-  have hm : x / 2 ≤ (n : ℝ) := by linarith
+  have hm : x / 2 ≤ (n : ℝ) := by linarith [hn.1]
   by_contra! h
   have hh : (2 : ℝ) ^ (n*(n+2)) ≤ x ^ L * ((L : ℝ) + 1) ^ (2*B*(n+2)) := by
     rw [hx]
@@ -182,23 +170,13 @@ private theorem too_few_codes (α β : ℝ) (ha : α < 2) (hb : β < 1) :
   have hsum := Real.log_le_log (by positivity) hh
   rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow] at hsum
   push_cast at hsum
-  have hlow : x ^ 2 / 2 * Real.log 2 ≤ (n : ℝ) * x * Real.log 2 := by
-    have ht := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hm hxp.le) hlog2.le
-    nlinarith
-  have hsize : (2 * (B : ℝ) * x) * Real.log ((L : ℝ) + 1) ≤ 6 * c * x ^ 2 := calc
-    _ ≤ (2 * (B : ℝ) * x) * (3 * Real.log x) := mul_le_mul_of_nonneg_left hlogL (by positivity)
-    _ = (6 * x) * ((B : ℝ) * Real.log x) := by ring
-    _ ≤ (6 * x) * (c * x) := mul_le_mul_of_nonneg_left hpart₂ (by positivity)
-    _ = _ := by ring
-  have ht : x ^ 2 / 2 * Real.log 2 ≤ 7 * c * x ^ 2 := by
-    calc
-      _ ≤ (n : ℝ) * x * Real.log 2 := hlow
-      _ ≤ (L : ℝ) * Real.log x + (2 * (B : ℝ) * x) * Real.log ((L : ℝ) + 1) := by
-        simpa only [← hx] using hsum
-      _ ≤ _ := by linarith only [hpart₁, hsize]
-  have hpositive : 0 < Real.log 2 * x ^ 2 := by positivity
-  dsimp [c] at ht
-  linarith only [ht, hpositive]
+  simp only [← hx] at hsum
+  have low := mul_le_mul_of_nonneg_right hm (show 0 ≤ x * Real.log 2 by positivity)
+  have size := mul_le_mul_of_nonneg_left hlogL (show 0 ≤ 2 * (B:ℝ) * x by positivity)
+  have scaled := mul_le_mul_of_nonneg_left hpart₂ (show 0 ≤ 6*x by positivity)
+  have pos : 0 < Real.log 2 * x ^ 2 := by positivity
+  dsimp [c] at hpart₁ scaled
+  nlinarith only [hsum, low, size, scaled, hpart₁, pos]
 
 theorem OMA.solution : type_of% @OMA.S_mo_101140.main := by
   rintro ⟨α, β, ha, hb, h⟩

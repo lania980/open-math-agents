@@ -181,39 +181,6 @@ theorem step_finOn {rule : Nat} (h0 : Nat.testBit rule 0 = true) (L : List Cell)
   · simp
 
 -- from #mwmbjanx-5lciqx
-/-- B3: the neighbour count of a state that depends only on (|x|, |y|) -/
-theorem nbrOn_abs (s : Cell → Bool) (W : Nat → Nat → Bool)
-    (hs : ∀ x y : Int, s (x, y) = W x.natAbs y.natAbs) (x y : Int) :
-    nbrOn s (x, y) =
-      (W (x.natAbs + 1) y.natAbs).toNat +
-      (if x.natAbs = 0 then W 1 y.natAbs else W (x.natAbs - 1) y.natAbs).toNat +
-      (W x.natAbs (y.natAbs + 1)).toNat +
-      (if y.natAbs = 0 then W x.natAbs 1 else W x.natAbs (y.natAbs - 1)).toNat := by
-  have hx : (W (x + 1).natAbs y.natAbs).toNat + (W (x - 1).natAbs y.natAbs).toNat =
-      (W (x.natAbs + 1) y.natAbs).toNat +
-      (if x.natAbs = 0 then W 1 y.natAbs else W (x.natAbs - 1) y.natAbs).toNat := by
-    rcases lt_trichotomy x 0 with h | h | h
-    · rw [show (x + 1).natAbs = x.natAbs - 1 by omega, show (x - 1).natAbs = x.natAbs + 1 by omega,
-        if_neg (by omega)]
-      omega
-    · subst h
-      rfl
-    · rw [show (x + 1).natAbs = x.natAbs + 1 by omega, show (x - 1).natAbs = x.natAbs - 1 by omega,
-        if_neg (by omega)]
-  have hy : (W x.natAbs (y + 1).natAbs).toNat + (W x.natAbs (y - 1).natAbs).toNat =
-      (W x.natAbs (y.natAbs + 1)).toNat +
-      (if y.natAbs = 0 then W x.natAbs 1 else W x.natAbs (y.natAbs - 1)).toNat := by
-    rcases lt_trichotomy y 0 with h | h | h
-    · rw [show (y + 1).natAbs = y.natAbs - 1 by omega, show (y - 1).natAbs = y.natAbs + 1 by omega,
-        if_neg (by omega)]
-      omega
-    · subst h
-      rfl
-    · rw [show (y + 1).natAbs = y.natAbs + 1 by omega, show (y - 1).natAbs = y.natAbs - 1 by omega,
-        if_neg (by omega)]
-  unfold nbrOn
-  simp only [hs]
-  omega
 
 section
 open Finset
@@ -242,27 +209,6 @@ theorem sum_Icc_natAbs (h : Nat → Int) (g : Nat) :
     ring
 
 -- from #mwmowkxn-5swdpn
-/-- S3: the window count of a stage that depends only on (|x|, |y|) -/
-theorem onCount_fold (rule g : Nat) (W : Nat → Nat → Bool)
-    (hW : ∀ x y : Int, caState rule g (x, y) = W x.natAbs y.natAbs) :
-    (onCount rule g : Int) =
-      4 * ∑ a ∈ range (g + 1), ∑ b ∈ range (g + 1), ((W a b).toNat : Int)
-      - 2 * ∑ a ∈ range (g + 1), ((W a 0).toNat : Int)
-      - 2 * ∑ b ∈ range (g + 1), ((W 0 b).toNat : Int) + ((W 0 0).toNat : Int) := by
-  have h1 : (onCount rule g : Int) = ∑ x ∈ Icc (-(g : Int)) g, ∑ y ∈ Icc (-(g : Int)) g,
-      ((W x.natAbs y.natAbs).toNat : Int) := by
-    unfold onCount window
-    rw [Finset.card_filter, Nat.cast_sum, Finset.sum_product]
-    refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun y _ => ?_))
-    rw [hW x y]
-    cases W x.natAbs y.natAbs <;> simp
-  have inner : ∀ x : Int, ∑ y ∈ Icc (-(g : Int)) g, ((W x.natAbs y.natAbs).toNat : Int) =
-      2 * ∑ b ∈ range (g + 1), ((W x.natAbs b).toNat : Int) - ((W x.natAbs 0).toNat : Int) :=
-    fun x => sum_Icc_natAbs (fun b => ((W x.natAbs b).toNat : Int)) g
-  rw [h1, Finset.sum_congr rfl (fun x _ => inner x), Finset.sum_sub_distrib, ← Finset.mul_sum,
-    sum_Icc_natAbs (fun a => ∑ b ∈ range (g + 1), ((W a b).toNat : Int)) g,
-    sum_Icc_natAbs (fun a => ((W a 0).toNat : Int)) g]
-  ring
 
 end
 

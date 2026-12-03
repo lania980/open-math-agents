@@ -15,31 +15,20 @@ private lemma bc (T : Triangle ℝ ℝ²) (x y : ℝ) :
     b T x y = Finset.univ.affineCombination ℝ T.points ![1 - x - y, x, y] := by
   rw [Finset.affineCombination_eq_linear_combination _ _ _ (sw x y)]; simp [b, Fin.sum_univ_three]
 
-private lemma mem_cl (T : Triangle ℝ ℝ²) (p : ℝ²) :
-    p ∈ T.closedInterior ↔ ∃ x y, 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ 1 ∧ p = b T x y := by
-  constructor
-  · rintro ⟨w, hw, hwI, rfl⟩
-    have h0 := hwI 0; have h1 := hwI 1; have h2 := hwI 2
-    rw [Fin.sum_univ_three] at hw
-    refine ⟨w 1, w 2, h1.1, h2.1, by linarith [h0.1], ?_⟩
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ (by rw [Fin.sum_univ_three]; exact hw)]
-    simp [b, Fin.sum_univ_three, show w 0 = 1 - w 1 - w 2 by linarith]
-  · rintro ⟨x, y, hx, hy, hxy, rfl⟩
-    refine ⟨![1 - x - y, x, y], sw x y, fun i => ?_, (bc T x y).symm⟩
-    fin_cases i <;> exact ⟨by simp; linarith, by simp; linarith⟩
-
-private lemma mem_int (T : Triangle ℝ ℝ²) (p : ℝ²) :
-    p ∈ T.interior ↔ ∃ x y, 0 < x ∧ 0 < y ∧ x + y < 1 ∧ p = b T x y := by
-  constructor
-  · rintro ⟨w, hw, hwI, rfl⟩
-    have h0 := hwI 0; have h1 := hwI 1; have h2 := hwI 2
-    rw [Fin.sum_univ_three] at hw
-    refine ⟨w 1, w 2, h1.1, h2.1, by linarith [h0.1], ?_⟩
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ (by rw [Fin.sum_univ_three]; exact hw)]
-    simp [b, Fin.sum_univ_three, show w 0 = 1 - w 1 - w 2 by linarith]
-  · rintro ⟨x, y, hx, hy, hxy, rfl⟩
-    refine ⟨![1 - x - y, x, y], sw x y, fun i => ?_, (bc T x y).symm⟩
-    fin_cases i <;> exact ⟨by simp; linarith, by simp; linarith⟩
+private lemma mems (T : Triangle ℝ ℝ²) (p : ℝ²) :
+    (p ∈ T.closedInterior ↔ ∃ x y, 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ 1 ∧ p = b T x y) ∧
+    (p ∈ T.interior ↔ ∃ x y, 0 < x ∧ 0 < y ∧ x + y < 1 ∧ p = b T x y) := by
+  constructor <;> (
+    constructor
+    · rintro ⟨w, hw, hwI, rfl⟩
+      have h0 := hwI 0; have h1 := hwI 1; have h2 := hwI 2
+      rw [Fin.sum_univ_three] at hw
+      refine ⟨w 1, w 2, h1.1, h2.1, by linarith [h0.1], ?_⟩
+      rw [Finset.affineCombination_eq_linear_combination _ _ _ (by rw [Fin.sum_univ_three]; exact hw)]
+      simp [b, Fin.sum_univ_three, show w 0 = 1 - w 1 - w 2 by linarith]
+    · rintro ⟨x, y, hx, hy, hxy, rfl⟩
+      refine ⟨![1 - x - y, x, y], sw x y, fun i => ?_, (bc T x y).symm⟩
+      fin_cases i <;> exact ⟨by simp; linarith, by simp; linarith⟩)
 
 theorem OMA.solution : type_of% @Erdos633.IsCuttable.sq := by
   intro n T hn
@@ -71,8 +60,8 @@ theorem OMA.solution : type_of% @Erdos633.IsCuttable.sq := by
     dsimp only [Ts, Simplex.interior] at hp hp'
     rw [Simplex.setInterior_map] at hp hp'
     rcases hp with ⟨q, hq, rfl⟩; rcases hp' with ⟨q', hq', heq⟩
-    obtain ⟨s, t, hs, ht, hst, rfl⟩ := (mem_int T q).1 hq
-    obtain ⟨s', t', hs', ht', hst', rfl⟩ := (mem_int T q').1 hq'
+    obtain ⟨s, t, hs, ht, hst, rfl⟩ := (mems T q).2.1 hq
+    obtain ⟨s', t', hs', ht', hst', rfl⟩ := (mems T q').2.1 hq'
     rw [hfb, hfb] at heq
     obtain ⟨h1, h2⟩ := hbi heq
     have same {i j : ℕ} {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hx' : x < 1) (hy' : y < 1)
@@ -101,8 +90,8 @@ theorem OMA.solution : type_of% @Erdos633.IsCuttable.sq := by
       dsimp only [Ts, Simplex.closedInterior] at hk
       rw [Simplex.setInterior_map] at hk
       rcases hk with ⟨q, hq, rfl⟩
-      obtain ⟨s, t, hs, ht, hst, rfl⟩ := (mem_cl T q).1 hq
-      rw [hfb, mem_cl]
+      obtain ⟨s, t, hs, ht, hst, rfl⟩ := (mems T q).1.1 hq
+      rw [hfb, (mems T _).1]
       refine ⟨_, _, ?_, ?_, ?_, rfl⟩ <;>
         (have ha' : (a : ℝ) + 1 ≤ n := by exact_mod_cast ha
          have hc' : (c : ℝ) + 1 ≤ n := by exact_mod_cast hc
@@ -122,7 +111,7 @@ theorem OMA.solution : type_of% @Erdos633.IsCuttable.sq := by
         rw [show -(1 / (n : ℝ)) * s + (n - a) / n + (-(1 / n) * t + (n - c) / n) = (2 * n - a - c - s - t) / n by ring, div_le_one hN]
         linarith
     · intro hp
-      obtain ⟨x, y, hx, hy, hxy, rfl⟩ := (mem_cl T p).1 hp
+      obtain ⟨x, y, hx, hy, hxy, rfl⟩ := (mems T p).1.1 hp
       let X := (n : ℝ) * x; let Y := (n : ℝ) * y
       have hX0 : 0 ≤ X := by positivity
       have hY0 : 0 ≤ Y := by positivity
@@ -138,7 +127,7 @@ theorem OMA.solution : type_of% @Erdos633.IsCuttable.sq := by
         refine ⟨(⟨a, ha⟩, ⟨c, hc⟩), ?_⟩
         dsimp only [Ts, Simplex.closedInterior]
         rw [Simplex.setInterior_map]
-        exact ⟨b T s t, (mem_cl T _).2 ⟨s, t, hs, ht, hst, rfl⟩, by rw [hfb, ← hx', ← hy']⟩
+        exact ⟨b T s t, (mems T _).1.2 ⟨s, t, hs, ht, hst, rfl⟩, by rw [hfb, ← hx', ← hy']⟩
       by_cases h1 : (X - i) + (Y - j) ≤ 1
       · by_cases h2 : i + j < n
         · exact mk i j (by omega) (by omega) (X - i) (Y - j) (by linarith) (by linarith) h1

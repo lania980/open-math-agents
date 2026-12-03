@@ -356,27 +356,9 @@ theorem recurrence0 (n : ℕ) (hn : 8 ≤ n) : (a n : ℤ) = (((5 : ℤ) * (a (n
 
 
 lemma gfrec1 (n : ℕ) (hn : 8 ≤ n) : (a n : ℚ) = ((5 : ℚ)) * (a (n - 2) : ℚ) + ((-4 : ℚ)) * (a (n - 4) : ℚ) := by
-  rcases Nat.lt_or_ge n 10 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] at *
-  · rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 10 + 2 * q := ⟨(n - 10) / 2, by omega⟩
-      have c0 := cfn0 (10 + 2 * q) (by omega) (by omega)
-      rw [show 10 + 2 * q - 2 = 8 + 2 * q by omega]
-      have c2 := cfn0 (8 + 2 * q) (by omega) (by omega)
-      rw [show 10 + 2 * q - 4 = 6 + 2 * q by omega]
-      have c4 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((2 : ℚ) - 1)) * c0 + (-((5 : ℚ)) / ((2 : ℚ) - 1)) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) - 1)) * c4
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 11 + 2 * q := ⟨(n - 11) / 2, by omega⟩
-      have c0 := cfn1 (11 + 2 * q) (by omega) (by omega)
-      rw [show 11 + 2 * q - 2 = 9 + 2 * q by omega]
-      have c2 := cfn1 (9 + 2 * q) (by omega) (by omega)
-      rw [show 11 + 2 * q - 4 = 7 + 2 * q by omega]
-      have c4 := cfn1 (7 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((2 : ℚ) - 1)) * c0 + (-((5 : ℚ)) / ((2 : ℚ) - 1)) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) - 1)) * c4
+  have h := congrArg (Int.cast : ℤ → ℚ) (recurrence0 n hn)
+  push_cast at h
+  linarith
 
 open PowerSeries in
 /-- G.f.: (-20*x^7 + 12*x^6 + 13*x^5 - 11*x^4 + 10*x^3 - 2*x^2 + 1)/(4*x^4 - 5*x^2 + 1) -/

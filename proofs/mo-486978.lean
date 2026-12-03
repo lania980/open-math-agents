@@ -3,15 +3,15 @@ import Mathlib
 
 open OMA.S_mo_486978 Complex ComplexConjugate
 
--- Answer: yes (using a discontinuous additive map, i.e. the axiom of choice).
--- Let `ℓ : ℝ → ℚ` be `ℚ`-linear with `ℓ 1 = 1` and `ℓ π = 0`, and let `ψ x = x + ℓ x * π`.
--- `ψ` is an additive bijection of `ℝ` fixing `2π`, so it induces an automorphism of the angle
--- group. Put `f z = ‖z‖ e^{i ψ(arg z)}`; `f` is a bijection of `ℂ` that is multiplicative,
--- real-homogeneous and commutes with complex conjugation. Transporting the addition of `ℂ`
--- along `f` gives `u ⊕ v = f⁻¹ (f u + f v)`, a vector space structure with the standard real
--- scalar multiplication, equivariant under every rotation `z ↦ a z` and every reflection
--- `z ↦ a z̄` (these are all the real linear isometries of `ℂ`). It differs from `+`, since
--- `f (e^{i}) + f (e^{-i}) = 2 cos (1 + π) ≠ 2 cos 1 = f (e^{i} + e^{-i})`.
+/-!
+Following the polar-coordinate construction in the original proof by ivillar,
+choose a rational linear functional ℓ on ℝ with ℓ(1) = 1 and ℓ(π) = 0. The
+reflection ψ(x) = x + ℓ(x)(π − 2) fixes π and sends 1 to π − 1. Apply it to
+the angle of each complex number, preserving its norm. The resulting
+involution F transports ordinary addition to F (F u + F v). Multiplicativity,
+real homogeneity and commutation with conjugation give orthogonal invariance.
+The sum of exp(i) and exp(−i) distinguishes the two additions.
+-/
 
 namespace OMA.P_mo_486978
 
@@ -41,7 +41,8 @@ theorem exp_congr {a b : ℝ} (h : (a : Real.Angle) = b) :
     push_cast; ring
   rw [h1, h2, exp_add, exp_int_mul_two_pi_mul_I, mul_one]
 
-theorem arg_F {z : ℂ} (hz : z ≠ 0) : (arg (F ψ z) : Real.Angle) = ψ (arg z) := by
+omit hψ in
+theorem arg_F (_period : ψ (2 * Real.pi) = 2 * Real.pi) {z : ℂ} (hz : z ≠ 0) : (arg (F ψ z) : Real.Angle) = ψ (arg z) := by
   unfold F
   rw [arg_real_mul _ (norm_pos_iff.2 hz), arg_exp_mul_I, Real.Angle.coe_toIocMod]
 
@@ -58,34 +59,20 @@ theorem F_mul (z w : ℂ) : F ψ (z * w) = F ψ z * F ψ w := by
   rw [add_mul, exp_add]
   ring
 
-theorem F_neg (z : ℂ) : F ψ (-z) = -F ψ z := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp [F]
-  have h' : (arg (-z) : Real.Angle) = ((arg z + Real.pi : ℝ) : Real.Angle) := by
-    rw [arg_neg_coe_angle hz, Real.Angle.coe_add]
-  have hpi : ψ Real.pi = Real.pi := by
-    have : ψ (2 * Real.pi) = 2 * ψ Real.pi := by
-      rw [two_mul, map_add, two_mul]
-    linarith
-  unfold F
-  rw [exp_congr ψ hψ h', map_add, hpi, norm_neg]
-  push_cast
-  rw [add_mul, exp_add, exp_pi_mul_I]
-  ring
-
-theorem F_one : F ψ 1 = 1 := by simp [F]
-
 theorem F_ofReal (r : ℝ) : F ψ (r : ℂ) = r := by
-  rcases lt_trichotomy r 0 with hr | rfl | hr
-  · have h1 : (r : ℂ) = -((-r : ℝ) : ℂ) := by push_cast; ring
-    rw [h1, F_neg ψ hψ]
-    unfold F
-    rw [arg_ofReal_of_nonneg (by linarith), Complex.norm_real, Real.norm_of_nonneg (by linarith)]
-    simp
-  · simp [F]
-  · unfold F
-    rw [arg_ofReal_of_nonneg hr.le, Complex.norm_real, Real.norm_of_nonneg hr.le]
-    simp
+  have hpi : ψ Real.pi = Real.pi := by
+    rw [two_mul, map_add] at hψ
+    linarith
+  rcases le_or_gt 0 r with hr | hr
+  · simp [F, arg_ofReal_of_nonneg hr, Real.norm_of_nonneg hr]
+  · simp [F, arg_ofReal_of_neg hr, hpi, Real.norm_of_nonpos hr.le, exp_pi_mul_I]
+
+theorem F_neg (z : ℂ) : F ψ (-z) = -F ψ z := by
+  have h : F ψ (-1) = -1 := by simpa using F_ofReal ψ hψ (-1)
+  simpa [h] using F_mul ψ hψ (-1) z
+
+omit hψ in
+theorem F_one (_period : ψ (2 * Real.pi) = 2 * Real.pi) : F ψ 1 = 1 := by simp [F]
 
 theorem F_real_mul (r : ℝ) (z : ℂ) : F ψ ((r : ℂ) * z) = r * F ψ z := by
   rw [F_mul ψ hψ, F_ofReal ψ hψ]
@@ -130,65 +117,52 @@ open OMA.P_mo_486978
 
 theorem OMA.solution : type_of% @OMA.S_mo_486978.main := by
   obtain ⟨ℓ, hℓ1, hℓπ⟩ := exists_ell
-  have hℓq : ∀ q : ℚ, ℓ ((q : ℝ) * Real.pi) = 0 := fun q => by
-    rw [← Rat.smul_def, map_smul, hℓπ, smul_zero]
+  have hℓtwo : ℓ 2 = 2 := by
+    rw [show (2 : ℝ) = 1+1 by norm_num, map_add, hℓ1]
+    norm_num
   let ψ : ℝ →+ ℝ :=
-    { toFun := fun x => x + (ℓ x : ℝ) * Real.pi
+    { toFun := fun x => x + (ℓ x : ℝ) * (Real.pi - 2)
       map_zero' := by simp
       map_add' := by intro x y; simp only [map_add, Rat.cast_add]; ring }
-  let φ : ℝ →+ ℝ :=
-    { toFun := fun x => x - (ℓ x : ℝ) * Real.pi
-      map_zero' := by simp
-      map_add' := by intro x y; simp only [map_add, Rat.cast_add]; ring }
-  have hψa : ∀ x, ψ x = x + (ℓ x : ℝ) * Real.pi := fun x => rfl
-  have hφa : ∀ x, φ x = x - (ℓ x : ℝ) * Real.pi := fun x => rfl
-  have h2 : ℓ (2 * Real.pi) = 0 := by
-    have := hℓq 2
-    simpa using this
-  have hψ : ψ (2 * Real.pi) = 2 * Real.pi := by rw [hψa, h2]; simp
-  have hφ : φ (2 * Real.pi) = 2 * Real.pi := by rw [hφa, h2]; simp
-  have hφψ : φ.comp ψ = AddMonoidHom.id ℝ := by
+  have hψa (x : ℝ) : ψ x = x + (ℓ x : ℝ) * (Real.pi - 2) := rfl
+  have hψ : ψ (2 * Real.pi) = 2 * Real.pi := by simp [two_mul, map_add, hψa Real.pi, hℓπ]
+  have invol : ψ.comp ψ = AddMonoidHom.id ℝ := by
     ext x
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply, hφa, hψa, map_add, hℓq,
-      add_zero]
+    have h := ℓ.map_smul (ℓ x) (Real.pi - 2)
+    rw [Rat.smul_def, map_sub, hℓπ, hℓtwo] at h
+    simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply, hψa, map_add, h, smul_eq_mul,
+      Rat.cast_add, Rat.cast_mul, Rat.cast_sub, Rat.cast_zero, Rat.cast_ofNat]
     ring
-  have hψφ : ψ.comp φ = AddMonoidHom.id ℝ := by
-    ext x
-    have hneg : ℓ (-((ℓ x : ℝ) * Real.pi)) = 0 := by rw [map_neg, hℓq, neg_zero]
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply, hφa, hψa, sub_eq_add_neg,
-      map_add, hneg, add_zero]
-    ring
-  have hgf : ∀ z, F φ (F ψ z) = z := fun z => by rw [F_comp φ hφ ψ hψ, hφψ, F_id]
-  have hfg : ∀ z, F ψ (F φ z) = z := fun z => by rw [F_comp ψ hψ φ hφ, hψφ, F_id]
-  refine ⟨fun u v => F φ (F ψ u + F ψ v), ?_, ?_, ?_⟩
+  have cancel (z : ℂ) : F ψ (F ψ z) = z := by rw [F_comp ψ hψ ψ hψ, invol, F_id]
+  refine ⟨fun u v => F ψ (F ψ u + F ψ v), ?_, ?_, ?_⟩
   · unfold IsVectorSpaceAdd
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro u v w
-      simp only [hfg, add_assoc]
+      simp only [cancel, add_assoc]
     · intro u v
       simp only [add_comm]
     · refine ⟨0, fun u => ?_, fun u => ⟨-u, ?_⟩⟩
-      · simp only [F_zero, zero_add, hgf]
+      · simp only [F_zero, zero_add, cancel]
       · simp only [F_neg ψ hψ, add_neg_cancel, F_zero]
     · intro r u v
-      simp only [Complex.real_smul, F_real_mul ψ hψ, ← mul_add, F_real_mul φ hφ]
+      simp only [Complex.real_smul, F_real_mul ψ hψ, ← mul_add]
     · intro r s u
       simp only [Complex.real_smul, F_real_mul ψ hψ, ← add_mul]
-      rw [← Complex.ofReal_add, F_real_mul φ hφ, hgf]
+      rw [← Complex.ofReal_add, F_real_mul ψ hψ, cancel]
   · intro T u v
     obtain ⟨a, ha | ha⟩ := linear_isometry_complex T
     · subst ha
       simp only [rotation_apply]
-      rw [F_mul ψ hψ, F_mul ψ hψ, ← mul_add, F_mul φ hφ, hgf]
+      rw [F_mul ψ hψ, F_mul ψ hψ, ← mul_add, F_mul ψ hψ, cancel]
     · subst ha
       simp only [LinearIsometryEquiv.trans_apply, rotation_apply, conjLIE_apply]
       rw [F_mul ψ hψ, F_mul ψ hψ, F_conj ψ hψ, F_conj ψ hψ, ← mul_add, ← map_add,
-        F_mul φ hφ, hgf, F_conj φ hφ]
+        F_mul ψ hψ, cancel, F_conj ψ hψ]
   · intro h
     have hh := congrFun (congrFun h (exp (((1 : ℝ) : ℂ) * I))) (exp (((-1 : ℝ) : ℂ) * I))
     have key : F ψ (exp (((1 : ℝ) : ℂ) * I)) + F ψ (exp (((-1 : ℝ) : ℂ) * I)) =
         F ψ (exp (((1 : ℝ) : ℂ) * I) + exp (((-1 : ℝ) : ℂ) * I)) := by
-      rw [← hh, hfg]
+      rw [← hh, cancel]
     have hexp : ∀ θ : ℝ, F ψ (exp ((θ : ℂ) * I)) = exp ((ψ θ : ℂ) * I) := by
       intro θ
       have hθ : (arg (exp ((θ : ℂ) * I)) : Real.Angle) = θ := by
@@ -201,7 +175,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_486978.main := by
       push_cast
       rw [Complex.two_cos]
     rw [hexp, hexp, map_neg, hsum, hsum, F_ofReal ψ hψ] at key
-    rw [hψa, hℓ1, Rat.cast_one, one_mul, Real.cos_add_pi] at key
+    rw [hψa, hℓ1, Rat.cast_one, one_mul,
+      show 1 + (Real.pi - 2) = Real.pi - 1 by ring, Real.cos_pi_sub] at key
     have hc : Real.cos 1 = 0 := by
       have := Complex.ofReal_injective key
       linarith

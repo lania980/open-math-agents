@@ -590,6 +590,28 @@
     "jswiergo",
     "tox5tox5"
    ]
+  },
+  "mo-501281": {
+   "reason": "Community review (issue 127416): Source: https://mathoverflow.net/questions/501281 The question was answered in its comments years before the PR. Key comment by Emil Jeř&#225;bek (2025-10-06, score 1): \"No. An isomorphism $\\mathbb{R\\simeq F}$ immediately extends to an isomorphism $\\mathbb{C=R}(i)\\simeq\\mathbb F(i)=\\mathbb C$, if that’s what you mean by “conjugate”.\" `main` (a subfield F ≅ ℝ of index 2 in ℂ is an automorphic image of ℝ) is the comment's observation that an isomorphism ℝ ≅ F extends to ℂ = ℝ(i) ≅ F(i) = ℂ. So the result is not new: it reproduces a public answer on the same page.",
+   "source": "https://mathoverflow.net/questions/501281",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/127416",
+   "date": "2026-12-02",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "R-Dson",
+    "sturdy4days"
+   ]
+  },
+  "arxiv-2207.02271": {
+   "reason": "Community review (issue 164695): The statement file's own header names its source: Ahanjideh–Ekim–Yıldız, *Maximum size of a triangle-free graph with bounded maximum degree and matching number*, Theorem 4.1. `main` says that a triangle-free graph with maximum degree ≤ 1 and matching number ≤ m has at most m edges, and that m is attained. I read the arXiv PDF (2207.02271). It states \"Theorem 4.1. With the preceding notation, we have f_M(1, m) = m for all m ≥ 1\", and its whole proof is: \"If ∆(G) = 1 for a graph G, then G is the disjoint union of ν(G) edges, so the result follows.\" So this is a trivial base case that the source paper proves in one line. The paper's actual results (d ≥ 2, Theorems 4.10 and 4.11) are not what is stated.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/164695",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/164695",
+   "date": "2026-12-02",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "hermitokatt",
+    "sturdy4days"
+   ]
   }
  }
 }

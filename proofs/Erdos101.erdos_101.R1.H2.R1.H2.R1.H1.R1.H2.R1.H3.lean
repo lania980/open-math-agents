@@ -30,32 +30,6 @@ theorem slope_eq {a b c : ℝ²} (hab : a 0 ≠ b 0) (h : Collinear ℝ ({a, b, 
   rw [ht 0, ht 1]
   ring
 
-theorem collinear_param {a b c : ℝ²} (hab : a 0 ≠ b 0) (hac : a 0 ≠ c 0) (hbc : b 0 ≠ c 0)
-    (h : Collinear ℝ ({a, b, c} : Set ℝ²)) :
-    ∃ r : ℝ, r ≠ 0 ∧ r ≠ 1 ∧ c = (1 - r) • a + r • b ∧ r = (c 0 - a 0) / (b 0 - a 0) := by
-  have hne : a ≠ b := fun e => hab (by rw [e])
-  have hc : c ∈ line[ℝ, a, b] :=
-    h.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hne
-  rw [param101] at hc
-  obtain ⟨t, ht⟩ := hc
-  have hd : b 0 - a 0 ≠ 0 := sub_ne_zero.mpr (Ne.symm hab)
-  have h0 := ht 0
-  refine ⟨t, ?_, ?_, ?_, ?_⟩
-  · intro e
-    rw [e] at h0
-    apply hac
-    linarith
-  · intro e
-    rw [e] at h0
-    apply hbc
-    linarith
-  · ext i
-    simp
-    rw [ht i]
-    ring
-  · rw [eq_div_iff hd]
-    linarith
-
 end OMA.Fable
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R1_H2_R1_H1_R1_H2_R1.H3 := by

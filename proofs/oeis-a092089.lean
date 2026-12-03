@@ -6,56 +6,56 @@ open OMA.S_oeis_a092089
 
 /-! Part 1: Basic properties of `euclidCF` and `cfExpansions` -/
 
-private lemma euclidCF_zero (x : ℕ) : euclidCF x 0 = [] := by
+private lemma Q0 (x : ℕ) : euclidCF x 0 = [] := by
   rw [euclidCF]
   simp
 
-private lemma euclidCF_of_ne_zero {x y : ℕ} (hy : y ≠ 0) :
+private lemma Q1 {x y : ℕ} (hy : y ≠ 0) :
     euclidCF x y = (x / y) :: euclidCF y (x % y) := by
   rw [euclidCF]
   simp [hy]
 
-private lemma euclidCF_mul_left {d : ℕ} (hd : 0 < d) (x y : ℕ) :
+private lemma Q2 {d : ℕ} (hd : 0 < d) (x y : ℕ) :
     euclidCF (d * x) (d * y) = euclidCF x y := by
   induction y using Nat.strong_induction_on generalizing x with
   | h y ih =>
     by_cases hy : y = 0
     · subst hy
-      simp [euclidCF_zero]
+      simp [Q0]
     · have hdy : d * y ≠ 0 := Nat.mul_ne_zero (Nat.ne_of_gt hd) hy
-      rw [euclidCF_of_ne_zero hdy, euclidCF_of_ne_zero hy]
+      rw [Q1 hdy, Q1 hy]
       rw [Nat.mul_div_mul_left x y hd, Nat.mul_mod_mul_left]
       congr 1
       exact ih (x % y) (Nat.mod_lt x (Nat.pos_of_ne_zero hy)) y
 
-private lemma cfExpansions_mul_left {d : ℕ} (hd : 0 < d) (x y : ℕ) :
+private lemma Q3 {d : ℕ} (hd : 0 < d) (x y : ℕ) :
     cfExpansions (d * x) (d * y) = cfExpansions x y := by
   unfold cfExpansions
-  rw [euclidCF_mul_left hd]
+  rw [Q2 hd]
 
-private lemma euclidCF_pos {x y : ℕ} (hy : 0 < y) (hxy : y ≤ x) :
+private lemma Q4 {x y : ℕ} (hy : 0 < y) (hxy : y ≤ x) :
     ∀ q ∈ euclidCF x y, 1 ≤ q := by
   induction y using Nat.strong_induction_on generalizing x with
   | h y ih =>
-    rw [euclidCF_of_ne_zero (Nat.ne_of_gt hy)]
+    rw [Q1 (Nat.ne_of_gt hy)]
     intro q hq
     simp only [List.mem_cons] at hq
     rcases hq with rfl | hq
     · exact Nat.div_pos hxy hy
     · by_cases hmod : x % y = 0
-      · rw [hmod, euclidCF_zero] at hq
+      · rw [hmod, Q0] at hq
         cases hq
       · have hmod_pos : 0 < x % y := Nat.pos_of_ne_zero hmod
         have hmod_lt : x % y < y := Nat.mod_lt x hy
         exact ih (x % y) hmod_lt hmod_pos (le_of_lt hmod_lt) q hq
 
-private lemma euclidCF_reverse_head_gt_one {x y : ℕ} (hy : 0 < y) (hxy : y < x) :
+private lemma Q5 {x y : ℕ} (hy : 0 < y) (hxy : y < x) :
     ∃ z rest, (euclidCF x y).reverse = z :: rest ∧ 1 < z := by
   induction y using Nat.strong_induction_on generalizing x with
   | h y ih =>
-    rw [euclidCF_of_ne_zero (Nat.ne_of_gt hy)]
+    rw [Q1 (Nat.ne_of_gt hy)]
     by_cases hmod : x % y = 0
-    · rw [hmod, euclidCF_zero]
+    · rw [hmod, Q0]
       refine ⟨x / y, [], by simp, ?_⟩
       have hdm := Nat.div_add_mod x y
       rw [hmod, add_zero] at hdm
@@ -74,76 +74,75 @@ private lemma euclidCF_reverse_head_gt_one {x y : ℕ} (hy : 0 < y) (hxy : y < x
 
 /-! Part 2: 2x2 natural-number matrices for continued fractions -/
 
-private structure Mat2 where
+private structure M2 where
   a : ℕ
   b : ℕ
   c : ℕ
   d : ℕ
   deriving DecidableEq
 
-private def Mat2.one : Mat2 := ⟨1, 0, 0, 1⟩
-private def Mat2.step (q : ℕ) : Mat2 := ⟨q, 1, 1, 0⟩
-private def Mat2.mul (M N : Mat2) : Mat2 :=
+private def M2.one : M2 := ⟨1, 0, 0, 1⟩
+private def M2.step (q : ℕ) : M2 := ⟨q, 1, 1, 0⟩
+private def M2.mul (M N : M2) : M2 :=
   ⟨M.a * N.a + M.b * N.c, M.a * N.b + M.b * N.d,
    M.c * N.a + M.d * N.c, M.c * N.b + M.d * N.d⟩
-private def Mat2.T (M : Mat2) : Mat2 := ⟨M.a, M.c, M.b, M.d⟩
+private def M2.T (M : M2) : M2 := ⟨M.a, M.c, M.b, M.d⟩
 
-private lemma Mat2.ext_iff {M N : Mat2} :
+private lemma M2.e5 {M N : M2} :
     M = N ↔ M.a = N.a ∧ M.b = N.b ∧ M.c = N.c ∧ M.d = N.d := by
   cases M; cases N; simp
 
-private lemma Mat2.one_mul (M : Mat2) : Mat2.mul Mat2.one M = M := by
-  cases M; simp [Mat2.mul, Mat2.one]
+private lemma M2.e0 (M : M2) : M2.mul M2.one M = M := by
+  cases M; simp [M2.mul, M2.one]
 
-private lemma Mat2.mul_one (M : Mat2) : Mat2.mul M Mat2.one = M := by
-  cases M; simp [Mat2.mul, Mat2.one]
+private lemma M2.e1 (M : M2) : M2.mul M M2.one = M := by
+  cases M; simp [M2.mul, M2.one]
 
-private lemma Mat2.mul_assoc (L M N : Mat2) :
-    Mat2.mul (Mat2.mul L M) N = Mat2.mul L (Mat2.mul M N) := by
+private lemma M2.e2 (L M N : M2) :
+    M2.mul (M2.mul L M) N = M2.mul L (M2.mul M N) := by
   cases L; cases M; cases N
-  simp only [Mat2.mul, Mat2.ext_iff]
+  simp only [M2.mul, M2.e5]
   refine ⟨by ring, by ring, by ring, by ring⟩
 
-private lemma Mat2.T_one : Mat2.one.T = Mat2.one := rfl
-private lemma Mat2.T_step (q : ℕ) : (Mat2.step q).T = Mat2.step q := rfl
+private lemma M2.e3 (q : ℕ) : (M2.step q).T = M2.step q := rfl
 
-private lemma Mat2.T_mul (M N : Mat2) :
-    (Mat2.mul M N).T = Mat2.mul N.T M.T := by
+private lemma M2.e4 (M N : M2) :
+    (M2.mul M N).T = M2.mul N.T M.T := by
   cases M; cases N
-  simp only [Mat2.mul, Mat2.T, Mat2.ext_iff]
+  simp only [M2.mul, M2.T, M2.e5]
   refine ⟨by ring, by ring, by ring, by ring⟩
 
-private def cfMat : List ℕ → Mat2
-  | [] => Mat2.one
-  | q :: qs => Mat2.mul (Mat2.step q) (cfMat qs)
+private def C : List ℕ → M2
+  | [] => M2.one
+  | q :: qs => M2.mul (M2.step q) (C qs)
 
-private lemma cfMat_append (l1 l2 : List ℕ) :
-    cfMat (l1 ++ l2) = Mat2.mul (cfMat l1) (cfMat l2) := by
+private lemma Q6 (l1 l2 : List ℕ) :
+    C (l1 ++ l2) = M2.mul (C l1) (C l2) := by
   induction l1 with
-  | nil => simp [cfMat, Mat2.one_mul]
+  | nil => simp [C, M2.e0]
   | cons q qs ih =>
-    simp only [List.cons_append, cfMat, ih, Mat2.mul_assoc]
+    simp only [List.cons_append, C, ih, M2.e2]
 
-private lemma cfMat_reverse (l : List ℕ) : cfMat l.reverse = (cfMat l).T := by
+private lemma Q7 (l : List ℕ) : C l.reverse = (C l).T := by
   induction l with
   | nil => rfl
   | cons q qs ih =>
-    rw [List.reverse_cons, cfMat_append, ih]
-    simp only [cfMat, Mat2.mul_one, Mat2.T_mul, Mat2.T_step]
+    rw [List.reverse_cons, Q6, ih]
+    simp only [C, M2.e1, M2.e4, M2.e3]
 
-private lemma cfMat_det (l : List ℕ) :
-    ((cfMat l).a : ℤ) * (cfMat l).d - ((cfMat l).b : ℤ) * (cfMat l).c =
+private lemma Q9 (l : List ℕ) :
+    ((C l).a : ℤ) * (C l).d - ((C l).b : ℤ) * (C l).c =
       (-1 : ℤ) ^ l.length := by
   induction l with
-  | nil => simp [cfMat, Mat2.one]
+  | nil => simp [C, M2.one]
   | cons q qs ih =>
-    simp only [cfMat, Mat2.mul, Mat2.step, List.length_cons, pow_succ]
+    simp only [C, M2.mul, M2.step, List.length_cons, pow_succ]
     push_cast
     linarith
 
-private lemma cfMat_det_odd {l : List ℕ} (hodd : l.length % 2 = 1) :
-    (cfMat l).b * (cfMat l).c = (cfMat l).a * (cfMat l).d + 1 := by
-  have hd := cfMat_det l
+private lemma Q8 {l : List ℕ} (hodd : l.length % 2 = 1) :
+    (C l).b * (C l).c = (C l).a * (C l).d + 1 := by
+  have hd := Q9 l
   have hpow : (-1 : ℤ) ^ l.length = -1 := by
     have hmod : l.length = 2 * (l.length / 2) + 1 := by omega
     rw [hmod, pow_add, pow_mul]
@@ -152,49 +151,34 @@ private lemma cfMat_det_odd {l : List ℕ} (hodd : l.length % 2 = 1) :
   zify
   linarith
 
-private lemma cfMat_euclidCF (x y : ℕ) :
-    (cfMat (euclidCF x y)).a * Nat.gcd x y = x ∧
-    (cfMat (euclidCF x y)).c * Nat.gcd x y = y := by
+private lemma Q10 (x y : ℕ) :
+    (C (euclidCF x y)).a * Nat.gcd x y = x ∧
+    (C (euclidCF x y)).c * Nat.gcd x y = y := by
   induction y using Nat.strong_induction_on generalizing x with
   | h y ih =>
     by_cases hy : y = 0
     · subst hy
-      simp [euclidCF_zero, cfMat, Mat2.one]
-    · rw [euclidCF_of_ne_zero hy]
+      simp [Q0, C, M2.one]
+    · rw [Q1 hy]
       have hlt : x % y < y := Nat.mod_lt x (Nat.pos_of_ne_zero hy)
       obtain ⟨ha, hc⟩ := ih (x % y) hlt y
       have hgcd : Nat.gcd y (x % y) = Nat.gcd x y := by
         rw [Nat.gcd_comm y (x % y), ← Nat.gcd_rec, Nat.gcd_comm]
       rw [hgcd] at ha hc
-      simp only [cfMat, Mat2.mul, Mat2.step, one_mul, zero_mul, add_zero]
+      simp only [C, M2.mul, M2.step, one_mul, zero_mul, add_zero]
       constructor
-      · calc ((x / y) * (cfMat (euclidCF y (x % y))).a + (cfMat (euclidCF y (x % y))).c) *
+      · calc ((x / y) * (C (euclidCF y (x % y))).a + (C (euclidCF y (x % y))).c) *
               Nat.gcd x y
-            = (x / y) * ((cfMat (euclidCF y (x % y))).a * Nat.gcd x y) +
-              (cfMat (euclidCF y (x % y))).c * Nat.gcd x y := by ring
+            = (x / y) * ((C (euclidCF y (x % y))).a * Nat.gcd x y) +
+              (C (euclidCF y (x % y))).c * Nat.gcd x y := by ring
           _ = (x / y) * y + x % y := by rw [ha, hc]
           _ = x := Nat.div_add_mod' x y
       · exact ha
 
-private lemma cfMat_bounds {l : List ℕ} (hl : ∀ q ∈ l, 1 ≤ q) :
-    1 ≤ (cfMat l).a ∧ 1 ≤ (cfMat l).c + (cfMat l).d ∧
-    (cfMat l).c + (cfMat l).d ≤ (cfMat l).a + (cfMat l).b := by
-  induction l with
-  | nil => simp [cfMat, Mat2.one]
-  | cons q qs ih =>
-    have hq : 1 ≤ q := hl q (by simp)
-    have hqs : ∀ x ∈ qs, 1 ≤ x := fun x hx => hl x (by simp [hx])
-    obtain ⟨ha, hcd, hle⟩ := ih hqs
-    simp only [cfMat, Mat2.mul, Mat2.step, one_mul, zero_mul, add_zero]
-    refine ⟨?_, ?_, ?_⟩
-    · nlinarith
-    · omega
-    · nlinarith
-
-private lemma cfMat_nonempty_bounds {l : List ℕ} (hne : l ≠ []) (hl : ∀ q ∈ l, 1 ≤ q) :
-    1 ≤ (cfMat l).b ∧ 1 ≤ (cfMat l).c ∧
-    (cfMat l).c + (cfMat l).d < (cfMat l).a + (cfMat l).b ∧
-    (cfMat l).b ≤ (cfMat l).a ∧ (cfMat l).d ≤ (cfMat l).c := by
+private lemma Q11 {l : List ℕ} (hne : l ≠ []) (hl : ∀ q ∈ l, 1 ≤ q) :
+    1 ≤ (C l).b ∧ 1 ≤ (C l).c ∧
+    (C l).c + (C l).d < (C l).a + (C l).b ∧
+    (C l).b ≤ (C l).a ∧ (C l).d ≤ (C l).c := by
   cases l with
   | nil => exact absurd rfl hne
   | cons q qs =>
@@ -202,17 +186,17 @@ private lemma cfMat_nonempty_bounds {l : List ℕ} (hne : l ≠ []) (hl : ∀ q 
     have hqs : ∀ x ∈ qs, 1 ≤ x := fun x hx => hl x (by simp [hx])
     cases qs with
     | nil =>
-      simp only [cfMat, Mat2.mul, Mat2.step, Mat2.one]
+      simp only [C, M2.mul, M2.step, M2.one]
       omega
     | cons q' rest =>
-      set N := cfMat (q' :: rest) with hN_def
-      have ih := cfMat_nonempty_bounds (by simp) hqs
+      set N := C (q' :: rest) with hN_def
+      have ih := Q11 (by simp) hqs
       rw [← hN_def] at ih
       obtain ⟨hb, hc, hlt, hba, hdc⟩ := ih
-      have hm_eq : cfMat (q :: q' :: rest) = Mat2.mul (Mat2.step q) N := by
-        rw [cfMat, hN_def]
+      have hm_eq : C (q :: q' :: rest) = M2.mul (M2.step q) N := by
+        rw [C, hN_def]
       rw [hm_eq]
-      simp only [Mat2.mul, Mat2.step, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
+      simp only [M2.mul, M2.step, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · nlinarith
       · omega
@@ -220,158 +204,158 @@ private lemma cfMat_nonempty_bounds {l : List ℕ} (hne : l ≠ []) (hl : ∀ q 
       · nlinarith
       · exact hba
 
-private lemma cfMat_head_eq_div {q q' : ℕ} {rest : List ℕ}
+private lemma Q12 {q q' : ℕ} {rest : List ℕ}
     (hl : ∀ x ∈ q :: q' :: rest, 1 ≤ x) :
-    ((cfMat (q :: q' :: rest)).a + (cfMat (q :: q' :: rest)).b) /
-      ((cfMat (q :: q' :: rest)).c + (cfMat (q :: q' :: rest)).d) = q := by
+    ((C (q :: q' :: rest)).a + (C (q :: q' :: rest)).b) /
+      ((C (q :: q' :: rest)).c + (C (q :: q' :: rest)).d) = q := by
   have hqs : ∀ x ∈ q' :: rest, 1 ≤ x := fun x hx => hl x (by simp [hx])
-  set N := cfMat (q' :: rest) with hN_def
-  obtain ⟨_, _, hlt, _, _⟩ := cfMat_nonempty_bounds (by simp) hqs
+  set N := C (q' :: rest) with hN_def
+  obtain ⟨_, _, hlt, _, _⟩ := Q11 (by simp) hqs
   rw [← hN_def] at hlt
-  have hm_eq : cfMat (q :: q' :: rest) = Mat2.mul (Mat2.step q) N := by
-    rw [cfMat, hN_def]
+  have hm_eq : C (q :: q' :: rest) = M2.mul (M2.step q) N := by
+    rw [C, hN_def]
   rw [hm_eq]
-  have hnum : (Mat2.mul (Mat2.step q) N).a + (Mat2.mul (Mat2.step q) N).b =
+  have hnum : (M2.mul (M2.step q) N).a + (M2.mul (M2.step q) N).b =
       (N.c + N.d) + (N.a + N.b) * q := by
-    simp only [Mat2.mul, Mat2.step, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
+    simp only [M2.mul, M2.step, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
     ring
-  have hden : (Mat2.mul (Mat2.step q) N).c + (Mat2.mul (Mat2.step q) N).d = N.a + N.b := by
-    simp only [Mat2.mul, Mat2.step, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
+  have hden : (M2.mul (M2.step q) N).c + (M2.mul (M2.step q) N).d = N.a + N.b := by
+    simp only [M2.mul, M2.step, Nat.one_mul, Nat.zero_mul, Nat.add_zero]
   rw [hnum, hden, Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt hlt, zero_add]
 
-private lemma Mat2.step_mul_inj {q : ℕ} {M N : Mat2}
-    (h : Mat2.mul (Mat2.step q) M = Mat2.mul (Mat2.step q) N) : M = N := by
+private lemma M2.e6 {q : ℕ} {M N : M2}
+    (h : M2.mul (M2.step q) M = M2.mul (M2.step q) N) : M = N := by
   cases M; cases N
-  simp only [Mat2.mul, Mat2.step, Mat2.ext_iff, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at h ⊢
+  simp only [M2.mul, M2.step, M2.e5, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at h ⊢
   obtain ⟨h1, h2, h3, h4⟩ := h
   subst h3; subst h4
   refine ⟨rfl, rfl, ?_, ?_⟩ <;> omega
 
-private lemma cfMat_inj {l1 l2 : List ℕ}
+private lemma Q13 {l1 l2 : List ℕ}
     (h1 : ∀ q ∈ l1, 1 ≤ q) (h2 : ∀ q ∈ l2, 1 ≤ q)
-    (heq : cfMat l1 = cfMat l2) : l1 = l2 := by
+    (heq : C l1 = C l2) : l1 = l2 := by
   induction l1 generalizing l2 with
   | nil =>
     cases l2 with
     | nil => rfl
     | cons q2 qs2 =>
-      have hc := (cfMat_nonempty_bounds (by simp) h2).2.1
+      have hc := (Q11 (by simp) h2).2.1
       rw [← heq] at hc
-      simp [cfMat, Mat2.one] at hc
+      simp [C, M2.one] at hc
   | cons q1 qs1 ih =>
     cases l2 with
     | nil =>
-      have hc := (cfMat_nonempty_bounds (by simp) h1).2.1
+      have hc := (Q11 (by simp) h1).2.1
       rw [heq] at hc
-      simp [cfMat, Mat2.one] at hc
+      simp [C, M2.one] at hc
     | cons q2 qs2 =>
       cases qs1 with
       | nil =>
         cases qs2 with
         | nil =>
-          have ha : (cfMat [q1]).a = (cfMat [q2]).a := congrArg Mat2.a heq
-          simp [cfMat, Mat2.mul, Mat2.step, Mat2.one] at ha
+          have ha : (C [q1]).a = (C [q2]).a := congrArg M2.a heq
+          simp [C, M2.mul, M2.step, M2.one] at ha
           rw [ha]
         | cons q2' rest2 =>
           have h2' : ∀ x ∈ q2' :: rest2, 1 ≤ x := fun x hx => h2 x (by simp [hx])
-          have hb := (cfMat_nonempty_bounds (by simp) h2').1
-          have hd : (cfMat [q1]).d = (cfMat (q2 :: q2' :: rest2)).d := congrArg Mat2.d heq
-          change (Mat2.mul (Mat2.step q1) Mat2.one).d =
-            (Mat2.mul (Mat2.step q2) (cfMat (q2' :: rest2))).d at hd
-          simp only [Mat2.mul, Mat2.step, Mat2.one, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at hd
+          have hb := (Q11 (by simp) h2').1
+          have hd : (C [q1]).d = (C (q2 :: q2' :: rest2)).d := congrArg M2.d heq
+          change (M2.mul (M2.step q1) M2.one).d =
+            (M2.mul (M2.step q2) (C (q2' :: rest2))).d at hd
+          simp only [M2.mul, M2.step, M2.one, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at hd
           omega
       | cons q1' rest1 =>
         cases qs2 with
         | nil =>
           have h1' : ∀ x ∈ q1' :: rest1, 1 ≤ x := fun x hx => h1 x (by simp [hx])
-          have hb := (cfMat_nonempty_bounds (by simp) h1').1
-          have hd : (cfMat (q1 :: q1' :: rest1)).d = (cfMat [q2]).d := congrArg Mat2.d heq
-          change (Mat2.mul (Mat2.step q1) (cfMat (q1' :: rest1))).d =
-            (Mat2.mul (Mat2.step q2) Mat2.one).d at hd
-          simp only [Mat2.mul, Mat2.step, Mat2.one, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at hd
+          have hb := (Q11 (by simp) h1').1
+          have hd : (C (q1 :: q1' :: rest1)).d = (C [q2]).d := congrArg M2.d heq
+          change (M2.mul (M2.step q1) (C (q1' :: rest1))).d =
+            (M2.mul (M2.step q2) M2.one).d at hd
+          simp only [M2.mul, M2.step, M2.one, Nat.one_mul, Nat.zero_mul, Nat.add_zero] at hd
           omega
         | cons q2' rest2 =>
           have hqeq : q1 = q2 := by
-            rw [← cfMat_head_eq_div h1, ← cfMat_head_eq_div h2, heq]
+            rw [← Q12 h1, ← Q12 h2, heq]
           subst hqeq
-          simp only [cfMat] at heq
-          have htail := Mat2.step_mul_inj heq
+          simp only [C] at heq
+          have htail := M2.e6 heq
           have h1' : ∀ x ∈ q1' :: rest1, 1 ≤ x := fun x hx => h1 x (by simp [hx])
           have h2' : ∀ x ∈ q2' :: rest2, 1 ≤ x := fun x hx => h2 x (by simp [hx])
           rw [ih h1' h2' htail]
 
 /-! Part 3: Serret-Smith characterization of odd-length palindromes -/
 
-private lemma palindrome_iff_sq_modEq_one {m s : ℕ} {u : List ℕ}
+private lemma Q14 {m s : ℕ} {u : List ℕ}
     (hs1 : 1 ≤ s) (hsm : s < m)
     (hne : u ≠ []) (hpos : ∀ q ∈ u, 1 ≤ q) (hodd : u.length % 2 = 1)
-    (ha : (cfMat u).a = m) (hc : (cfMat u).c = s) :
+    (ha : (C u).a = m) (hc : (C u).c = s) :
     u.reverse = u ↔ s * s ≡ 1 [MOD m] := by
-  have hdet := cfMat_det_odd hodd
+  have hdet := Q8 hodd
   rw [ha, hc] at hdet
   constructor
   · intro hrev
-    have hT : (cfMat u).T = cfMat u := by
-      rw [← cfMat_reverse, hrev]
-    have hbc : (cfMat u).b = s := by
-      have : (cfMat u).T.b = (cfMat u).b := congrArg Mat2.b hT
-      simpa [Mat2.T, hc] using this.symm
+    have hT : (C u).T = C u := by
+      rw [← Q7, hrev]
+    have hbc : (C u).b = s := by
+      have : (C u).T.b = (C u).b := congrArg M2.b hT
+      simpa [M2.T, hc] using this.symm
     rw [hbc] at hdet
     show s * s % m = 1 % m
     rw [hdet, Nat.mul_add_mod]
   · intro hsq
-    have hba : (cfMat u).b ≤ m := by
-      have := (cfMat_nonempty_bounds hne hpos).2.2.2.1
+    have hba : (C u).b ≤ m := by
+      have := (Q11 hne hpos).2.2.2.1
       omega
-    have hblt : (cfMat u).b < m := by
+    have hblt : (C u).b < m := by
       rcases lt_or_eq_of_le hba with hlt | heq
       · exact hlt
       · rw [heq] at hdet
         have hdvd : m ∣ 1 := by
-          have : m * s - m * (cfMat u).d = 1 := by omega
+          have : m * s - m * (C u).d = 1 := by omega
           rw [← Nat.mul_sub] at this
-          exact ⟨s - (cfMat u).d, this.symm⟩
+          exact ⟨s - (C u).d, this.symm⟩
         have hm1 : m ≤ 1 := Nat.le_of_dvd (by omega) hdvd
         omega
-    have hbs : (cfMat u).b * s ≡ 1 [MOD m] := by
-      show (cfMat u).b * s % m = 1 % m
+    have hbs : (C u).b * s ≡ 1 [MOD m] := by
+      show (C u).b * s % m = 1 % m
       rw [hdet, Nat.mul_add_mod]
-    have hmod : (cfMat u).b ≡ s [MOD m] := by
-      calc (cfMat u).b = (cfMat u).b * 1 := (Nat.mul_one _).symm
-        _ ≡ (cfMat u).b * (s * s) [MOD m] := Nat.ModEq.mul_left _ hsq.symm
-        _ = ((cfMat u).b * s) * s := (Nat.mul_assoc _ _ _).symm
+    have hmod : (C u).b ≡ s [MOD m] := by
+      calc (C u).b = (C u).b * 1 := (Nat.mul_one _).symm
+        _ ≡ (C u).b * (s * s) [MOD m] := Nat.ModEq.mul_left _ hsq.symm
+        _ = ((C u).b * s) * s := (Nat.mul_assoc _ _ _).symm
         _ ≡ 1 * s [MOD m] := Nat.ModEq.mul_right s hbs
         _ = s := Nat.one_mul s
-    have hbeq : (cfMat u).b = s := by
-      have h1 : (cfMat u).b % m = s % m := hmod
+    have hbeq : (C u).b = s := by
+      have h1 : (C u).b % m = s % m := hmod
       rw [Nat.mod_eq_of_lt hblt, Nat.mod_eq_of_lt hsm] at h1
       exact h1
-    have hT : (cfMat u).T = cfMat u := by
-      rw [Mat2.ext_iff]
-      simp [Mat2.T, hc, hbeq]
+    have hT : (C u).T = C u := by
+      rw [M2.e5]
+      simp [M2.T, hc, hbeq]
     have hrev_pos : ∀ q ∈ u.reverse, 1 ≤ q := fun q hq => hpos q (List.mem_reverse.mp hq)
-    exact cfMat_inj hrev_pos hpos (by rw [cfMat_reverse, hT])
+    exact Q13 hrev_pos hpos (by rw [Q7, hT])
 
-private def palCount (m s : ℕ) : ℕ :=
+private def pc (m s : ℕ) : ℕ :=
   ((cfExpansions m s).filter (fun l => l.length % 2 = 1 ∧ l.reverse = l)).length
 
-private lemma palCount_eq_ite {m s : ℕ} (hs1 : 1 ≤ s) (hsm : s ≤ m) (hcop : Nat.Coprime m s) :
-    palCount m s = if s * s ≡ 1 [MOD m] then 1 else 0 := by
+private lemma Q15 {m s : ℕ} (hs1 : 1 ≤ s) (hsm : s ≤ m) (hcop : Nat.Coprime m s) :
+    pc m s = if s * s ≡ 1 [MOD m] then 1 else 0 := by
   by_cases hm1 : m = 1
   · subst hm1
     have hs : s = 1 := by omega
     subst hs
     have hecf : euclidCF 1 1 = [1] := by
-      rw [euclidCF_of_ne_zero (by omega)]
-      simp [euclidCF_zero]
-    simp [palCount, cfExpansions, hecf, Nat.ModEq]
+      rw [Q1 (by omega)]
+      simp [Q0]
+    simp [pc, cfExpansions, hecf, Nat.ModEq]
   · have hlt : s < m := by
       rcases lt_or_eq_of_le hsm with h | rfl
       · exact h
       · rw [Nat.coprime_self] at hcop
         exact absurd hcop hm1
     set l := euclidCF m s with hl_def
-    obtain ⟨z, rest, hrev, hz⟩ := euclidCF_reverse_head_gt_one (by omega) hlt
+    obtain ⟨z, rest, hrev, hz⟩ := Q5 (by omega) hlt
     have hl_eq : l = rest.reverse ++ [z] := by
       have := congrArg List.reverse hrev
       simpa [List.reverse_reverse, List.reverse_cons] using this
@@ -385,7 +369,7 @@ private lemma palCount_eq_ite {m s : ℕ} (hs1 : 1 ≤ s) (hsm : s ≤ m) (hcop 
     have hlen' : l'.length = l.length + 1 := by
       rw [hl_eq, hl'_eq]
       simp
-    have hl_pos : ∀ q ∈ l, 1 ≤ q := euclidCF_pos (by omega) (le_of_lt hlt)
+    have hl_pos : ∀ q ∈ l, 1 ≤ q := Q4 (by omega) (le_of_lt hlt)
     have hl'_pos : ∀ q ∈ l', 1 ≤ q := by
       intro q hq
       rw [hl'_eq, List.mem_append] at hq
@@ -395,46 +379,46 @@ private lemma palCount_eq_ite {m s : ℕ} (hs1 : 1 ≤ s) (hsm : s ≤ m) (hcop 
         rcases hq with rfl | rfl <;> omega
     have hl_ne : l ≠ [] := by rw [hl_eq]; simp
     have hl'_ne : l' ≠ [] := by rw [hl'_eq]; simp
-    have hl_col : (cfMat l).a = m ∧ (cfMat l).c = s := by
-      have hcol := cfMat_euclidCF m s
+    have hl_col : (C l).a = m ∧ (C l).c = s := by
+      have hcol := Q10 m s
       rw [hcop.gcd_eq_one, mul_one, mul_one] at hcol
       exact hcol
-    have hl'_col : (cfMat l').a = m ∧ (cfMat l').c = s := by
-      have h1 : cfMat l = Mat2.mul (cfMat rest.reverse) (cfMat [z]) := by
-        rw [hl_eq, cfMat_append]
-      have h2 : cfMat l' = Mat2.mul (cfMat rest.reverse) (cfMat [z - 1, 1]) := by
-        rw [hl'_eq, cfMat_append]
-      have hstep_a : (cfMat [z - 1, 1]).a = (cfMat [z]).a := by
-        simp [cfMat, Mat2.mul, Mat2.step, Mat2.one]
+    have hl'_col : (C l').a = m ∧ (C l').c = s := by
+      have h1 : C l = M2.mul (C rest.reverse) (C [z]) := by
+        rw [hl_eq, Q6]
+      have h2 : C l' = M2.mul (C rest.reverse) (C [z - 1, 1]) := by
+        rw [hl'_eq, Q6]
+      have hstep_a : (C [z - 1, 1]).a = (C [z]).a := by
+        simp [C, M2.mul, M2.step, M2.one]
         omega
-      have hstep_c : (cfMat [z - 1, 1]).c = (cfMat [z]).c := by
-        simp [cfMat, Mat2.mul, Mat2.step, Mat2.one]
-      have ha' : (cfMat l').a = (cfMat l).a := by
+      have hstep_c : (C [z - 1, 1]).c = (C [z]).c := by
+        simp [C, M2.mul, M2.step, M2.one]
+      have ha' : (C l').a = (C l).a := by
         rw [h1, h2]
-        simp only [Mat2.mul, hstep_a, hstep_c]
-      have hc' : (cfMat l').c = (cfMat l).c := by
+        simp only [M2.mul, hstep_a, hstep_c]
+      have hc' : (C l').c = (C l).c := by
         rw [h1, h2]
-        simp only [Mat2.mul, hstep_a, hstep_c]
+        simp only [M2.mul, hstep_a, hstep_c]
       exact ⟨ha'.trans hl_col.1, hc'.trans hl_col.2⟩
-    unfold palCount
+    unfold pc
     rw [hcf]
     by_cases hodd : l.length % 2 = 1
     · have heven : ¬ (l'.length % 2 = 1) := by omega
-      have hiff := palindrome_iff_sq_modEq_one hs1 hlt hl_ne hl_pos hodd hl_col.1 hl_col.2
+      have hiff := Q14 hs1 hlt hl_ne hl_pos hodd hl_col.1 hl_col.2
       by_cases hsq : s * s ≡ 1 [MOD m]
       · have hrev_l : l.reverse = l := hiff.mpr hsq
         simp [hodd, heven, hrev_l, hsq]
       · have hrev_l : ¬ (l.reverse = l) := fun h => hsq (hiff.mp h)
         simp [hodd, heven, hrev_l, hsq]
     · have hodd' : l'.length % 2 = 1 := by omega
-      have hiff := palindrome_iff_sq_modEq_one hs1 hlt hl'_ne hl'_pos hodd' hl'_col.1 hl'_col.2
+      have hiff := Q14 hs1 hlt hl'_ne hl'_pos hodd' hl'_col.1 hl'_col.2
       by_cases hsq : s * s ≡ 1 [MOD m]
       · have hrev_l' : l'.reverse = l' := hiff.mpr hsq
         simp [hodd, hodd', hrev_l', hsq]
       · have hrev_l' : ¬ (l'.reverse = l') := fun h => hsq (hiff.mp h)
         simp [hodd, hodd', hrev_l', hsq]
 
-private lemma coprime_of_sq_modEq_one {m s : ℕ} (h : s * s ≡ 1 [MOD m]) :
+private lemma Q16 {m s : ℕ} (h : s * s ≡ 1 [MOD m]) :
     Nat.Coprime m s := by
   by_cases hm0 : m = 0
   · subst hm0
@@ -465,14 +449,14 @@ private lemma coprime_of_sq_modEq_one {m s : ℕ} (h : s * s ≡ 1 [MOD m]) :
 private def h (m : ℕ) : ℕ :=
   ((Finset.Icc 1 m).filter (fun s => s * s ≡ 1 [MOD m])).card
 
-private lemma sum_palCount_eq_h {m : ℕ} :
-    ∑ s ∈ (Finset.Icc 1 m).filter (Nat.Coprime m), palCount m s = h m := by
-  have h1 : ∑ s ∈ (Finset.Icc 1 m).filter (Nat.Coprime m), palCount m s =
+private lemma Q17 {m : ℕ} :
+    ∑ s ∈ (Finset.Icc 1 m).filter (Nat.Coprime m), pc m s = h m := by
+  have h1 : ∑ s ∈ (Finset.Icc 1 m).filter (Nat.Coprime m), pc m s =
       ∑ s ∈ (Finset.Icc 1 m).filter (Nat.Coprime m), if s * s ≡ 1 [MOD m] then 1 else 0 := by
     apply Finset.sum_congr rfl
     intro s hs
     simp only [Finset.mem_filter, Finset.mem_Icc] at hs
-    exact palCount_eq_ite hs.1.1 hs.1.2 hs.2
+    exact Q15 hs.1.1 hs.1.2 hs.2
   rw [h1, Finset.sum_boole, Nat.cast_id]
   unfold h
   congr 1
@@ -482,19 +466,19 @@ private lemma sum_palCount_eq_h {m : ℕ} :
   · intro ⟨⟨hs, _⟩, hsq⟩
     exact ⟨hs, hsq⟩
   · intro ⟨hs, hsq⟩
-    exact ⟨⟨hs, coprime_of_sq_modEq_one hsq⟩, hsq⟩
+    exact ⟨⟨hs, Q16 hsq⟩, hsq⟩
 
-private lemma a_eq_sum_divisors_h {n : ℕ} (hn : 1 ≤ n) :
+private lemma Q18 {n : ℕ} (hn : 1 ≤ n) :
     a n = ∑ m ∈ n.divisors, h m := by
-  have h1 : a n = ∑ r ∈ Finset.Icc 1 n, palCount n r := rfl
+  have h1 : a n = ∑ r ∈ Finset.Icc 1 n, pc n r := rfl
   rw [h1]
   have h2 : ∑ m ∈ n.divisors, h m =
       ∑ x ∈ n.divisors.sigma (fun m => (Finset.Icc 1 m).filter (Nat.Coprime m)),
-        palCount x.1 x.2 := by
+        pc x.1 x.2 := by
     rw [Finset.sum_sigma]
     apply Finset.sum_congr rfl
     intro m _
-    exact sum_palCount_eq_h.symm
+    exact Q17.symm
   rw [h2]
   symm
   refine Finset.sum_bij (fun x _ => (n / x.1) * x.2) ?_ ?_ ?_ ?_
@@ -559,13 +543,13 @@ private lemma a_eq_sum_divisors_h {n : ℕ} (hn : 1 ≤ n) :
     have hd_pos : 0 < n / m := Nat.div_pos (Nat.le_of_dvd (by omega) hm_dvd)
       (Nat.pos_of_dvd_of_pos hm_dvd (by omega))
     have hmul : (n / m) * m = n := Nat.div_mul_cancel hm_dvd
-    change palCount m s = palCount n ((n / m) * s)
-    unfold palCount
-    rw [← cfExpansions_mul_left hd_pos m s, hmul]
+    change pc m s = pc n ((n / m) * s)
+    unfold pc
+    rw [← Q3 hd_pos m s, hmul]
 
 /-! Part 5: Multiplicativity of `h` and `a` via CRT -/
 
-private lemma h_eq_card_zmod (m : ℕ) [NeZero m] :
+private lemma Q19 (m : ℕ) [NeZero m] :
     h m = (Finset.univ.filter (fun x : ZMod m => x ^ 2 = 1)).card := by
   have hm : 1 ≤ m := Nat.pos_of_ne_zero (NeZero.ne m)
   unfold h
@@ -607,13 +591,13 @@ private lemma h_eq_card_zmod (m : ℕ) [NeZero m] :
       rw [← ZMod.natCast_eq_natCast_iff]
       simpa [sq, ZMod.natCast_zmod_val] using hx
 
-private lemma h_mul_of_coprime {m1 m2 : ℕ} (hm1 : 1 ≤ m1) (hm2 : 1 ≤ m2)
+private lemma Q20 {m1 m2 : ℕ} (hm1 : 1 ≤ m1) (hm2 : 1 ≤ m2)
     (hcop : Nat.Coprime m1 m2) :
     h (m1 * m2) = h m1 * h m2 := by
   have : NeZero m1 := ⟨by omega⟩
   have : NeZero m2 := ⟨by omega⟩
   have : NeZero (m1 * m2) := ⟨Nat.mul_ne_zero (by omega) (by omega)⟩
-  rw [h_eq_card_zmod (m1 * m2), h_eq_card_zmod m1, h_eq_card_zmod m2, ← Finset.card_product]
+  rw [Q19 (m1 * m2), Q19 m1, Q19 m2, ← Finset.card_product]
   let e := ZMod.chineseRemainder hcop
   refine Finset.card_bij (fun x _ => e x) ?_ ?_ ?_
   · intro x hx
@@ -631,10 +615,10 @@ private lemma h_mul_of_coprime {m1 m2 : ℕ} (hm1 : 1 ≤ m1) (hm2 : 1 ≤ m2)
     rw [map_pow, e.apply_symm_apply, map_one]
     exact Prod.ext hp.1 hp.2
 
-private lemma a_mul_of_coprime {n1 n2 : ℕ} (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2)
+private lemma Q21 {n1 n2 : ℕ} (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2)
     (hcop : Nat.Coprime n1 n2) :
     a (n1 * n2) = a n1 * a n2 := by
-  rw [a_eq_sum_divisors_h (by nlinarith), a_eq_sum_divisors_h hn1, a_eq_sum_divisors_h hn2]
+  rw [Q18 (by nlinarith), Q18 hn1, Q18 hn2]
   rw [Finset.sum_mul_sum, ← Finset.sum_product']
   symm
   refine Finset.sum_bij (fun p _ => p.1 * p.2) ?_ ?_ ?_ ?_
@@ -672,15 +656,15 @@ private lemma a_mul_of_coprime {n1 n2 : ℕ} (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2)
     have hd1 : 1 ≤ d1 := Nat.pos_of_dvd_of_pos hp.1.1 (by omega)
     have hd2 : 1 ≤ d2 := Nat.pos_of_dvd_of_pos hp.2.1 (by omega)
     have hcopd : Nat.Coprime d1 d2 := (hcop.coprime_dvd_left hp.1.1).coprime_dvd_right hp.2.1
-    exact (h_mul_of_coprime hd1 hd2 hcopd).symm
+    exact (Q20 hd1 hd2 hcopd).symm
 
 /-! Part 6: Evaluation on prime powers -/
 
-private lemma h_one : h 1 = 1 := by decide
-private lemma h_two : h 2 = 1 := by decide
-private lemma h_four : h 4 = 2 := by decide
+private lemma Q22 : h 1 = 1 := by decide
+private lemma Q23 : h 2 = 1 := by decide
+private lemma Q24 : h 4 = 2 := by decide
 
-private lemma h_odd_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ} (hk : 1 ≤ k) :
+private lemma Q25 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ} (hk : 1 ≤ k) :
     h (p ^ k) = 2 := by
   have hp3 : 3 ≤ p := by
     have := hp.two_le
@@ -690,7 +674,7 @@ private lemma h_odd_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
       _ = p ^ 1 := (pow_one p).symm
       _ ≤ p ^ k := Nat.pow_le_pow_right (by omega) hk
   have : NeZero (p ^ k) := ⟨by omega⟩
-  rw [h_eq_card_zmod (p ^ k)]
+  rw [Q19 (p ^ k)]
   have hset : Finset.univ.filter (fun x : ZMod (p ^ k) => x ^ 2 = 1) = {1, -1} := by
     ext x
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
@@ -751,7 +735,7 @@ private lemma h_odd_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
   have : p ^ k ≤ 2 := Nat.le_of_dvd (by omega) hdvd2
   omega
 
-private lemma h_two_pow_ge_three {k : ℕ} (hk : 3 ≤ k) : h (2 ^ k) = 4 := by
+private lemma Q26 {k : ℕ} (hk : 3 ≤ k) : h (2 ^ k) = 4 := by
   set q := 2 ^ (k - 2) with hq_def
   have hq2 : 2 ≤ q := by
     have : 1 ≤ k - 2 := by omega
@@ -837,47 +821,47 @@ private lemma h_two_pow_ge_three {k : ℕ} (hk : 3 ≤ k) : h (2 ^ k) = 4 := by
   rw [Finset.card_insert_of_notMem (by simp; omega)]
   simp
 
-private lemma a_prime_pow_sum {p : ℕ} (hp : p.Prime) (k : ℕ) :
+private lemma Q27 {p : ℕ} (hp : p.Prime) (k : ℕ) :
     a (p ^ k) = ∑ j ∈ Finset.range (k + 1), h (p ^ j) := by
-  rw [a_eq_sum_divisors_h (Nat.one_le_pow k p hp.pos)]
+  rw [Q18 (Nat.one_le_pow k p hp.pos)]
   rw [Nat.divisors_prime_pow hp, Finset.sum_map]
   rfl
 
-private lemma a_odd_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
+private lemma Q28 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
     a (p ^ k) = 2 * k + 1 := by
-  rw [a_prime_pow_sum hp k]
+  rw [Q27 hp k]
   induction k with
-  | zero => simp [h_one]
+  | zero => simp [Q22]
   | succ k ih =>
-    rw [Finset.sum_range_succ, ih, h_odd_prime_pow hp hp2 (Nat.succ_pos k)]
+    rw [Finset.sum_range_succ, ih, Q25 hp hp2 (Nat.succ_pos k)]
     omega
 
-private lemma a_two_pow (k : ℕ) : a (2 ^ k) = f k := by
-  rw [a_prime_pow_sum Nat.prime_two k]
+private lemma Q29 (k : ℕ) : a (2 ^ k) = f k := by
+  rw [Q27 Nat.prime_two k]
   match k with
-  | 0 => simp [f, h_one]
-  | 1 => simp [Finset.sum_range_succ, f, h_one, h_two]
-  | 2 => simp [Finset.sum_range_succ, f, h_one, h_two, h_four]
+  | 0 => simp [f, Q22]
+  | 1 => simp [Finset.sum_range_succ, f, Q22, Q23]
+  | 2 => simp [Finset.sum_range_succ, f, Q22, Q23, Q24]
   | k + 3 =>
     induction k with
     | zero =>
-      have h8 : h 8 = 4 := h_two_pow_ge_three (le_rfl : 3 ≤ 3)
-      simp [Finset.sum_range_succ, f, h_one, h_two, h_four, h8]
+      have h8 : h 8 = 4 := Q26 (le_rfl : 3 ≤ 3)
+      simp [Finset.sum_range_succ, f, Q22, Q23, Q24, h8]
     | succ k ih =>
-      rw [Finset.sum_range_succ, ih, h_two_pow_ge_three (by omega)]
+      rw [Finset.sum_range_succ, ih, Q26 (by omega)]
       simp only [f]
       omega
 
 /-! Part 7: Assembly via prime factorization -/
 
-private lemma a_prod_prime_pow (S : Finset ℕ) (e : ℕ → ℕ) (hS : ∀ p ∈ S, p.Prime) :
+private lemma Q30 (S : Finset ℕ) (e : ℕ → ℕ) (hS : ∀ p ∈ S, p.Prime) :
     a (∏ p ∈ S, p ^ e p) = ∏ p ∈ S, a (p ^ e p) := by
   classical
   induction S using Finset.induction_on with
   | empty =>
     simp only [Finset.prod_empty]
-    rw [a_eq_sum_divisors_h le_rfl]
-    simp [h_one]
+    rw [Q18 le_rfl]
+    simp [Q22]
   | insert p S hpS ih =>
     have hp : p.Prime := hS p (Finset.mem_insert_self p S)
     have hS' : ∀ q ∈ S, q.Prime := fun q hq => hS q (Finset.mem_insert_of_mem hq)
@@ -891,7 +875,7 @@ private lemma a_prod_prime_pow (S : Finset ℕ) (e : ℕ → ℕ) (hS : ∀ p �
     have hpos1 : 1 ≤ p ^ e p := Nat.one_le_pow (e p) p hp.pos
     have hpos2 : 1 ≤ ∏ q ∈ S, q ^ e q :=
       Finset.one_le_prod' fun q hq => Nat.one_le_pow (e q) q (hS' q hq).pos
-    rw [a_mul_of_coprime hpos1 hpos2 hcop, ih hS']
+    rw [Q21 hpos1 hpos2 hcop, ih hS']
 
 theorem main_proof :
     ∀ n : ℕ, 1 ≤ n →
@@ -902,15 +886,15 @@ theorem main_proof :
     have h := Nat.prod_factorization_pow_eq_self (by omega : n ≠ 0)
     rwa [Finsupp.prod, Nat.support_factorization] at h
   conv_lhs => rw [← hprod]
-  rw [a_prod_prime_pow n.primeFactors (fun p => n.factorization p)
+  rw [Q30 n.primeFactors (fun p => n.factorization p)
     (fun p hp => Nat.prime_of_mem_primeFactors hp)]
   by_cases h2 : 2 ∈ n.primeFactors
-  · rw [← Finset.mul_prod_erase _ _ h2, a_two_pow]
+  · rw [← Finset.mul_prod_erase _ _ h2, Q29]
     congr 1
     apply Finset.prod_congr rfl
     intro p hp
     simp only [Finset.mem_erase] at hp
-    exact a_odd_prime_pow (Nat.prime_of_mem_primeFactors hp.2) hp.1 (n.factorization p)
+    exact Q28 (Nat.prime_of_mem_primeFactors hp.2) hp.1 (n.factorization p)
   · have hf2 : n.factorization 2 = 0 := by
       rw [← Finsupp.notMem_support_iff, Nat.support_factorization]
       exact h2
@@ -919,7 +903,7 @@ theorem main_proof :
     apply Finset.prod_congr rfl
     intro p hp
     have hp2 : p ≠ 2 := fun h => h2 (h ▸ hp)
-    exact a_odd_prime_pow (Nat.prime_of_mem_primeFactors hp) hp2 (n.factorization p)
+    exact Q28 (Nat.prime_of_mem_primeFactors hp) hp2 (n.factorization p)
 
 end OMA.P_oeis_a092089
 

@@ -2,20 +2,19 @@ import OMAStatements.S_oeis_a241807
 
 open OMA.S_oeis_a241807
 
-namespace NumeratorReduction
 
-private def N (n : ℕ) := n^2+n+2
-private def D (n : ℕ) := (n+1)*(n+2)*(n+3)
-private def G (n : ℕ) := Nat.gcd (N n) (D n)
+def N (n : ℕ) := n^2+n+2
+def D (n : ℕ) := (n+1)*(n+2)*(n+3)
+def G (n : ℕ) := Nat.gcd (N n) (D n)
 
-private theorem gcd_dvd_period (n : ℕ) : G n ∣ 16 := by
+theorem gcd_dvd_period (n : ℕ) : G n ∣ 16 := by
   have h₁ : G n ∣ D n * (n+2) := dvd_mul_of_dvd_left (Nat.gcd_dvd_right _ _) _
   have h₂ : G n ∣ D n * (n+2) + 16 := by
     rw [show D n * (n+2) + 16 = ((n+5)*(n+2)+4) * N n by unfold N D; ring]
     exact dvd_mul_of_dvd_right (Nat.gcd_dvd_left _ _) _
   simpa using Nat.dvd_sub h₂ h₁
 
-private theorem gcd_period (n : ℕ) : G n = G (n % 16) := by
+theorem gcd_period (n : ℕ) : G n = G (n % 16) := by
   have hr : n ≡ n % 16 [MOD 16] := (Nat.mod_modEq n 16).symm
   have hN : N n ≡ N (n % 16) [MOD 16] :=
     ((hr.pow 2).add hr).add (Nat.ModEq.refl 2)
@@ -46,6 +45,5 @@ theorem reduced (n : ℕ) : (a n : ℚ) = (A014206 n : ℚ) / (per n : ℚ) := b
   rw [Int.cast_div_charZero hdvd, hg]
   congr 1
 
-end NumeratorReduction
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a241807.main := NumeratorReduction.reduced
+theorem OMA.solution : type_of% @OMA.S_oeis_a241807.main := reduced

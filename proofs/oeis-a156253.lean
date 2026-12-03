@@ -160,44 +160,6 @@ theorem maiga (K a : ℕ → ℕ) (hK : IsKolakoski K)
   intro n hn
   rcases step hK aleast n hn with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ <;> omega
 
-/-- The first two run numbers are 1 and 2. -/
-lemma first_two (hK : IsKolakoski K) (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ S K k} (a n)) :
-    a 1 = 1 ∧ a 2 = 2 := by
-  have h0 := S_zero K
-  have hS1 : S K 1 = S K 0 + K 1 := S_succ K 0
-  have hS2 : S K 2 = S K 1 + K 2 := S_succ K 1
-  have hK1 := hK.one_or_two 1 le_rfl
-  have hK2 := hK.one_or_two 2 (by omega)
-  have hK1' : K 1 = 1 := by
-    have := hK.runs 1 1 le_rfl (show S K (1 - 1) < 1 by simp) (show 1 ≤ S K 1 by omega)
-    simpa using this
-  have h1 : a 1 = 1 :=
-    run_unique aleast 1 1 le_rfl le_rfl (show S K (1 - 1) < 1 by simp) (show 1 ≤ S K 1 by omega)
-  have h2 : a 2 = 2 :=
-    run_unique aleast 2 2 (by omega) (by omega) (show S K 1 < 2 by omega)
-      (show 2 ≤ S K 2 by omega)
-  exact ⟨h1, h2⟩
-
-/-- **The sibling recurrence** (Maiga 2023, proved in his 2025 note):
-`a(n) = a(n - gcd(a(a(n-1)), 2)) + 1` for `n ≥ 2`. -/
-theorem maiga_gcd (K a : ℕ → ℕ) (hK : IsKolakoski K)
-    (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ S K k} (a n)) :
-    ∀ n, 2 ≤ n → a n = a (n - Nat.gcd (a (a (n - 1))) 2) + 1 := by
-  intro n hn
-  have gcd_two : ∀ x : ℕ, Nat.gcd x 2 = if x % 2 = 1 then 1 else 2 := by
-    intro x
-    rw [Nat.gcd_comm, Nat.gcd_rec]
-    rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [h]
-  obtain ⟨h1, h2⟩ := first_two hK aleast
-  rcases Nat.lt_or_ge n 3 with hlt | hge
-  · obtain rfl : n = 2 := by omega
-    rw [gcd_two]
-    simp [h1, h2]
-  · rw [gcd_two]
-    rcases step hK aleast n hge with ⟨e1, e2, e3⟩ | ⟨e1, e2⟩
-    · rw [if_pos e1, e2]
-    · rw [if_neg (by omega), e2]
-
 end Abstract
 
 /-! ### A Kolakoski sequence, built from the recurrence -/
@@ -333,7 +295,6 @@ theorem run_isLeast (n : ℕ) (hn : 1 ≤ n) : IsLeast {k | n ≤ S kol k} (run 
 theorem run_rec (n : ℕ) (hn : 3 ≤ n) : run n = run (run (n - 1)) % 2 + run (n - 2) + 1 :=
   maiga kol run kol_isKolakoski run_isLeast n hn
 
-/-- The first twelve terms are those of A000002. -/
 example : (List.range 12).map (fun i => kol (i + 1)) = [1, 2, 2, 1, 1, 2, 1, 2, 2, 1, 2, 2] := by
   simp [kol, run, List.range, List.range.loop]
 

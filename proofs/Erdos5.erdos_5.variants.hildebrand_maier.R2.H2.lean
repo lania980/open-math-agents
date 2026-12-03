@@ -18,14 +18,6 @@ section
 namespace OAI
 namespace LargePrimeGaps
 open Filter
-noncomputable def c8 {ι:Type*} (X:ℕ) (d:ι → ℕ):ι → ℝ :=
-  fun i=>Real.log (d i:ℝ) / Real.log (X:ℝ)
-noncomputable def cP {ι:Type*} [Fintype ι]
-    (X:ℕ) (F:(ι → ℝ) → ℝ) (d:ι → ℕ):ℝ :=
-  (∏ i,(ArithmeticFunction.moebius (d i):ℝ)) * F (c8 X d)
-noncomputable def e9 {ι:Type*} [Fintype ι] [DecidableEq ι]
-    (X:ℕ) (F:(ι → ℝ) → ℝ) (m:ℕ) (b:ι → ℕ):ℝ :=
-  ∑ d ∈ Fintype.piFinset (fun i=>(m + b i).divisors),cP X F d
 end LargePrimeGaps
 end OAI
 end
@@ -1455,8 +1447,6 @@ namespace LargePrimeGaps
 open Filter
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
-def mC {s h:ℕ} (a:Fin s → ℤ) (n:Fin s → Fin h):Fin s → ℤ :=
-  fun i=>a i + (n i:ℕ)
 end LargePrimeGaps
 end OAI
 end
@@ -1466,21 +1456,6 @@ namespace LargePrimeGaps
 open Filter
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
-noncomputable def l6 {s h:ℕ} (a:Fin s → ℤ):Finset (Fin s → Fin h) :=
-  Finset.univ.filter fun n=>Function.Injective (mC a n)
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-noncomputable def fq (u:ℝ):ℂ:=1+Complex.I*(u:ℂ)
-@[simp] theorem pD (u:ℝ):(fq u).re=1:=by simp [fq]
 end LargePrimeGaps
 end OAI
 end
@@ -1492,11 +1467,18 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 open Asymptotics
 open Asymptotics
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
 open Asymptotics
-noncomputable def lG {ι:Type*} (p:ℕ) (z:ι → ℂ) (S:Finset ι):ℂ :=
-  Complex.exp (-(Real.log p:ℂ)*(∑ i∈S,z i))
-@[simp] theorem oH {ι:Type*} (p:ℕ) (S:Finset ι) :
-    lG p (fun _=>(0:ℂ)) S = 1:=by simp [lG]
+open Asymptotics
+open Asymptotics
 end LargePrimeGaps
 end OAI
 end
@@ -1527,29 +1509,7 @@ section lA
 open scoped FourierTransform SchwartzMap
 variable {V:Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
-noncomputable def lU:V ≃L[ℝ] V :=
-  Units.mk0 ((2*Real.pi)⁻¹) (inv_ne_zero (by positivity)) • ContinuousLinearEquiv.refl ℝ V
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-@[simp] theorem nV (u:V) :
-    lU u = (2*Real.pi)⁻¹ • u:=rfl
-noncomputable def m4 (ℓ:V →L[ℝ] ℝ) (F:V → ℂ)
-    (hF:HasCompactSupport F) (hFs:ContDiff ℝ ∞ F):SchwartzMap V ℂ :=
-  (show HasCompactSupport (fun v=>Complex.exp (ℓ v:ℂ)*F v) from hF.mul_left).toSchwartzMap
-    (((Complex.ofRealCLM.contDiff.comp ℓ.contDiff).cexp).mul hFs)
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-@[simp] theorem n7 (ℓ:V →L[ℝ] ℝ) (F:V → ℂ)
-    (hF:HasCompactSupport F) (hFs:ContDiff ℝ ∞ F) (v:V) :
-    m4 ℓ F hF hFs v = Complex.exp (ℓ v:ℂ)*F v:=rfl
 end lA
-def jY (y:ℕ):Finset Nat.Primes:=(Nat.primesLE y).subtype Nat.Prime
-@[simp] theorem oP (y:ℕ) (p:Nat.Primes) :
-    p∈jY y ↔ (p:ℕ)≤y:=by
-  exact (Finset.mem_subtype (p:=Nat.Prime) (s:=Nat.primesLE y) (a:=p)).trans
-    (by rw [Nat.mem_primesLE]; exact and_iff_left p.property)
-noncomputable def gX (y:ℕ):ℝ :=
-  ∑ p∈jY y,(p:ℝ)⁻¹
-abbrev jZ {κ:Type*} (A:κ → Type*) :=
-  Σ P:Finset κ,(p:P) → A p
 end LargePrimeGaps
 end OAI
 end
@@ -1563,24 +1523,6 @@ open Asymptotics
 open Asymptotics
 open Asymptotics
 open scoped Classical
-noncomputable def iJ {ι:Type*} {A:ℕ → Finset (Finset ι)}
-    (c:jZ (fun p:Nat.Primes=>{S // S∈A p})) (p:Nat.Primes):Finset ι:=by
-  classical
-  exact if hp:p∈c.1 then (c.2 ⟨p,hp⟩).val else ∅
-@[simp] theorem ow {ι:Type*} {A:ℕ → Finset (Finset ι)}
-    (c:jZ (fun p:Nat.Primes=>{S // S∈A p})) {p:Nat.Primes} (hp:p∈c.1) :
-    iJ c p = (c.2 ⟨p,hp⟩).val:=by simp [iJ,hp]
-@[simp] theorem nW {ι:Type*} {A:ℕ → Finset (Finset ι)}
-    (c:jZ (fun p:Nat.Primes=>{S // S∈A p})) {p:Nat.Primes} (hp:p∉c.1) :
-    iJ c p = ∅:=by simp [iJ,hp]
-noncomputable def j3 {ι:Type*} [Fintype ι]
-    (d:ι → ℕ) (p:Nat.Primes):Finset ι:=by
-  classical
-  exact Finset.univ.filter fun i=>(p:ℕ)∣d i
-@[simp] theorem n9 {ι:Type*} [Fintype ι]
-    (d:ι → ℕ) (p:Nat.Primes) (i:ι):i∈j3 d p ↔ (p:ℕ)∣d i:=by
-  classical
-  simp [j3]
 open scoped ContDiff
 end LargePrimeGaps
 end OAI
@@ -1596,23 +1538,6 @@ open Asymptotics
 open Asymptotics
 open scoped Classical
 open scoped ContDiff
-noncomputable def cD (ι:Type*) [Fintype ι]:EuclideanSpace ℝ ι →L[ℝ] ℝ :=
-  ∑ i,EuclideanSpace.proj i
-@[simp] theorem jG {ι:Type*} [Fintype ι] (v:EuclideanSpace ℝ ι) :
-    cD ι v = ∑ i,v i:=by simp [cD]
-noncomputable def mD {ι:Type*} (L:ℝ) (d:ι → ℕ):EuclideanSpace ℝ ι :=
-  WithLp.toLp 2 (fun i=>Real.log (d i)/L)
-@[simp] theorem nZ {ι:Type*} (L:ℝ) (d:ι → ℕ) (i:ι) :
-    mD L d i = Real.log (d i)/L:=rfl
-noncomputable def kP {ι:Type*} (L:ℝ) (u:EuclideanSpace ℝ ι) (i:ι):ℂ :=
-  (1+Complex.I*(u i:ℂ))/(L:ℂ)
-@[simp] theorem oN {ι:Type*} (L:ℝ) (u:EuclideanSpace ℝ ι) (i:ι) :
-    (kP L u i).re = L⁻¹:=by
-  simp [kP,Complex.div_ofReal_re]
-@[simp] theorem nL (y:ℕ) :
-    gX y = ∑ p∈Nat.primesLE y,(1:ℝ)/p:=by
-  simp only [gX,jY,one_div]
-  exact Finset.sum_subtype_of_mem (fun p:ℕ=>(p:ℝ)⁻¹) (fun p hp=>(Nat.mem_primesLE.mp hp).2)
 end LargePrimeGaps
 end OAI
 end
@@ -1665,58 +1590,13 @@ section m7
 open scoped FourierTransform SchwartzMap ContDiff
 variable {V:Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
-noncomputable def bZ (ℓ:V →L[ℝ] ℝ) (m u:V):ℂ :=
-  (ℓ m:ℂ)+Complex.I*(inner ℝ u m:ℂ)
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-@[simp] theorem oz (ℓ:V →L[ℝ] ℝ) (m u:V) :
-    (bZ ℓ m u).re = ℓ m:=by simp [bZ]
-noncomputable def gY (α:Type*) [Fintype α]:Measure (α → ℝ) :=
-  Measure.pi (fun _:α=>volume.restrict (Ioi 0))
-instance {α:Type*} [Fintype α]:SigmaFinite (gY α):=by
-  unfold gY
-  infer_instance
 end m7
 section kQ
 variable {V:Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
-noncomputable def gN (ι:Type*) [Fintype ι] :
-    List (EuclideanSpace ℝ ι):=by
-  classical
-  exact Finset.univ.toList.map (fun i=>EuclideanSpace.single i (1:ℝ))
-noncomputable def lB {ι α:Type*} [Fintype ι]
-    (b:ι → α) (r:α):EuclideanSpace ℝ ι:=by
-  classical
-  exact ∑ i∈Finset.univ.filter (fun i=>b i=r),EuclideanSpace.single i (1:ℝ)
-@[simp] theorem jC {ι:Type*} [Fintype ι]
-    (i:ι) (u:EuclideanSpace ℝ ι) :
-    bZ (cD ι) (EuclideanSpace.single i (1:ℝ)) u =
-      fq (u i):=by
-  classical
-  simp [bZ,fq,jG,EuclideanSpace.inner_single_right]
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-theorem lC {α:Type*} (ℓ:V →L[ℝ] ℝ) (S:Finset α)
-    (m:α → V) (u:V) :
-    bZ ℓ (∑ i∈S,m i) u = ∑ i∈S,bZ ℓ (m i) u:=by
-  simp [bZ,map_sum,inner_sum,Complex.ofReal_sum,Finset.mul_sum,Finset.sum_add_distrib]
-@[simp] theorem nO {ι α:Type*} [Fintype ι]
-    (b:ι → α) (r:α) (u:EuclideanSpace ℝ ι) :
-    bZ (cD ι) (lB b r) u =
-      ∑ i∈Finset.univ.filter (fun i=>b i=r),fq (u i):=by
-  classical
-  simp [lB,lC]
-@[simp] theorem lW {ι:Type*} [Fintype ι]
-    (u:EuclideanSpace ℝ ι) :
-    ((gN ι).map (fun m=>bZ (cD ι) m u)).prod =
-      ∏ i,fq (u i):=by
-  classical
-  simp [gN,List.map_map,Function.comp_def]
 end kQ
 open Topology
 open scoped Convolution ContDiff Pointwise
-noncomputable def j4 {ι:Type*} [Fintype ι] (T:ℝ):Set (EuclideanSpace ℝ ι) :=
-  {x | ∀ i,-T≤x i ∧ x i≤0}
-noncomputable def fD {ι:Type*} [Fintype ι] (T:ℝ):EuclideanSpace ℝ ι → ℝ :=
-  (j4 T).indicator (fun _=>1)
 end LargePrimeGaps
 end OAI
 end
@@ -1733,492 +1613,10 @@ open scoped Classical
 open scoped ContDiff
 open Topology
 open scoped Convolution ContDiff Pointwise
-noncomputable def dV {ι:Type*} [Fintype ι]
-    (T:ℝ) (f:EuclideanSpace ℝ ι → ℝ):EuclideanSpace ℝ ι → ℝ :=
-  fD T ⋆[ContinuousLinearMap.mul ℝ ℝ,volume] f
-noncomputable def jz {ι:Type*} [Fintype ι]
-    (f:EuclideanSpace ℝ ι → ℝ) (v:EuclideanSpace ℝ ι):ℝ :=
-  ∫ y in {y | ∀ i,v i≤y i},f y
-theorem j5 {ι:Type*} [Fintype ι]
-    (T:ℝ) (f:EuclideanSpace ℝ ι → ℝ)
-    (hf:∀ y,f y≠0 → ∀ i,y i≤T)
-    (v:EuclideanSpace ℝ ι) (hv:∀ i,0≤v i) :
-    dV T f v = jz f v:=by
-  have hs:MeasurableSet {y:EuclideanSpace ℝ ι | ∀ i,v i≤y i}:=by
-    rw [Set.ofPred_forall]
-    exact (isClosed_iInter fun i=>isClosed_le (continuous_const (y:=v i)) (PiLp.continuous_apply 2 (fun _:ι=>ℝ) i)).measurableSet
-  unfold dV jz
-  rw [convolution_def]
-  change (∫ t,fD T t * f (v-t)) = _
-  rw [← integral_sub_left_eq_self (fun t=>fD T t * f (v-t)) volume v]
-  rw [← integral_indicator hs]
-  apply integral_congr_ae
-  filter_upwards [] with y
-  simp only [sub_sub_cancel]
-  by_cases hfy:f y=0
-  · simp [Set.indicator,hfy]
-  · by_cases hy:∀ i,v i≤y i
-    · rw [Set.indicator_of_mem (s:={y:EuclideanSpace ℝ ι | ∀ i,v i≤y i}) hy]
-      have oc:v-y∈j4 T:=by
-        intro i
-        change -T≤v i-y i ∧ v i-y i≤0
-        constructor <;> linarith [hf y hfy i,hv i,hy i]
-      simp [fD,Set.indicator_of_mem oc]
-    · rw [Set.indicator_of_notMem (s:={y:EuclideanSpace ℝ ι | ∀ i,v i≤y i}) hy]
-      have oc:v-y∉j4 T:=by
-        intro h
-        apply hy
-        intro i
-        have:=(h i).2
-        change v i-y i≤0 at this
-        linarith
-      simp [fD,Set.indicator_of_notMem oc]
 section lX
 variable {V W:Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   [NormedAddCommGroup W] [NormedSpace ℝ W]
 end lX
-noncomputable def nU (n:ℕ):(Fin n → ℝ) →L[ℝ] (Fin (n+1) → ℝ) :=
-  let A:(Fin n → ℝ) →ₗ[ℝ] (Fin (n+1) → ℝ) :=
-    { toFun:=fun x=>Fin.cons 0 x
-      map_add':=by intros; ext i; cases i using Fin.cases <;> simp
-      map_smul':=by intros; ext i; cases i using Fin.cases <;> simp }
-  A.toContinuousLinearMap
-@[simp] theorem oI (n:ℕ) (x:Fin n → ℝ) :
-    nU n x = Fin.cons 0 x:=rfl
-noncomputable def lH (n:ℕ):List (Fin n → ℝ) :=
-  (List.finRange n).map (fun i=>Pi.single i 1)
-noncomputable def g4 {n:ℕ} (v:Fin n → ℝ):Measure (Fin n → ℝ) :=
-  Measure.pi (fun i=>volume.restrict (Ioi (v i)))
-instance {n:ℕ} (v:Fin n → ℝ):SigmaFinite (g4 v):=by
-  unfold g4
-  infer_instance
-instance {n:ℕ} (v:Fin n → ℝ):IsFiniteMeasureOnCompacts (g4 v):=by
-  unfold g4
-  infer_instance
-noncomputable def g3 (n:ℕ):List (EuclideanSpace ℝ (Fin n)) :=
-  (lH n).map (EuclideanSpace.equiv (Fin n) ℝ).symm
-@[simp] theorem l7 (n:ℕ) (u:EuclideanSpace ℝ (Fin n)) :
-    ((g3 n).map
-      (fun m=>bZ (cD (Fin n)) m u)).prod =
-      ∏ i,fq (u i):=by
-  simp only [g3,lH,List.map_map]
-  change ((List.finRange n).map (fun i =>
-    bZ (cD (Fin n)) (EuclideanSpace.single i (1:ℝ)) u)).prod = _
-  rw [← Fin.prod_univ_def]
-  apply Finset.prod_congr rfl
-  intro i _
-  convert jC i u using 1
-  congr 2
-  exact Subsingleton.elim _ _
-noncomputable def dQ {n:ℕ} (tau:ℝ) (f:(Fin n → ℝ) → ℝ) :
-    (Fin n → ℝ) → ℝ :=
-  fun v=>dV tau (fun y=>f y.ofLp) (WithLp.toLp 2 v)
-theorem j6 {n:ℕ} {tau:ℝ} {f:(Fin n → ℝ) → ℝ}
-    (hf:tsupport f ⊆ dO n tau) (y:Fin n → ℝ) (hy:y∈tsupport f)
-    (i:Fin n):y i≤tau:=by
-  have hh:=hf hy
-  exact (Finset.single_le_sum (fun j _=>(hh.1 j).le) (Finset.mem_univ i)).trans hh.2.le
-theorem kG {n:ℕ} (tau:ℝ) (f:(Fin n → ℝ) → ℝ)
-    (hf:tsupport f ⊆ dO n tau) (v:Fin n → ℝ) (hv:∀ i,0≤v i) :
-    dQ tau f v = ∫ y in Ici v,f y:=by
-  unfold dQ
-  rw [j5 tau _ _ _ hv]
-  · unfold jz
-    have hm:=(PiLp.volume_preserving_ofLp (Fin n)).setIntegral_preimage_emb
-      (MeasurableEquiv.toLp 2 (Fin n → ℝ)).symm.measurableEmbedding f (Ici v)
-    exact hm
-  · intro y hy i
-    exact j6 hf y.ofLp (subset_tsupport f hy) i
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-noncomputable def kR (n m:ℕ) :
-    ((Fin n → ℝ) × (Fin m → ℝ)) ≃ᵐ (Fin (n+m) → ℝ) :=
-  (Fin.appendHomeomorph n m).toMeasurableEquiv
-@[simp] theorem m9 (n m:ℕ) (p:(Fin n → ℝ) × (Fin m → ℝ)) :
-    kR n m p = Fin.append p.1 p.2:=rfl
-noncomputable def jI {n m:ℕ} (f:(Fin n → ℝ) → ℝ)
-    (g:(Fin m → ℝ) → ℝ) (v:Fin (n+m) → ℝ):ℝ :=
-  f (fun i=>v (i.castAdd m)) * g (fun i=>v (i.natAdd n))
-@[simp] theorem lD {n m:ℕ} (f:(Fin n → ℝ) → ℝ)
-    (g:(Fin m → ℝ) → ℝ) (v:Fin n → ℝ) (w:Fin m → ℝ) :
-    jI f g (Fin.append v w)=f v*g w:=by
-  simp [jI]
-@[simp] theorem kS (X:ℕ) {n m:ℕ}
-    (d:Fin n → ℕ) (e:Fin m → ℕ) :
-    c8 X (Fin.append d e)=Fin.append (c8 X d) (c8 X e):=by
-  ext i
-  cases i using Fin.addCases <;> simp [c8]
-@[simp] theorem nP (X:ℕ) {n m:ℕ}
-    (F:(Fin n → ℝ) → ℝ) (G:(Fin m → ℝ) → ℝ) (d:Fin n → ℕ) (e:Fin m → ℕ) :
-    cP X (jI F G) (Fin.append d e)=
-      cP X F d*cP X G e:=by
-  simp only [cP,kS,lD,Fin.prod_univ_add,
-    Fin.append_left,Fin.append_right]
-  ring
-@[simp] theorem oA (X:ℕ) {n:ℕ} (d:Fin n → ℕ) (e:ℕ) :
-    c8 X (Fin.snoc d e) = Fin.snoc (c8 X d) (Real.log e/Real.log X):=by
-  ext i
-  cases i using Fin.lastCases <;> simp [c8]
-@[simp] theorem o9 {ι α:Type*} [Fintype ι]
-    (b:ι → α) (r:α) (i:ι):lB b r i=if b i=r then 1 else 0:=by
-  classical
-  simp [lB,WithLp.ofLp_sum,Finset.sum_apply]
-@[simp] theorem oK {n:ℕ} {α:Type*} (y z:Fin n → α) (i:Fin n) :
-    Fin.append y z (i.addNat n)=z i:=by
-  rw [←Fin.natAdd_eq_addNat,Fin.append_right]
-def iQ (n:ℕ):Fin (n+n) → Fin n:=Fin.append id id
-theorem jQ {n:ℕ} (r:Fin n) {K:Type*} [AddCommMonoid K]
-    (w:Fin (n+n) → K) :
-    (∑ i∈Finset.univ.filter (fun i=>iQ n i=r),w i)=w (r.castAdd n)+w (r.natAdd n):=by
-  classical
-  rw [Finset.sum_filter,Fin.sum_univ_add]
-  simp [iQ]
-@[simp] theorem nD {n:ℕ} (r:Fin n) :
-    (Finset.univ.filter fun i=>iQ n i=r).card=2:=by
-  simpa using jQ r (fun _=>(1:ℕ))
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-def fG {ι:Type*} (r:Setoid ι) (α:Type*) :=
-  {b:ι → α // Setoid.ker b = r}
-noncomputable def jA {ι α:Type*} {r:Setoid ι} (b:fG r α) :
-    Quotient r → α :=
-  Quotient.lift b.val (by
-    intro i j hij
-    rw [←b.property] at hij
-    exact hij)
-@[simp] theorem pC {ι α:Type*} {r:Setoid ι} (b:fG r α) (i:ι) :
-    jA b (Quotient.mk r i)=b.val i:=rfl
-theorem kT {ι α:Type*} {r:Setoid ι} (b:fG r α) :
-    Function.Injective (jA b):=by
-  intro x y
-  induction x using Quotient.inductionOn with | h i =>
-    induction y using Quotient.inductionOn with | h j =>
-      intro h
-      apply Quotient.sound
-      rw [←b.property]
-      exact h
-noncomputable def gG {ι α:Type*} [Fintype ι] [Fintype α]
-    (r:Setoid ι):Finset (ι → α):=Finset.univ.filter (fun b=>Setoid.ker b=r)
-@[simp] theorem j7 {ι α:Type*} [Fintype ι] [Fintype α]
-    (r:Setoid ι) (b:ι → α):b∈gG r ↔ Setoid.ker b=r:=by
-  simp [gG]
-noncomputable instance oB (ι:Type*) [Fintype ι]:Fintype (Setoid ι) :=
-  Fintype.ofInjective (fun r:Setoid ι=>r.r) (fun _ _ h=>Setoid.ext (by intro i j; exact Iff.of_eq (congrFun (congrFun h i) j)))
-noncomputable def mJ {ι α:Type*} {r:Setoid ι} (b:fG r α) :
-    Quotient r ↪ α:=⟨jA b,kT b⟩
-noncomputable def mK {ι α:Type*} (r:Setoid ι) (e:Quotient r ↪ α) :
-    fG r α:=⟨fun i=>e (Quotient.mk r i),by
-  apply Setoid.ext
-  intro i j
-  change e (Quotient.mk r i)=e (Quotient.mk r j) ↔ r i j
-  rw [e.injective.eq_iff,Quotient.eq]⟩
-noncomputable def kV {ι α:Type*} (r:Setoid ι) :
-    fG r α ≃ (Quotient r ↪ α) where
-  toFun:=mJ
-  invFun:=mK r
-  left_inv b:=by apply Subtype.ext; rfl
-  right_inv e:=by
-    apply Function.Embedding.ext
-    intro x
-    induction x using Quotient.inductionOn with | h i=>rfl
-noncomputable def lY {ι α:Type*} [Fintype ι] [Fintype α] (r:Setoid ι) :
-    {b // b∈gG (α:=α) r} ≃ (Quotient r ↪ α) :=
-  (Equiv.subtypeEquivRight (fun b=>j7 r b)).trans (kV r)
-theorem g9 {s h:ℕ} (a:ℤ) (n:Fin s → Fin h) :
-    Function.Injective (mC (fun _=>a) n) ↔ Function.Injective n:=by
-  constructor
-  · intro hn i j he
-    apply hn
-    simp [mC,he]
-  · intro hn i j he
-    apply hn
-    have hv:(n i:ℕ)=(n j:ℕ):=by
-      exact_mod_cast (add_left_cancel he:(n i:ℤ)=(n j:ℤ))
-    exact Fin.ext hv
-noncomputable def lZ {ι:Type*} [Fintype ι] (r:Setoid ι) (h:ℕ) (a:ℤ) :
-    {b // b∈gG (α:=Fin h) r} ≃
-    {n // n∈l6 (s:=Fintype.card (Quotient r)) (h:=h) (fun _=>a)} :=
-  (lY r).trans
-    ((Equiv.embeddingCongr (Fintype.equivFin (Quotient r)) (Equiv.refl (Fin h))).trans
-      ((Equiv.subtypeInjectiveEquivEmbedding _ _).symm.trans
-        (Equiv.subtypeEquivRight (fun n=>by
-          simp only [l6,Finset.mem_filter,Finset.mem_univ,true_and,
-            g9]))))
-@[simp] theorem nY {ι:Type*} [Fintype ι] (r:Setoid ι) (h:ℕ) (a:ℤ)
-    (b:{b // b∈gG (α:=Fin h) r}) (j:Fin (Fintype.card (Quotient r))) :
-    (lZ r h a b).val j=
-      jA ⟨b.val,(j7 r b.val).mp b.property⟩
-        ((Fintype.equivFin (Quotient r)).symm j):=rfl
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-theorem lN (X M:ℕ) (F:(Fin 0 → ℝ) → ℝ) (b:Fin 0 → ℕ) :
-    e9 X F M b=F 0:=by
-  classical
-  have h:Fintype.piFinset (fun i=>(M+b i).divisors)={(0:Fin 0 → ℕ)}:=by
-    ext d
-    simp [funext_iff]
-  rw [e9,h,Finset.sum_singleton]
-  simp only [cP,Fin.prod_univ_zero,one_mul]
-  congr 1
-  ext i
-  exact Fin.elim0 i
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-def cE {n:ℕ} (e:Equiv.Perm (Fin n)):Fin (n+n) → Fin n:=Fin.append id e
-theorem j8 {n:ℕ} (e:Equiv.Perm (Fin n)) (r:Fin n) {K:Type*} [AddCommMonoid K]
-    (w:Fin (n+n) → K) :
-    (∑ i∈Finset.univ.filter (fun i=>cE e i=r),w i)=w (r.castAdd n)+w ((e.symm r).natAdd n):=by
-  classical
-  rw [Finset.sum_filter,Fin.sum_univ_add]
-  simp [cE,←Equiv.eq_symm_apply]
-@[simp] theorem nQ {n:ℕ} (e:Equiv.Perm (Fin n)) (r:Fin n) :
-    (Finset.univ.filter fun i=>cE e i=r).card=2:=by
-  simpa using j8 e r (fun _=>(1:ℕ))
-noncomputable def lJ {n:ℕ} (X h a:ℕ)
-    (F:(Fin n → ℝ) → ℝ) (k:Setoid (Fin n) → ℝ) (m:ℕ):ℝ :=
-  ∑ b:Fin n → Fin h,k (Setoid.ker b)*e9 X F m (fun i=>a+(b i:ℕ))
-@[simp] theorem oX {n p:ℕ} {α:Type*}
-    (b:Fin n → α) (c:Fin p → α) :
-    Setoid.comap (Fin.castAdd p) (Setoid.ker (Fin.append b c))=Setoid.ker b:=by
-  apply Setoid.ext
-  intro i j
-  change Fin.append b c (i.castAdd p)=Fin.append b c (j.castAdd p) ↔ b i=b j
-  simp only [Fin.append_left]
-@[simp] theorem oQ {n p:ℕ} {α:Type*}
-    (b:Fin n → α) (c:Fin p → α) :
-    Setoid.comap (Fin.natAdd n) (Setoid.ker (Fin.append b c))=Setoid.ker c:=by
-  apply Setoid.ext
-  intro i j
-  change Fin.append b c (i.natAdd n)=Fin.append b c (j.natAdd n) ↔ c i=c j
-  simp only [Fin.append_right]
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-@[simp] theorem oL (X h a m:ℕ)
-    (F:(Fin 0 → ℝ) → ℝ) (k:Setoid (Fin 0) → ℝ) :
-    lJ X h a F k m=k ⊥*F 0:=by
-  unfold lJ
-  simp only [lN]
-  have he (b:Fin 0 → Fin h):Setoid.ker b=⊥:=by
-    apply Setoid.ext
-    intro i
-    exact Fin.elim0 i
-  simp only [he,Finset.sum_const,Finset.card_univ,Fintype.card_fun,Fintype.card_fin,pow_zero,one_nsmul]
-noncomputable def kW {n:ℕ} (e:Equiv.Perm (Fin n)):Setoid (Fin (n+n)) :=
-  Setoid.ker (cE e)
-@[simp] theorem oC {n:ℕ} (e:Equiv.Perm (Fin n)) :
-    Setoid.comap (Fin.castAdd n) (kW e)=⊥:=by
-  apply Setoid.ext
-  intro i j
-  change cE e (i.castAdd n)=cE e (j.castAdd n) ↔ i=j
-  simp [cE]
-@[simp] theorem og {n:ℕ} (e:Equiv.Perm (Fin n)) :
-    Setoid.comap (Fin.natAdd n) (kW e)=⊥:=by
-  apply Setoid.ext
-  intro i j
-  change cE e (i.natAdd n)=cE e (j.natAdd n) ↔ i=j
-  simp [cE]
-@[simp] theorem nF {tau:ℝ} (f:(Fin 0 → ℝ) → ℝ)
-    (hsf:tsupport f⊆dO 0 tau) (v:Fin 0 → ℝ) :
-    dQ tau f v=f 0:=by
-  rw [kG tau f hsf v (fun i=>Fin.elim0 i)]
-  rw [Measure.volume_pi_eq_dirac (0:Fin 0 → ℝ)]
-  have he:Ici v=(Set.univ:Set (Fin 0 → ℝ)):=by
-    ext x
-    simp only [Set.mem_Ici,Set.mem_univ,iff_true]
-    exact fun i=>Fin.elim0 i
-  rw [he,setIntegral_univ]
-  exact integral_dirac f 0
-@[simp] theorem oY (f:(Fin 0 → ℝ) → ℝ):cw f=f 0^2:=by
-  unfold cw
-  have he:(fun x=>f x^2)=(fun _:Fin 0 → ℝ=>f 0^2):=by
-    funext x
-    rw [Subsingleton.elim x 0]
-  rw [he,Measure.volume_pi_eq_dirac (0:Fin 0 → ℝ)]
-  simp
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-noncomputable def jK {h n:ℕ}
-    (S:{S:Finset (Fin h) // S.card=n}):Fin n ↪ Fin h :=
-  S.1.orderEmbOfFin S.2 |>.toEmbedding
-noncomputable def kZ {n:ℕ} (X h a:ℕ)
-    (F:(Fin n → ℝ) → ℝ) (m:ℕ):ℝ :=
-  ∑ S:{S:Finset (Fin h) // S.card=n},
-    e9 X F m (fun i=>a+(jK S i:ℕ))
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-noncomputable def l8 {n:ℕ} (e:Equiv.Perm (Fin n)):Equiv.Perm (Fin (n+1)) :=
-  finSumFinEquiv.symm.trans ((Equiv.sumCongr e (Equiv.refl (Fin 1))).trans finSumFinEquiv)
-@[simp] theorem oq {n:ℕ} (e:Equiv.Perm (Fin n)) (i:Fin n) :
-    l8 e i.castSucc=(e i).castSucc:=by
-  change finSumFinEquiv ((Equiv.sumCongr e (Equiv.refl (Fin 1)))
-    (finSumFinEquiv.symm (Fin.castAdd 1 i)))=Fin.castAdd 1 (e i)
-  simp
-@[simp] theorem oR {n:ℕ} (e:Equiv.Perm (Fin n)) :
-    l8 e (Fin.last n)=Fin.last n:=by
-  change finSumFinEquiv ((Equiv.sumCongr e (Equiv.refl (Fin 1)))
-    (finSumFinEquiv.symm (Fin.natAdd n (0:Fin 1))))=Fin.natAdd n (0:Fin 1)
-  simp
-@[simp] theorem n5 (tau:ℝ) (n:ℕ) :
-    dQ tau (0:(Fin n → ℝ) → ℝ)=0:=by
-  ext v
-  simp [dQ,dV,convolution_def]
-@[simp] theorem oZ (X M:ℕ) {n:ℕ} (b:Fin n → ℕ) :
-    e9 X (0:(Fin n → ℝ) → ℝ) M b=0:=by
-  simp [e9,cP]
-@[simp] theorem oD (X h a M n:ℕ) :
-    kZ X h a (0:(Fin n → ℝ) → ℝ) M=0:=by
-  simp [kZ]
-noncomputable def gI {n:ℕ} (X h a:ℕ)
-    (F:(Fin n → ℝ) → ℝ) (B:Finset (Fin h)) (m:ℕ):ℝ :=
-  ∑ S:{S:Finset (Fin h) // S.card=n},
-    if S.val⊆B then e9 X F m (fun i=>a+(jK S i:ℕ)) else 0
-@[simp] theorem m5 (X h a M n:ℕ) (B:Finset (Fin h)) :
-    gI X h a (0:(Fin n → ℝ) → ℝ) B M=0:=by
-  simp [gI]
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-noncomputable def jR {n:ℕ} (e:Equiv.Perm (Fin n)) (d:ℕ):Equiv.Perm (Fin (n+d)) :=
-  finSumFinEquiv.symm.trans ((Equiv.sumCongr e (Equiv.refl (Fin d))).trans finSumFinEquiv)
-@[simp] theorem o7 {n d:ℕ} (e:Equiv.Perm (Fin n)) (i:Fin n) :
-    jR e d (i.castAdd d)=(e i).castAdd d:=by
-  simp [jR]
-@[simp] theorem oT {n d:ℕ} (e:Equiv.Perm (Fin n)) (i:Fin d) :
-    jR e d (i.natAdd n)=i.natAdd n:=by
-  simp [jR]
-end LargePrimeGaps
-end OAI
-end
-section
-namespace OAI
-namespace LargePrimeGaps
-open Filter
-open Set Filter MeasureTheory
-open scoped Topology ContDiff
-open Asymptotics
-open Asymptotics
-open Asymptotics
-open scoped Classical
-open scoped ContDiff
-open Topology
-open scoped Convolution ContDiff Pointwise
-noncomputable def iW {n:ℕ} {α:Type*} (a:Fin n → α) (d:ℕ) :
-    Fin (n+d) → α ⊕ Fin d:=Fin.append (Sum.inl ∘ a) Sum.inr
-@[simp] theorem oO {n d:ℕ} {α:Type*} (a:Fin n → α) (i:Fin n) :
-    iW a d (i.castAdd d)=Sum.inl (a i):=by simp [iW]
-@[simp] theorem oM {n d:ℕ} {α:Type*} (a:Fin n → α) (i:Fin d) :
-    iW a d (i.natAdd n)=Sum.inr i:=by simp [iW]
 end LargePrimeGaps
 end OAI
 end
@@ -2251,10 +1649,6 @@ open scoped Classical
 open scoped ContDiff
 open Topology
 open scoped Convolution ContDiff Pointwise
-noncomputable def mL (T:ℕ) (f:ArithmeticFunction ℝ):ArithmeticFunction ℝ :=
-  ⟨fun n=>if n≤T then f n else 0,by simp⟩
-@[simp] theorem n6 (T n:ℕ) (f:ArithmeticFunction ℝ) :
-    mL T f n=if n≤T then f n else 0:=rfl
 end LargePrimeGaps
 end OAI
 end
@@ -2271,16 +1665,134 @@ open scoped Classical
 open scoped ContDiff
 open Topology
 open scoped Convolution ContDiff Pointwise
-open scoped ComplexConjugate
-noncomputable def lQ (x:ℝ):ℂ:=Complex.exp (Complex.I*(2*Real.pi*x:ℝ))
-@[simp] theorem p9:lQ 0=1:=by simp [lQ]
-@[simp] theorem qd (x:ℝ):‖lQ x‖=1:=by simp [lQ,Complex.norm_exp]
-@[simp] theorem qg (m:ℤ):lQ m=1:=by
-  unfold lQ
-  have he:Complex.I * ((2*Real.pi*(m:ℝ):ℝ):ℂ)=(m:ℂ)*(2*Real.pi*Complex.I):=by
-    push_cast
-    ring
-  rw [he,Complex.exp_int_mul,Complex.exp_two_pi_mul_I,one_zpow]
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
 end LargePrimeGaps
 end OAI
 end
@@ -2315,23 +1827,23 @@ open scoped ContDiff
 open Topology
 open scoped Convolution ContDiff Pointwise
 open scoped ComplexConjugate
-noncomputable def bT {q:ℕ} (X:ℕ) (f:ArithmeticFunction ℝ)
-    (χ:DirichletCharacter ℂ q):ℂ :=
-  ∑ n∈Finset.Icc 1 X,(f n:ℂ)*χ (n:ZMod q)
-@[simp] theorem nI {q:ℕ} (X:ℕ)
-    (f g:ArithmeticFunction ℝ) (χ:DirichletCharacter ℂ q) :
-    bT X (f+g) χ=bT X f χ+bT X g χ:=by
-  simp [bT,ArithmeticFunction.add_apply,add_mul,Finset.sum_add_distrib]
-@[simp] theorem nJ {q:ℕ} (X:ℕ)
-    (f g:ArithmeticFunction ℝ) (χ:DirichletCharacter ℂ q) :
-    bT X (f-g) χ=bT X f χ-bT X g χ:=by
-  unfold bT
-  rw [←Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro n _
-  change ((f n-g n:ℝ):ℂ)*χ (n:ZMod q)=_
-  push_cast
-  ring
+end LargePrimeGaps
+end OAI
+end
+section
+namespace OAI
+namespace LargePrimeGaps
+open Filter
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+open Asymptotics
+open Asymptotics
+open Asymptotics
+open scoped Classical
+open scoped ContDiff
+open Topology
+open scoped Convolution ContDiff Pointwise
+open scoped ComplexConjugate
 end LargePrimeGaps
 end OAI
 end
@@ -2449,20 +1961,6 @@ open Complex Filter Topology Finset
 open Complex Filter Topology Finset Set MeasureTheory
 open Complex Finset ArithmeticFunction
 open scoped ComplexOrder
-def eD (p:ℕ) (f g:ArithmeticFunction ℂ):Prop :=
-  ∀ k:ℕ,f (p^k) = g (p^k)
-lemma eD.refl (p:ℕ) (f:ArithmeticFunction ℂ):eD p f f:=fun _=>rfl
-lemma eD.mul {p:ℕ} (hp:p.Prime) {f f' g g':ArithmeticFunction ℂ}
-    (hf:eD p f f') (hg:eD p g g'):eD p (f*g) (f'*g'):=by
-  intro k
-  simp only [ArithmeticFunction.mul_apply]
-  apply Finset.sum_congr rfl
-  intro x hx
-  obtain ⟨i,hi,hxi⟩:=(Nat.dvd_prime_pow hp).mp (Nat.mem_divisors.mp
-    (Nat.fst_mem_divisors_of_mem_antidiagonal hx)).1
-  obtain ⟨j,hj,hxj⟩:=(Nat.dvd_prime_pow hp).mp (Nat.mem_divisors.mp
-    (Nat.snd_mem_divisors_of_mem_antidiagonal hx)).1
-  rw [hxi,hxj,hf,hg]
 end LargePrimeGaps
 end OAI
 end

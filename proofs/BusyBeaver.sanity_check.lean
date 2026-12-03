@@ -1,9 +1,12 @@
-/-
+import FormalConjectures.Wikipedia.BusyBeaver
+
+/-!
 SPDX-License-Identifier: Apache-2.0
 Original proof: Ian Qvist (@Genbox).
 Previous shorter proofs: @MMexicann and @thatoneguy006.
+Transport halting times by option-valued semiconjugacy and bound the candidate set
+by the finite image of the relabelled machines.
 -/
-import FormalConjectures.Wikipedia.BusyBeaver
 
 open Turing Turing.BusyBeaver
 
@@ -29,33 +32,28 @@ theorem OMA.solution : type_of% @BusyBeaver.sanity_check := by
       let M' : Machine (Fin 2) (Fin n) := fun q a => (C.M (eΛ.symm q) (eΓ.symm a)).map
         fun (q', s) => (q'.map eΛ, Stmt.write (eΓ s.symbol) s.dir)
       let cfg : Cfg C.Γ C.Λ → Cfg (Fin 2) (Fin n) := fun c => ⟨c.q.map eΛ, c.tape.map ⟨eΓ, hΓ⟩⟩
-      have hstep : ∀ c, M'.step (cfg c) = (C.M.step c).map cfg := by
-        rintro ⟨_ | q, tape⟩; rfl
-        simp only [cfg, Option.map_some, Machine.step, M', Tape.map_fst, Equiv.symm_apply_apply]
-        rcases C.M q tape.head with _ | ⟨q', ⟨s, d⟩⟩; rfl
-        simp [cfg, Tape.map_move, Tape.map_write]
-      have runs (m : ℕ) : M'.multiStep (Machine.init []) m =
-          (C.M.multiStep (Machine.init []) m).map cfg := by
-        induction m with
-        | zero => simp [cfg, Machine.init, hΛ, Tape.map_mk₁]
-        | succ m ih =>
-          rw [Machine.multiStep_succ, Machine.multiStep_succ, ih]
-          cases C.M.multiStep (Machine.init []) m with
-          | none => rfl
-          | some c => exact hstep c
-      have hhalts (m : ℕ) : M'.HaltsAfter (Machine.init []) m ↔
+      have hs : Function.Semiconj (Option.map cfg) (·.bind C.M.step) (·.bind M'.step) := by
+        rintro (_ | ⟨_ | q, tape⟩)
+        · rfl
+        · rfl
+        simp only [cfg, Option.bind_some, Option.map_some, Machine.step, M', Tape.map_fst,
+          Equiv.symm_apply_apply]
+        rcases C.M q tape.head with _ | ⟨q', ⟨s, d⟩⟩
+        · rfl
+        simp [Tape.map_move, Tape.map_write]
+      have halts (m : ℕ) : M'.HaltsAfter (Machine.init []) m ↔
           C.M.HaltsAfter (Machine.init []) m := by
-        simp only [Machine.HaltsAfter, runs, Option.map_eq_none_iff]
-      refine ⟨M', ?_, ?_⟩
-      · simpa only [Machine.isHalting_iff_exists_haltsAt, hhalts] using C.M_isHalting
-      · simpa only [Machine.haltingNumber, hhalts] using hC
+        simpa [Machine.HaltsAfter, Machine.multiStep, cfg, Machine.init, hΛ, Tape.map_mk₁] using
+          (congrArg (· = none) (hs.iterate_right (m + 1) (some (Machine.init [])))).symm
+      exact ⟨M', by simpa only [Machine.isHalting_iff_exists_haltsAt, halts] using C.M_isHalting,
+        by simpa only [Machine.haltingNumber, halts] using hC⟩
   have : Finite (Stmt (Fin 2)) := Finite.of_surjective
     (fun p : Fin 2 × Bool => Stmt.write p.1 (if p.2 then Dir.left else Dir.right))
     (by rintro ⟨a, d⟩; cases d <;> first | exact ⟨(a, true), rfl⟩ | exact ⟨(a, false), rfl⟩)
   have : Finite (Machine (Fin 2) (Fin n)) := by unfold Machine; infer_instance
-  have hfin : T.Finite := (Set.finite_range fun M : Machine (Fin 2) (Fin n) =>
-    M.haltingNumber).subset fun _ ⟨M, _, h⟩ => ⟨M, h⟩
-  have hbdd : BddAbove S :=
-    (Set.Finite.of_finite_image (he ▸ hfin) fun _ _ _ _ h => by exact_mod_cast h).bddAbove
+  have hbdd : BddAbove S := by
+    refine (Set.Finite.of_finite_image (s := S) (f := Nat.cast) ?_ fun _ _ _ _ h => ENat.natCast_inj.mp h).bddAbove
+    rw [← he]
+    exact (Set.finite_range Machine.haltingNumber).subset fun _ ⟨M, _, h⟩ => ⟨M, h⟩
   change (↑(sSup S) : ℕ∞) = sSup T
   rw [he, ENat.natCast_sSup hbdd, sSup_image]

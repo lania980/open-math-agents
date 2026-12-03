@@ -16,12 +16,11 @@ private theorem quad (a b : ℝ) : ConvexOn ℝ Set.univ (fun x : ℝ => (x-a)^2
   subst v
   nlinarith [mul_nonneg (mul_nonneg hu hv) (sq_nonneg (x-y))]
 
-theorem main : (∃ f g : ℕ → ℝ → ℝ, Regular f ∧ Regular g ∧
-    (∀ x, Tendsto (fun n => f n x / g n x) atTop (𝓝 0)) ∧
-    ∀ n, UniqueMin (f n) 0 ∧ UniqueMin (fun x => f n x / g n x) 1) ∧
-    (∃ f g : ℕ → ℝ → ℝ, Regular f ∧ Regular g ∧
-    (∀ x, Tendsto (fun n => g n x / f n x) atTop (𝓝 0)) ∧
-    ∀ n, UniqueMin (f n) 0 ∧ UniqueMin (fun x => f n x + g n x) 1) := by
+end OMA.P242061
+
+open scoped Topology in
+open OMA.S_mo_242061 Filter OMA.P242061 in
+theorem OMA.solution : type_of% @OMA.S_mo_242061.main := by
   let t (n : ℕ) : ℝ := 1 / ((n:ℝ)+1)
   have tp (n) : 0 < t n := by dsimp [t]; positivity
   have tm : Antitone t := by
@@ -75,7 +74,3 @@ theorem main : (∃ f g : ℕ → ℝ → ℝ, Regular f ∧ Regular g ∧
       constructor
       · intro x hx; dsimp [f]; nlinarith [mul_pos (sq_pos_of_pos (tp n)) (sq_pos_of_ne_zero hx)]
       · intro x hx; dsimp [f,g]; nlinarith [mul_pos (sq_pos_of_pos (tp n)) (sq_pos_of_ne_zero (sub_ne_zero.mpr hx))]
-
-end OMA.P242061
-
-theorem OMA.solution : type_of% @OMA.S_mo_242061.main := OMA.P242061.main

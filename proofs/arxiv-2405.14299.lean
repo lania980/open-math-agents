@@ -103,19 +103,10 @@ theorem part1 (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decida
     rw [Finset.card_insert_of_notMem (by simp)] at this
     simpa using this
 
-theorem main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
-    (∀ (t : ℕ) (T : Fin t → Set V), 1 ≤ t →
-      (∀ i, (T i).Nonempty) → (∀ i j, i ≠ j → Disjoint (T i) (T j)) →
-      (∀ i, (G.induce (T i)).Connected) →
-      (∀ i j : Fin t, i < j → ∀ w ∈ T j, ∃ u ∈ T i, G.Adj w u) →
-      ∃ v : Fin t → V, Function.Injective v ∧
-        (∀ i j : Fin t, j.val = i.val + 1 → G.Adj (v i) (v j)) ∧
-        (∀ i : Fin t, i.val + 1 = t → t - 1 ≤ G.degree (v i)) ∧
-        (∀ i : Fin t, i.val + 1 < t → i.val + 1 ≤ G.degree (v i))) ∧
-    (∀ Δ : ℕ, (∀ x, G.degree x ≤ Δ) →
-      ¬ ∃ T : Fin (Δ + 2) → Set V, (∀ i, (T i).Nonempty) ∧
-        (∀ i j, i ≠ j → Disjoint (T i) (T j)) ∧ (∀ i, (G.induce (T i)).Connected) ∧
-        (∀ i j : Fin (Δ + 2), i < j → ∀ w ∈ T j, ∃ u ∈ T i, G.Adj w u)) := by
+end OMA.Proof_arxiv_2405_14299
+
+open OMA.Proof_arxiv_2405_14299 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_2405_14299.main := by
   intro V _ _ G _
   refine ⟨fun t T ht hne hdisj _ hdom => part1 V G t T ht hne hdisj hdom, ?_⟩
   rintro Δ hΔ ⟨T, hne, hdisj, _, hdom⟩
@@ -123,8 +114,3 @@ theorem main_proof : ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph
   have := hlast ⟨Δ + 1, by omega⟩ rfl
   have := hΔ (v ⟨Δ + 1, by omega⟩)
   omega
-
-end OMA.Proof_arxiv_2405_14299
-
-open OMA.Proof_arxiv_2405_14299 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_2405_14299.main := main_proof

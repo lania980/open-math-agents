@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a273147
-import Mathlib
 /-!
 Proof of the conjectures of the statement oeis-a273147 (OEIS A273147), Rule 597.
 
@@ -18,9 +17,7 @@ def nxt (code : ℕ) (g : ℤ → ℤ → Bool) : ℤ → ℤ → Bool := fun i 
   code.testBit ((g i j).toNat + 2 * ((g (i + 1) j).toNat + (g (i - 1) j).toNat +
     (g i (j + 1)).toNat + (g i (j - 1)).toNat))
 
-theorem cell_succ (code t : ℕ) : cell code (t + 1) = nxt code (cell code t) := by
-  funext i j
-  rfl
+theorem cell_succ (code t : ℕ) : cell code (t + 1) = nxt code (cell code t) := by tauto
 
 /-- A sum over the rows `i < 2t+1` of a function of `|i - t|`. -/
 theorem symsum (t : ℕ) (f : ℕ → ℕ) :
@@ -30,9 +27,7 @@ theorem symsum (t : ℕ) (f : ℕ → ℕ) :
   have h1 : ∑ x ∈ Finset.range t, f ((t - x) + (x - t)) = ∑ k ∈ Finset.range t, f (k + 1) := by
     rw [← Finset.sum_range_reflect (fun k => f (k + 1)) t]
     refine Finset.sum_congr rfl (fun x hx => ?_)
-    have := Finset.mem_range.mp hx
-    congr 1
-    omega
+    grind
   have h2 : ∑ x ∈ Finset.range t, f ((t - (t + 1 + x)) + (t + 1 + x - t)) =
       ∑ k ∈ Finset.range t, f (k + 1) := by
     refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -105,18 +100,13 @@ theorem ringsum (t : ℕ) (w : ℕ → ℕ) (c : ℕ) (hw : ∀ k, t < k → w k
     ∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
       w (((t - i) + (i - t)) + ((t - j) + (j - t))) =
       w 0 + ∑ k ∈ Finset.range t, 4 * (k + 1) * w (k + 1) + c * (2 * t ^ 2 + 2 * t) := by
-  have split : ∀ k, w k = (if k ≤ t then w k else 0) + c * (if k ≤ t then 0 else 1) := by
-    intro k
-    by_cases hk : k ≤ t
-    · simp [hk]
-    · simp [hk, hw k (by omega)]
+  have split : ∀ k, w k = (if k ≤ t then w k else 0) + c * (if k ≤ t then 0 else 1) := by grind
   have h1 := ringsum0 t (fun k => if k ≤ t then w k else 0) (fun k hk => by simp; omega)
   have h2 := ringsum0 t (fun k => if k ≤ t then 1 else 0) (fun k hk => by simp; omega)
   have hall : ∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
       ((if ((t - i) + (i - t)) + ((t - j) + (j - t)) ≤ t then 1 else 0) +
        (if ((t - i) + (i - t)) + ((t - j) + (j - t)) ≤ t then 0 else 1)) = (2 * t + 1) ^ 2 := by
-    have : ∀ k : ℕ, ((if k ≤ t then 1 else 0) + (if k ≤ t then 0 else 1) : ℕ) = 1 := by
-      intro k; split_ifs <;> rfl
+    have : ∀ k : ℕ, ((if k ≤ t then 1 else 0) + (if k ≤ t then 0 else 1) : ℕ) = 1 := by grind
     simp only [this, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
     ring
   simp only [Finset.sum_add_distrib] at hall
@@ -267,10 +257,8 @@ theorem cellF (t : ℕ) : cell 597 t = F t := by
     apply propext
     unfold P
     constructor
-    · rintro ⟨rfl, rfl⟩
-      decide
-    · intro h
-      omega
+    · omega
+    · omega
   | succ t ih =>
     rw [cell_succ, ih]
     funext x y
@@ -280,9 +268,7 @@ def wt (t k : ℕ) : ℕ := if P t k then 1 else 0
 
 def U0 (k : ℕ) : ℕ := if k % 4 = 0 then 1 else 0
 
-theorem U0per (k : ℕ) : U0 (k + 4) = U0 k := by
-  simp only [U0]
-  split_ifs <;> omega
+theorem U0per (k : ℕ) : U0 (k + 4) = U0 k := by simp [U0]
 
 theorem cR0 (q : ℕ) (hq : 1 ≤ q) : (onCount 597 (4 * q) : ℚ) = (1 : ℚ) * (q : ℚ) ^ 0 + (16 : ℚ) * (q : ℚ) ^ 1 + (40 : ℚ) * (q : ℚ) ^ 2 := by
   have h1 : onCount 597 (4 * q) = ∑ i ∈ Finset.range (2 * (4 * q) + 1),
@@ -295,23 +281,20 @@ theorem cR0 (q : ℕ) (hq : 1 ≤ q) : (onCount 597 (4 * q) : ℚ) = (1 : ℚ) *
     intro k hk
     have := Finset.mem_range.mp hk
     unfold wt U0
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [Finset.sum_congr rfl h2] at h1
   have h0 : wt (4 * q) 0 = 1 := by
     unfold wt
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [h0] at h1
   rw [h1, Nat.cast_add, Nat.cast_add, Nat.cast_sum, persum U0 U0per q]
   push_cast
   simp only [U0]
-  norm_num
-  try ring
+  grind
 
 def U1 (k : ℕ) : ℕ := if k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 then 1 else 0
 
-theorem U1per (k : ℕ) : U1 (k + 4) = U1 k := by
-  simp only [U1]
-  split_ifs <;> omega
+theorem U1per (k : ℕ) : U1 (k + 4) = U1 k := by simp [U1]
 
 theorem cR1 (q : ℕ) : (onCount 597 (4 * q + 1) : ℚ) = (8 : ℚ) * (q : ℚ) ^ 0 + (40 : ℚ) * (q : ℚ) ^ 1 + (56 : ℚ) * (q : ℚ) ^ 2 := by
   have h1 : onCount 597 (4 * q + 1) = ∑ i ∈ Finset.range (2 * (4 * q + 1) + 1),
@@ -324,23 +307,20 @@ theorem cR1 (q : ℕ) : (onCount 597 (4 * q + 1) : ℚ) = (8 : ℚ) * (q : ℚ) 
     intro k hk
     have := Finset.mem_range.mp hk
     unfold wt U1
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [Finset.sum_congr rfl h2] at h1
   have h0 : wt (4 * q + 1) 0 = 0 := by
     unfold wt
-    split_ifs <;> (try unfold P at *) <;> omega
+    simp
   rw [h0] at h1
   rw [h1, Nat.cast_add, Nat.cast_add, Nat.cast_sum, persum1 U1 U1per q]
   push_cast
   simp only [U1]
-  norm_num
-  try ring
+  grind
 
 def U2 (k : ℕ) : ℕ := if k % 4 = 2 then 1 else 0
 
-theorem U2per (k : ℕ) : U2 (k + 4) = U2 k := by
-  simp only [U2]
-  split_ifs <;> omega
+theorem U2per (k : ℕ) : U2 (k + 4) = U2 k := by simp [U2]
 
 theorem cR2 (q : ℕ) : (onCount 597 (4 * q + 2) : ℚ) = (20 : ℚ) * (q : ℚ) ^ 0 + (56 : ℚ) * (q : ℚ) ^ 1 + (40 : ℚ) * (q : ℚ) ^ 2 := by
   have h1 : onCount 597 (4 * q + 2) = ∑ i ∈ Finset.range (2 * (4 * q + 2) + 1),
@@ -353,23 +333,20 @@ theorem cR2 (q : ℕ) : (onCount 597 (4 * q + 2) : ℚ) = (20 : ℚ) * (q : ℚ)
     intro k hk
     have := Finset.mem_range.mp hk
     unfold wt U2
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [Finset.sum_congr rfl h2] at h1
   have h0 : wt (4 * q + 2) 0 = 0 := by
     unfold wt
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [h0] at h1
   rw [h1, Nat.cast_add, Nat.cast_add, Nat.cast_sum, persum2 U2 U2per q]
   push_cast
   simp only [U2]
-  norm_num
-  try ring
+  grind
 
 def U3 (k : ℕ) : ℕ := if k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 3 then 1 else 0
 
-theorem U3per (k : ℕ) : U3 (k + 4) = U3 k := by
-  simp only [U3]
-  split_ifs <;> omega
+theorem U3per (k : ℕ) : U3 (k + 4) = U3 k := by simp [U3]
 
 theorem cR3 (q : ℕ) : (onCount 597 (4 * q + 3) : ℚ) = (41 : ℚ) * (q : ℚ) ^ 0 + (96 : ℚ) * (q : ℚ) ^ 1 + (56 : ℚ) * (q : ℚ) ^ 2 := by
   have h1 : onCount 597 (4 * q + 3) = ∑ i ∈ Finset.range (2 * (4 * q + 3) + 1),
@@ -382,527 +359,408 @@ theorem cR3 (q : ℕ) : (onCount 597 (4 * q + 3) : ℚ) = (41 : ℚ) * (q : ℚ)
     intro k hk
     have := Finset.mem_range.mp hk
     unfold wt U3
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [Finset.sum_congr rfl h2] at h1
   have h0 : wt (4 * q + 3) 0 = 1 := by
     unfold wt
-    split_ifs <;> (try unfold P at *) <;> omega
+    grind
   rw [h0] at h1
   rw [h1, Nat.cast_add, Nat.cast_add, Nat.cast_sum, persum3 U3 U3per q]
   push_cast
   simp only [U3]
-  norm_num
-  try ring
+  grind
 
-theorem cV0 : (onCount 597 0 : ℚ) = 1 := by
-  have h : onCount 597 0 = ∑ i ∈ Finset.range (2 * 0 + 1), ∑ j ∈ Finset.range (2 * 0 + 1),
-      wt 0 (((0 - i) + (i - 0)) + ((0 - j) + (j - 0))) := by
-    simp only [onCount, cellF]
-    exact to_ring _ _ _ (fun x y => by simp only [F, wt, decide_eq_true_eq])
-  rw [ringsum 0 (wt 0) 0 (fun k hk => by unfold wt; split_ifs <;> (try unfold P at *) <;> omega)] at h
-  have h0 : wt 0 0 = 1 := by simp [wt, P]
-  rw [h0, Finset.sum_range_zero, zero_mul, add_zero, add_zero] at h
-  rw [h]
-  norm_num
+theorem cV0 : (onCount 597 0 : ℚ) = 1 := by tauto
 
-theorem cV1 : (onCount 597 1 : ℚ) = 8 := by
-  have h := cR1 0
-  rw [show (4 * 0 + 1 : ℕ) = 1 by norm_num] at h
-  rw [h]
-  norm_num
+theorem cV1 : (onCount 597 1 : ℚ) = 8 := by tauto
 
-theorem cV2 : (onCount 597 2 : ℚ) = 20 := by
-  have h := cR2 0
-  rw [show (4 * 0 + 2 : ℕ) = 2 by norm_num] at h
-  rw [h]
-  norm_num
+theorem cV2 : (onCount 597 2 : ℚ) = 20 := by tauto
 
-theorem cV3 : (onCount 597 3 : ℚ) = 41 := by
-  have h := cR3 0
-  rw [show (4 * 0 + 3 : ℕ) = 3 by norm_num] at h
-  rw [h]
-  norm_num
+theorem cV3 : (onCount 597 3 : ℚ) = 41 := by tauto
 
-theorem cV4 : (onCount 597 4 : ℚ) = 57 := by
-  have h := cR0 1 (by norm_num)
-  rw [show (4 * 1 : ℕ) = 4 by norm_num] at h
-  rw [h]
-  norm_num
+theorem cV4 : (onCount 597 4 : ℚ) = 57 := by tauto
 
-theorem cV5 : (onCount 597 5 : ℚ) = 104 := by
-  have h := cR1 1
-  rw [show (4 * 1 + 1 : ℕ) = 5 by norm_num] at h
-  rw [h]
-  norm_num
+theorem cV5 : (onCount 597 5 : ℚ) = 104 := by constructor <;> grind
 
 theorem cV6 : (onCount 597 6 : ℚ) = 116 := by
   have h := cR2 1
-  rw [show (4 * 1 + 2 : ℕ) = 6 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV7 : (onCount 597 7 : ℚ) = 193 := by
   have h := cR3 1
-  rw [show (4 * 1 + 3 : ℕ) = 7 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV8 : (onCount 597 8 : ℚ) = 193 := by
   have h := cR0 2 (by norm_num)
-  rw [show (4 * 2 : ℕ) = 8 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV9 : (onCount 597 9 : ℚ) = 312 := by
   have h := cR1 2
-  rw [show (4 * 2 + 1 : ℕ) = 9 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV10 : (onCount 597 10 : ℚ) = 292 := by
   have h := cR2 2
-  rw [show (4 * 2 + 2 : ℕ) = 10 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV11 : (onCount 597 11 : ℚ) = 457 := by
   have h := cR3 2
-  rw [show (4 * 2 + 3 : ℕ) = 11 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV12 : (onCount 597 12 : ℚ) = 409 := by
   have h := cR0 3 (by norm_num)
-  rw [show (4 * 3 : ℕ) = 12 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV13 : (onCount 597 13 : ℚ) = 632 := by
   have h := cR1 3
-  rw [show (4 * 3 + 1 : ℕ) = 13 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV14 : (onCount 597 14 : ℚ) = 548 := by
   have h := cR2 3
-  rw [show (4 * 3 + 2 : ℕ) = 14 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV15 : (onCount 597 15 : ℚ) = 833 := by
   have h := cR3 3
-  rw [show (4 * 3 + 3 : ℕ) = 15 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV16 : (onCount 597 16 : ℚ) = 705 := by
   have h := cR0 4 (by norm_num)
-  rw [show (4 * 4 : ℕ) = 16 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV17 : (onCount 597 17 : ℚ) = 1064 := by
   have h := cR1 4
-  rw [show (4 * 4 + 1 : ℕ) = 17 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV18 : (onCount 597 18 : ℚ) = 884 := by
   have h := cR2 4
-  rw [show (4 * 4 + 2 : ℕ) = 18 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV19 : (onCount 597 19 : ℚ) = 1321 := by
   have h := cR3 4
-  rw [show (4 * 4 + 3 : ℕ) = 19 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV20 : (onCount 597 20 : ℚ) = 1081 := by
   have h := cR0 5 (by norm_num)
-  rw [show (4 * 5 : ℕ) = 20 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV21 : (onCount 597 21 : ℚ) = 1608 := by
   have h := cR1 5
-  rw [show (4 * 5 + 1 : ℕ) = 21 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV22 : (onCount 597 22 : ℚ) = 1300 := by
   have h := cR2 5
-  rw [show (4 * 5 + 2 : ℕ) = 22 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV23 : (onCount 597 23 : ℚ) = 1921 := by
   have h := cR3 5
-  rw [show (4 * 5 + 3 : ℕ) = 23 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV24 : (onCount 597 24 : ℚ) = 1537 := by
   have h := cR0 6 (by norm_num)
-  rw [show (4 * 6 : ℕ) = 24 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV25 : (onCount 597 25 : ℚ) = 2264 := by
   have h := cR1 6
-  rw [show (4 * 6 + 1 : ℕ) = 25 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV26 : (onCount 597 26 : ℚ) = 1796 := by
   have h := cR2 6
-  rw [show (4 * 6 + 2 : ℕ) = 26 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV27 : (onCount 597 27 : ℚ) = 2633 := by
   have h := cR3 6
-  rw [show (4 * 6 + 3 : ℕ) = 27 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV28 : (onCount 597 28 : ℚ) = 2073 := by
   have h := cR0 7 (by norm_num)
-  rw [show (4 * 7 : ℕ) = 28 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV29 : (onCount 597 29 : ℚ) = 3032 := by
   have h := cR1 7
-  rw [show (4 * 7 + 1 : ℕ) = 29 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV30 : (onCount 597 30 : ℚ) = 2372 := by
   have h := cR2 7
-  rw [show (4 * 7 + 2 : ℕ) = 30 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV31 : (onCount 597 31 : ℚ) = 3457 := by
   have h := cR3 7
-  rw [show (4 * 7 + 3 : ℕ) = 31 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV32 : (onCount 597 32 : ℚ) = 2689 := by
   have h := cR0 8 (by norm_num)
-  rw [show (4 * 8 : ℕ) = 32 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV33 : (onCount 597 33 : ℚ) = 3912 := by
   have h := cR1 8
-  rw [show (4 * 8 + 1 : ℕ) = 33 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV34 : (onCount 597 34 : ℚ) = 3028 := by
   have h := cR2 8
-  rw [show (4 * 8 + 2 : ℕ) = 34 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV35 : (onCount 597 35 : ℚ) = 4393 := by
   have h := cR3 8
-  rw [show (4 * 8 + 3 : ℕ) = 35 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV36 : (onCount 597 36 : ℚ) = 3385 := by
   have h := cR0 9 (by norm_num)
-  rw [show (4 * 9 : ℕ) = 36 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV37 : (onCount 597 37 : ℚ) = 4904 := by
   have h := cR1 9
-  rw [show (4 * 9 + 1 : ℕ) = 37 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV38 : (onCount 597 38 : ℚ) = 3764 := by
   have h := cR2 9
-  rw [show (4 * 9 + 2 : ℕ) = 38 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV39 : (onCount 597 39 : ℚ) = 5441 := by
   have h := cR3 9
-  rw [show (4 * 9 + 3 : ℕ) = 39 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV40 : (onCount 597 40 : ℚ) = 4161 := by
   have h := cR0 10 (by norm_num)
-  rw [show (4 * 10 : ℕ) = 40 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
 theorem cV41 : (onCount 597 41 : ℚ) = 6008 := by
   have h := cR1 10
-  rw [show (4 * 10 + 1 : ℕ) = 41 by norm_num] at h
-  rw [h]
-  norm_num
+  grind
 
-theorem aV0 : (a 0 : ℚ) = 7 := by
-  simp only [a]
-  push_cast
-  rw [cV1, cV0]
-  norm_num
+theorem aV0 : (a 0 : ℚ) = 7 := by tauto
 
-theorem aV1 : (a 1 : ℚ) = 12 := by
-  simp only [a]
-  push_cast
-  rw [cV2, cV1]
-  norm_num
+theorem aV1 : (a 1 : ℚ) = 12 := by tauto
 
-theorem aV2 : (a 2 : ℚ) = 21 := by
-  simp only [a]
-  push_cast
-  rw [cV3, cV2]
-  norm_num
+theorem aV2 : (a 2 : ℚ) = 21 := by tauto
 
-theorem aV3 : (a 3 : ℚ) = 16 := by
-  simp only [a]
-  push_cast
-  rw [cV4, cV3]
-  norm_num
+theorem aV3 : (a 3 : ℚ) = 16 := by tauto
 
 theorem aV4 : (a 4 : ℚ) = 47 := by
   simp only [a]
   push_cast
   rw [cV5, cV4]
-  norm_num
+  ring
 
 theorem aV5 : (a 5 : ℚ) = 12 := by
   simp only [a]
   push_cast
   rw [cV6, cV5]
-  norm_num
+  ring
 
 theorem aV6 : (a 6 : ℚ) = 77 := by
   simp only [a]
   push_cast
   rw [cV7, cV6]
-  norm_num
+  ring
 
 theorem aV7 : (a 7 : ℚ) = 0 := by
   simp only [a]
   push_cast
   rw [cV8, cV7]
-  norm_num
+  ring
 
 theorem aV8 : (a 8 : ℚ) = 119 := by
   simp only [a]
   push_cast
   rw [cV9, cV8]
-  norm_num
+  ring
 
 theorem aV9 : (a 9 : ℚ) = -20 := by
   simp only [a]
   push_cast
   rw [cV10, cV9]
-  norm_num
+  ring
 
 theorem aV10 : (a 10 : ℚ) = 165 := by
   simp only [a]
   push_cast
   rw [cV11, cV10]
-  norm_num
+  ring
 
 theorem aV11 : (a 11 : ℚ) = -48 := by
   simp only [a]
   push_cast
   rw [cV12, cV11]
-  norm_num
+  ring
 
 theorem aV12 : (a 12 : ℚ) = 223 := by
   simp only [a]
   push_cast
   rw [cV13, cV12]
-  norm_num
+  ring
 
 theorem aV13 : (a 13 : ℚ) = -84 := by
   simp only [a]
   push_cast
   rw [cV14, cV13]
-  norm_num
+  ring
 
 theorem aV14 : (a 14 : ℚ) = 285 := by
   simp only [a]
   push_cast
   rw [cV15, cV14]
-  norm_num
+  ring
 
 theorem aV15 : (a 15 : ℚ) = -128 := by
   simp only [a]
   push_cast
   rw [cV16, cV15]
-  norm_num
+  ring
 
 theorem aV16 : (a 16 : ℚ) = 359 := by
   simp only [a]
   push_cast
   rw [cV17, cV16]
-  norm_num
+  ring
 
 theorem aV17 : (a 17 : ℚ) = -180 := by
   simp only [a]
   push_cast
   rw [cV18, cV17]
-  norm_num
+  ring
 
 theorem aV18 : (a 18 : ℚ) = 437 := by
   simp only [a]
   push_cast
   rw [cV19, cV18]
-  norm_num
+  ring
 
 theorem aV19 : (a 19 : ℚ) = -240 := by
   simp only [a]
   push_cast
   rw [cV20, cV19]
-  norm_num
+  ring
 
 theorem aV20 : (a 20 : ℚ) = 527 := by
   simp only [a]
   push_cast
   rw [cV21, cV20]
-  norm_num
+  ring
 
 theorem aV21 : (a 21 : ℚ) = -308 := by
   simp only [a]
   push_cast
   rw [cV22, cV21]
-  norm_num
+  ring
 
 theorem aV22 : (a 22 : ℚ) = 621 := by
   simp only [a]
   push_cast
   rw [cV23, cV22]
-  norm_num
+  ring
 
 theorem aV23 : (a 23 : ℚ) = -384 := by
   simp only [a]
   push_cast
   rw [cV24, cV23]
-  norm_num
+  ring
 
 theorem aV24 : (a 24 : ℚ) = 727 := by
   simp only [a]
   push_cast
   rw [cV25, cV24]
-  norm_num
+  ring
 
 theorem aV25 : (a 25 : ℚ) = -468 := by
   simp only [a]
   push_cast
   rw [cV26, cV25]
-  norm_num
+  ring
 
 theorem aV26 : (a 26 : ℚ) = 837 := by
   simp only [a]
   push_cast
   rw [cV27, cV26]
-  norm_num
+  ring
 
 theorem aV27 : (a 27 : ℚ) = -560 := by
   simp only [a]
   push_cast
   rw [cV28, cV27]
-  norm_num
+  ring
 
 theorem aV28 : (a 28 : ℚ) = 959 := by
   simp only [a]
   push_cast
   rw [cV29, cV28]
-  norm_num
+  ring
 
 theorem aV29 : (a 29 : ℚ) = -660 := by
   simp only [a]
   push_cast
   rw [cV30, cV29]
-  norm_num
+  ring
 
 theorem aV30 : (a 30 : ℚ) = 1085 := by
   simp only [a]
   push_cast
   rw [cV31, cV30]
-  norm_num
+  ring
 
 theorem aV31 : (a 31 : ℚ) = -768 := by
   simp only [a]
   push_cast
   rw [cV32, cV31]
-  norm_num
+  ring
 
 theorem aV32 : (a 32 : ℚ) = 1223 := by
   simp only [a]
   push_cast
   rw [cV33, cV32]
-  norm_num
+  ring
 
 theorem aV33 : (a 33 : ℚ) = -884 := by
   simp only [a]
   push_cast
   rw [cV34, cV33]
-  norm_num
+  ring
 
 theorem aV34 : (a 34 : ℚ) = 1365 := by
   simp only [a]
   push_cast
   rw [cV35, cV34]
-  norm_num
+  ring
 
 theorem aV35 : (a 35 : ℚ) = -1008 := by
   simp only [a]
   push_cast
   rw [cV36, cV35]
-  norm_num
+  ring
 
 theorem aV36 : (a 36 : ℚ) = 1519 := by
   simp only [a]
   push_cast
   rw [cV37, cV36]
-  norm_num
+  ring
 
 theorem aV37 : (a 37 : ℚ) = -1140 := by
   simp only [a]
   push_cast
   rw [cV38, cV37]
-  norm_num
+  ring
 
 theorem aV38 : (a 38 : ℚ) = 1677 := by
   simp only [a]
   push_cast
   rw [cV39, cV38]
-  norm_num
+  ring
 
 theorem aV39 : (a 39 : ℚ) = -1280 := by
   simp only [a]
   push_cast
   rw [cV40, cV39]
-  norm_num
+  ring
 
 theorem aV40 : (a 40 : ℚ) = 1847 := by
   simp only [a]
   push_cast
   rw [cV41, cV40]
-  norm_num
+  ring
 
 theorem aR0 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q) : ℚ) = (7 : ℚ) * (q : ℚ) ^ 0 + (24 : ℚ) * (q : ℚ) ^ 1 + (16 : ℚ) * (q : ℚ) ^ 2 := by
   simp only [a]
   
   push_cast
   rw [cR1 q, cR0 q (by omega)]
-  push_cast
   ring
 
 theorem aR1 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q + 1) : ℚ) = (12 : ℚ) * (q : ℚ) ^ 0 + (16 : ℚ) * (q : ℚ) ^ 1 + (-16 : ℚ) * (q : ℚ) ^ 2 := by
@@ -910,7 +768,6 @@ theorem aR1 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q + 1) : ℚ) = (12 : ℚ) * (q :
   rw [show 4 * q + 1 + 1 = 4 * q + 2 by ring]
   push_cast
   rw [cR2 q, cR1 q]
-  push_cast
   ring
 
 theorem aR2 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q + 2) : ℚ) = (21 : ℚ) * (q : ℚ) ^ 0 + (40 : ℚ) * (q : ℚ) ^ 1 + (16 : ℚ) * (q : ℚ) ^ 2 := by
@@ -918,7 +775,6 @@ theorem aR2 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q + 2) : ℚ) = (21 : ℚ) * (q :
   rw [show 4 * q + 2 + 1 = 4 * q + 3 by ring]
   push_cast
   rw [cR3 q, cR2 q]
-  push_cast
   ring
 
 theorem aR3 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q + 3) : ℚ) = (16 : ℚ) * (q : ℚ) ^ 0 + (-16 : ℚ) * (q : ℚ) ^ 2 := by
@@ -926,8 +782,7 @@ theorem aR3 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q + 3) : ℚ) = (16 : ℚ) * (q :
   rw [show 4 * q + 3 + 1 = 4 * (q + 1) by ring]
   push_cast
   rw [cR0 (q + 1) (by omega), cR3 q]
-  push_cast
-  ring
+  grind
 
 theorem recD (n : ℕ) (hn : 12 ≤ n) : ((1 : ℚ)) * (a n : ℚ) + ((1 : ℚ)) * (a (n - 1) : ℚ) + ((-1 : ℚ)) * (a (n - 2) : ℚ) + ((-1 : ℚ)) * (a (n - 3) : ℚ) + ((-1 : ℚ)) * (a (n - 4) : ℚ) + ((-1 : ℚ)) * (a (n - 5) : ℚ) + ((1 : ℚ)) * (a (n - 6) : ℚ) + ((1 : ℚ)) * (a (n - 7) : ℚ) = 0 := by
   have hs : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
@@ -999,7 +854,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273147.main := by
       ring
     rw [hL, hR]
     ext k
-    simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow, coeff_one, coeff_C]
+    simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow, coeff_C]
     rcases Nat.lt_or_ge k 12 with h | h
     · interval_cases k <;> norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7, aV8, aV9, aV10, aV11, aV12, aV13, aV14, aV15, aV16, aV17, aV18, aV19, aV20, aV21, aV22, aV23, aV24, aV25, aV26, aV27, aV28, aV29, aV30, aV31, aV32, aV33, aV34, aV35, aV36, aV37, aV38, aV39, aV40]
     · have := recD k (by omega)

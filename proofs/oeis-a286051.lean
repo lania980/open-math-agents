@@ -1,6 +1,4 @@
 import OMAStatements.S_oeis_a286051
-import Mathlib.Data.Nat.Nth
-import Mathlib.Data.Nat.Digits.Defs
 
 open OMA.S_oeis_a286051
 

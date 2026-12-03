@@ -7,14 +7,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R3.H2 :=
   intro p n hp hcarry
   obtain ⟨j, hj1, hj⟩ := hcarry
   haveI := Fact.mk hp
-  have hq : 0 < p ^ j := pow_pos hp.pos j
   have hmodle : n % p ^ j ≤ n := Nat.mod_le _ _
-  have hn : 0 < n := by
-    rcases Nat.eq_zero_or_pos n with h | h
-    · subst h
-      rw [Nat.zero_mod] at hj
-      omega
-    · exact h
   have hjle : j ≤ Nat.log p (2 * n) := Nat.le_log_of_pow_le hp.one_lt (by omega)
   have hv : 1 ≤ padicValNat p (Nat.choose (2 * n) n) := by
     rw [padicValNat_choose (by omega : n ≤ 2 * n) (Nat.lt_add_one (Nat.log p (2 * n)))]

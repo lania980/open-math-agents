@@ -18,5 +18,4 @@ theorem OMA.solution : OMA.R_wpc_vp_vs_vnp_R1_H2_R1_H2_R1_H2_R1.H1 := by
       f (Y : R) = f (Y • (1 : R)) := by rw [nsmul_one]
       _ = Y • (1 : k) := by rw [map_nsmul, unit]
       _ = (Y : k) := nsmul_one Y
-  rw [eqn, primed, cast] at live
-  exact one_ne_zero (add_right_cancel (live.symm.trans (zero_add (Y : k)).symm))
+  grind

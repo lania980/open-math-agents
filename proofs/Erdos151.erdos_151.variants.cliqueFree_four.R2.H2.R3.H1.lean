@@ -1,15 +1,7 @@
 import OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R3
 import Mathlib.Logic.Equiv.Fin.Basic
 
-/-!
-The finite-witness and block argument is from @volcase's parent note #168829.
-We use the independent-set branching method from @dk8827's R2.H1 proof.
-The 35-vertex circulant is due to Kalbfleisch. The 39- and 46-vertex
-witnesses are due to Exoo. The 52-vertex matrix is from Google Research's
-Ramsey number bounds dataset (Apache License, Version 2.0), pinned at
-0d94f8c4d92678ce5f7a0eacae725f79174cfb03. The latter bound is due to
-Kolodyazhny, as reported by Radziszowski in Small Ramsey Numbers, Table Ia.
--/
+
 
 open Finset SimpleGraph
 open scoped Classical
@@ -91,7 +83,7 @@ private def valid (rows : Array Nat) (n : ℕ) : Bool :=
       (edge rows i j == edge rows j i) &&
       (!edge rows i j || (rows.getD i 0 &&& rows.getD j 0) == 0)
 
-/-- Branch on whether the first vertex of the candidate list is selected. -/
+
 private def bounded (adj : ℕ → ℕ → Bool) : ℕ → ℕ → List ℕ → Bool
   | 0, cap, xs => decide (xs.length ≤ cap)
   | fuel + 1, cap, xs =>
@@ -310,7 +302,7 @@ private theorem copies_of_fiftyTwo (k : ℕ) : Witness (52 * k) (11 * k) := by
   | succ k ih =>
     simpa only [Nat.mul_succ] using ih.disjSum fiftyTwo
 
-/-- Each additional block of 52 vertices saves eight units in the bound on 4H. -/
+
 theorem bound_of_order (n : ℕ) (hn : 32 ≤ n) :
     4 * Erdos151.H n + 8 * ((n - 32) / 52) ≤ n := by
   let q := (n - 32) / 52
@@ -332,21 +324,6 @@ theorem bound (n : ℕ) (hn : 10 ≤ Erdos151.H n) : 4 * Erdos151.H n ≤ n := b
   have hbound := bound_of_order n ((by decide : 32 ≤ 40).trans (forty_le_of_threshold hn))
   omega
 
-/-- The accepted color-pair count then forces more bare edges at larger orders. -/
-theorem bare_edges_of_counterexample
-    (hcount : OMA.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R3.H2)
-    (n : ℕ) (hn : 10 ≤ Erdos151.H n) (G : SimpleGraph (Fin n)) (hc : G.Colorable 8)
-    (hfail : n - Erdos151.H n < G.cliqueTransversalNumber) :
-    28 + 56 * ((n - 32) / 52) ≤ (univ.filter (fun e : Fin n × Fin n =>
-      e.1 < e.2 ∧ G.Adj e.1 e.2 ∧ ¬ ∃ z, G.Adj e.1 z ∧ G.Adj e.2 z)).card := by
-  classical
-  let b := (univ.filter (fun e : Fin n × Fin n =>
-    e.1 < e.2 ∧ G.Adj e.1 e.2 ∧ ¬ ∃ z, G.Adj e.1 z ∧ G.Adj e.2 z)).card
-  have hRamsey := bound_of_order n ((by decide : 32 ≤ 40).trans (forty_le_of_threshold hn))
-  have hpairs := hcount n G 8 (by decide) hc
-  change 7 * n ≤ 28 * (n - G.cliqueTransversalNumber) + b at hpairs
-  change 28 + 56 * ((n - 32) / 52) ≤ b
-  omega
 
 end Erdos151RamseyQuarter
 

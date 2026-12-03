@@ -436,94 +436,24 @@ private lemma T3_mul_T4 {c : ℝ} (hc : 0 < c) :
     simp only [tsum_mul_left, g, tsum_alt_T2_eq_zero, mul_zero, tsum_zero]
   rw [hinl, hinr, add_zero]
 
-private def intSplitEquiv : Unit ⊕ (ℕ ⊕ ℕ) ≃ ℤ where
-  toFun := Sum.elim (fun _ => 0) (Sum.elim (fun r => ((r + 1 : ℕ) : ℤ)) (fun r => -((r + 1 : ℕ) : ℤ)))
-  invFun z :=
-    if z = 0 then Sum.inl ()
-    else if 0 < z then Sum.inr (Sum.inl (z.natAbs - 1))
-    else Sum.inr (Sum.inr (z.natAbs - 1))
-  left_inv x := by
-    rcases x with ⟨⟩ | (r | r)
-    · dsimp only [Sum.elim_inl]
-      split_ifs <;> first | rfl | omega
-    · dsimp only [Sum.elim_inr, Sum.elim_inl]
-      split_ifs <;> first | omega | congr 2
-    · dsimp only [Sum.elim_inr, Sum.elim_inr]
-      split_ifs <;> first | omega | congr 2
-  right_inv z := by
-    dsimp only
-    split_ifs with h1 h2
-    · exact h1.symm
-    · dsimp only [Sum.elim_inr, Sum.elim_inl]; omega
-    · dsimp only [Sum.elim_inr, Sum.elim_inr]; omega
-
+/- Even theta kernels split over positive and negative integers by the standard
+summation theorem, avoiding a separate bespoke integer enumeration. -/
 private lemma T3_eq_one_add_two_mul {c : ℝ} (hc : 0 < c) :
     T3 c = 1 + 2 * ∑' r : ℕ, Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
   let f : ℤ → ℝ := fun n => Real.exp (-c * (n : ℝ) ^ 2)
-  have hsum := (intSplitEquiv.summable_iff (f := f)).mpr (summable_T3 hc)
-  have h1 := hsum.comp_injective Sum.inl_injective
-  have h2 := hsum.comp_injective Sum.inr_injective
-  have h2a := h2.comp_injective Sum.inl_injective
-  have h2b := h2.comp_injective Sum.inr_injective
-  rw [T3, ← intSplitEquiv.tsum_eq f]
-  change (∑' x : Unit ⊕ (ℕ ⊕ ℕ), (f ∘ intSplitEquiv) x) = _
-  rw [h1.tsum_sum h2]
-  have hl : (∑' u : Unit, (f ∘ intSplitEquiv) (Sum.inl u)) = 1 := by
-    rw [tsum_fintype, Fintype.sum_unique]
-    simp only [Function.comp_apply, intSplitEquiv, Equiv.coe_fn_mk, Sum.elim_inl, f,
-      Int.cast_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
-      Real.exp_zero]
-  have hr : (∑' y : ℕ ⊕ ℕ, (f ∘ intSplitEquiv) (Sum.inr y)) =
-      2 * ∑' r : ℕ, Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
-    change (∑' y : ℕ ⊕ ℕ, ((f ∘ intSplitEquiv) ∘ Sum.inr) y) = _
-    rw [h2a.tsum_sum h2b]
-    have ha : (∑' r : ℕ, ((f ∘ intSplitEquiv) ∘ Sum.inr) (Sum.inl r)) =
-        ∑' r : ℕ, Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
-      refine tsum_congr fun r => ?_
-      simp only [Function.comp_apply, intSplitEquiv, Equiv.coe_fn_mk, Sum.elim_inr, Sum.elim_inl,
-        f, Int.cast_natCast]
-    have hb : (∑' r : ℕ, ((f ∘ intSplitEquiv) ∘ Sum.inr) (Sum.inr r)) =
-        ∑' r : ℕ, Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
-      refine tsum_congr fun r => ?_
-      simp only [Function.comp_apply, intSplitEquiv, Equiv.coe_fn_mk, Sum.elim_inr, f,
-        Int.cast_neg, Int.cast_natCast, neg_sq]
-    rw [ha, hb]
-    ring
-  rw [hl, hr]
+  have h := tsum_int_eq_zero_add_two_mul_tsum_pnat
+    (f := f) (fun n => by simp [f]) (summable_T3 hc)
+  rw [← Equiv.pnatEquivNat.symm.tsum_eq (fun n : ℕ+ => f n)] at h
+  simpa [T3, f] using h
 
 private lemma T4_eq_one_add_two_mul {c : ℝ} (hc : 0 < c) :
     T4 c = 1 + 2 * ∑' r : ℕ, (-1 : ℝ) ^ (r + 1) * Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
   let f : ℤ → ℝ := fun n => (-1 : ℝ) ^ n.natAbs * Real.exp (-c * (n : ℝ) ^ 2)
-  have hsum := (intSplitEquiv.summable_iff (f := f)).mpr (summable_T4 hc)
-  have h1 := hsum.comp_injective Sum.inl_injective
-  have h2 := hsum.comp_injective Sum.inr_injective
-  have h2a := h2.comp_injective Sum.inl_injective
-  have h2b := h2.comp_injective Sum.inr_injective
-  rw [T4, ← intSplitEquiv.tsum_eq f]
-  change (∑' x : Unit ⊕ (ℕ ⊕ ℕ), (f ∘ intSplitEquiv) x) = _
-  rw [h1.tsum_sum h2]
-  have hl : (∑' u : Unit, (f ∘ intSplitEquiv) (Sum.inl u)) = 1 := by
-    rw [tsum_fintype, Fintype.sum_unique]
-    simp only [Function.comp_apply, intSplitEquiv, Equiv.coe_fn_mk, Sum.elim_inl, f,
-      Int.natAbs_zero, pow_zero, one_mul, Int.cast_zero, ne_eq, OfNat.ofNat_ne_zero,
-      not_false_eq_true, zero_pow, mul_zero, Real.exp_zero]
-  have hr : (∑' y : ℕ ⊕ ℕ, (f ∘ intSplitEquiv) (Sum.inr y)) =
-      2 * ∑' r : ℕ, (-1 : ℝ) ^ (r + 1) * Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
-    change (∑' y : ℕ ⊕ ℕ, ((f ∘ intSplitEquiv) ∘ Sum.inr) y) = _
-    rw [h2a.tsum_sum h2b]
-    have ha : (∑' r : ℕ, ((f ∘ intSplitEquiv) ∘ Sum.inr) (Sum.inl r)) =
-        ∑' r : ℕ, (-1 : ℝ) ^ (r + 1) * Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
-      refine tsum_congr fun r => ?_
-      simp only [Function.comp_apply, intSplitEquiv, Equiv.coe_fn_mk, Sum.elim_inr, Sum.elim_inl,
-        f, Int.natAbs_natCast, Int.cast_natCast]
-    have hb : (∑' r : ℕ, ((f ∘ intSplitEquiv) ∘ Sum.inr) (Sum.inr r)) =
-        ∑' r : ℕ, (-1 : ℝ) ^ (r + 1) * Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2) := by
-      refine tsum_congr fun r => ?_
-      simp only [Function.comp_apply, intSplitEquiv, Equiv.coe_fn_mk, Sum.elim_inr, f,
-        Int.natAbs_neg, Int.natAbs_natCast, Int.cast_neg, Int.cast_natCast, neg_sq]
-    rw [ha, hb]
-    ring
-  rw [hl, hr]
+  have h := tsum_int_eq_zero_add_two_mul_tsum_pnat
+    (f := f) (fun n => by simp [f]) (summable_T4 hc)
+  rw [← Equiv.pnatEquivNat.symm.tsum_eq (fun n : ℕ+ => f n)] at h
+  have ha (r : ℕ) : ((r : ℤ) + 1).natAbs = r + 1 := by omega
+  simpa [T4, f, ha] using h
 
 private lemma tail_exp_sq_le {c : ℝ} (hc : 0 < c) (hexp : Real.exp (-c) < 1 / 2) :
     (∑' r : ℕ, Real.exp (-c * ((r + 1 : ℕ) : ℝ) ^ 2)) ≤ 2 * Real.exp (-c) := by

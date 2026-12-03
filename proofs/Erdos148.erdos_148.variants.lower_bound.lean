@@ -235,51 +235,24 @@ lemma step_identity (j : ℕ) :
       recp (den (j,0)) + recp (den (j,1)) + recp (den (j,2)) := by
   rw [base_succ, den_form_zero, den_form_one, den_form_two]
   have h := base_ge j
-  have h9 : base j ^ 3 ≤ (base j ^ 3) ^ 3 := by
-    nth_rw 1 [← pow_one (base j ^ 3)]
-    exact Nat.pow_le_pow_right (by positivity) (by decide)
-  have h31 : base j ≤ base j ^ 3 := by
-    nth_rw 1 [← pow_one (base j)]
-    exact Nat.pow_le_pow_right (by omega) (by decide)
-  have h24 : base j ^ 2 ≤ base j ^ 4 := Nat.pow_le_pow_right (by omega) (by decide)
-  have h2 : 1 ≤ base j ^ 2 := Nat.pow_pos (by omega)
-  have hq : (2 : ℚ) * (2 ^ (ex j - 1) : ℕ) = base j := by exact_mod_cast double_half j
-  have hb : 2 ≤ (base j : ℚ) := by exact_mod_cast h
-  have g {x : ℚ} (hx : 1 < x) : x^3 - x ≠ 0 := by
-    have h := pow_lt_pow_right₀ hx (show 1 < (3:ℕ) by decide)
-    simpa using (sub_ne_zero.mpr (show x^3 ≠ x by simpa using h.ne'))
-  have b1 : (base j : ℚ) ^ 3 - base j ≠ 0 := g (by linarith)
-  have b2 : ((base j : ℚ) ^ 3) ^ 3 - (base j : ℚ) ^ 3 ≠ 0 :=
-    g (one_lt_pow₀ (by linarith) (by decide))
-  have b3 : (base j : ℚ) ^ 4 - (base j : ℚ) ^ 2 + 1 ≠ 0 := by
-    have hh : (base j : ℚ)^2 ≤ (base j : ℚ)^4 := by exact_mod_cast h24
-    linarith
-  have b4 : (base j : ℚ)^2 - 1 ≠ 0 := by nlinarith
-  have b5 : (base j : ℚ)^8 + (base j : ℚ)^4 + 1 ≠ 0 := by positivity
-  have b6 : (base j : ℚ) ≠ 0 := by positivity
-  have b7 : (2 ^ (ex j - 1) : ℕ) ≠ 0 := by positivity
+  have hq : (2 : ℚ) ^ (ex j - 1) = base j / 2 := by
+    rw [eq_div_iff two_ne_zero, ← pow_succ, Nat.sub_add_cancel (ex_pos j)]
+    simp [base]
+  have hb : (2 : ℚ) ≤ base j := by exact_mod_cast h
   unfold recp
-  push_cast [Nat.cast_sub h9, Nat.cast_sub h31, Nat.cast_sub h24, Nat.cast_sub h2]
-  have hhalf : (2 : ℚ) ^ (ex j - 1) = (base j : ℚ) / 2 := by
-    apply (eq_div_iff (by norm_num)).2
-    push_cast at hq
-    simpa [mul_comm] using hq
-  rw [hhalf]
-  have b8 : -1 + (base j : ℚ)^6 ≠ 0 := by
-    have hr : 1 < (base j : ℚ)^6 := one_lt_pow₀ (by linarith) (by decide)
-    exact ne_of_gt (by linarith)
-  have b9 : 1 - (base j : ℚ)^2 + (base j : ℚ)^4 ≠ 0 := by
-    convert b3 using 1 <;> ring
-  have hfirst : (base j : ℚ)^3 - base j = (base j : ℚ) * ((base j : ℚ)^2-1) := by ring
-  have hsecond : ((base j : ℚ)^3)^3 - (base j : ℚ)^3 =
-      (base j : ℚ)^3 * ((base j : ℚ)^2-1) * ((base j : ℚ)^4 + (base j : ℚ)^2 + 1) := by ring
-  have hlast : (base j : ℚ)^8 + (base j : ℚ)^4 + 1 =
-      ((base j : ℚ)^4 + (base j : ℚ)^2 + 1) * ((base j : ℚ)^4 - (base j : ℚ)^2 + 1) := by ring
-  rw [hfirst, hsecond, hlast]
-  field_simp [b3,b4,b6]
-  <;> ring_nf
-  <;> field_simp [b3,b4,b6,b8,b9]
-  <;> ring
+  push_cast [Nat.cast_sub (Nat.le_self_pow (n := 3) (by norm_num) (base j)),
+    Nat.cast_sub (Nat.le_self_pow (n := 3) (by norm_num) (base j ^ 3)),
+    Nat.cast_sub (Nat.pow_le_pow_right (by omega : 0 < base j) (by norm_num : 2 ≤ 4)),
+    Nat.cast_sub (Nat.one_le_pow 2 _ (by omega : 0 < base j)), hq]
+  have h1 : (0 : ℚ) < base j ^ 2 - 1 := by nlinarith
+  have h2 : (0 : ℚ) < base j ^ 4 - base j ^ 2 + 1 := by nlinarith
+  have h0 : (base j : ℚ) ≠ 0 := (by linarith : (0 : ℚ) < base j).ne'
+  have h3 : (0 : ℚ) < base j ^ 4 + base j ^ 2 + 1 := by positivity
+  rw [show (base j : ℚ) ^ 3 - base j = base j * (base j ^ 2 - 1) by ring,
+    show ((base j : ℚ) ^ 3) ^ 3 - base j ^ 3 = base j ^ 3 * (base j ^ 2 - 1) * (base j ^ 4 + base j ^ 2 + 1) by ring,
+    show (base j : ℚ) ^ 8 + base j ^ 4 + 1 = (base j ^ 4 + base j ^ 2 + 1) * (base j ^ 4 - base j ^ 2 + 1) by ring]
+  field_simp [h1.ne', h2.ne', h3.ne']
+  ring
 
 end OMA148
 
@@ -318,22 +291,12 @@ lemma solutions_finite (k : ℕ) (r : ℚ) : (solutions k r).Finite := by
     have hrd : r ≤ ((k + 1 : ℕ) : ℚ) * recp d := by
       rw [← hr, ← hc]
       calc
-        _ ≤ ∑ _x ∈ s, recp d := by
-          apply Finset.sum_le_sum
-          intro x hx
-          have hdx : d ≤ x := s.min'_le x hx
-          have hdq : (0 : ℚ) < d := by exact_mod_cast hd0
-          have hxq : (d : ℚ) ≤ x := by exact_mod_cast hdx
-          exact one_div_le_one_div_of_le hdq hxq
+        _ ≤ ∑ _x ∈ s, recp d := Finset.sum_le_sum fun x hx =>
+          one_div_le_one_div_of_le (by exact_mod_cast hd0) (by exact_mod_cast s.min'_le x hx)
         _ = _ := by simp
     have hdq : (0 : ℚ) < d := by exact_mod_cast hd0
-    have hdN : d ≤ N := by
-      apply Nat.le_floor
-      apply (le_div_iff₀ hr0).2
-      unfold recp at hrd
-      have hb := (le_div_iff₀ hdq).1 (by simpa [div_eq_mul_inv] using hrd :
-        r ≤ ((k + 1 : ℕ) : ℚ) / d)
-      simpa [mul_comm] using hb
+    have hdN : d ≤ N := Nat.le_floor (by
+      rw [le_div_iff₀ hr0]; unfold recp at hrd; rw [mul_one_div, le_div_iff₀ hdq] at hrd; linarith)
     have hrs := Finset.sum_erase_add s recp hd
     exact Set.mem_iUnion.2 ⟨d, Set.mem_iUnion.2 ⟨hdN, s.erase d,
       ⟨by rw [Finset.card_erase_of_mem hd, hc]; omega,
@@ -408,25 +371,25 @@ def core (k : ℕ) : Finset ℕ := (indices k).image den
 
 def stem (k : ℕ) : Finset ℕ := insert (den (k,0)) (insert 2 (insert 3 (core k)))
 
-lemma stem_card (k : ℕ) : (stem k).card = 3*k+3 := by
-  have h2 (x : ℕ) (hx : x ∈ core k) : 3 < x := by
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
-    exact den_ge i
-  have h3 : 3 ∉ core k := fun hh ↦ (lt_irrefl 3) (h2 3 hh)
-  have h22 : 2 ∉ insert 3 (core k) := by
-    simp only [Finset.mem_insert, show (2 : ℕ) ≠ 3 by decide, false_or]
+lemma stem_nodup (k : ℕ) :
+    3 ∉ core k ∧ 2 ∉ insert 3 (core k) ∧ den (k,0) ∉ insert 2 (insert 3 (core k)) := by
+  have hnot (x : ℕ) (hx : x ≤ 3) : x ∉ core k := by
     intro hh
-    have := h2 2 hh
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hh
+    have := den_ge i
     omega
-  have hd : den (k,0) ∉ insert 2 (insert 3 (core k)) := by
-    have hg := den_ge (k,0)
-    simp only [Finset.mem_insert, not_or]
-    refine ⟨by omega, by omega, ?_⟩
-    intro hh
-    obtain ⟨i,hi,he⟩ := Finset.mem_image.mp hh
-    have hh := den_injective he
-    subst i
-    simpa [indices] using hi
+  refine ⟨hnot 3 le_rfl, by simp [hnot 2 (by decide)], ?_⟩
+  have hg := den_ge (k,0)
+  simp only [Finset.mem_insert, not_or]
+  refine ⟨by omega, by omega, ?_⟩
+  intro hh
+  obtain ⟨i,hi,he⟩ := Finset.mem_image.mp hh
+  have hh := den_injective he
+  subst i
+  simpa [indices] using hi
+
+lemma stem_card (k : ℕ) : (stem k).card = 3*k+3 := by
+  obtain ⟨h3, h22, hd⟩ := stem_nodup k
   rw [stem, Finset.card_insert_of_notMem hd, Finset.card_insert_of_notMem h22,
     Finset.card_insert_of_notMem h3, core, Finset.card_image_of_injective _ den_injective,
     indices, Finset.card_product, Finset.card_range, Finset.card_univ, Fintype.card_fin]
@@ -464,28 +427,12 @@ lemma stem_bound (k d : ℕ) (hd : d ∈ stem k) : d < base k ^ 4 := by
 lemma one_sub_sum_stem (k : ℕ) :
     (∑ d ∈ stem k, recp d) =
       1 - recp (base k ^ 3 - base k) + recp (base k ^ 3) := by
-  have hnot (x : ℕ) (hx : x ≤ 3) : x ∉ core k := by
-    intro hh
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hh
-    have := den_ge i
-    omega
-  have h2 : 2 ∉ insert 3 (core k) := by
-    simp [hnot 2 (by decide)]
-  have h3 : 3 ∉ core k := hnot 3 le_rfl
-  have hd : den (k,0) ∉ insert 2 (insert 3 (core k)) := by
-    have hg := den_ge (k,0)
-    simp only [Finset.mem_insert, not_or]
-    refine ⟨by omega, by omega, ?_⟩
-    intro hh
-    obtain ⟨i,hi,he⟩ := Finset.mem_image.mp hh
-    have hh := den_injective he
-    subst i
-    simpa [indices] using hi
+  obtain ⟨h3, h2, hd⟩ := stem_nodup k
   have ht :
       (∑ i ∈ Finset.range k, (recp (den (i,0)) + recp (den (i,1)) +
         recp (den (i,2)))) =
       recp (base 0 ^ 3 - base 0) - recp (base k ^ 3 - base k) := by
-    clear hnot h2 h3 hd
+    clear h2 h3 hd
     induction k with
     | zero => simp
     | succ k ih =>
@@ -510,19 +457,15 @@ lemma qfac_gt_base (k : ℕ) : base k < qfac k := by
   rw [pow_two]
   omega
 
-lemma top_big_bound (k m : ℕ) : base k ^ 4 < topbig k m := by
-  have hq := qfac_gt_base k
-  have hp : 0 < base k ^ 3 := Nat.pow_pos (by have := base_ge k; omega)
-  apply lt_of_lt_of_le _ (Nat.le_mul_of_pos_right _ (by positivity))
+lemma top_aux (k : ℕ) : base k ^ 4 < qfac k * base k ^ 3 := by
   rw [pow_succ']
-  exact Nat.mul_lt_mul_of_pos_right hq hp
+  exact Nat.mul_lt_mul_of_pos_right (qfac_gt_base k) (Nat.pow_pos (by have := base_ge k; omega))
 
-lemma top_small_bound (k m : ℕ) : base k ^ 4 < topsmall k m := by
-  have hq := qfac_gt_base k
-  have hp : 0 < base k ^ 3 := Nat.pow_pos (by have := base_ge k; omega)
-  apply lt_of_lt_of_le _ (Nat.mul_le_mul_left (qfac k) (Nat.le_add_right _ _))
-  rw [pow_succ']
-  exact Nat.mul_lt_mul_of_pos_right hq hp
+lemma top_big_bound (k m : ℕ) : base k ^ 4 < topbig k m :=
+  (top_aux k).trans_le (Nat.le_mul_of_pos_right _ (by positivity))
+
+lemma top_small_bound (k m : ℕ) : base k ^ 4 < topsmall k m :=
+  (top_aux k).trans_le (Nat.mul_le_mul_left (qfac k) (Nat.le_add_right _ _))
 
 lemma top_order {k m : ℕ} (hm : 0 < m) (hm' : m ≤ ex k * 3) :
     topsmall k m < topbig k m := by
@@ -546,17 +489,14 @@ lemma top_identity {k m : ℕ} (hm : m ≤ ex k * 3) :
       recp (base k ^ 3) + recp (topsmall k m) + recp (topbig k m) := by
   have hb := base_ge k
   have hq := qfac_gt_base k
-  have h3 : base k ≤ base k ^ 3 := by
-    nth_rw 1 [← pow_one (base k)]
-    exact Nat.pow_le_pow_right (by omega) (by decide)
+  have h3 : base k ≤ base k ^ 3 := Nat.le_self_pow (by norm_num) _
   have h2 : 1 ≤ base k ^ 2 := Nat.pow_pos (by omega)
   have hr : (2 : ℕ) ^ (ex k * 3 - m) * 2 ^ m = base k ^ 3 := by
     rw [← pow_add, Nat.sub_add_cancel hm, base, pow_mul]
   have hr' : (2 : ℚ) ^ (ex k * 3 - m) * 2 ^ m = (base k : ℚ)^3 := by exact_mod_cast hr
   have hx : (base k : ℚ) ≠ 0 := by positivity
-  have hA : (base k : ℚ) ^ 3 - base k ≠ 0 := by
-    have h := pow_lt_pow_right₀ (a := (base k : ℚ)) (by exact_mod_cast (show 1 < base k by omega)) (show 1 < (3:ℕ) by decide)
-    exact sub_ne_zero.mpr (by simpa using h.ne')
+  have hA : (base k : ℚ) ^ 3 - base k ≠ 0 := sub_ne_zero.2 (by
+    exact_mod_cast (Nat.pow_lt_pow_right (a := base k) (by omega) (by decide : 1 < 3)).ne'.trans_eq (pow_one _))
   have hQ : (base k : ℚ) ^ 2 - 1 ≠ 0 := by
     have : (2 : ℚ) ≤ base k := by exact_mod_cast hb
     nlinarith
@@ -936,28 +876,20 @@ noncomputable def slots (n : ℕ) : ℕ := ⌊budget n / ell n⌋₊
 
 def pool (n : ℕ) : Finset ℕ := (Nat.primesLE (2*n)).filter (fun p ↦ Nat.sqrt (2*n) < p)
 
-lemma ell_pos {n : ℕ} (hn : 1 ≤ n) : 0 < ell n := by
-  apply Real.log_pos
-  have h : (1:ℝ) ≤ n := by exact_mod_cast hn
-  linarith
+lemma ell_pos {n : ℕ} (hn : 1 ≤ n) : 0 < ell n :=
+  Real.log_pos (by have : (1:ℝ) ≤ n := (by exact_mod_cast hn); linarith)
 
-lemma ell_eq {n : ℕ} (hn : 1 ≤ n) : ell n = log 2 + log n := by
-  have h : (n:ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-  exact Real.log_mul (by norm_num) h
-
-lemma nat_tends : Tendsto (fun n : ℕ ↦ (n:ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop
+lemma ell_eq {n : ℕ} (hn : 1 ≤ n) : ell n = log 2 + log n :=
+  Real.log_mul two_ne_zero (by norm_cast; omega)
 
 lemma twice_tends : Tendsto (fun n : ℕ ↦ 2*(n:ℝ)) atTop atTop :=
-  nat_tends.const_mul_atTop (by norm_num)
+  tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)
 
 lemma log_div_nat : Tendsto (fun n : ℕ ↦ log n/(n:ℝ)) atTop (𝓝 0) :=
-  Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp nat_tends
+  Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop
 
-lemma const_div_nat (c : ℝ) : Tendsto (fun n : ℕ ↦ c/(n:ℝ)) atTop (𝓝 0) := by
-  have hh : Tendsto (fun n : ℕ ↦ (n:ℝ)⁻¹) atTop (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp nat_tends
-  simpa [div_eq_mul_inv] using (tendsto_const_nhds (x := c)).mul hh
+lemma const_div_nat (c : ℝ) : Tendsto (fun n : ℕ ↦ c/(n:ℝ)) atTop (𝓝 0) :=
+  tendsto_const_div_atTop_nhds_zero_nat c
 
 lemma ell_div_nat : Tendsto (fun n : ℕ ↦ ell n/(n:ℝ)) atTop (𝓝 0) := by
   have h : Tendsto (fun n : ℕ ↦ log 2/(n:ℝ) + log n/(n:ℝ)) atTop (𝓝 0) := by
@@ -967,6 +899,11 @@ lemma ell_div_nat : Tendsto (fun n : ℕ ↦ ell n/(n:ℝ)) atTop (𝓝 0) := by
   rw [ell_eq hn, add_div]
 
 lemma ell_tends : Tendsto ell atTop atTop := Real.tendsto_log_atTop.comp twice_tends
+
+lemma slots_le {n : ℕ} (hn : 24 ≤ n) : (slots n : ℝ) * ell n ≤ budget n := by
+  have : (24:ℝ) ≤ n := by exact_mod_cast hn
+  exact (le_div_iff₀ (ell_pos (by omega))).mp (Nat.floor_le (div_nonneg
+    (mul_nonneg (by linarith) (Real.log_nonneg (by norm_num))) (ell_pos (by omega)).le))
 
 lemma cut_loss :
     ∀ᶠ n : ℕ in atTop, ((Nat.sqrt (2*n):ℕ):ℝ) * ell n / (2*(n:ℝ)) +
@@ -1004,11 +941,7 @@ lemma slots_enough : ∀ᶠ n : ℕ in atTop, 3 ≤ slots n ∧ slots n ≤ (poo
   have hnr : (24:ℝ) ≤ n := by exact_mod_cast hn
   have hnpos : 0 < (n:ℝ) := by linarith
   have he := ell_pos (by omega : 1 ≤ n)
-  have hb : 0 ≤ budget n := by
-    unfold budget
-    exact mul_nonneg (by linarith) hln3.le
-  have hR := Nat.floor_le (div_nonneg hb he.le)
-  have hR' : (slots n : ℝ) * ell n ≤ budget n := (le_div_iff₀ he).mp hR
+  have hR' := slots_le hn
   have hlow' := (div_lt_iff₀ hnpos).mp hlow
   have hup' := (div_lt_iff₀ hnpos).mp hup
   constructor
@@ -1074,12 +1007,7 @@ lemma well_sized_product {n : ℕ} (hn : 24 ≤ n) {s : Finset ℕ}
   rw [Real.log_pow] at hlogprod
   change log (pprod s : ℝ) ≤ (slots n : ℝ) * ell n at hlogprod
   have hnr : (24:ℝ) ≤ n := by exact_mod_cast hn
-  have hb : 0 ≤ budget n := by
-    unfold budget
-    exact mul_nonneg (by linarith) (Real.log_nonneg (by norm_num))
-  have he := ell_pos (by omega : 1 ≤ n)
-  have hslots : (slots n:ℝ) * ell n ≤ budget n :=
-    (le_div_iff₀ he).mp (Nat.floor_le (div_nonneg hb he.le))
+  have hslots := slots_le hn
   have hJ : (n:ℝ) ≤ 3*(level n:ℝ) + 8 := by
     exact_mod_cast (show n ≤ 3*level n + 8 by unfold level; omega)
   have hbr : budget n ≤ ((level n : ℝ)+1)*log 3 := by
@@ -1134,14 +1062,8 @@ lemma slots_limit :
     rw [← sub_div, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right (by linarith) hnz.le
   · filter_upwards [eventually_ge_atTop (24:ℕ)] with n hn
-    have he := ell_pos (by omega : 1 ≤ n)
-    have hnr : (24:ℝ) ≤ n := by exact_mod_cast hn
-    have hb : 0 ≤ budget n := by
-      unfold budget
-      exact mul_nonneg (by linarith) (Real.log_nonneg (by norm_num))
-    have hf := (le_div_iff₀ he).mp (Nat.floor_le (div_nonneg hb he.le))
     rw [← mul_div_assoc]
-    exact div_le_div_of_nonneg_right hf (by positivity)
+    exact div_le_div_of_nonneg_right (slots_le hn) (by positivity)
 
 lemma scaled_limit : Tendsto scaled atTop (𝓝 (log 2 * log 3 / 3)) := by
   have hr : Tendsto (fun n : ℕ ↦ ((slots n-3 : ℕ):ℝ) * (ell n/(n:ℝ))) atTop

@@ -123,16 +123,10 @@ lemma hess_symm {d : ℕ} {f : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) 
     ContinuousLinearMap.flip_apply, _root_.add_apply, _root_.zero_apply]
   exact hs _ _
 
-theorem main_proof : ∀ (d : ℕ) (f : (Fin d → ℝ) → ℝ) (ϕ : ℝ → ℝ) (x : Fin d → ℝ) (α : ℝ)
-    (P Q : Matrix (Fin d) (Fin d) ℝ),
-    ContDiff ℝ 2 f → ContDiff ℝ 2 ϕ →
-    (∃ y, hess f x *ᵥ y = grad f x) →
-    IsPseudoInverse (hess f x) P → IsPseudoInverse (hess (ϕ ∘ f) x) Q →
-    deriv ϕ (f x) ≠ 0 →
-    1 + deriv (deriv ϕ) (f x) / deriv ϕ (f x) * (grad f x ⬝ᵥ (P *ᵥ grad f x)) ≠ 0 →
-    newtonStep f P α x =
-      newtonStep (ϕ ∘ f) Q
-        (α * (1 + deriv (deriv ϕ) (f x) / deriv ϕ (f x) * (grad f x ⬝ᵥ (P *ᵥ grad f x)))) x := by
+end OMA.P_arxiv_2509_25782
+
+open Matrix OMA.S_arxiv_2509_25782 OMA.P_arxiv_2509_25782 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_2509_25782.main := by
   intro d f ϕ x α P Q hf hϕ hg hP hQ ha hc
   have hf1 : Differentiable ℝ f := hf.differentiable (by norm_num)
   have hϕ1 : Differentiable ℝ ϕ := hϕ.differentiable (by norm_num)
@@ -140,8 +134,3 @@ theorem main_proof : ∀ (d : ℕ) (f : (Fin d → ℝ) → ℝ) (ϕ : ℝ → �
     (deriv (deriv ϕ) (f x)) ha (hess_symm hf x) (hess_comp hf hϕ x) hg hP hQ hc
   unfold newtonStep
   rw [grad_comp hf1 hϕ1, mul_smul, key]
-
-end OMA.P_arxiv_2509_25782
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2509_25782.main := by
-  exact OMA.P_arxiv_2509_25782.main_proof

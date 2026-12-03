@@ -8,11 +8,11 @@ namespace OMA.S_oeis_a294515
 
 namespace LangPadic
 
-/-- Sum_{i=1..N} 1/(i(mi - s)), indexed by i - 1 in `range N`. -/
+
 def Vs (m s N : ℕ) : ℚ :=
   ∑ i ∈ Finset.range N, (1 : ℚ) / (((i + 1 : ℕ) : ℚ) * ((m * (i + 1) - s : ℕ) : ℚ))
 
-/-- p-integral rationals. -/
+
 def PInt (p : ℕ) (x : ℚ) : Prop := ¬ p ∣ x.den
 
 section PInt
@@ -58,7 +58,7 @@ theorem pint_div_nat (hp : p.Prime) (b : ℕ) {a : ℕ} (ha : ¬ p ∣ a) :
     PInt p ((b : ℚ) / (a : ℚ)) := by
   rw [div_eq_mul_one_div]; exact pint_mul hp (pint_nat hp b) (pint_inv_nat ha)
 
-/-- Removing a p-integral summand does not change p-integrality. -/
+
 theorem pint_add_iff (hp : p.Prime) {x y : ℚ} (hy : PInt p y) : PInt p (x + y) ↔ PInt p x := by
   constructor
   · intro h
@@ -66,7 +66,7 @@ theorem pint_add_iff (hp : p.Prime) {x y : ℚ} (hy : PInt p y) : PInt p (x + y)
     rwa [add_sub_cancel_right] at this
   · intro h; exact pint_add hp h hy
 
-/-- Multiplying by a p-adic unit `a/b` does not change p-integrality. -/
+
 theorem pint_mul_unit_iff (hp : p.Prime) {a : ℕ} (ha : ¬ p ∣ a) (x : ℚ) :
     PInt p ((a : ℚ) * x) ↔ PInt p x := by
   have ha0 : (a : ℚ) ≠ 0 := by
@@ -77,7 +77,7 @@ theorem pint_mul_unit_iff (hp : p.Prime) {a : ℕ} (ha : ¬ p ∣ a) (x : ℚ) :
     rwa [← mul_assoc, one_div_mul_cancel ha0, one_mul] at this
   · intro h; exact pint_mul hp (pint_nat hp a) h
 
-/-- `0 <= v_p(x)` iff x is p-integral. -/
+
 theorem zero_le_val_iff (hp : p.Prime) {x : ℚ} (hx : x ≠ 0) : 0 ≤ padicValRat p x ↔ PInt p x := by
   haveI := Fact.mk hp
   have hv : padicValRat p x = padicValNat p x.num.natAbs - padicValNat p x.den := rfl
@@ -95,7 +95,7 @@ theorem zero_le_val_iff (hp : p.Prime) {x : ℚ} (hx : x ≠ 0) : 0 ≤ padicVal
     rw [hv, padicValNat.eq_zero_of_not_dvd h]
     simp
 
-/-- `k <= v_p(x)` iff `x / p^k` is p-integral. -/
+
 theorem le_val_iff (hp : p.Prime) {x : ℚ} (hx : x ≠ 0) (k : ℕ) :
     (k : ℤ) ≤ padicValRat p x ↔ PInt p (x / (p : ℚ) ^ k) := by
   haveI := Fact.mk hp
@@ -114,7 +114,7 @@ variable {p : ℕ} [hpf : Fact p.Prime]
 theorem den_cast_ne_zero {x : ℚ} (hx : PInt p x) : ((x.den : ℕ) : ZMod p) ≠ 0 := by
   rw [Ne, ZMod.natCast_eq_zero_iff]; exact hx
 
-/-- Casting a finite sum of p-integral rationals into ZMod p. -/
+
 theorem cast_sum (S : Finset ℕ) (f : ℕ → ℚ) (hf : ∀ i ∈ S, PInt p (f i)) :
     PInt p (∑ i ∈ S, f i) ∧ ((∑ i ∈ S, f i : ℚ) : ZMod p) = ∑ i ∈ S, ((f i : ℚ) : ZMod p) := by
   induction S using Finset.induction_on with
@@ -126,7 +126,7 @@ theorem cast_sum (S : Finset ℕ) (f : ℕ → ℚ) (hf : ∀ i ∈ S, PInt p (f
     refine ⟨pint_add hpf.out hfa h1, ?_⟩
     rw [Rat.cast_add_of_ne_zero (den_cast_ne_zero hfa) (den_cast_ne_zero h1), h2]
 
-/-- A p-integral rational whose image in ZMod p vanishes is p times a p-integral rational. -/
+
 theorem pint_div_p {x : ℚ} (hx : PInt p x) (h0 : ((x : ℚ) : ZMod p) = 0) : PInt p (x / p) := by
   have hp := hpf.out
   have hd := den_cast_ne_zero hx
@@ -145,7 +145,7 @@ theorem pint_div_p {x : ℚ} (hx : PInt p x) (h0 : ((x : ℚ) : ZMod p) = 0) : P
   rw [e]
   exact pint_mul hp (pint_int hp t) (pint_inv_nat hx)
 
-/-- Sums over `range p` of a function of the residue equal sums over ZMod p. -/
+
 theorem sum_range_eq_sum_zmod (F : ZMod p → ZMod p) :
     ∑ j ∈ Finset.range p, F (j : ZMod p) = ∑ x : ZMod p, F x := by
   symm
@@ -180,7 +180,7 @@ theorem sum_affine_inv (hp3 : 3 ≤ p) (a b : ZMod p) (ha : a ≠ 0) :
 
 end ZModCast
 
-/-- The unit part of one term: [p ∤ mx - s] m/(mx - s) - [p ∤ x]/x. -/
+
 def g (m s p x : ℕ) : ℚ :=
   (if p ∣ m * x - s then 0 else (m : ℚ) / ((m * x - s : ℕ) : ℚ)) - (if p ∣ x then 0 else 1 / (x : ℚ))
 
@@ -224,7 +224,7 @@ theorem g_cast (x : ℕ) :
       rw [one_div, Rat.cast_inv_of_ne_zero (by simpa using h')]
       simp
 
-/-- One block of p consecutive terms has unit part divisible by p. -/
+
 theorem block_pint (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) (hsm : s ≤ m) (M : ℕ) :
     PInt p ((∑ j ∈ Finset.range p, g m s p (p * M + j + 1)) / p) := by
   have hp := hpf.out
@@ -252,7 +252,7 @@ theorem block_pint (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) (hsm : s ≤ m) (M : ℕ) 
     sum_affine_inv hp3 _ _ one_ne_zero]
   simp
 
-/-- The unit part of the first pM terms. -/
+
 def C (m s p M : ℕ) : ℚ := ∑ i ∈ Finset.range (p * M), g m s p (i + 1)
 
 theorem C_pint (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) (hsm : s ≤ m) (M : ℕ) : PInt p (C m s p M / p) := by
@@ -268,7 +268,7 @@ theorem C_pint (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) (hsm : s ≤ m) (M : ℕ) : PI
 
 end Block
 
-/-- The term 1/(x(mx - s)). -/
+
 def t (m s x : ℕ) : ℚ := 1 / ((x : ℚ) * ((m * x - s : ℕ) : ℚ))
 
 theorem Vs_eq (m s N : ℕ) : Vs m s N = ∑ i ∈ Finset.range N, t m s (i + 1) := rfl
@@ -296,7 +296,7 @@ section Thm2
 
 variable {m s p d0 : ℕ}
 
-/-- In a block of p consecutive x, only x = pM + d0 has p | mx - s. -/
+
 theorem uniq_s (hp : p.Prime) (hpm : ¬ p ∣ m) (hsm : s < m) (hd1 : 1 ≤ d0) (hd2 : d0 ≤ p)
     (hd : p ∣ m * d0 - s) (M j : ℕ) (hj : j < p) (h : p ∣ m * (p * M + j + 1) - s) :
     j = d0 - 1 := by
@@ -325,7 +325,7 @@ theorem uniq_s (hp : p.Prime) (hpm : ¬ p ∣ m) (hsm : s < m) (hd1 : 1 ≤ d0) 
     rw [hk0, mul_zero] at hk
     omega
 
-/-- In a block of p consecutive x, only x = p(M+1) is a multiple of p. -/
+
 theorem uniq_p (hp : p.Prime) (M j : ℕ) (hj : j < p) (h : p ∣ p * M + j + 1) : j = p - 1 := by
   have h1 : p ∣ j + 1 := by
     have : p * M + j + 1 = p * M + (j + 1) := by ring
@@ -334,7 +334,7 @@ theorem uniq_p (hp : p.Prime) (M j : ℕ) (hj : j < p) (h : p ∣ p * M + j + 1)
   have := Nat.le_of_dvd (by omega) h1
   omega
 
-/-- The identity s V(pM) = s'' W(M)/p + C(M). -/
+
 theorem identity (hp : p.Prime) (hpm : ¬ p ∣ m) (hs : 1 ≤ s) (hsm : s < m) (hd1 : 1 ≤ d0)
     (hd2 : d0 ≤ p) (hd : p ∣ m * d0 - s) (M : ℕ) :
     (s : ℚ) * Vs m s (p * M) =
@@ -361,7 +361,7 @@ theorem identity (hp : p.Prime) (hpm : ¬ p ∣ m) (hs : 1 ≤ s) (hsm : s < m) 
     have eC : C m s p (M + 1) = C m s p M + ∑ j ∈ Finset.range p, g m s p (p * M + j + 1) := by
       unfold C
       rw [show p * (M + 1) = p * M + p by ring, Finset.sum_range_add]
-    -- the block
+    
     have hblock : (s : ℚ) * ∑ j ∈ Finset.range p, t m s (p * M + j + 1) =
         ∑ j ∈ Finset.range p, g m s p (p * M + j + 1)
           + (m : ℚ) / ((m * (p * M + d0) - s : ℕ) : ℚ) - 1 / ((p * M + p : ℕ) : ℚ) := by
@@ -392,7 +392,7 @@ theorem identity (hp : p.Prime) (hpm : ¬ p ∣ m) (hs : 1 ≤ s) (hsm : s < m) 
           exact hne (uniq_p hp M j (Finset.mem_range.mp hj) hdv)
         · intro h; exact absurd (Finset.mem_range.mpr (by have := hp.one_lt; omega)) h
       rw [e1, e2]
-    -- the two special terms give s'' t(M+1) / p
+    
     have hspec : (m : ℚ) / ((m * (p * M + d0) - s : ℕ) : ℚ) - 1 / ((p * M + p : ℕ) : ℚ) =
         ((m - c : ℕ) : ℚ) * t m (m - c) (M + 1) / p := by
       have n1 : m * (p * M + d0) - s = p * (m * M + c) := by
@@ -424,7 +424,7 @@ theorem Vs_pos (m s N : ℕ) (hsm : s < m) (hN : 1 ≤ N) : 0 < Vs m s N := by
     positivity
   · exact ⟨0, Finset.mem_range.mpr hN⟩
 
-/-- Theorem 2: v_p(V(pM)) >= 1 iff v_p(W(M)) >= 2, with W = Vs m s'' and s'' = m - (m d0 - s)/p. -/
+
 theorem thm2 (hp : p.Prime) (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) (hps : ¬ p ∣ s) (hs : 1 ≤ s)
     (hsm : s < m) (hd1 : 1 ≤ d0) (hd2 : d0 ≤ p) (hd : p ∣ m * d0 - s)
     (hps2 : ¬ p ∣ (m - (m * d0 - s) / p)) (M : ℕ) (hM : 1 ≤ M) :
@@ -454,37 +454,6 @@ theorem thm2 (hp : p.Prime) (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) (hps : ¬ p ∣ s
     ring
   rw [e, pint_add_iff hp (C_pint hp3 hpm hsm.le M), pint_mul_unit_iff hp hps2]
 
-/-- The variant for p | s with s = p s', p ∤ s': v_p(V(pM)) >= 0 iff v_p(W(M)) >= 2. -/
-theorem thm2_ps (hp : p.Prime) (hp3 : 3 ≤ p) (hpm : ¬ p ∣ m) {s' : ℕ} (hss : s = p * s')
-    (hps' : ¬ p ∣ s') (hs : 1 ≤ s) (hsm : s < m) (hd1 : 1 ≤ d0) (hd2 : d0 ≤ p)
-    (hd : p ∣ m * d0 - s) (hps2 : ¬ p ∣ (m - (m * d0 - s) / p)) (M : ℕ) (hM : 1 ≤ M) :
-    0 ≤ padicValRat p (Vs m s (p * M)) ↔
-      2 ≤ padicValRat p (Vs m (m - (m * d0 - s) / p) M) := by
-  haveI := Fact.mk hp
-  set s2 := m - (m * d0 - s) / p with hs2
-  have hs2m : s2 < m := by
-    have : 1 ≤ (m * d0 - s) / p := by
-      have hpc : p * ((m * d0 - s) / p) = m * d0 - s := Nat.mul_div_cancel' hd
-      have : m ≤ m * d0 := Nat.le_mul_of_pos_right m hd1
-      have : 0 < p * ((m * d0 - s) / p) := by omega
-      exact Nat.pos_of_mul_pos_left this
-    omega
-  have hV := Vs_pos m s (p * M) hsm (by nlinarith [hp.one_lt])
-  have hW := Vs_pos m s2 M hs2m hM
-  have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have h2 := le_val_iff hp hW.ne' 2
-  push_cast at h2
-  rw [zero_le_val_iff hp hV.ne', h2, ← pint_mul_unit_iff hp hps']
-  have e : (s' : ℚ) * Vs m s (p * M) = (s2 : ℚ) * (Vs m s2 M / p ^ 2) + C m s p M / p := by
-    have hid := identity hp hpm hs hsm hd1 hd2 hd M
-    have hsq : (s : ℚ) = (p : ℚ) * s' := by exact_mod_cast hss
-    rw [hsq] at hid
-    have e1 : (s' : ℚ) * Vs m s (p * M) = ((p : ℚ) * s' * Vs m s (p * M)) / p := by
-      field_simp
-    rw [e1, hid]
-    field_simp
-    ring
-  rw [e, pint_add_iff hp (C_pint hp3 hpm hsm.le M), pint_mul_unit_iff hp hps2]
 
 end Thm2
 
@@ -492,7 +461,7 @@ end LangPadic
 
 namespace LangPadic
 
-/-- For q > 0, p divides the numerator of q iff v_p(q) >= 1. -/
+
 theorem dvd_num_iff {p : ℕ} (hp : p.Prime) {q : ℚ} (hq : 0 < q) :
     p ∣ q.num.natAbs ↔ 1 ≤ padicValRat p q := by
   haveI := Fact.mk hp
@@ -517,7 +486,7 @@ end LangPadic
 
 namespace LangCriterion
 
-/-- The numerator of `A / B` for natural numbers `A` and `B > 0`. -/
+
 theorem num_div_nat (A B : ℕ) (hB : 0 < B) :
     ((A : ℚ) / B).num = ((A / Nat.gcd A B : ℕ) : ℤ) := by
   have hg0 : 0 < Nat.gcd A B := Nat.gcd_pos_of_pos_right A hB
@@ -535,7 +504,7 @@ theorem num_div_nat (A B : ℕ) (hB : 0 < B) :
   rw [Int.natAbs_natCast, Int.natAbs_natCast]
   exact hcop
 
-/-- For `q > 0`, `N / q = (N * q.den) / q.num` as a quotient of natural numbers. -/
+
 theorem div_eq (q : ℚ) (hq : 0 < q) (N : ℕ) :
     (N : ℚ) / q = ((N * q.den : ℕ) : ℚ) / (q.num.natAbs : ℕ) := by
   have hnum : ((q.num.natAbs : ℕ) : ℤ) = q.num := by
@@ -548,7 +517,7 @@ theorem div_eq (q : ℚ) (hq : 0 < q) (N : ℕ) :
   push_cast
   field_simp
 
-/-- For `q > 0` and `N > 0`, `q.den = (N / q).num / N` iff `N` is coprime to the numerator. -/
+
 theorem hm_criterion (q : ℚ) (hq : 0 < q) (N : ℕ) (hN : 0 < N) :
     ((q.den : ℚ) = (((N : ℚ) / q).num : ℚ) / N) ↔ Nat.Coprime N q.num.natAbs := by
   have hP : 0 < q.num.natAbs := Int.natAbs_pos.mpr (Rat.num_pos.mpr hq).ne'
@@ -581,13 +550,13 @@ end LangCriterion
 
 namespace Pairs
 
-/-- The summand 1/((k+1)(4k+3)) = 1/(u(4u-1)) with u = k+1 of the shorter sum. -/
+
 def term (k : ℕ) : ℚ := 1 / ((k + 1) * (4 * k + 3))
 
-/-- Addition of fractions given as (numerator, denominator), without reduction. -/
+
 def pairAdd (x y : ℕ × ℕ) : ℕ × ℕ := (x.1 * y.2 + y.1 * x.2, x.2 * y.2)
 
-/-- Sum of `term` over [lo, lo + len) as an unreduced fraction, split in halves `d` times. -/
+
 def bsumN : ℕ → ℕ → ℕ → ℕ × ℕ
   | 0, _, 0 => (0, 1)
   | 0, lo, _ + 1 => (1, (lo + 1) * (4 * lo + 3))
@@ -618,10 +587,10 @@ theorem bsumN_spec (d lo len : ℕ) (h : len ≤ 2 ^ d) :
     push_cast
     field_simp
 
-/-- The pair for W = Sum_{u=1..25855} 1/(u(4u-1)). -/
+
 def S : ℕ × ℕ := bsumN 15 0 25855
 
-/-- The kernel computation: v_19(Y) = 2870 and 19^2872 divides X. -/
+
 theorem S_spec : 19 ^ 2870 ∣ S.2 ∧ ¬ 19 ∣ S.2 / 19 ^ 2870 ∧ 19 ^ 2872 ∣ S.1 := by
   decide +kernel
 
@@ -664,7 +633,7 @@ theorem W_eq : LangPadic.Vs 4 1 25855 = (Pairs.S.1 : ℚ) / Pairs.S.2 := by
   push_cast
   ring
 
-/-- 19^2 divides the numerator of the shorter sum: v_19(W) >= 2. -/
+
 theorem two_le_W : 2 ≤ padicValRat 19 (LangPadic.Vs 4 1 25855) := by
   have hp : Nat.Prime 19 := by norm_num
   have hW := LangPadic.Vs_pos 4 1 25855 (by norm_num) (by norm_num)
@@ -691,7 +660,7 @@ theorem two_le_W : 2 ≤ padicValRat 19 (LangPadic.Vs 4 1 25855) := by
   rw [e]
   exact LangPadic.pint_div_nat hp X' hY'0
 
-/-- 19 divides the numerator of V(4,1;491244). -/
+
 theorem nineteen_dvd : 19 ∣ (V 491244).num.natAbs := by
   rw [LangPadic.dvd_num_iff (by norm_num) (V_pos 491244), V_eq_Vs,
     show 491244 + 1 = 19 * 25855 by norm_num]
@@ -701,7 +670,7 @@ theorem nineteen_dvd : 19 ∣ (V 491244).num.natAbs := by
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) 25855 (by norm_num)).mpr h2
 
-/-- Lang's conjecture in A294515 is false: it fails at n = 491244. -/
+
 theorem disproof : ¬ ∀ n : ℕ, (a n : ℚ) = (b (n + 1) : ℚ) / ((n : ℚ) + 1) := by
   intro h
   have h1 := h 491244

@@ -211,15 +211,18 @@ done
   # a saved batch row whose head moved, or whose pull request was closed or deleted, is dropped; an open one at this
   # head, a stale or empty listing, or a listing taken too soon after the verdict keeps it (batch_row_dead)
   REPO=owner/repo
+  # The state comes from the issue (pulls/<n> of a pull request without a merge ref makes GitHub compute its test
+  # merge); pulls/<n> is read only to confirm a 404.
   gh() {
     echo "$*" >> "$ROOT/gh-calls"
     case "$2" in
-      repos/owner/repo/pulls/*) case "$(cat "$ROOT/pull-state")" in
+      repos/owner/repo/issues/*) case "$(cat "$ROOT/pull-state")" in
           404) echo 'gh: Not Found (HTTP 404)'; return 1 ;;
           502) echo 'gh: Server Error (HTTP 502)'; return 1 ;;
-          *) cat "$ROOT/pull-state" ;;
+          *) cut -d' ' -f1 "$ROOT/pull-state" ;;   # what the --jq prints: the state of a pull request's issue
         esac ;;
-      repos/owner/repo/issues/*) echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
+      repos/owner/repo/pulls/*) [[ $(cat "$ROOT/pull-state") == 404 ]] || return 1
+        echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
       repos/owner/repo) echo owner/repo ;;
       *) return 1 ;;
     esac
@@ -242,9 +245,12 @@ done
   [[ ! -s "$ROOT/gh-calls" ]]
   dead_case 22 same 1 unused; kept; [[ ! -s "$ROOT/gh-calls" ]]
   dead_case 23 same 0 "closed $(printf '%040x' 23)"; released; grep -q "#23 row $CASE_ID.3: pull request closed" "$ROOT/vlog.txt"
-  dead_case 24 same 0 "open $other"; released; grep -q "#24 row $CASE_ID.3: head moved to beefbeefbeef" "$ROOT/vlog.txt"
-  dead_case 25 same 0 "open $(printf '%040x' 25)"; kept
+  [[ $(cat "$ROOT/gh-calls") == "api repos/owner/repo/issues/23 --jq "* ]]
+  # open: kept, whatever its live head (a head that moved is dropped by a later listing); pulls/<n> is never read
+  dead_case 24 same 0 "open $other"; kept; ! grep -q pulls/ "$ROOT/gh-calls"
+  dead_case 25 same 0 "open $(printf '%040x' 25)"; kept; ! grep -q pulls/ "$ROOT/gh-calls"
   dead_case 26 same 0 404; released; grep -q "#26 row $CASE_ID.3: pull request not found (deleted)" "$ROOT/vlog.txt"
+  [[ $(grep -c 'issues/26' "$ROOT/gh-calls") == 1 && $(grep -c 'pulls/26' "$ROOT/gh-calls") == 1 ]]
   dead_case 27 same 0 502; kept
   touch "$ROOT/budget_low"; dead_case 28 same 0 "closed $(printf '%040x' 28)"; kept; [[ ! -s "$ROOT/gh-calls" ]]; rm "$ROOT/budget_low"
   # no evidence: the listing is old, empty, or taken before the verdict was 5 minutes old; the PR is not listed

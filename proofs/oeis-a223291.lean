@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a223291
 
 open PowerSeries Finset
 
-
-
-
-
 /-- A row, as the pair of its two entries. -/
 abbrev S := Fin 9 × Fin 9
 
@@ -237,39 +233,6 @@ lemma a_two : a 2 = 168 := by
   rw [a_succ]
   simp only [W_one]
   decide +kernel
-
-/-- Controls: the entry's data a(1..14). -/
-theorem controls : a 1 = 24 ∧ a 2 = 168 ∧ a 3 = 1368 ∧ a 4 = 11304 ∧ a 5 = 93528 ∧
-    a 6 = 773928 ∧ a 7 = 6404184 ∧ a 8 = 52994088 ∧ a 9 = 438521688 ∧ a 10 = 3628730664 ∧
-    a 11 = 30027445848 ∧ a 12 = 248474628648 ∧ a 13 = 2056106982744 ∧
-    a 14 = 17014115072808 := by
-  have h1 := a_one
-  have h2 := a_two
-  have h3 : a 3 = 1368 := by
-    have h := a_rec 0; norm_num [h1, h2] at h; generalize a 3 = x at h ⊢; omega
-  have h4 : a 4 = 11304 := by
-    have h := a_rec 1; norm_num [h2, h3] at h; generalize a 4 = x at h ⊢; omega
-  have h5 : a 5 = 93528 := by
-    have h := a_rec 2; norm_num [h3, h4] at h; generalize a 5 = x at h ⊢; omega
-  have h6 : a 6 = 773928 := by
-    have h := a_rec 3; norm_num [h4, h5] at h; generalize a 6 = x at h ⊢; omega
-  have h7 : a 7 = 6404184 := by
-    have h := a_rec 4; norm_num [h5, h6] at h; generalize a 7 = x at h ⊢; omega
-  have h8 : a 8 = 52994088 := by
-    have h := a_rec 5; norm_num [h6, h7] at h; generalize a 8 = x at h ⊢; omega
-  have h9 : a 9 = 438521688 := by
-    have h := a_rec 6; norm_num [h7, h8] at h; generalize a 9 = x at h ⊢; omega
-  have h10 : a 10 = 3628730664 := by
-    have h := a_rec 7; norm_num [h8, h9] at h; generalize a 10 = x at h ⊢; omega
-  have h11 : a 11 = 30027445848 := by
-    have h := a_rec 8; norm_num [h9, h10] at h; generalize a 11 = x at h ⊢; omega
-  have h12 : a 12 = 248474628648 := by
-    have h := a_rec 9; norm_num [h10, h11] at h; generalize a 12 = x at h ⊢; omega
-  have h13 : a 13 = 2056106982744 := by
-    have h := a_rec 10; norm_num [h11, h12] at h; generalize a 13 = x at h ⊢; omega
-  have h14 : a 14 = 17014115072808 := by
-    have h := a_rec 11; norm_num [h12, h13] at h; generalize a 14 = x at h ⊢; omega
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩
 
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = 24x(1 - 2x)/(1 - 9x + 6x^2). -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *

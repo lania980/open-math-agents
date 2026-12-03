@@ -44,15 +44,10 @@ private theorem origin_le {I : Ideal PlanePoly} (hx : x ∈ I) (hy : y ∈ I) :
   change algebraMap ℂ (PlanePoly ⧸ I) (eval 0 f) = 0
   rw [hzero, map_zero]
 
-theorem main : ¬ (∀ u v w : PlanePoly,
-    ¬ (Ideal.span {u, v}).IsMaximal →
-    ¬ (Ideal.span {u, w}).IsMaximal →
-    ¬ (Ideal.span {v, w}).IsMaximal →
-    ((Ideal.span {u, v, w}).IsMaximal ↔
-      ∃ p : Fin 2 → ℂ, CommonZero u v w p ∧
-        (∀ q, CommonZero u v w q → q = p) ∧
-        Transverse u v p ∧ Transverse u w p ∧ Transverse v w p)
-  ) := by
+end OMA.P_mo_466846
+
+open OMA.S_mo_466846 MvPolynomial OMA.P_mo_466846 in
+theorem OMA.solution : type_of% @OMA.S_mo_466846.main := by
   intro h
   let v : PlanePoly := y + x ^ 2 * (x - 1)
   let w : PlanePoly := x * (x + 1)
@@ -88,7 +83,3 @@ theorem main : ¬ (∀ u v w : PlanePoly,
   have hp : (0 : Fin 2 → ℂ) = p := huniq 0 ⟨hy₀, hv₀, hw₀⟩
   rw [← hp] at ht
   exact ht (by norm_num [Transverse, v, pderiv_mul, pderiv_pow, pderiv_one, Pi.single_apply])
-
-end OMA.P_mo_466846
-
-theorem OMA.solution : type_of% @OMA.S_mo_466846.main := OMA.P_mo_466846.main

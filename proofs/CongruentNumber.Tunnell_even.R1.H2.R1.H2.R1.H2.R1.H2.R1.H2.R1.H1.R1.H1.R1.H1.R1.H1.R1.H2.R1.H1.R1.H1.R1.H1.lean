@@ -220,7 +220,7 @@ noncomputable section
 open CategoryTheory
 universe u
 
-abbrev extensionSubgroup {G : Type u} [Group G] [TopologicalSpace G]
+abbrev x0 {G : Type u} [Group G] [TopologicalSpace G]
     (K L : ClosedSubgroup G) (_hLK : L.toSubgroup ≤ K.toSubgroup) :
     Subgroup K.toSubgroup :=
   L.toSubgroup.subgroupOf K.toSubgroup
@@ -983,7 +983,7 @@ universe u
 
 abbrev ZHatMul : Type 0 := Multiplicative ZHat
 
-structure DegreeData (G : Type*) [Group G] [TopologicalSpace G] where
+structure x2 (G : Type*) [Group G] [TopologicalSpace G] where
    
   degree : G →ₜ* ZHatMul
    
@@ -1002,17 +1002,17 @@ theorem baseField_toSubgroup (G : Type u) [Group G] [TopologicalSpace G] :
 theorem le_baseField (K : ClosedSubgroup G) :
     K.toSubgroup ≤ (baseField G).toSubgroup :=
   le_top
-namespace DegreeData
+namespace x2
  
-def restrictedDegree (D : DegreeData G) (K : ClosedSubgroup G) :
+def restrictedDegree (D : x2 G) (K : ClosedSubgroup G) :
     K.toSubgroup →ₜ* ZHatMul where
   toMonoidHom := D.degree.toMonoidHom.comp K.toSubgroup.subtype
   continuous_toFun := D.degree.continuous_toFun.comp continuous_subtype_val
  
-def fieldImage (D : DegreeData G) (K : ClosedSubgroup G) : Subgroup ZHatMul :=
+def fieldImage (D : x2 G) (K : ClosedSubgroup G) : Subgroup ZHatMul :=
   (D.restrictedDegree K).toMonoidHom.range
  
-theorem fieldImage_eq_map (D : DegreeData G) (K : ClosedSubgroup G) :
+theorem fieldImage_eq_map (D : x2 G) (K : ClosedSubgroup G) :
     D.fieldImage K = K.toSubgroup.map D.degree.toMonoidHom := by
   ext z
   constructor
@@ -1021,40 +1021,40 @@ theorem fieldImage_eq_map (D : DegreeData G) (K : ClosedSubgroup G) :
   · rintro ⟨g, hg, rfl⟩
     exact ⟨⟨g, hg⟩, rfl⟩
  
-def fieldInertiaWithin (D : DegreeData G) (K : ClosedSubgroup G) :
+def fieldInertiaWithin (D : x2 G) (K : ClosedSubgroup G) :
     Subgroup K.toSubgroup :=
   (D.restrictedDegree K).toMonoidHom.ker
  
-instance fieldInertiaWithin_normal (D : DegreeData G) (K : ClosedSubgroup G) :
+instance fieldInertiaWithin_normal (D : x2 G) (K : ClosedSubgroup G) :
     (D.fieldInertiaWithin K).Normal := by
   rw [fieldInertiaWithin]
   infer_instance
  
-def residueQuotient (D : DegreeData G) (K : ClosedSubgroup G) : Type :=
+def residueQuotient (D : x2 G) (K : ClosedSubgroup G) : Type :=
   (⊤ : Subgroup ZHatMul) ⧸ (D.fieldImage K).subgroupOf ⊤
 
-structure FiniteResidueAbstractField (D : DegreeData G) where
+structure x1 (D : x2 G) where
    
   field : ClosedSubgroup G
    
   finiteResidueQuotient : Finite (D.residueQuotient field)
-namespace FiniteResidueAbstractField
-variable {D : DegreeData G}
+namespace x1
+variable {D : x2 G}
  
-instance (K : FiniteResidueAbstractField D) :
+instance (K : x1 D) :
     Finite (D.residueQuotient K.field) :=
   K.finiteResidueQuotient
  
-noncomputable def residueDegree (K : FiniteResidueAbstractField D) : ℕ+ := by
+noncomputable def x3 (K : x1 D) : ℕ+ := by
   letI : Nonempty (D.residueQuotient K.field) := ⟨QuotientGroup.mk 1⟩
   exact ⟨Nat.card (D.residueQuotient K.field), Nat.card_pos⟩
  
-@[simp] theorem residueDegree_coe (K : FiniteResidueAbstractField D) :
-    (K.residueDegree : ℕ) = Nat.card (D.residueQuotient K.field) :=
+@[simp] theorem residueDegree_coe (K : x1 D) :
+    (K.x3 : ℕ) = Nat.card (D.residueQuotient K.field) :=
   rfl
-end FiniteResidueAbstractField
-end DegreeData
-namespace DegreeData
+end x1
+end x2
+namespace x2
 
 structure AbstractExtension (G : Type*) [Group G] [TopologicalSpace G] where
    
@@ -1066,7 +1066,7 @@ structure AbstractExtension (G : Type*) [Group G] [TopologicalSpace G] where
 namespace AbstractExtension
 
 def subgroup (E : AbstractExtension G) : Subgroup E.base.toSubgroup :=
-  extensionSubgroup E.base E.field E.below
+  x0 E.base E.field E.below
  
 def quotient (E : AbstractExtension G) : Type u :=
   E.base.toSubgroup ⧸ E.subgroup
@@ -1075,18 +1075,18 @@ noncomputable def degreeCardinal (E : AbstractExtension G) : Cardinal :=
   relativeIndexCardinal E.below
 
 noncomputable def relativeResidueDegreeCardinal
-    (E : AbstractExtension G) (D : DegreeData G) : Cardinal :=
+    (E : AbstractExtension G) (D : x2 G) : Cardinal :=
   relativeIndexCardinal (Subgroup.map_mono (f := D.degree.toMonoidHom) E.below)
 
 noncomputable def relativeRamificationIndexCardinal
-    (E : AbstractExtension G) (D : DegreeData G) : Cardinal :=
+    (E : AbstractExtension G) (D : x2 G) : Cardinal :=
   relativeIndexCardinal
     (show E.field.toSubgroup ⊓ D.degree.toMonoidHom.ker ≤
       E.base.toSubgroup ⊓ D.degree.toMonoidHom.ker from
         inf_le_inf E.below le_rfl)
 
 theorem degreeCardinal_eq_relativeResidueDegreeCardinal_mul_relativeRamificationIndexCardinal
-    (E : AbstractExtension G) (D : DegreeData G) :
+    (E : AbstractExtension G) (D : x2 G) :
     E.degreeCardinal =
       Cardinal.lift.{u} (E.relativeResidueDegreeCardinal D) *
         E.relativeRamificationIndexCardinal D := by
@@ -1135,7 +1135,7 @@ structure FiniteAbstractExtension (G : Type*) [Group G] [TopologicalSpace G]
   finiteQuotient :
     Finite
       (toAbstractExtension.base.toSubgroup ⧸
-        extensionSubgroup toAbstractExtension.base toAbstractExtension.field
+        x0 toAbstractExtension.base toAbstractExtension.field
           toAbstractExtension.below)
 namespace FiniteAbstractExtension
 variable (E : FiniteAbstractExtension G)
@@ -1143,15 +1143,15 @@ variable (E : FiniteAbstractExtension G)
 instance representedQuotientFinite :
     Finite
       (E.base.toSubgroup ⧸
-        extensionSubgroup E.base E.field E.below) :=
+        x0 E.base E.field E.below) :=
   E.finiteQuotient
 private theorem degreeCardinal_lt_aleph0 :
     E.toAbstractExtension.degreeCardinal < Cardinal.aleph0 := by
   change Cardinal.mk
-      (E.base.toSubgroup ⧸ extensionSubgroup E.base E.field E.below) <
+      (E.base.toSubgroup ⧸ x0 E.base E.field E.below) <
     Cardinal.aleph0
   exact Cardinal.lt_aleph0_of_finite _
-private theorem relativeDegreeCardinals_lt_aleph0 (D : DegreeData G) :
+private theorem relativeDegreeCardinals_lt_aleph0 (D : x2 G) :
     Cardinal.lift.{u}
           (E.toAbstractExtension.relativeResidueDegreeCardinal D) <
         Cardinal.aleph0 ∧
@@ -1177,7 +1177,7 @@ private theorem relativeDegreeCardinals_lt_aleph0 (D : DegreeData G) :
   rw [← E.toAbstractExtension.degreeCardinal_eq_relativeResidueDegreeCardinal_mul_relativeRamificationIndexCardinal D]
   exact E.degreeCardinal_lt_aleph0
 private theorem relativeResidueDegreeCardinal_lt_aleph0
-    (D : DegreeData G) :
+    (D : x2 G) :
     E.toAbstractExtension.relativeResidueDegreeCardinal D <
       Cardinal.aleph0 :=
   Cardinal.lift_lt_aleph0.mp (E.relativeDegreeCardinals_lt_aleph0 D).1
@@ -1194,45 +1194,45 @@ variable (T : FiniteTower G)
  
 instance topQuotientFinite :
     Finite (T.middle.toSubgroup ⧸
-      extensionSubgroup T.middle T.top T.top_le_middle) :=
+      x0 T.middle T.top T.top_le_middle) :=
   T.finiteTopQuotient
  
 instance baseQuotientFinite :
     Finite (T.base.toSubgroup ⧸
-      extensionSubgroup T.base T.middle T.middle_le_base) :=
+      x0 T.base T.middle T.middle_le_base) :=
   T.finiteBaseQuotient
 end FiniteTower
-namespace FiniteResidueAbstractField
-variable {D : DegreeData G}
-end FiniteResidueAbstractField
+namespace x1
+variable {D : x2 G}
+end x1
 namespace FiniteResidueAbstractExtension
-variable {D : DegreeData G}
+variable {D : x2 G}
 end FiniteResidueAbstractExtension
-end DegreeData
+end x2
  
-structure FiniteAbstractField (G : Type u) [Group G] [TopologicalSpace G] where
+structure x6 (G : Type u) [Group G] [TopologicalSpace G] where
    
   field : ClosedSubgroup G
    
   finite : Finite ((baseField G).toSubgroup ⧸
-    extensionSubgroup (baseField G) field (le_baseField field))
-namespace FiniteAbstractField
+    x0 (baseField G) field (le_baseField field))
+namespace x6
 
-def toFiniteAbstractExtension (K : FiniteAbstractField G) :
-    DegreeData.FiniteAbstractExtension G where
+def toFiniteAbstractExtension (K : x6 G) :
+    x2.FiniteAbstractExtension G where
   field := K.field
   base := baseField G
   below := le_baseField K.field
   finiteQuotient := K.finite
  
-instance (K : FiniteAbstractField G) :
+instance (K : x6 G) :
     Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) K.field (le_baseField K.field)) :=
+      x0 (baseField G) K.field (le_baseField K.field)) :=
   K.finite
 
-noncomputable abbrev toFiniteResidueAbstractField
-    (K : FiniteAbstractField G) (D : DegreeData G) :
-    DegreeData.FiniteResidueAbstractField D where
+noncomputable abbrev x5
+    (K : x6 G) (D : x2 G) :
+    x2.x1 D where
   field := K.field
   finiteResidueQuotient := by
     apply Cardinal.lt_aleph0_iff_finite.mp
@@ -1245,14 +1245,14 @@ noncomputable abbrev toFiniteResidueAbstractField
       rw [baseField_toSubgroup]
       exact Subgroup.map_top_of_surjective _ D.degree_surjective
     rw [← htop]
-    simpa only [FiniteAbstractField.toFiniteAbstractExtension,
-      DegreeData.AbstractExtension.relativeResidueDegreeCardinal, relativeIndexCardinal] using
+    simpa only [x6.toFiniteAbstractExtension,
+      x2.AbstractExtension.relativeResidueDegreeCardinal, relativeIndexCardinal] using
       K.toFiniteAbstractExtension.relativeResidueDegreeCardinal_lt_aleph0 D
 
-noncomputable def residueDegree (K : FiniteAbstractField G)
-    (D : DegreeData G) : ℕ+ :=
-  (K.toFiniteResidueAbstractField D).residueDegree
-end FiniteAbstractField
+noncomputable def x3 (K : x6 G)
+    (D : x2 G) : ℕ+ :=
+  (K.x5 D).x3
+end x6
 namespace FiniteAbstractFieldExtension
 end FiniteAbstractFieldExtension
 end
@@ -1264,56 +1264,56 @@ section
 namespace ClassFormation
 noncomputable section
 variable {G : Type*} [Group G] [TopologicalSpace G]
-namespace DegreeData
+namespace x2
  
-def fieldImageAdd (D : DegreeData G) (K : ClosedSubgroup G) : AddSubgroup ZHat :=
+def fieldImageAdd (D : x2 G) (K : ClosedSubgroup G) : AddSubgroup ZHat :=
   Subgroup.toAddSubgroup' (D.fieldImage K)
  
 @[simp]
-theorem fieldImageAdd_index (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) :
-    (D.fieldImageAdd K.field).index = (K.residueDegree : ℕ) := by
-  change (D.fieldImage K.field).index = (K.residueDegree : ℕ)
+theorem fieldImageAdd_index (D : x2 G)
+    (K : x1 D) :
+    (D.fieldImageAdd K.field).index = (K.x3 : ℕ) := by
+  change (D.fieldImage K.field).index = (K.x3 : ℕ)
   rw [← Subgroup.relIndex_top_right]
-  change Nat.card (D.residueQuotient K.field) = (K.residueDegree : ℕ)
+  change Nat.card (D.residueQuotient K.field) = (K.x3 : ℕ)
   exact K.residueDegree_coe.symm
  
-theorem fieldImageAdd_eq_mulNat_range (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) :
+theorem fieldImageAdd_eq_mulNat_range (D : x2 G)
+    (K : x1 D) :
     D.fieldImageAdd K.field =
-      (zHatMulNat (K.residueDegree : ℕ)).toAddMonoidHom.range := by
+      (zHatMulNat (K.x3 : ℕ)).toAddMonoidHom.range := by
   apply zHatAddSubgroup_eq_mulNat_range_of_index_eq
-  · exact K.residueDegree.property
+  · exact K.x3.property
   · exact D.fieldImageAdd_index K
  
-def restrictedDegreeInMulNatRange (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (k : K.field.toSubgroup) :
-    (zHatMulNat (K.residueDegree : ℕ)).toAddMonoidHom.range := by
+def restrictedDegreeInMulNatRange (D : x2 G)
+    (K : x1 D) (k : K.field.toSubgroup) :
+    (zHatMulNat (K.x3 : ℕ)).toAddMonoidHom.range := by
   refine ⟨(D.degree k.1).toAdd, ?_⟩
   rw [← D.fieldImageAdd_eq_mulNat_range K]
   change D.degree k.1 ∈ D.fieldImage K.field
   exact ⟨k, rfl⟩
  
-def normalizedDegree (D : DegreeData G) (K : FiniteResidueAbstractField D) :
+def normalizedDegree (D : x2 G) (K : x1 D) :
     K.field.toSubgroup →ₜ* ZHatMul where
   toFun k := Multiplicative.ofAdd
-    (zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
+    (zHatDivide (K.x3 : ℕ) K.x3.property
       (D.restrictedDegreeInMulNatRange K k))
   map_one' := by
     apply Multiplicative.ext
-    change zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
+    change zHatDivide (K.x3 : ℕ) K.x3.property
       (D.restrictedDegreeInMulNatRange K 1) = 0
     rw [show D.restrictedDegreeInMulNatRange K 1 = 0 by
       apply Subtype.ext
       exact congrArg Multiplicative.toAdd (map_one D.degree)]
-    exact map_zero (zHatDivide (K.residueDegree : ℕ) K.residueDegree.property)
+    exact map_zero (zHatDivide (K.x3 : ℕ) K.x3.property)
   map_mul' x y := by
     apply Multiplicative.ext
-    change zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
+    change zHatDivide (K.x3 : ℕ) K.x3.property
         (D.restrictedDegreeInMulNatRange K (x * y)) =
-      zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
+      zHatDivide (K.x3 : ℕ) K.x3.property
           (D.restrictedDegreeInMulNatRange K x) +
-        zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
+        zHatDivide (K.x3 : ℕ) K.x3.property
           (D.restrictedDegreeInMulNatRange K y)
     rw [show D.restrictedDegreeInMulNatRange K (x * y) =
         D.restrictedDegreeInMulNatRange K x +
@@ -1321,42 +1321,42 @@ def normalizedDegree (D : DegreeData G) (K : FiniteResidueAbstractField D) :
       apply Subtype.ext
       exact congrArg Multiplicative.toAdd
         (map_mul D.degree x.1 y.1)]
-    exact map_add (zHatDivide (K.residueDegree : ℕ) K.residueDegree.property) _ _
+    exact map_add (zHatDivide (K.x3 : ℕ) K.x3.property) _ _
   continuous_toFun := by
     apply (map_continuous
-      (zHatDivide (K.residueDegree : ℕ) K.residueDegree.property)).comp
+      (zHatDivide (K.x3 : ℕ) K.x3.property)).comp
     exact Continuous.subtype_mk
       (D.restrictedDegree K.field).continuous_toFun
       (fun k => (D.restrictedDegreeInMulNatRange K k).2)
  
-theorem residueDegree_nsmul_normalizedDegree (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (k : K.field.toSubgroup) :
-    (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd =
+theorem residueDegree_nsmul_normalizedDegree (D : x2 G)
+    (K : x1 D) (k : K.field.toSubgroup) :
+    (K.x3 : ℕ) • (D.normalizedDegree K k).toAdd =
       (D.degree k.1).toAdd := by
-  exact zHatMulNat_zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
+  exact zHatMulNat_zHatDivide (K.x3 : ℕ) K.x3.property
     (D.restrictedDegreeInMulNatRange K k)
  
-theorem normalizedDegree_surjective (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) :
+theorem normalizedDegree_surjective (D : x2 G)
+    (K : x1 D) :
     Function.Surjective (D.normalizedDegree K) := by
   intro z
-  have hzImageAdd : (K.residueDegree : ℕ) • z.toAdd ∈
+  have hzImageAdd : (K.x3 : ℕ) • z.toAdd ∈
       D.fieldImageAdd K.field := by
     rw [D.fieldImageAdd_eq_mulNat_range K]
     exact ⟨z.toAdd, rfl⟩
-  have hzImage : Multiplicative.ofAdd ((K.residueDegree : ℕ) • z.toAdd) ∈
+  have hzImage : Multiplicative.ofAdd ((K.x3 : ℕ) • z.toAdd) ∈
       D.fieldImage K.field := hzImageAdd
   obtain ⟨k, hk⟩ := hzImage
   refine ⟨k, ?_⟩
   apply Multiplicative.ext
-  apply zHatMulNat_injective K.residueDegree.property
-  change (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd =
-    (K.residueDegree : ℕ) • z.toAdd
+  apply zHatMulNat_injective K.x3.property
+  change (K.x3 : ℕ) • (D.normalizedDegree K k).toAdd =
+    (K.x3 : ℕ) • z.toAdd
   rw [D.residueDegree_nsmul_normalizedDegree K k]
   exact congrArg Multiplicative.toAdd hk
  
-theorem normalizedDegree_ker (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) :
+theorem normalizedDegree_ker (D : x2 G)
+    (K : x1 D) :
     (D.normalizedDegree K).toMonoidHom.ker = D.fieldInertiaWithin K.field := by
   ext k
   constructor
@@ -1364,18 +1364,18 @@ theorem normalizedDegree_ker (D : DegreeData G)
     change D.degree k.1 = 1
     apply Multiplicative.ext
     rw [← D.residueDegree_nsmul_normalizedDegree K k]
-    change (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd = 0
+    change (K.x3 : ℕ) • (D.normalizedDegree K k).toAdd = 0
     rw [show D.normalizedDegree K k = 1 from hk]
     simp
   · intro hk
     apply Multiplicative.ext
-    apply zHatMulNat_injective K.residueDegree.property
-    change (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd =
-      (K.residueDegree : ℕ) • (1 : ZHatMul).toAdd
+    apply zHatMulNat_injective K.x3.property
+    change (K.x3 : ℕ) • (D.normalizedDegree K k).toAdd =
+      (K.x3 : ℕ) • (1 : ZHatMul).toAdd
     rw [D.residueDegree_nsmul_normalizedDegree K k]
     rw [show D.degree k.1 = 1 from hk]
     simp
-end DegreeData
+end x2
 end
 end ClassFormation
 end
@@ -1411,93 +1411,93 @@ theorem exists_positive_nsmul_one_sub_mem_of_index_ne_zero
     change ((r.val + m : ℕ) : ZMod m) = r
     rw [Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_self, add_zero]
   rw [hn, sub_self]
-namespace DegreeData
+namespace x2
  
-def extensionInertiaWithin (D : DegreeData G) (K L : ClosedSubgroup G)
+def x7 (D : x2 G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup) : Subgroup K.toSubgroup :=
-  extensionSubgroup K L hLK ⊓ D.fieldInertiaWithin K
+  x0 K L hLK ⊓ D.fieldInertiaWithin K
 
-instance extensionInertiaWithin_normal (D : DegreeData G)
+instance extensionInertiaWithin_normal (D : x2 G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [hLnormal : (extensionSubgroup K L hLK).Normal] :
-    (D.extensionInertiaWithin K L hLK).Normal := by
-  rw [extensionInertiaWithin]
+    [hLnormal : (x0 K L hLK).Normal] :
+    (D.x7 K L hLK).Normal := by
+  rw [x7]
   infer_instance
 private theorem extensionInertiaWithin_le_normalizedDegree_ker
-    (D : DegreeData G) (K : FiniteResidueAbstractField D)
+    (D : x2 G) (K : x1 D)
     (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup) :
-    D.extensionInertiaWithin K.field L hLK ≤
+    D.x7 K.field L hLK ≤
       (D.normalizedDegree K).toMonoidHom.ker := by
   intro x hx
   rw [D.normalizedDegree_ker K]
   exact hx.2
  
-def extensionNormalizedDegree (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def extensionNormalizedDegree (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] :
-    (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) →* ZHatMul :=
-  QuotientGroup.lift (D.extensionInertiaWithin K.field L hLK)
+    [hLnormal : (x0 K.field L hLK).Normal] :
+    (K.field.toSubgroup ⧸ D.x7 K.field L hLK) →* ZHatMul :=
+  QuotientGroup.lift (D.x7 K.field L hLK)
     (D.normalizedDegree K).toMonoidHom
     (D.extensionInertiaWithin_le_normalizedDegree_ker K L hLK)
 
 @[simp]
-theorem extensionNormalizedDegree_mk (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem extensionNormalizedDegree_mk (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (k : K.field.toSubgroup) :
     D.extensionNormalizedDegree K L hLK (QuotientGroup.mk k) =
       D.normalizedDegree K k :=
   rfl
  
-def extensionRestriction (D : DegreeData G) (K L : ClosedSubgroup G)
+def extensionRestriction (D : x2 G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [hLnormal : (extensionSubgroup K L hLK).Normal] :
-    (K.toSubgroup ⧸ D.extensionInertiaWithin K L hLK) →*
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
-  QuotientGroup.map (D.extensionInertiaWithin K L hLK)
-    (extensionSubgroup K L hLK) (MonoidHom.id K.toSubgroup) inf_le_left
+    [hLnormal : (x0 K L hLK).Normal] :
+    (K.toSubgroup ⧸ D.x7 K L hLK) →*
+      (K.toSubgroup ⧸ x0 K L hLK) :=
+  QuotientGroup.map (D.x7 K L hLK)
+    (x0 K L hLK) (MonoidHom.id K.toSubgroup) inf_le_left
 
 @[simp]
-theorem extensionRestriction_mk (D : DegreeData G)
+theorem extensionRestriction_mk (D : x2 G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [hLnormal : (extensionSubgroup K L hLK).Normal]
+    [hLnormal : (x0 K L hLK).Normal]
     (k : K.toSubgroup) :
     D.extensionRestriction K L hLK (QuotientGroup.mk k) =
       QuotientGroup.mk k :=
   rfl
 
-def FrobeniusElements (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def FrobeniusElements (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] : Type u :=
-  {σ : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK //
+    [hLnormal : (x0 K.field L hLK).Normal] : Type u :=
+  {σ : K.field.toSubgroup ⧸ D.x7 K.field L hLK //
     ∃ n : ℕ, 0 < n ∧
       D.extensionNormalizedDegree K L hLK σ =
         (Multiplicative.ofAdd (1 : ZHat)) ^ n}
  
-def frobeniusRestriction (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusRestriction (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] :
+    [hLnormal : (x0 K.field L hLK).Normal] :
     D.FrobeniusElements K L hLK →
-      (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK) :=
+      (K.field.toSubgroup ⧸ x0 K.field L hLK) :=
   fun σ => D.extensionRestriction K.field L hLK σ.1
-private def normalizedExtensionImageAdd (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+private def normalizedExtensionImageAdd (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup) : AddSubgroup ZHat :=
   Subgroup.toAddSubgroup'
-    ((extensionSubgroup K.field L hLK).map
+    ((x0 K.field L hLK).map
       (D.normalizedDegree K).toMonoidHom)
 private theorem normalizedExtensionImageAdd_index_ne_zero
-    (D : DegreeData G) (K : FiniteResidueAbstractField D)
+    (D : x2 G) (K : x1 D)
     (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)] :
+    [Finite (K.field.toSubgroup ⧸ x0 K.field L hLK)] :
     (D.normalizedExtensionImageAdd K L hLK).index ≠ 0 := by
-  let E := extensionSubgroup K.field L hLK
+  let E := x0 K.field L hLK
   let dK := (D.normalizedDegree K).toMonoidHom
   let H := E.map dK
   have hE : E ≤ H.comap dK := Subgroup.le_comap_map dK E
@@ -1513,11 +1513,11 @@ private theorem normalizedExtensionImageAdd_index_ne_zero
     exact hE0 (zero_dvd_iff.mp hHdvd)
   exact hH0
 
-theorem frobeniusRestriction_surjective (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem frobeniusRestriction_surjective (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
-    [hLfinite : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)] :
+    [hLnormal : (x0 K.field L hLK).Normal]
+    [hLfinite : Finite (K.field.toSubgroup ⧸ x0 K.field L hLK)] :
     Function.Surjective (D.frobeniusRestriction K L hLK) := by
   intro σ
   refine Quotient.inductionOn' σ ?_
@@ -1532,11 +1532,11 @@ theorem frobeniusRestriction_surjective (D : DegreeData G)
     simpa [sub_eq_add_neg, add_comm] using H.neg_mem hmem
   change Multiplicative.ofAdd
       (n • (1 : ZHat) - (D.normalizedDegree K s).toAdd) ∈
-    (extensionSubgroup K.field L hLK).map
+    (x0 K.field L hLK).map
       (D.normalizedDegree K).toMonoidHom at hneg
   obtain ⟨l, hlE, hdl⟩ := hneg
   let t : K.field.toSubgroup := s * l
-  let q : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK :=
+  let q : K.field.toSubgroup ⧸ D.x7 K.field L hLK :=
     QuotientGroup.mk t
   have hdq : D.extensionNormalizedDegree K L hLK q =
       (Multiplicative.ofAdd (1 : ZHat)) ^ n := by
@@ -1555,10 +1555,10 @@ theorem frobeniusRestriction_surjective (D : DegreeData G)
   refine ⟨qF, ?_⟩
   change QuotientGroup.mk (s * l) = QuotientGroup.mk s
   apply QuotientGroup.eq.mpr
-  change (s * l)⁻¹ * s ∈ extensionSubgroup K.field L hLK
+  change (s * l)⁻¹ * s ∈ x0 K.field L hLK
   simpa [mul_inv_rev, mul_assoc] using
-    (extensionSubgroup K.field L hLK).inv_mem hlE
-end DegreeData
+    (x0 K.field L hLK).inv_mem hlE
+end x2
 end
 end ClassFormation
 end
@@ -1607,39 +1607,39 @@ theorem zHatPowNat_one (n : ℕ) :
       (Multiplicative.ofAdd (1 : ZHat)) ^ n := by
   apply Multiplicative.ext
   rfl
-namespace DegreeData
+namespace x2
  
-def frobeniusExponent (D : DegreeData G) (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusExponent (D : x2 G) (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) : ℕ :=
   Exists.choose σ.2
  
-theorem frobeniusExponent_pos (D : DegreeData G) (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem frobeniusExponent_pos (D : x2 G) (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     0 < D.frobeniusExponent K L hLK σ :=
   (Exists.choose_spec σ.2).1
  
-theorem extensionNormalizedDegree_frobenius_eq_pow (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem extensionNormalizedDegree_frobenius_eq_pow (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     D.extensionNormalizedDegree K L hLK σ.1 =
       (Multiplicative.ofAdd (1 : ZHat)) ^
           D.frobeniusExponent K L hLK σ :=
   (Exists.choose_spec σ.2).2
  
-def extensionNormalizedDegreeContinuous (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def extensionNormalizedDegreeContinuous (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] :
-    (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) →ₜ* ZHatMul :=
+    [hLnormal : (x0 K.field L hLK).Normal] :
+    (K.field.toSubgroup ⧸ D.x7 K.field L hLK) →ₜ* ZHatMul :=
   { toMonoidHom := D.extensionNormalizedDegree K L hLK
     continuous_toFun :=
-      (continuousQuotientLift (D.extensionInertiaWithin K.field L hLK)
+      (continuousQuotientLift (D.x7 K.field L hLK)
         (D.normalizedDegree K)
         (by
           intro x hx
@@ -1647,19 +1647,19 @@ def extensionNormalizedDegreeContinuous (D : DegreeData G)
           exact hx.2)).continuous_toFun }
  
 @[simp]
-theorem extensionNormalizedDegreeContinuous_apply (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem extensionNormalizedDegreeContinuous_apply (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
-    (x : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) :
+    [hLnormal : (x0 K.field L hLK).Normal]
+    (x : K.field.toSubgroup ⧸ D.x7 K.field L hLK) :
     D.extensionNormalizedDegreeContinuous K L hLK x =
       D.extensionNormalizedDegree K L hLK x :=
   rfl
  
-theorem extensionNormalizedDegreeContinuous_surjective (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem extensionNormalizedDegreeContinuous_surjective (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] :
+    [hLnormal : (x0 K.field L hLK).Normal] :
     Function.Surjective
       (D.extensionNormalizedDegreeContinuous K L hLK) := by
   intro z
@@ -1667,23 +1667,23 @@ theorem extensionNormalizedDegreeContinuous_surjective (D : DegreeData G)
   refine ⟨QuotientGroup.mk k, ?_⟩
   simpa using hk
 
-def extensionDegreeKernelRestriction (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def extensionDegreeKernelRestriction (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] :
+    [hLnormal : (x0 K.field L hLK).Normal] :
     (D.extensionNormalizedDegreeContinuous K L hLK).toMonoidHom.ker →*
-      (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK) :=
+      (K.field.toSubgroup ⧸ x0 K.field L hLK) :=
   (D.extensionRestriction K.field L hLK).comp
     (D.extensionNormalizedDegreeContinuous K L hLK).toMonoidHom.ker.subtype
  
-theorem extensionDegreeKernelRestriction_injective (D : DegreeData G)
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem extensionDegreeKernelRestriction_injective (D : x2 G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal] :
+    [hLnormal : (x0 K.field L hLK).Normal] :
     Function.Injective
       (D.extensionDegreeKernelRestriction K L hLK) := by
   intro a b hab
-  let c := (a.1 : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)⁻¹ * b.1
+  let c := (a.1 : K.field.toSubgroup ⧸ D.x7 K.field L hLK)⁻¹ * b.1
   have hcRestriction : D.extensionRestriction K.field L hLK c = 1 := by
     dsimp [c]
     rw [map_mul, map_inv]
@@ -1700,8 +1700,8 @@ theorem extensionDegreeKernelRestriction_injective (D : DegreeData G)
     have hb : D.extensionNormalizedDegreeContinuous K L hLK b.1 = 1 := b.2
     rw [ha, hb, inv_one, one_mul]
   obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective
-    (D.extensionInertiaWithin K.field L hLK) c
-  have hkE : k ∈ extensionSubgroup K.field L hLK := by
+    (D.x7 K.field L hLK) c
+  have hkE : k ∈ x0 K.field L hLK := by
     apply (QuotientGroup.eq_one_iff k).mp
     rw [← hk] at hcRestriction
     simpa using hcRestriction
@@ -1710,7 +1710,7 @@ theorem extensionDegreeKernelRestriction_injective (D : DegreeData G)
     change D.normalizedDegree K k = 1
     rw [← hk] at hcDegree
     simpa using hcDegree
-  have hkc : k ∈ D.extensionInertiaWithin K.field L hLK :=
+  have hkc : k ∈ D.x7 K.field L hLK :=
     ⟨hkE, hkI⟩
   have hcOne : c = 1 := by
     rw [← hk]
@@ -1718,12 +1718,12 @@ theorem extensionDegreeKernelRestriction_injective (D : DegreeData G)
   apply Subtype.ext
   exact inv_mul_eq_one.mp hcOne
  
-theorem extensionInertiaWithin_isClosed (D : DegreeData G)
+theorem extensionInertiaWithin_isClosed (D : x2 G)
     [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup) :
-    IsClosed (D.extensionInertiaWithin K.field L hLK : Set K.field.toSubgroup) := by
-  have hE : IsClosed (extensionSubgroup K.field L hLK : Set K.field.toSubgroup) := by
+    IsClosed (D.x7 K.field L hLK : Set K.field.toSubgroup) := by
+  have hE : IsClosed (x0 K.field L hLK : Set K.field.toSubgroup) := by
     change IsClosed ((fun x : K.field.toSubgroup => (x : G)) ⁻¹' (L : Set G))
     exact L.isClosed'.preimage continuous_subtype_val
   have hI : IsClosed (D.fieldInertiaWithin K.field : Set K.field.toSubgroup) := by
@@ -1734,32 +1734,32 @@ theorem extensionInertiaWithin_isClosed (D : DegreeData G)
     exact isClosed_eq
       (D.restrictedDegree K.field).continuous_toFun continuous_const
   change IsClosed
-    ((extensionSubgroup K.field L hLK ⊓ D.fieldInertiaWithin K.field) : Set K.field.toSubgroup)
+    ((x0 K.field L hLK ⊓ D.fieldInertiaWithin K.field) : Set K.field.toSubgroup)
   exact hE.inter hI
 
-def frobeniusClosure (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusClosure (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     ClosedSubgroup
-      (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) :=
+      (K.field.toSubgroup ⧸ D.x7 K.field L hLK) :=
   closedSubgroupGenerated
     (Set.range (fun _ : Unit => σ.1))
  
-def frobeniusInClosure (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusInClosure (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     D.frobeniusClosure K L hLK σ :=
   closedSubgroupGeneratedMap (fun _ : Unit => σ.1) ()
  
 instance frobeniusClosure_isTopologicalGroup
-    (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     IsTopologicalGroup (D.frobeniusClosure K L hLK σ) := by
   change IsTopologicalGroup
@@ -1767,16 +1767,16 @@ instance frobeniusClosure_isTopologicalGroup
   infer_instance
  
 theorem frobeniusInClosure_topologicallyGenerates
-    (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     TopologicallyGenerates
       ({D.frobeniusInClosure K L hLK σ} : Set
         (D.frobeniusClosure K L hLK σ)) := by
   let φ : Unit →
-      (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) :=
+      (K.field.toSubgroup ⧸ D.x7 K.field L hLK) :=
     fun _ => σ.1
   have hgen := closedSubgroupGeneratedMap_topologicallyGenerates φ
   have hrange : Set.range (closedSubgroupGeneratedMap φ) =
@@ -1796,10 +1796,10 @@ theorem frobeniusInClosure_topologicallyGenerates
       (closedSubgroupGenerated (Set.range φ) : Subgroup _))
   exact hgen
  
-def frobeniusClosureDegree (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusClosureDegree (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     D.frobeniusClosure K L hLK σ →ₜ* ZHatMul :=
   (D.extensionNormalizedDegreeContinuous K L hLK).comp
@@ -1807,11 +1807,11 @@ def frobeniusClosureDegree (D : DegreeData G) [IsTopologicalGroup G]
       (D.frobeniusClosure K L hLK σ).toSubgroup)
  
 @[simp]
-theorem frobeniusClosureDegree_generator (D : DegreeData G)
+theorem frobeniusClosureDegree_generator (D : x2 G)
     [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     D.frobeniusClosureDegree K L hLK σ
         (D.frobeniusInClosure K L hLK σ) =
@@ -1826,11 +1826,11 @@ theorem frobeniusClosureDegree_generator (D : DegreeData G)
   rw [hval]
   exact D.extensionNormalizedDegree_frobenius_eq_pow K L hLK σ
 
-theorem frobeniusClosureDegree_range (D : DegreeData G)
+theorem frobeniusClosureDegree_range (D : x2 G)
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     (D.frobeniusClosureDegree K L hLK σ).toMonoidHom.range =
       AddSubgroup.toSubgroup
@@ -1922,17 +1922,17 @@ theorem frobeniusClosureDegree_range (D : DegreeData G)
       exact hz
     exact hzy ▸ hzmap
 
-theorem frobeniusFixedField_finiteIndex (D : DegreeData G)
+theorem frobeniusFixedField_finiteIndex (D : x2 G)
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
-    [hLfinite : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)]
+    [hLnormal : (x0 K.field L hLK).Normal]
+    [hLfinite : Finite (K.field.toSubgroup ⧸ x0 K.field L hLK)]
     (σ : D.FrobeniusElements K L hLK) :
     Finite
-      ((K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) ⧸
+      ((K.field.toSubgroup ⧸ D.x7 K.field L hLK) ⧸
         (D.frobeniusClosure K L hLK σ).toSubgroup) := by
-  let Q := K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK
+  let Q := K.field.toSubgroup ⧸ D.x7 K.field L hLK
   let Γ : Subgroup Q :=
     (D.frobeniusClosure K L hLK σ).toSubgroup
   let dQ : Q →ₜ* ZHatMul :=
@@ -1981,7 +1981,7 @@ theorem frobeniusFixedField_finiteIndex (D : DegreeData G)
     exact Nat.mul_ne_zero himage hkernel
   apply (Subgroup.index_ne_zero_iff_finite).mp
   simpa [Γ, Q, Subgroup.relIndex_top_right] using hrel
-end DegreeData
+end x2
 end
 end ClassFormation
 end
@@ -1993,7 +1993,7 @@ open CyclicCohomology
 noncomputable section
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
 
-def ambientFixedAddSubgroup (A : Rep ℤ G) (H : ClosedSubgroup G) :
+def x4 (A : Rep ℤ G) (H : ClosedSubgroup G) :
     AddSubgroup A.V := by
   exact
     { carrier := {a | ∀ h : H.toSubgroup, A.ρ h.1 a = a}
@@ -2020,11 +2020,11 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
 def relativeCosetAction
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a : ambientFixedAddSubgroup A L)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) : A.V :=
+    (a : x4 A L)
+    (q : K.toSubgroup ⧸ x0 K L hLK) : A.V :=
   Quotient.liftOn' q (fun k : K.toSubgroup => A.ρ k.1 a.1) (by
     intro x y hxy
-    have hmem : x⁻¹ * y ∈ extensionSubgroup K L hLK :=
+    have hmem : x⁻¹ * y ∈ x0 K L hLK :=
       QuotientGroup.leftRel_apply.mp hxy
     let l : L.toSubgroup := ⟨(x⁻¹ * y).1, hmem⟩
     have hy : y = x * ⟨l.1, hLK l.2⟩ := by
@@ -2040,7 +2040,7 @@ def relativeCosetAction
 theorem relativeCosetAction_mk
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a : ambientFixedAddSubgroup A L) (k : K.toSubgroup) :
+    (a : x4 A L) (k : K.toSubgroup) :
     relativeCosetAction A K L hLK a (QuotientGroup.mk k) = A.ρ k.1 a.1 :=
   rfl
  
@@ -2059,16 +2059,16 @@ def leftMulCosetEquiv {G : Type*} [Group G]
 def relativeNormValue
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : ambientFixedAddSubgroup A L) : A.V := by
-  letI := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    [Finite (K.toSubgroup ⧸ x0 K L hLK)]
+    (a : x4 A L) : A.V := by
+  letI := Fintype.ofFinite (K.toSubgroup ⧸ x0 K L hLK)
   exact ∑ q, relativeCosetAction A K L hLK a q
  
 theorem relativeCosetAction_add
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a b : ambientFixedAddSubgroup A L)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
+    (a b : x4 A L)
+    (q : K.toSubgroup ⧸ x0 K L hLK) :
     relativeCosetAction A K L hLK (a + b) q =
       relativeCosetAction A K L hLK a q +
         relativeCosetAction A K L hLK b q := by
@@ -2081,7 +2081,7 @@ theorem relativeCosetAction_add
 theorem relativeCosetAction_zero
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
+    (q : K.toSubgroup ⧸ x0 K L hLK) :
     relativeCosetAction A K L hLK 0 q = 0 := by
   refine Quotient.inductionOn' q ?_
   intro k
@@ -2091,15 +2091,15 @@ theorem relativeCosetAction_zero
 theorem relativeNormValue_fixed
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : ambientFixedAddSubgroup A L) (k : K.toSubgroup) :
+    [Finite (K.toSubgroup ⧸ x0 K L hLK)]
+    (a : x4 A L) (k : K.toSubgroup) :
     A.ρ k.1 (relativeNormValue A K L hLK a) =
       relativeNormValue A K L hLK a := by
-  let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  have hterm : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
+  let := Fintype.ofFinite (K.toSubgroup ⧸ x0 K L hLK)
+  have hterm : ∀ q : K.toSubgroup ⧸ x0 K L hLK,
       A.ρ k.1 (relativeCosetAction A K L hLK a q) =
         relativeCosetAction A K L hLK a
-          (leftMulCosetEquiv (extensionSubgroup K L hLK) k q) := by
+          (leftMulCosetEquiv (x0 K L hLK) k q) := by
     intro q
     refine Quotient.inductionOn' q ?_
     intro x
@@ -2109,23 +2109,23 @@ theorem relativeNormValue_fixed
     rfl
   rw [relativeNormValue]
   simp_rw [map_sum, hterm]
-  exact (leftMulCosetEquiv (extensionSubgroup K L hLK) k).sum_comp
+  exact (leftMulCosetEquiv (x0 K L hLK) k).sum_comp
     (relativeCosetAction A K L hLK a)
 
 def relativeNorm
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :
-    ambientFixedAddSubgroup A L →+ ambientFixedAddSubgroup A K where
+    [Finite (K.toSubgroup ⧸ x0 K L hLK)] :
+    x4 A L →+ x4 A K where
   toFun a := ⟨relativeNormValue A K L hLK a,
     relativeNormValue_fixed A K L hLK a⟩
   map_zero' := by
     apply Subtype.ext
-    let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    let := Fintype.ofFinite (K.toSubgroup ⧸ x0 K L hLK)
     simp [relativeNormValue]
   map_add' a b := by
     apply Subtype.ext
-    let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    let := Fintype.ofFinite (K.toSubgroup ⧸ x0 K L hLK)
     simp only [AddSubgroup.coe_add, relativeNormValue]
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
@@ -2136,9 +2136,9 @@ def relativeNorm
 theorem relativeNorm_apply_coe
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : ambientFixedAddSubgroup A L) :
-    ((relativeNorm A K L hLK a : ambientFixedAddSubgroup A K) : A.V) =
+    [Finite (K.toSubgroup ⧸ x0 K L hLK)]
+    (a : x4 A L) :
+    ((relativeNorm A K L hLK a : x4 A K) : A.V) =
       relativeNormValue A K L hLK a :=
   rfl
 end
@@ -2156,9 +2156,9 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
  
 def normToBase (A : Rep ℤ G) (K : ClosedSubgroup G)
     [Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) K (le_baseField K))] :
-    ambientFixedAddSubgroup A K →+
-      ambientFixedAddSubgroup A (baseField G) :=
+      x0 (baseField G) K (le_baseField K))] :
+    x4 A K →+
+      x4 A (baseField G) :=
   relativeNorm A (baseField G) K (le_baseField K)
  
 def nsmulOnAddSubgroup (Z : AddSubgroup ZHat) (n : ℕ) : Z →+ Z where
@@ -2187,9 +2187,9 @@ def canonicalValueQuotientMap (Z : AddSubgroup ZHat)
     rw [map_nsmul]
     simp [nsmul_eq_mul])
 
-structure ValuationData (D : DegreeData G) (A : Rep ℤ G) where
+structure ValuationData (D : x2 G) (A : Rep ℤ G) where
    
-  toAddMonoidHom : ambientFixedAddSubgroup A (baseField G) →+ ZHat
+  toAddMonoidHom : x4 A (baseField G) →+ ZHat
    
   integers_mem : ∀ m : ℤ,
     (Int.castRingHom ZHat) m ∈
@@ -2199,28 +2199,28 @@ structure ValuationData (D : DegreeData G) (A : Rep ℤ G) where
     Function.Bijective
       (canonicalValueQuotientMap toAddMonoidHom.range n hn)
    
-  norm_range : ∀ K : FiniteAbstractField G,
+  norm_range : ∀ K : x6 G,
     (toAddMonoidHom.comp (normToBase A K.field)).range =
-      nsmulImage toAddMonoidHom.range (K.residueDegree D : ℕ)
+      nsmulImage toAddMonoidHom.range (K.x3 D : ℕ)
 namespace ValuationData
-variable {D : DegreeData G} {A : Rep ℤ G}
+variable {D : x2 G} {A : Rep ℤ G}
  
 def valueGroup (v : ValuationData D A) : AddSubgroup ZHat :=
   v.toAddMonoidHom.range
  
-def normCompositeAt (v : ValuationData D A) (K : FiniteAbstractField G) :
-    ambientFixedAddSubgroup A K.field →+ ZHat :=
+def normCompositeAt (v : ValuationData D A) (K : x6 G) :
+    x4 A K.field →+ ZHat :=
   v.toAddMonoidHom.comp (normToBase A K.field)
  
-theorem normCompositeAt_range (v : ValuationData D A) (K : FiniteAbstractField G) :
+theorem normCompositeAt_range (v : ValuationData D A) (K : x6 G) :
     (v.normCompositeAt K).range =
-      nsmulImage v.valueGroup (K.residueDegree D : ℕ) :=
+      nsmulImage v.valueGroup (K.x3 D : ℕ) :=
   v.norm_range K
  
 def normCompositeAtInResidueImage (v : ValuationData D A)
-    (K : FiniteAbstractField G) :
-    ambientFixedAddSubgroup A K.field →+
-      (zHatMulNat (K.residueDegree D : ℕ)).toAddMonoidHom.range where
+    (K : x6 G) :
+    x4 A K.field →+
+      (zHatMulNat (K.x3 D : ℕ)).toAddMonoidHom.range where
   toFun a := ⟨v.normCompositeAt K a, by
     have ha : v.normCompositeAt K a ∈ (v.normCompositeAt K).range := ⟨a, rfl⟩
     rw [v.normCompositeAt_range K] at ha
@@ -2231,67 +2231,67 @@ def normCompositeAtInResidueImage (v : ValuationData D A)
     apply Subtype.ext
     exact map_add (v.normCompositeAt K) x y
  
-def dividedAt (v : ValuationData D A) (K : FiniteAbstractField G) :
-    ambientFixedAddSubgroup A K.field →+ ZHat :=
-  (zHatDivide (K.residueDegree D : ℕ)
-    (K.residueDegree D).property).toAddMonoidHom.comp
+def dividedAt (v : ValuationData D A) (K : x6 G) :
+    x4 A K.field →+ ZHat :=
+  (zHatDivide (K.x3 D : ℕ)
+    (K.x3 D).property).toAddMonoidHom.comp
       (v.normCompositeAtInResidueImage K)
 
 theorem residueDegree_nsmul_dividedAt (v : ValuationData D A)
-    (K : FiniteAbstractField G)
-    (a : ambientFixedAddSubgroup A K.field) :
-    (K.residueDegree D : ℕ) • v.dividedAt K a = v.normCompositeAt K a := by
-  exact zHatMulNat_zHatDivide (K.residueDegree D : ℕ)
-    (K.residueDegree D).property
+    (K : x6 G)
+    (a : x4 A K.field) :
+    (K.x3 D : ℕ) • v.dividedAt K a = v.normCompositeAt K a := by
+  exact zHatMulNat_zHatDivide (K.x3 D : ℕ)
+    (K.x3 D).property
     (v.normCompositeAtInResidueImage K a)
  
 theorem dividedAt_mem_valueGroup (v : ValuationData D A)
-    (K : FiniteAbstractField G)
-    (a : ambientFixedAddSubgroup A K.field) :
+    (K : x6 G)
+    (a : x4 A K.field) :
     v.dividedAt K a ∈ v.valueGroup := by
   have ha : v.normCompositeAt K a ∈ (v.normCompositeAt K).range := ⟨a, rfl⟩
   rw [v.normCompositeAt_range K] at ha
   obtain ⟨z, hzZ, hz⟩ := ha
   have hzSubtype : v.normCompositeAtInResidueImage K a =
-      ⟨zHatMulNat (K.residueDegree D : ℕ) z, ⟨z, rfl⟩⟩ := by
+      ⟨zHatMulNat (K.x3 D : ℕ) z, ⟨z, rfl⟩⟩ := by
     apply Subtype.ext
     change v.normCompositeAt K a =
-      zHatMulNat (K.residueDegree D : ℕ) z
+      zHatMulNat (K.x3 D : ℕ) z
     exact hz.symm
-  change zHatDivide (K.residueDegree D : ℕ)
-      (K.residueDegree D).property
+  change zHatDivide (K.x3 D : ℕ)
+      (K.x3 D).property
         (v.normCompositeAtInResidueImage K a) ∈ v.valueGroup
   rw [hzSubtype]
-  exact (zHatDivide_zHatMulNat (K.residueDegree D : ℕ)
-    (K.residueDegree D).property z).symm ▸ hzZ
+  exact (zHatDivide_zHatMulNat (K.x3 D : ℕ)
+    (K.x3 D).property z).symm ▸ hzZ
 
-def valuationAt (v : ValuationData D A) (K : FiniteAbstractField G) :
-    ambientFixedAddSubgroup A K.field →+ v.valueGroup :=
+def valuationAt (v : ValuationData D A) (K : x6 G) :
+    x4 A K.field →+ v.valueGroup :=
   (v.dividedAt K).codRestrict v.valueGroup (fun a => v.dividedAt_mem_valueGroup K a)
 
 theorem normalizedValuation_surjective (v : ValuationData D A)
-    (K : FiniteAbstractField G) :
+    (K : x6 G) :
     Function.Surjective (v.valuationAt K) := by
   intro z
-  have hzImage : (K.residueDegree D : ℕ) • z.1 ∈
-      nsmulImage v.valueGroup (K.residueDegree D : ℕ) :=
+  have hzImage : (K.x3 D : ℕ) • z.1 ∈
+      nsmulImage v.valueGroup (K.x3 D : ℕ) :=
     ⟨z.1, z.2, rfl⟩
   rw [← v.normCompositeAt_range K] at hzImage
   obtain ⟨a, ha⟩ := hzImage
   refine ⟨a, ?_⟩
   apply Subtype.ext
-  change zHatDivide (K.residueDegree D : ℕ)
-      (K.residueDegree D).property
+  change zHatDivide (K.x3 D : ℕ)
+      (K.x3 D).property
         (v.normCompositeAtInResidueImage K a) = z.1
   have hsub : v.normCompositeAtInResidueImage K a =
-      ⟨zHatMulNat (K.residueDegree D : ℕ) z.1, ⟨z.1, rfl⟩⟩ := by
+      ⟨zHatMulNat (K.x3 D : ℕ) z.1, ⟨z.1, rfl⟩⟩ := by
     apply Subtype.ext
     change v.normCompositeAt K a =
-      zHatMulNat (K.residueDegree D : ℕ) z.1
+      zHatMulNat (K.x3 D : ℕ) z.1
     exact ha
   rw [hsub]
-  exact zHatDivide_zHatMulNat (K.residueDegree D : ℕ)
-    (K.residueDegree D).property z.1
+  exact zHatDivide_zHatMulNat (K.x3 D : ℕ)
+    (K.x3 D).property z.1
 end ValuationData
 end
 end ClassFormation
@@ -2311,35 +2311,35 @@ theorem relativeTowerQuotientFinite
     (K L M : ClosedSubgroup G)
     (hML : M.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    [Finite (L.toSubgroup ⧸ extensionSubgroup L M hML)] :
+    [Finite (K.toSubgroup ⧸ x0 K L hLK)]
+    [Finite (L.toSubgroup ⧸ x0 L M hML)] :
     Finite
-      (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) :=
+      (K.toSubgroup ⧸ x0 K M (hML.trans hLK)) :=
   Finite.of_equiv
-    ((K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-      (L.toSubgroup ⧸ extensionSubgroup L M hML))
+    ((K.toSubgroup ⧸ x0 K L hLK) ×
+      (L.toSubgroup ⧸ x0 L M hML))
     (Subgroup.quotientTowerEquiv hML hLK).symm
-namespace DegreeData.FiniteTower
-variable (T : DegreeData.FiniteTower G)
+namespace x2.FiniteTower
+variable (T : x2.FiniteTower G)
  
-noncomputable def totalExtension : DegreeData.FiniteAbstractExtension G where
+noncomputable def totalExtension : x2.FiniteAbstractExtension G where
   toAbstractExtension := T.toTower.totalExtension
   finiteQuotient := relativeTowerQuotientFinite
     T.base T.middle T.top T.top_le_middle T.middle_le_base
  
 instance totalQuotientFinite :
     Finite (T.base.toSubgroup ⧸
-      extensionSubgroup T.base T.top
+      x0 T.base T.top
         (T.top_le_middle.trans T.middle_le_base)) :=
   T.totalExtension.finiteQuotient
-end DegreeData.FiniteTower
+end x2.FiniteTower
 private theorem relativeCosetAction_towerProductEquiv
     (A : Rep ℤ G) (K L M : ClosedSubgroup G)
     (hML : M.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a : ambientFixedAddSubgroup A M)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK)
-    (r : L.toSubgroup ⧸ extensionSubgroup L M hML) :
+    (a : x4 A M)
+    (q : K.toSubgroup ⧸ x0 K L hLK)
+    (r : L.toSubgroup ⧸ x0 L M hML) :
     relativeCosetAction A K M (hML.trans hLK) a
         ((Subgroup.quotientTowerEquiv hML hLK).symm (q, r)) =
       A.ρ (Quotient.out q).1 (relativeCosetAction A L M hML a r) := by
@@ -2357,26 +2357,26 @@ private theorem finiteTowerNormTransApplyAux
     (A : Rep ℤ G) (K L M : ClosedSubgroup G)
     (hML : M.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    [Finite (L.toSubgroup ⧸ extensionSubgroup L M hML)]
-    (a : ambientFixedAddSubgroup A M) :
-    letI : Finite (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) :=
+    [Finite (K.toSubgroup ⧸ x0 K L hLK)]
+    [Finite (L.toSubgroup ⧸ x0 L M hML)]
+    (a : x4 A M) :
+    letI : Finite (K.toSubgroup ⧸ x0 K M (hML.trans hLK)) :=
       relativeTowerQuotientFinite K L M hML hLK
     relativeNorm A K L hLK (relativeNorm A L M hML a) =
       relativeNorm A K M (hML.trans hLK) a := by
   apply Subtype.ext
-  let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  let := Fintype.ofFinite (L.toSubgroup ⧸ extensionSubgroup L M hML)
+  let := Fintype.ofFinite (K.toSubgroup ⧸ x0 K L hLK)
+  let := Fintype.ofFinite (L.toSubgroup ⧸ x0 L M hML)
   let totalFintype : Fintype
-      (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) :=
+      (K.toSubgroup ⧸ x0 K M (hML.trans hLK)) :=
     Fintype.ofEquiv
-      ((K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-        (L.toSubgroup ⧸ extensionSubgroup L M hML))
+      ((K.toSubgroup ⧸ x0 K L hLK) ×
+        (L.toSubgroup ⧸ x0 L M hML))
       (Subgroup.quotientTowerEquiv hML hLK).symm
   have htotalFintype : Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) = totalFintype :=
+      (K.toSubgroup ⧸ x0 K M (hML.trans hLK)) = totalFintype :=
     Subsingleton.elim _ _
-  have houter : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
+  have houter : ∀ q : K.toSubgroup ⧸ x0 K L hLK,
       relativeCosetAction A K L hLK (relativeNorm A L M hML a) q =
         A.ρ (Quotient.out q).1 (relativeNormValue A L M hML a) := by
     intro q
@@ -2388,7 +2388,7 @@ private theorem finiteTowerNormTransApplyAux
                 (relativeCosetAction A K L hLK (relativeNorm A L M hML a))
                 (Quotient.out_eq' q).symm
       _ = A.ρ (Quotient.out q).1
-          ((relativeNorm A L M hML a : ambientFixedAddSubgroup A L) : A.V) :=
+          ((relativeNorm A L M hML a : x4 A L) : A.V) :=
         relativeCosetAction_mk A K L hLK (relativeNorm A L M hML a)
           (Quotient.out q)
       _ = A.ρ (Quotient.out q).1 (relativeNormValue A L M hML a) := by
@@ -2399,13 +2399,13 @@ private theorem finiteTowerNormTransApplyAux
   simp only [relativeNormValue]
   simp_rw [map_sum]
   rw [← Fintype.sum_prod_type (f := fun p :
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-      (L.toSubgroup ⧸ extensionSubgroup L M hML) ↦
+    (K.toSubgroup ⧸ x0 K L hLK) ×
+      (L.toSubgroup ⧸ x0 L M hML) ↦
         A.ρ (Quotient.out p.1).1
           (relativeCosetAction A L M hML a p.2))]
   calc
-    ∑ p : (K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-        (L.toSubgroup ⧸ extensionSubgroup L M hML),
+    ∑ p : (K.toSubgroup ⧸ x0 K L hLK) ×
+        (L.toSubgroup ⧸ x0 L M hML),
         A.ρ (Quotient.out p.1).1 (relativeCosetAction A L M hML a p.2) =
       ∑ p, relativeCosetAction A K M (hML.trans hLK) a
         ((Subgroup.quotientTowerEquiv hML hLK).symm p) := by
@@ -2415,18 +2415,18 @@ private theorem finiteTowerNormTransApplyAux
     _ = ∑ q, relativeCosetAction A K M (hML.trans hLK) a q :=
       (Subgroup.quotientTowerEquiv hML hLK).symm.sum_comp
         (relativeCosetAction A K M (hML.trans hLK) a)
-namespace DegreeData.FiniteTower
-variable (T : DegreeData.FiniteTower G)
+namespace x2.FiniteTower
+variable (T : x2.FiniteTower G)
 
 theorem norm_trans_apply (A : Rep ℤ G)
-    (a : ambientFixedAddSubgroup A T.top) :
+    (a : x4 A T.top) :
     relativeNorm A T.base T.middle T.middle_le_base
         (relativeNorm A T.middle T.top T.top_le_middle a) =
       relativeNorm A T.base T.top
         (T.top_le_middle.trans T.middle_le_base) a := by
   exact finiteTowerNormTransApplyAux A T.base T.middle T.top
     T.top_le_middle T.middle_le_base a
-end DegreeData.FiniteTower
+end x2.FiniteTower
 end
 end ClassFormation
 end
@@ -2438,7 +2438,7 @@ open KummerTheory
 open CyclicCohomology
 noncomputable section
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
-variable {D : DegreeData G} {A : Rep ℤ G}
+variable {D : x2 G} {A : Rep ℤ G}
 namespace ValuationData
  
 def oneValue (v : ValuationData D A) : v.valueGroup :=
@@ -2446,8 +2446,8 @@ def oneValue (v : ValuationData D A) : v.valueGroup :=
     obtain ⟨a, ha⟩ := v.integers_mem 1
     exact ⟨a, by simpa using ha⟩⟩
  
-def IsPrimeElement (v : ValuationData D A) (K : FiniteAbstractField G)
-    (π : ambientFixedAddSubgroup A K.field) : Prop :=
+def IsPrimeElement (v : ValuationData D A) (K : x6 G)
+    (π : x4 A K.field) : Prop :=
   v.valuationAt K π = v.oneValue
 end ValuationData
 end
@@ -2460,47 +2460,47 @@ namespace ClassFormation
 open CyclicCohomology
 noncomputable section
 variable {G : Type*} [Group G] [TopologicalSpace G]
-namespace DegreeData
+namespace x2
 
-def frobeniusFixedSubgroupWithin (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusFixedSubgroupWithin (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) : Subgroup K.field.toSubgroup :=
   (D.frobeniusClosure K L hLK σ).toSubgroup.comap
-    (QuotientGroup.mk' (D.extensionInertiaWithin K.field L hLK))
+    (QuotientGroup.mk' (D.x7 K.field L hLK))
 
 @[simp]
-theorem mem_frobeniusFixedSubgroupWithin_iff (D : DegreeData G)
+theorem mem_frobeniusFixedSubgroupWithin_iff (D : x2 G)
     [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) (k : K.field.toSubgroup) :
     k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ ↔
       QuotientGroup.mk k ∈
         (D.frobeniusClosure K L hLK σ).toSubgroup :=
   Iff.rfl
  
-theorem frobeniusFixedSubgroupWithin_isClosed (D : DegreeData G)
+theorem frobeniusFixedSubgroupWithin_isClosed (D : x2 G)
     [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     IsClosed
       (D.frobeniusFixedSubgroupWithin K L hLK σ : Set K.field.toSubgroup) := by
   change IsClosed
-    ((QuotientGroup.mk' (D.extensionInertiaWithin K.field L hLK)) ⁻¹'
+    ((QuotientGroup.mk' (D.x7 K.field L hLK)) ⁻¹'
       ((D.frobeniusClosure K L hLK σ).toSubgroup : Set
-        (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)))
+        (K.field.toSubgroup ⧸ D.x7 K.field L hLK)))
   exact (D.frobeniusClosure K L hLK σ).isClosed'.preimage
     continuous_quotient_mk'
 
-def frobeniusFixedField (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+def frobeniusFixedField (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) : ClosedSubgroup G where
   toSubgroup :=
     (D.frobeniusFixedSubgroupWithin K L hLK σ).map
@@ -2513,33 +2513,33 @@ def frobeniusFixedField (D : DegreeData G) [IsTopologicalGroup G]
       (D.frobeniusFixedSubgroupWithin_isClosed K L hLK σ)
  
 @[simp]
-theorem mem_frobeniusFixedField_iff (D : DegreeData G)
+theorem mem_frobeniusFixedField_iff (D : x2 G)
     [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) (g : G) :
     g ∈ D.frobeniusFixedField K L hLK σ ↔
       ∃ k : K.field.toSubgroup,
         k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ ∧ k.1 = g := by
   rfl
  
-theorem frobeniusFixedField_le (D : DegreeData G) [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+theorem frobeniusFixedField_le (D : x2 G) [IsTopologicalGroup G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     (D.frobeniusFixedField K L hLK σ).toSubgroup ≤ K.field.toSubgroup := by
   rintro g ⟨k, _, rfl⟩
   exact k.2
 
-theorem extensionSubgroup_frobeniusFixedField (D : DegreeData G)
+theorem extensionSubgroup_frobeniusFixedField (D : x2 G)
     [IsTopologicalGroup G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
-    extensionSubgroup K.field (D.frobeniusFixedField K L hLK σ)
+    x0 K.field (D.frobeniusFixedField K L hLK σ)
         (D.frobeniusFixedField_le K L hLK σ) =
       D.frobeniusFixedSubgroupWithin K L hLK σ := by
   ext k
@@ -2556,18 +2556,18 @@ theorem extensionSubgroup_frobeniusFixedField (D : DegreeData G)
   · intro hk
     exact ⟨k, hk, rfl⟩
  
-theorem frobeniusFixedField_finite (D : DegreeData G)
+theorem frobeniusFixedField_finite (D : x2 G)
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
-    [hLfinite : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)]
+    [hLnormal : (x0 K.field L hLK).Normal]
+    [hLfinite : Finite (K.field.toSubgroup ⧸ x0 K.field L hLK)]
     (σ : D.FrobeniusElements K L hLK) :
     Finite
       (K.field.toSubgroup ⧸
-        extensionSubgroup K.field (D.frobeniusFixedField K L hLK σ)
+        x0 K.field (D.frobeniusFixedField K L hLK σ)
           (D.frobeniusFixedField_le K L hLK σ)) := by
-  let N := D.extensionInertiaWithin K.field L hLK
+  let N := D.x7 K.field L hLK
   let Q := K.field.toSubgroup ⧸ N
   let Γ : Subgroup Q :=
     (D.frobeniusClosure K L hLK σ).toSubgroup
@@ -2584,11 +2584,11 @@ theorem frobeniusFixedField_finite (D : DegreeData G)
     exact hΓ
   apply Nat.finite_of_card_ne_zero
   change
-    (extensionSubgroup K.field (D.frobeniusFixedField K L hLK σ)
+    (x0 K.field (D.frobeniusFixedField K L hLK σ)
       (D.frobeniusFixedField_le K L hLK σ)).index ≠ 0
   rw [D.extensionSubgroup_frobeniusFixedField K L hLK σ]
   exact hS
-end DegreeData
+end x2
 end
 end ClassFormation
 end
@@ -2601,20 +2601,20 @@ open CyclicCohomology
 noncomputable section
 namespace ValuationData
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
-variable {D : DegreeData G} {A : Rep ℤ G}
+variable {D : x2 G} {A : Rep ℤ G}
 
-def chosenPrimeElement (v : ValuationData D A) (K : FiniteAbstractField G) :
-    ambientFixedAddSubgroup A K.field :=
+def chosenPrimeElement (v : ValuationData D A) (K : x6 G) :
+    x4 A K.field :=
   Classical.choose (v.normalizedValuation_surjective K v.oneValue)
  
 @[simp]
 theorem valuationAt_chosenPrimeElement (v : ValuationData D A)
-    (K : FiniteAbstractField G) :
+    (K : x6 G) :
     v.valuationAt K (v.chosenPrimeElement K) = v.oneValue :=
   Classical.choose_spec (v.normalizedValuation_surjective K v.oneValue)
  
 theorem chosenPrimeElement_isPrime (v : ValuationData D A)
-    (K : FiniteAbstractField G) :
+    (K : x6 G) :
     v.IsPrimeElement K (v.chosenPrimeElement K) :=
   v.valuationAt_chosenPrimeElement K
 end ValuationData
@@ -2631,47 +2631,47 @@ open CyclicCohomology
 noncomputable section
 section frobeniusFixedFields
 variable {G : Type u} [Group G] [TopologicalSpace G]
-namespace DegreeData
+namespace x2
  
-theorem frobeniusFixedField_absoluteFinite (D : DegreeData G)
+theorem frobeniusFixedField_absoluteFinite (D : x2 G)
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-    (K : FiniteAbstractField G) (L : ClosedSubgroup G)
+    (K : x6 G) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     [hLfinite : Finite
-      (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)]
-    (σ : D.FrobeniusElements (K.toFiniteResidueAbstractField D) L hLK
+      (K.field.toSubgroup ⧸ x0 K.field L hLK)]
+    (σ : D.FrobeniusElements (K.x5 D) L hLK
       (hLnormal := by
-        simpa only [FiniteAbstractField.toFiniteResidueAbstractField] using hLnormal)) :
+        simpa only [x6.x5] using hLnormal)) :
     Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G)
-        (D.frobeniusFixedField (K.toFiniteResidueAbstractField D) L hLK
+      x0 (baseField G)
+        (D.frobeniusFixedField (K.x5 D) L hLK
           (hLnormal := by
-            simpa only [FiniteAbstractField.toFiniteResidueAbstractField] using hLnormal) σ)
+            simpa only [x6.x5] using hLnormal) σ)
         (le_baseField
-          (D.frobeniusFixedField (K.toFiniteResidueAbstractField D) L hLK
+          (D.frobeniusFixedField (K.x5 D) L hLK
             (hLnormal := by
-              simpa only [FiniteAbstractField.toFiniteResidueAbstractField] using hLnormal) σ))) := by
-  let KR := K.toFiniteResidueAbstractField D
-  let hLnormalKR : (extensionSubgroup KR.field L hLK).Normal := by
-    simpa only [KR, FiniteAbstractField.toFiniteResidueAbstractField] using hLnormal
+              simpa only [x6.x5] using hLnormal) σ))) := by
+  let KR := K.x5 D
+  let hLnormalKR : (x0 KR.field L hLK).Normal := by
+    simpa only [KR, x6.x5] using hLnormal
   let hLfiniteKR : Finite
-      (KR.field.toSubgroup ⧸ extensionSubgroup KR.field L hLK) := by
-    simpa only [KR, FiniteAbstractField.toFiniteResidueAbstractField] using hLfinite
+      (KR.field.toSubgroup ⧸ x0 KR.field L hLK) := by
+    simpa only [KR, x6.x5] using hLfinite
   let : Finite (K.field.toSubgroup ⧸
-      extensionSubgroup K.field (D.frobeniusFixedField KR L hLK σ)
+      x0 K.field (D.frobeniusFixedField KR L hLK σ)
         (D.frobeniusFixedField_le KR L hLK σ)) :=
     D.frobeniusFixedField_finite KR L hLK σ
   exact relativeTowerQuotientFinite (baseField G) K.field
     (D.frobeniusFixedField KR L hLK σ)
     (D.frobeniusFixedField_le KR L hLK σ) (le_baseField K.field)
-end DegreeData
+end x2
 end frobeniusFixedFields
 section reciprocityValues
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
-variable {D : DegreeData G} {A : Rep ℤ G}
-namespace DegreeData
-end DegreeData
+variable {D : x2 G} {A : Rep ℤ G}
+namespace x2
+end x2
 end reciprocityValues
 end
 end ClassFormation
@@ -2694,12 +2694,12 @@ theorem finite_extension_of_le
     (hMK : M.toSubgroup ≤ K.toSubgroup)
     (hPM : P.toSubgroup ≤ M.toSubgroup)
     [hPfinite : Finite
-      (K.toSubgroup ⧸ extensionSubgroup K P hPK)] :
-    Finite (M.toSubgroup ⧸ extensionSubgroup M P hPM) := by
+      (K.toSubgroup ⧸ x0 K P hPK)] :
+    Finite (M.toSubgroup ⧸ x0 M P hPM) := by
   have hPKindex : P.toSubgroup.relIndex K.toSubgroup ≠ 0 := by
     rw [Subgroup.relIndex]
     exact @Subgroup.index_ne_zero_of_finite K.toSubgroup _
-      (extensionSubgroup K P hPK) hPfinite
+      (x0 K P hPK) hPfinite
   have hPMindex : P.toSubgroup.relIndex M.toSubgroup ≠ 0 := by
     intro hzero
     have hmul := Subgroup.relIndex_mul_relIndex
@@ -2707,16 +2707,16 @@ theorem finite_extension_of_le
     rw [hzero, zero_mul] at hmul
     exact hPKindex hmul.symm
   apply Nat.finite_of_card_ne_zero
-  change (extensionSubgroup M P hPM).index ≠ 0
+  change (x0 M P hPM).index ≠ 0
   simpa [Subgroup.relIndex] using hPMindex
 end FiniteIntermediateField
-namespace DegreeData
-end DegreeData
+namespace x2
+end x2
 end groupTheoreticRefinements
 section reciprocityIndependence
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
-namespace DegreeData
-end DegreeData
+namespace x2
+end x2
 end reciprocityIndependence
 end
 end ClassFormation
@@ -2738,9 +2738,9 @@ structure FiniteGaloisSubextension (K : ClosedSubgroup G) where
    
   below : field.toSubgroup ≤ K.toSubgroup
    
-  normal : (extensionSubgroup K field below).Normal
+  normal : (x0 K field below).Normal
    
-  finite : Finite (K.toSubgroup ⧸ extensionSubgroup K field below)
+  finite : Finite (K.toSubgroup ⧸ x0 K field below)
 namespace FiniteGaloisSubextension
 variable {K : ClosedSubgroup G}
 end FiniteGaloisSubextension
@@ -2765,29 +2765,29 @@ noncomputable section
 open CategoryTheory
 open scoped BigOperators
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
-namespace FiniteAbstractField
+namespace x6
  
 instance toFiniteResidueAbstractField_extensionNormal
-    (K : FiniteAbstractField G) (D : DegreeData G) (L : ClosedSubgroup G)
+    (K : x6 G) (D : x2 G) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hnormal : (extensionSubgroup K.field L hLK).Normal] :
-    (extensionSubgroup (K.toFiniteResidueAbstractField D).field L hLK).Normal := by
-  change (extensionSubgroup K.field L hLK).Normal
+    [hnormal : (x0 K.field L hLK).Normal] :
+    (x0 (K.x5 D).field L hLK).Normal := by
+  change (x0 K.field L hLK).Normal
   exact hnormal
  
 instance toFiniteResidueAbstractField_extensionFinite
-    (K : FiniteAbstractField G) (D : DegreeData G) (L : ClosedSubgroup G)
+    (K : x6 G) (D : x2 G) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
     [hfinite : Finite
-      (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)] :
-    Finite ((K.toFiniteResidueAbstractField D).field.toSubgroup ⧸
-      extensionSubgroup (K.toFiniteResidueAbstractField D).field L hLK) := by
+      (K.field.toSubgroup ⧸ x0 K.field L hLK)] :
+    Finite ((K.x5 D).field.toSubgroup ⧸
+      x0 (K.x5 D).field L hLK) := by
   change Finite
-    (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)
+    (K.field.toSubgroup ⧸ x0 K.field L hLK)
   exact hfinite
-end FiniteAbstractField
+end x6
 namespace ValuationData
-variable {D : DegreeData G} {A : Rep ℤ G}
+variable {D : x2 G} {A : Rep ℤ G}
 end ValuationData
 end
 end ClassFormation
@@ -2799,29 +2799,29 @@ namespace ClassFormation
 open CyclicCohomology
 noncomputable section
 variable {G : Type*} [Group G] [TopologicalSpace G]
-namespace DegreeData
+namespace x2
  
-def extensionImageInInertiaQuotient (D : DegreeData G)
+def extensionImageInInertiaQuotient (D : x2 G)
     (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [hLnormal : (extensionSubgroup K L hLK).Normal] :
-    Subgroup (K.toSubgroup ⧸ D.extensionInertiaWithin K L hLK) :=
-  (extensionSubgroup K L hLK).map
-    (QuotientGroup.mk' (D.extensionInertiaWithin K L hLK))
+    [hLnormal : (x0 K L hLK).Normal] :
+    Subgroup (K.toSubgroup ⧸ D.x7 K L hLK) :=
+  (x0 K L hLK).map
+    (QuotientGroup.mk' (D.x7 K L hLK))
 
 theorem extensionImageInInertiaQuotient_isClosed
-    (D : DegreeData G) [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (D : x2 G) [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     [hLfinite : Finite
-      (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)] :
+      (K.field.toSubgroup ⧸ x0 K.field L hLK)] :
     IsClosed (D.extensionImageInInertiaQuotient K.field L hLK : Set
-      (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)) := by
+      (K.field.toSubgroup ⧸ D.x7 K.field L hLK)) := by
   let : IsClosed
-      (D.extensionInertiaWithin K.field L hLK : Set K.field.toSubgroup) :=
+      (D.x7 K.field L hLK : Set K.field.toSubgroup) :=
     D.extensionInertiaWithin_isClosed K L hLK
-  let E := extensionSubgroup K.field L hLK
+  let E := x0 K.field L hLK
   have hEclosed : IsClosed (E : Set K.field.toSubgroup) := by
     have hcarrier : (E : Set K.field.toSubgroup) =
         ((fun x : K.field.toSubgroup => (x : G)) ⁻¹' (L : Set G)) := by
@@ -2833,26 +2833,26 @@ theorem extensionImageInInertiaQuotient_isClosed
   have hEopen : IsOpen (E : Set K.field.toSubgroup) :=
     E.isOpen_of_isClosed_of_finiteIndex hEclosed
   change IsClosed
-    ((QuotientGroup.mk' (D.extensionInertiaWithin K.field L hLK)) ''
+    ((QuotientGroup.mk' (D.x7 K.field L hLK)) ''
       (E : Set K.field.toSubgroup))
   exact (D.extensionImageInInertiaQuotient K.field L hLK).isClosed_of_isOpen
     (QuotientGroup.isOpenMap_coe
-      (N := D.extensionInertiaWithin K.field L hLK)
+      (N := D.x7 K.field L hLK)
       (E : Set K.field.toSubgroup) hEopen)
 
 theorem frobeniusFixedField_le_of_restriction_eq_one
-    (D : DegreeData G) [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-    (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
+    (D : x2 G) [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+    (K : x1 D) (L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
-    [hLnormal : (extensionSubgroup K.field L hLK).Normal]
+    [hLnormal : (x0 K.field L hLK).Normal]
     [hLfinite : Finite
-      (K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK)]
+      (K.field.toSubgroup ⧸ x0 K.field L hLK)]
     (σ : D.FrobeniusElements K L hLK)
     (hσ : D.frobeniusRestriction K L hLK σ = 1) :
     (D.frobeniusFixedField K L hLK σ).toSubgroup ≤
       L.toSubgroup := by
-  let H := D.extensionInertiaWithin K.field L hLK
-  let E := extensionSubgroup K.field L hLK
+  let H := D.x7 K.field L hLK
+  let E := x0 K.field L hLK
   let Q := K.field.toSubgroup ⧸ H
   let J : Subgroup Q := D.extensionImageInInertiaQuotient K.field L hLK
   have hσJ : σ.1 ∈ J := by
@@ -2860,7 +2860,7 @@ theorem frobeniusFixedField_le_of_restriction_eq_one
     have hkq : QuotientGroup.mk k = σ.1 := Quotient.out_eq' σ.1
     have hkE : k ∈ E := by
       have hq : (QuotientGroup.mk k :
-          K.field.toSubgroup ⧸ extensionSubgroup K.field L hLK) = 1 := by
+          K.field.toSubgroup ⧸ x0 K.field L hLK) = 1 := by
         change D.extensionRestriction K.field L hLK
           (QuotientGroup.mk k : K.field.toSubgroup ⧸ H) = 1
         rw [hkq]
@@ -2885,7 +2885,7 @@ theorem frobeniusFixedField_le_of_restriction_eq_one
     simpa [mul_assoc] using this
   change (k : G) ∈ L
   exact hkE
-end DegreeData
+end x2
 end
 end ClassFormation
 end
@@ -2944,10 +2944,10 @@ abbrev B (A : Rep ℤ G) (H : ClosedSubgroup G) :=
 abbrev N (A : Rep ℤ G) (H J : ClosedSubgroup G) (a : A.V) :=
   ∃ b : B A J, ∑ᶠ q : U H ⧸ M H J, A.ρ q.out.val b.val = a
 theorem native_norm (A : Rep ℤ G) (H J : ClosedSubgroup G) (h : J ≤ H)
-    [Finite (U H ⧸ M H J)] (a : ambientFixedAddSubgroup A H) :
+    [Finite (U H ⧸ M H J)] (a : x4 A H) :
     N A H J a.val ↔ a ∈ (relativeNorm A H J h).range := by
   letI : Fintype (U H ⧸ M H J) := Fintype.ofFinite _
-  have sum (b : ambientFixedAddSubgroup A J) :
+  have sum (b : x4 A J) :
       ∑ᶠ q : U H ⧸ M H J, A.ρ q.out.val b.val = (relativeNorm A H J h b).val := by
     rw [finsum_eq_sum_of_fintype]
     apply Finset.sum_congr rfl
@@ -2958,12 +2958,12 @@ theorem native_norm (A : Rep ℤ G) (H J : ClosedSubgroup G) (h : J ≤ H)
     exact ⟨b, Subtype.ext ((sum b).symm.trans hb)⟩
   · rintro ⟨b,rfl⟩
     exact ⟨b,sum b⟩
-theorem finite_index (H : FiniteAbstractField G) : (U H.field).FiniteIndex := by
+theorem finite_index (H : x6 G) : (U H.field).FiniteIndex := by
   letI := H.finite
   constructor
   rw [← Subgroup.relIndex_top_right]
-  exact Subgroup.index_ne_zero_of_finite (H := extensionSubgroup (baseField G) H.field (le_baseField _))
-def finiteField (H : ClosedSubgroup G) [(U H).FiniteIndex] : FiniteAbstractField G :=
+  exact Subgroup.index_ne_zero_of_finite (H := x0 (baseField G) H.field (le_baseField _))
+def finiteField (H : ClosedSubgroup G) [(U H).FiniteIndex] : x6 G :=
   ⟨H, by
     apply Nat.finite_of_card_ne_zero
     change H.toSubgroup.relIndex ⊤ ≠ 0
@@ -3019,10 +3019,10 @@ theorem divides_iff {P : Type} [AddCommGroup P] (v : P →+ ZHat)
       change zHatReduction n n.property ((z.val : ℤ) : ZHat) = z
       exact (zHatReduction_intCast n n.property (z.val : ℤ)).trans (by simp)
 variable {G : Type} [Group G] [TopologicalSpace G]
-theorem index_degree (D : DegreeData G) (H : FiniteAbstractField G) :
-    ((U H.field).map D.degree.toMonoidHom).index = (H.residueDegree D : ℕ) := by
+theorem index_degree (D : x2 G) (H : x6 G) :
+    ((U H.field).map D.degree.toMonoidHom).index = (H.x3 D : ℕ) := by
   rw [← D.fieldImage_eq_map]
-  exact D.fieldImageAdd_index (H.toFiniteResidueAbstractField D)
+  exact D.fieldImageAdd_index (H.x5 D)
 abbrev e := I.toMultiplicative
 theorem index_equiv {X Y : Type*} [Group X] [Group Y] (f : G →* X) (i : X ≃* Y)
     (H : Subgroup G) : (H.map (i.toMonoidHom.comp f)).index = (H.map f).index := by
@@ -3032,10 +3032,10 @@ theorem index_coord (d : G →* Multiplicative ZHat) (H : ClosedSubgroup G) :
     ((U H).map (e.toMonoidHom.comp d)).index = ((U H).map d).index :=
   index_equiv d e (U H)
 set_option maxHeartbeats 1600000 in
-theorem value_norm_iff (A : Rep ℤ G) (D : DegreeData G)
-    (v : ambientFixedAddSubgroup A (baseField G) →+ ZHat)
-    (H : FiniteAbstractField G) :
-    (v.comp (normToBase A H.field)).range = nsmulImage v.range (H.residueDegree D : ℕ) ↔
+theorem value_norm_iff (A : Rep ℤ G) (D : x2 G)
+    (v : x4 A (baseField G) →+ ZHat)
+    (H : x6 G) :
+    (v.comp (normToBase A H.field)).range = nsmulImage v.range (H.x3 D : ℕ) ↔
       ∀ z : Z, (∃ x : B A (baseField G), N A (baseField G) H.field x.val ∧ I (v x) = z) ↔
         ∃ x, ((U H.field).map (e.toMonoidHom.comp D.degree.toMonoidHom)).index • I (v x) = z := by
   rw [index_coord, index_degree]
@@ -3048,7 +3048,7 @@ theorem value_norm_iff (A : Rep ℤ G) (D : DegreeData G)
         ⟨b,congrArg v hb⟩)
       exact ⟨x, (map_nsmul I _ _).symm.trans (congrArg I hx)⟩
     · rintro ⟨x,rfl⟩
-      obtain ⟨b,hb⟩ := hr.ge (show (H.residueDegree D : ℕ) • v x ∈ nsmulImage v.range _ from
+      obtain ⟨b,hb⟩ := hr.ge (show (H.x3 D : ℕ) • v x ∈ nsmulImage v.range _ from
         ⟨_,⟨x,rfl⟩,rfl⟩)
       refine ⟨_,(native_norm A _ _ (le_baseField H.field) _).mpr ⟨b,rfl⟩,?_⟩
       exact (congrArg I hb).trans (map_nsmul I _ _)
@@ -3073,23 +3073,23 @@ open ClassFormation CyclicCohomology KummerTheory TunnellAbstractNormCoordinates
 open scoped Classical
 noncomputable section
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
-abbrev coordinate (D : DegreeData G) := TunnellAbstractValueCoordinates.e.toMonoidHom.comp D.degree.toMonoidHom
+abbrev coordinate (D : x2 G) := TunnellAbstractValueCoordinates.e.toMonoidHom.comp D.degree.toMonoidHom
 abbrev inertia (d : G →* Multiplicative TunnellProfiniteCoordinate.Z) (H J : ClosedSubgroup G) :=
   M H J ⊓ (d.comp (U H).subtype).ker
 instance normal (d : G →* Multiplicative TunnellProfiniteCoordinate.Z) (H J : ClosedSubgroup G)
     [(M H J).Normal] : (inertia d H J).Normal := Subgroup.normal_inf_normal _ _
 def shape (H : ClosedSubgroup G) (I : Subgroup (U H)) [I.Normal] (t : U H) : Subgroup G :=
   ((Subgroup.zpowers (QuotientGroup.mk' I t)).topologicalClosure.comap (QuotientGroup.mk' I)).map (U H).subtype
-theorem inertia_eq (D : DegreeData G) (H J : ClosedSubgroup G) (h : J ≤ H) :
-    inertia (coordinate D) H J = D.extensionInertiaWithin H J h := by
+theorem inertia_eq (D : x2 G) (H J : ClosedSubgroup G) (h : J ≤ H) :
+    inertia (coordinate D) H J = D.x7 H J h := by
   ext t
   change (_ ∧ TunnellAbstractValueCoordinates.e (D.degree t.val) = 1) ↔ (_ ∧ D.degree t.val = 1)
   rw [TunnellAbstractValueCoordinates.e.map_eq_one_iff]
-theorem fixed (D : DegreeData G) (K : FiniteAbstractField G) (J : ClosedSubgroup G) (h : J ≤ K.field)
+theorem fixed (D : x2 G) (K : x6 G) (J : ClosedSubgroup G) (h : J ≤ K.field)
     [(M K.field J).Normal] (t : U K.field)
-    (σ : D.FrobeniusElements (K.toFiniteResidueAbstractField D) J h)
+    (σ : D.FrobeniusElements (K.x5 D) J h)
     (ht : σ.val = QuotientGroup.mk t) :
-    shape K.field (inertia (coordinate D) K.field J) t = (D.frobeniusFixedField (K.toFiniteResidueAbstractField D) J h σ).toSubgroup := by
+    shape K.field (inertia (coordinate D) K.field J) t = (D.frobeniusFixedField (K.x5 D) J h σ).toSubgroup := by
   have shape_eq (I L : Subgroup (U K.field)) [I.Normal] [L.Normal] (hIL : I = L) :
       shape K.field I t = shape K.field L t := by subst L; rfl
   rw [shape_eq _ _ (inertia_eq D K.field J h)]
@@ -3097,34 +3097,34 @@ theorem fixed (D : DegreeData G) (K : FiniteAbstractField G) (J : ClosedSubgroup
     (((Subgroup.closure (Set.range (fun _ : Unit => σ.val))).topologicalClosure.comap _).map _)
   rw [Set.range_const,← Subgroup.zpowers_eq_closure,ht]
   rfl
-theorem degree_iff (D : DegreeData G) (K : FiniteAbstractField G) (t : U K.field) (n : ℕ) :
+theorem degree_iff (D : x2 G) (K : x6 G) (t : U K.field) (n : ℕ) :
     ((coordinate D t.val).toAdd = ((U K.field).map (coordinate D)).index • (n : TunnellProfiniteCoordinate.Z)) ↔
-      (D.normalizedDegree (K.toFiniteResidueAbstractField D) t).toAdd = (n : ZHat) := by
+      (D.normalizedDegree (K.x5 D) t).toAdd = (n : ZHat) := by
   let i := TunnellProfiniteCoordinate.equiv
-  let KR := K.toFiniteResidueAbstractField D
+  let KR := K.x5 D
   have norm := D.residueDegree_nsmul_normalizedDegree KR t
   have cn : i (n : ZHat) = (n : TunnellProfiniteCoordinate.Z) := by
     simpa using int_coord (n : ℤ)
   change i (D.degree t.val).toAdd = ((U K.field).map (coordinate D)).index • _ ↔ _
   rw [index_coord,index_degree,← cn,← map_nsmul,i.injective.eq_iff]
   rw [← norm]
-  exact (zHatMulNat_injective KR.residueDegree.property).eq_iff
-theorem prime_iff (D : DegreeData G) (A : Rep ℤ G) (V : ValuationData D A)
-    (K : FiniteAbstractField G) (b : ambientFixedAddSubgroup A K.field) :
+  exact (zHatMulNat_injective KR.x3.property).eq_iff
+theorem prime_iff (D : x2 G) (A : Rep ℤ G) (V : ValuationData D A)
+    (K : x6 G) (b : x4 A K.field) :
     TunnellProfiniteCoordinate.equiv (V.toAddMonoidHom (normToBase A K.field b)) =
       (((U K.field).map (coordinate D)).index : TunnellProfiniteCoordinate.Z) ↔ V.IsPrimeElement K b := by
   let i := TunnellProfiniteCoordinate.equiv
   rw [index_coord,index_degree]
-  have cn : i ((K.residueDegree D : ℕ) : ZHat) = ((K.residueDegree D : ℕ) : TunnellProfiniteCoordinate.Z) := by
-    simpa using int_coord ((K.residueDegree D : ℕ) : ℤ)
+  have cn : i ((K.x3 D : ℕ) : ZHat) = ((K.x3 D : ℕ) : TunnellProfiniteCoordinate.Z) := by
+    simpa using int_coord ((K.x3 D : ℕ) : ℤ)
   rw [← cn,i.injective.eq_iff]
   have h := V.residueDegree_nsmul_dividedAt K b
   change V.toAddMonoidHom (normToBase A K.field b) = _ ↔ _
   constructor
   · intro ha
     apply Subtype.ext
-    apply zHatMulNat_injective (K.residueDegree D).property
-    change (K.residueDegree D : ℕ) • V.dividedAt K b = (K.residueDegree D : ℕ) • (1 : ZHat)
+    apply zHatMulNat_injective (K.x3 D).property
+    change (K.x3 D : ℕ) • V.dividedAt K b = (K.x3 D : ℕ) • (1 : ZHat)
     simpa using h.trans ha
   · intro hp
     have hv : V.dividedAt K b = 1 := congrArg Subtype.val hp
@@ -3153,10 +3153,10 @@ theorem tr_eq (A : Rep ℤ G) (H J : ClosedSubgroup G) (h : J ≤ H) [Finite (U 
   apply Finset.sum_congr rfl
   intro q _
   exact congrArg (relativeCosetAction A H J h b) (Quotient.out_eq' q)
-variable (D : DegreeData G) (A : Rep ℤ G) (V : ValuationData D A)
-    (K : FiniteAbstractField G) (E : FiniteGaloisSubextension K.field)
-local instance : (extensionSubgroup K.field E.field E.below).Normal := E.normal
-local instance : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field E.field E.below) := E.finite
+variable (D : x2 G) (A : Rep ℤ G) (V : ValuationData D A)
+    (K : x6 G) (E : FiniteGaloisSubextension K.field)
+local instance : (x0 K.field E.field E.below).Normal := E.normal
+local instance : Finite (K.field.toSubgroup ⧸ x0 K.field E.field E.below) := E.finite
 end
 end TunnellFrobeniusNormalization
 end
@@ -3169,15 +3169,15 @@ open scoped Classical
 noncomputable section
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
 variable (A : Rep.{0} ℤ G)
-def degreeOf (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (hd : Continuous d) (ds : Function.Surjective d) : DegreeData G :=
+def degreeOf (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (hd : Continuous d) (ds : Function.Surjective d) : x2 G :=
   ⟨⟨e.symm.toMonoidHom.comp d,TunnellProfiniteCoordinate.continuous_inv.comp hd⟩,e.symm.surjective.comp ds⟩
 theorem degree_eq (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (hd : Continuous d) (ds : Function.Surjective d) :
     e.toMonoidHom.comp (degreeOf d hd ds).degree.toMonoidHom = d :=
   MonoidHom.ext fun g => e.apply_symm_apply _
-def valueOf (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (v : ambientFixedAddSubgroup A (baseField G) →+ (TunnellProfiniteCoordinate.Z))
+def valueOf (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (v : x4 A (baseField G) →+ (TunnellProfiniteCoordinate.Z))
     (hd : Continuous d) (ds : Function.Surjective d) (ints : ∀ m : ℤ, (m : (TunnellProfiniteCoordinate.Z)) ∈ v.range)
-    (divs : ∀ (n : ℕ+) (x : ambientFixedAddSubgroup A (baseField G)), (v x).val n = 0 →
-      ∃ y : ambientFixedAddSubgroup A (baseField G), (n : ℕ) • v y = v x)
+    (divs : ∀ (n : ℕ+) (x : x4 A (baseField G)), (v x).val n = 0 →
+      ∃ y : x4 A (baseField G), (n : ℕ) • v y = v x)
     (norms : ∀ (H : ClosedSubgroup G) [(U H).FiniteIndex] (z : (TunnellProfiniteCoordinate.Z)),
       (∃ a : B A (baseField G), N A (baseField G) H a.val ∧ v a = z) ↔ ∃ a, ((U H).map d).index • v a = z) : ValuationData (degreeOf d hd ds) A := by
   let D := degreeOf d hd ds
@@ -3217,13 +3217,13 @@ def valueOf (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (v : ambi
         exact ⟨b,hb,(hv b).trans he⟩
   }
 set_option maxHeartbeats 1600000 in
-theorem realize (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (v : ambientFixedAddSubgroup A (baseField G) →+ (TunnellProfiniteCoordinate.Z))
+theorem realize (d : G →* Multiplicative (TunnellProfiniteCoordinate.Z)) (v : x4 A (baseField G) →+ (TunnellProfiniteCoordinate.Z))
     (hd : Continuous d) (ds : Function.Surjective d) (ints : ∀ m : ℤ, (m : (TunnellProfiniteCoordinate.Z)) ∈ v.range)
-    (divs : ∀ (n : ℕ+) (x : ambientFixedAddSubgroup A (baseField G)), (v x).val n = 0 →
-      ∃ y : ambientFixedAddSubgroup A (baseField G), (n : ℕ) • v y = v x)
+    (divs : ∀ (n : ℕ+) (x : x4 A (baseField G)), (v x).val n = 0 →
+      ∃ y : x4 A (baseField G), (n : ℕ) • v y = v x)
     (norms : ∀ (H : ClosedSubgroup G) [(U H).FiniteIndex] (z : (TunnellProfiniteCoordinate.Z)),
       (∃ a : B A (baseField G), N A (baseField G) H a.val ∧ v a = z) ↔ ∃ a, ((U H).map d).index • v a = z) :
-    ∃ (D : DegreeData G) (V : ValuationData D A),
+    ∃ (D : x2 G) (V : ValuationData D A),
       TunnellAbstractValueCoordinates.e.toMonoidHom.comp D.degree.toMonoidHom = d ∧
       TunnellProfiniteCoordinate.equiv.toAddMonoidHom.comp V.toAddMonoidHom = v := by
   let D := degreeOf d hd ds
@@ -3322,16 +3322,16 @@ open scoped Classical
 noncomputable section
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G]
-variable (D : DegreeData G) (A : Rep ℤ G) (V : ValuationData D A)
-  (K : FiniteAbstractField G) (E : FiniteGaloisSubextension K.field)
-local instance : (extensionSubgroup K.field E.field E.below).Normal := E.normal
-local instance : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field E.field E.below) := E.finite
-abbrev Pos := D.FrobeniusElements (K.toFiniteResidueAbstractField D) E.field E.below
-abbrev fixedField (s : Pos D K E) : FiniteAbstractField G :=
-  ⟨D.frobeniusFixedField (K.toFiniteResidueAbstractField D) E.field E.below s,D.frobeniusFixedField_absoluteFinite K E.field E.below s⟩
+variable (D : x2 G) (A : Rep ℤ G) (V : ValuationData D A)
+  (K : x6 G) (E : FiniteGaloisSubextension K.field)
+local instance : (x0 K.field E.field E.below).Normal := E.normal
+local instance : Finite (K.field.toSubgroup ⧸ x0 K.field E.field E.below) := E.finite
+abbrev Pos := D.FrobeniusElements (K.x5 D) E.field E.below
+abbrev fixedField (s : Pos D K E) : x6 G :=
+  ⟨D.frobeniusFixedField (K.x5 D) E.field E.below s,D.frobeniusFixedField_absoluteFinite K E.field E.below s⟩
 abbrev primeNorm (s : Pos D K E) (b : B A (fixedField D K E s).field) : B A K.field :=
-  letI : Finite (U K.field ⧸ M K.field (fixedField D K E s).field) := D.frobeniusFixedField_finite (K.toFiniteResidueAbstractField D) E.field E.below s
-  relativeNorm A K.field (fixedField D K E s).field (D.frobeniusFixedField_le (K.toFiniteResidueAbstractField D) E.field E.below s) b
+  letI : Finite (U K.field ⧸ M K.field (fixedField D K E s).field) := D.frobeniusFixedField_finite (K.x5 D) E.field E.below s
+  relativeNorm A K.field (fixedField D K E s).field (D.frobeniusFixedField_le (K.x5 D) E.field E.below s) b
 abbrev PrimeRelation (t : U K.field) (x : A.V) :=
   ∃ (s : Pos D K E) (b : B A (fixedField D K E s).field), s.val = QuotientGroup.mk t ∧
     V.IsPrimeElement (fixedField D K E s) b ∧ (primeNorm D A K E s b).val = x
@@ -3348,14 +3348,14 @@ theorem iff_prime (t : U K.field) (x : A.V) :
   · rintro ⟨n,F,b,a,deg,shp,ha,hb,hx⟩
     let s : Pos D K E := ⟨QuotientGroup.mk t,n,n.property,by
       apply Multiplicative.toAdd.injective
-      change (D.normalizedDegree (K.toFiniteResidueAbstractField D) t).toAdd = _
+      change (D.normalizedDegree (K.x5 D) t).toAdd = _
       simpa using (degree_iff D K t n).mp deg⟩
     have f : F = (fixedField D K E s).field :=
       ClosedSubgroup.toSubgroup_injective (shp.trans (fixed D K E.field E.below t s rfl))
     subst F
     let S := fixedField D K E s
     letI := S.finite
-    letI : Finite (U K.field ⧸ M K.field S.field) := D.frobeniusFixedField_finite (K.toFiniteResidueAbstractField D) E.field E.below s
+    letI : Finite (U K.field ⧸ M K.field S.field) := D.frobeniusFixedField_finite (K.x5 D) E.field E.below s
     have eq : normToBase A S.field b = a :=
       Subtype.ext ((tr_eq A _ S.field (le_baseField S.field) b).symm.trans ha)
     refine ⟨s,b,rfl,(prime_iff D A V S b).mp (by rw [eq]; exact hb),?_⟩
@@ -3364,7 +3364,7 @@ theorem iff_prime (t : U K.field) (x : A.V) :
     obtain ⟨n,hn,deg⟩ := s.property
     let S := fixedField D K E s
     letI := S.finite
-    letI : Finite (U K.field ⧸ M K.field S.field) := D.frobeniusFixedField_finite (K.toFiniteResidueAbstractField D) E.field E.below s
+    letI : Finite (U K.field ⧸ M K.field S.field) := D.frobeniusFixedField_finite (K.x5 D) E.field E.below s
     refine ⟨⟨n,hn⟩,S.field,b,normToBase A S.field b,?_,(fixed D K E.field E.below t s ht).symm,
       tr_eq A _ S.field _ b,(prime_iff D A V S b).mpr hprime,tr_eq A K.field S.field _ b⟩
     apply (degree_iff D K t n).mpr
@@ -3398,14 +3398,14 @@ theorem actual : OMA.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H
   intro H J fi hj normal fin W hW additive
   let K := finiteField H
   let E : FiniteGaloisSubextension K.field := ⟨J,hj,normal,@Finite.of_fintype _ fin⟩
-  let KR := K.toFiniteResidueAbstractField D
-  letI : (extensionSubgroup K.field J hj).Normal := normal
-  letI : Finite (U K.field ⧸ extensionSubgroup K.field J hj) := @Finite.of_fintype _ fin
-  letI : (extensionSubgroup KR.field J hj).Normal := normal
-  letI : Finite (U KR.field ⧸ extensionSubgroup KR.field J hj) := @Finite.of_fintype _ fin
+  let KR := K.x5 D
+  letI : (x0 K.field J hj).Normal := normal
+  letI : Finite (U K.field ⧸ x0 K.field J hj) := @Finite.of_fintype _ fin
+  letI : (x0 KR.field J hj).Normal := normal
+  letI : Finite (U KR.field ⧸ x0 KR.field J hj) := @Finite.of_fintype _ fin
   let Q := U H ⧸ M H J
   let π := QuotientGroup.mk' (M H J)
-  let l := QuotientGroup.mk' (D.extensionInertiaWithin H J hj)
+  let l := QuotientGroup.mk' (D.x7 H J hj)
   let deg := (D.normalizedDegree KR).toMonoidHom
   let o := Multiplicative.ofAdd (1 : ZHat)
   letI nW : W.Normal := ⟨fun n hn z => by rw [add_comm z n,add_assoc,add_neg_cancel,add_zero]; exact hn⟩
@@ -3443,11 +3443,11 @@ theorem actual : OMA.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H
     let hSH := D.frobeniusFixedField_le KR J hj s
     let hSJ := D.frobeniusFixedField_le_of_restriction_eq_one KR J hj s hit
     letI : Finite (U H ⧸ M H S.field) := D.frobeniusFixedField_finite KR J hj s
-    letI : Finite (U KR.field ⧸ extensionSubgroup KR.field (D.frobeniusFixedField KR J hj s) hSH) :=
+    letI : Finite (U KR.field ⧸ x0 KR.field (D.frobeniusFixedField KR J hj s) hSH) :=
       D.frobeniusFixedField_finite KR J hj s
     let hfin : Finite (U J ⧸ M J S.field) := FiniteIntermediateField.finite_extension_of_le hSH hj hSJ
     letI : Finite (U J ⧸ M J S.field) := hfin
-    let T : DegreeData.FiniteTower G := {
+    let T : x2.FiniteTower G := {
       top := S.field, middle := J, base := H, top_le_middle := hSJ, middle_le_base := hj,
       finiteTopQuotient := hfin, finiteBaseQuotient := @Finite.of_fintype _ fin }
     apply (@QuotientAddGroup.eq_zero_iff (B A H) _ W nW b).mpr

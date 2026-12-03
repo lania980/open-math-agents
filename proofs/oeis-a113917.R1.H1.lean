@@ -1,65 +1,60 @@
 import OMAReductions.R_oeis_a113917_R1
 
+/-! In a power-of-two base, squaring a power of two leaves one nonzero digit. -/
+
 open OMA.S_oeis_a113917
 
-namespace ZeroSplitPowers
+namespace OMA.ZeroSplitPowers
 
-/-- A number with a single nonzero base digit has only one possible block. -/
-private theorem singleBlock (b x y t d : ℕ) (hd : d ≠ 0)
-    (hDigits : Nat.digits b (x ^ 2) = List.replicate t 0 ++ [d])
-    (hs : ZeroSplit b x y) : y = d := by
-  obtain ⟨left, block, right, he, hn, hall, _, _, rfl⟩ := hs
-  have hFilter :
-      (left.filter (· ≠ 0)) ++ block ++ (right.filter (· ≠ 0)) = [d] := by
-    have hf := congrArg (List.filter (fun v : ℕ => v ≠ 0)) (he.symm.trans hDigits)
-    have hblock : block.filter (· ≠ 0) = block := List.filter_eq_self.mpr (by simpa using hall)
-    simp only [List.filter_append, hblock] at hf
-    simpa [hd] using hf
-  have hlen := congrArg List.length hFilter
-  simp only [List.length_append, List.length_cons, List.length_nil] at hlen
-  have hbpos : 0 < block.length := List.length_pos_iff.mpr hn
-  obtain ⟨u, hu⟩ := List.length_eq_one_iff.mp (show block.length = 1 by omega)
-  have hu' : u = d := by
-    have hmem : u ∈ (left.filter (· ≠ 0)) ++ block ++ (right.filter (· ≠ 0)) := by simp [hu]
-    rwa [hFilter, List.mem_singleton] at hmem
-  simp [hu, hu', Nat.ofDigits_singleton]
+private theorem unique_nonzero_block {b x y d q : ℕ} (hd : d ≠ 0)
+    (digits : Nat.digits b (x ^ 2) = List.replicate q 0 ++ [d])
+    (step : ZeroSplit b x y) : y = d := by
+  obtain ⟨left, block, right, hdigits, hblock, hnz, _, _, hy⟩ := step
+  let keep : ℕ → Bool := fun n => n != 0
+  have hkeep : block.filter keep = block := List.filter_eq_self.mpr fun n hn => by
+    simpa [keep] using hnz n hn
+  have hzeros : (List.replicate q (0 : ℕ)).filter keep = [] := by
+    simp [keep]
+  have heq : [d] = left.filter keep ++ block ++ right.filter keep := by
+    have h := congrArg (List.filter keep) (digits.symm.trans hdigits)
+    simpa [List.filter_append, hzeros, hkeep, keep, hd] using h
+  have hlen := congrArg List.length heq
+  simp only [List.length_cons, List.length_nil, List.length_append, Nat.zero_add] at hlen
+  have hblockpos : 0 < block.length := List.length_pos_iff.mpr hblock
+  have hl : left.filter keep = [] := List.length_eq_zero_iff.mp (by omega)
+  have hr : right.filter keep = [] := List.length_eq_zero_iff.mp (by omega)
+  simp [hl, hr] at heq
+  simp [hy, ← heq]
 
-/-- Squaring a power of two and retaining the nonzero block doubles its exponent modulo k. -/
-private theorem powerStep {k a y : ℕ} (hk : 0 < k)
-    (hs : ZeroSplit (2 ^ k) (2 ^ a) y) : y = 2 ^ ((2 * a) % k) := by
-  have hbase : 1 < (2 : ℕ) ^ k := one_lt_pow₀ (by decide) (by omega)
-  have hd : (2 : ℕ) ^ ((2 * a) % k) ≠ 0 := by positivity
-  have hsmall : (2 : ℕ) ^ ((2 * a) % k) < 2 ^ k :=
-    Nat.pow_lt_pow_right (by decide) (Nat.mod_lt _ hk)
-  have hexp : 2 * a = k * (2 * a / k) + (2 * a) % k := by
-    have h := Nat.mod_add_div (2 * a) k
-    omega
-  have hmul : ((2 : ℕ) ^ a) ^ 2 = ((2 : ℕ) ^ k) ^ (2 * a / k) * 2 ^ ((2 * a) % k) := by
-    rw [← pow_mul, ← pow_mul, ← pow_add]
-    congr 1
-    omega
-  apply singleBlock (2 ^ k) (2 ^ a) y (2 * a / k) _ hd ?_ hs
-  rw [hmul, Nat.digits_base_pow_mul hbase (Nat.pos_of_ne_zero hd), Nat.digits_of_lt _ _ hd hsmall]
+private theorem power_step {k e y : ℕ} (hk : 0 < k)
+    (step : ZeroSplit (2 ^ k) (2 ^ e) y) : y = 2 ^ ((e * 2) % k) := by
+  let q := e * 2 / k
+  let r := (e * 2) % k
+  have hr : r < k := Nat.mod_lt _ hk
+  have hb : 1 < 2 ^ k := one_lt_pow₀ (by decide : 1 < (2 : ℕ)) hk.ne'
+  have hd : 2 ^ r < 2 ^ k := Nat.pow_lt_pow_right (by decide) hr
+  have he : k * q + r = e * 2 := by
+    dsimp [q, r]
+    simpa [add_comm] using Nat.mod_add_div (e * 2) k
+  have hf : (2 ^ e : ℕ) ^ 2 = (2 ^ k) ^ q * 2 ^ r := by
+    rw [← pow_mul, ← pow_mul, ← pow_add, he]
+  refine unique_nonzero_block (q := q) (by positivity : (2 : ℕ) ^ r ≠ 0) ?_ step
+  rw [hf, Nat.digits_base_pow_mul hb (by positivity), Nat.digits_of_lt _ _ (by positivity) hd]
 
-private theorem orbitBound {k y : ℕ} (hk : 0 < k)
-    (hy : Relation.ReflTransGen (ZeroSplit (2 ^ k)) 2 y) :
-    ∃ a ≤ k, y = 2 ^ a := by
-  induction hy with
-  | refl => exact ⟨1, hk, by decide⟩
-  | @tail x y _ hstep ih =>
-    obtain ⟨a, _, rfl⟩ := ih
-    exact ⟨(2 * a) % k, (Nat.mod_lt _ hk).le, powerStep hk hstep⟩
+end OMA.ZeroSplitPowers
 
-theorem verified : OMA.R_oeis_a113917_R1.H1 := by
+open OMA.ZeroSplitPowers in
+theorem OMA.solution : OMA.R_oeis_a113917_R1.H1 := by
   intro k hk
-  let S := {y | Relation.ReflTransGen (ZeroSplit (2 ^ k)) 2 y}
-  have hnonempty : S.Nonempty := ⟨2, Relation.ReflTransGen.refl⟩
-  have hbdd : BddAbove S := by
-    refine ⟨2 ^ k, fun x hx => ?_⟩
-    obtain ⟨a, ha, rfl⟩ := orbitBound hk hx
-    exact Nat.pow_le_pow_right (by decide) ha
-  exact ⟨sSup S, Nat.sSup_mem hnonempty hbdd, fun _ hx => le_csSup hbdd hx⟩
-
-end ZeroSplitPowers
-
-theorem OMA.solution : OMA.R_oeis_a113917_R1.H1 := ZeroSplitPowers.verified
+  have bounded : BddAbove {y | Relation.ReflTransGen (ZeroSplit (2 ^ k)) 2 y} := by
+    refine ⟨2 ^ k, ?_⟩
+    intro y hy
+    have hp : ∃ e ≤ k, y = 2 ^ e := by
+      induction hy with
+      | refl => exact ⟨1, hk, by norm_num⟩
+      | tail _ step ih =>
+        obtain ⟨e, _, rfl⟩ := ih
+        exact ⟨(e * 2) % k, (Nat.mod_lt _ hk).le, power_step hk step⟩
+    obtain ⟨e, he, rfl⟩ := hp
+    exact Nat.pow_le_pow_right (by decide) he
+  exact bounded.exists_isGreatest_of_nonempty ⟨2, Relation.ReflTransGen.refl⟩

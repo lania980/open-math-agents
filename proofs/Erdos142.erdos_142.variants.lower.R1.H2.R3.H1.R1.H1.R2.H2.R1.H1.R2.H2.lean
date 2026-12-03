@@ -798,38 +798,6 @@ lemma fourier_sq_le_sq_card (q : ℕ) [NeZero q] (g : ZMod q → ℝ) (hg : ∀ 
           exact hg x
       _ = (q : ℝ) := by simp [ZMod.card]
   nlinarith [norm_nonneg (∑ x : ZMod q, (g x : ℂ) * eChar q (x * r))]
-
-lemma popular_extract {ι : Type*} [Fintype ι] [DecidableEq ι] (F : ι → ℝ) {M η : ℝ}
-    (hM : 0 < M) (_hF0 : ∀ i, 0 ≤ F i) (hFM : ∀ i, F i ≤ M) (hη : 0 ≤ η)
-    (hsum : (Fintype.card ι : ℝ) * M * η ≤ ∑ i : ι, F i) :
-    ∃ H : Finset ι,
-      (Fintype.card ι : ℝ) * η / 2 ≤ (H.card : ℝ) ∧
-      ∀ i ∈ H, M * η / 2 ≤ F i := by
-  classical
-  let H : Finset ι := Finset.univ.filter (fun i => M * η / 2 ≤ F i)
-  refine ⟨H, ?_, fun i hi => (Finset.mem_filter.mp hi).2⟩
-  have hsplit : ∑ i : ι, F i = ∑ i ∈ H, F i + ∑ i ∈ Finset.univ \ H, F i := by
-    rw [add_comm, Finset.sum_sdiff (Finset.subset_univ H)]
-  have hH_le : ∑ i ∈ H, F i ≤ (H.card : ℝ) * M := by
-    calc ∑ i ∈ H, F i ≤ ∑ _i ∈ H, M := Finset.sum_le_sum fun i _ => hFM i
-      _ = (H.card : ℝ) * M := by simp
-  have hHc_le : ∑ i ∈ Finset.univ \ H, F i ≤ (Fintype.card ι : ℝ) * (M * η / 2) := by
-    calc ∑ i ∈ Finset.univ \ H, F i
-        ≤ ∑ _i ∈ Finset.univ \ H, (M * η / 2) := by
-          refine Finset.sum_le_sum fun i hi => ?_
-          have hnot : ¬ (M * η / 2 ≤ F i) := by
-            intro hge
-            exact (Finset.mem_sdiff.mp hi).2 (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hge⟩)
-          linarith
-      _ = ((Finset.univ \ H).card : ℝ) * (M * η / 2) := by simp
-      _ ≤ (Fintype.card ι : ℝ) * (M * η / 2) := by
-          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-          exact_mod_cast (Finset.card_le_card (Finset.subset_univ _)).trans_eq (Finset.card_univ)
-  have htot : (Fintype.card ι : ℝ) * M * η ≤ (H.card : ℝ) * M + (Fintype.card ι : ℝ) * (M * η / 2) := by
-    linarith [hsum, hsplit, hH_le, hHc_le]
-  have hmul : ((Fintype.card ι : ℝ) * η / 2) * M ≤ (H.card : ℝ) * M := by linarith
-  exact le_of_mul_le_mul_right hmul hM
-
 /-- Gowers (1998) Cauchy-Schwarz additive-quadruple energy of the derivative spectrum `ξ`. -/
 lemma u3_additive_energy (q : ℕ) [NeZero q] (g : ZMod q → ℝ) (ξ : ZMod q → ZMod q) {η : ℝ}
     (hg : ∀ x, |g x| ≤ 1) (hη : 0 ≤ η)
@@ -1409,69 +1377,6 @@ lemma u3_parseval_extract (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (hf : ∀ x,
     rw [Finset.sum_comm]
   rw [hreord, Finset.mul_sum]
   exact Finset.sum_le_sum fun h₁ _ => hξ h₁
-
-lemma u3_parseval_and_energy_poly (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (hf : ∀ x, |f x| ≤ 1) :
-    ∃ ξ : ZMod q → ZMod q,
-      (∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)) ≤
-      (q : ℝ) * ∑ h : ZMod q,
-        ‖∑ x : ZMod q, ((f x * f (x + h) : ℝ) : ℂ) * eChar q (x * ξ h)‖ ^ 2 ∧
-      (∑ h : ZMod q,
-        ‖∑ x : ZMod q, ((f x * f (x + h) : ℝ) : ℂ) * eChar q (x * ξ h)‖ ^ 2) ^ 4 ≤
-      (q : ℝ) ^ 9 *
-        ((((Finset.univ : Finset (ZMod q × ZMod q × ZMod q × ZMod q)).filter
-          (fun r => r.1 + r.2.1 = r.2.2.1 + r.2.2.2 ∧
-            ξ r.1 + ξ r.2.1 = ξ r.2.2.1 + ξ r.2.2.2)).card : ℕ) : ℝ) := by
-  have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
-  obtain ⟨ξ, hξ⟩ := u3_parseval_extract q f hf
-  refine ⟨ξ, hξ, ?_⟩
-  let S : ℝ := ∑ h : ZMod q, ‖∑ x : ZMod q, ((f x * f (x + h) : ℝ) : ℂ) * eChar q (x * ξ h)‖ ^ 2
-  have hSnn : 0 ≤ S := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  let η : ℝ := S / (q : ℝ) ^ 3
-  have hη : 0 ≤ η := div_nonneg hSnn (by positivity)
-  have hbound : (q : ℝ) ^ 3 * η ≤ S := by
-    dsimp only [η]; field_simp [hqpos.ne']; exact le_rfl
-  have hE := u3_additive_energy q f ξ hf hη hbound
-  have hcalc : S ^ 4 = (q : ℝ) ^ 9 * ((q : ℝ) ^ 3 * η ^ 4) := by
-    dsimp only [η]; field_simp [hqpos.ne']
-  rw [show (∑ h : ZMod q, ‖∑ x : ZMod q, ((f x * f (x + h) : ℝ) : ℂ) * eChar q (x * ξ h)‖ ^ 2) ^ 4 = S ^ 4 from rfl, hcalc]
-  exact mul_le_mul_of_nonneg_left hE (by positivity)
-
-lemma u4_parseval_and_energy_poly (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (hf : ∀ x, |f x| ≤ 1) :
-    ∃ ξ : ZMod q → ZMod q → ZMod q,
-      (∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ h₄ : ZMod q, ∑ x : ZMod q,
-        (f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂)) *
-        (f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)) *
-        ((f (x + h₄) * f (x + h₁ + h₄) * f (x + h₂ + h₄) * f (x + h₁ + h₂ + h₄)) *
-        (f (x + h₃ + h₄) * f (x + h₁ + h₃ + h₄) * f (x + h₂ + h₃ + h₄) * f (x + h₁ + h₂ + h₃ + h₄)))) ≤
-      (q : ℝ) * ∑ h₁ : ZMod q, ∑ h₂ : ZMod q,
-        ‖∑ x : ZMod q, ((f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) : ℝ) : ℂ) *
-          eChar q (x * ξ h₁ h₂)‖ ^ 2 ∧
-      (∑ h₁ : ZMod q, ∑ h₂ : ZMod q,
-        ‖∑ x : ZMod q, ((f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) : ℝ) : ℂ) *
-          eChar q (x * ξ h₁ h₂)‖ ^ 2) ^ 4 ≤
-      (q : ℝ) ^ 12 *
-        ∑ h₁ : ZMod q,
-          ((((Finset.univ : Finset (ZMod q × ZMod q × ZMod q × ZMod q)).filter
-            (fun r => r.1 + r.2.1 = r.2.2.1 + r.2.2.2 ∧
-              ξ h₁ r.1 + ξ h₁ r.2.1 = ξ h₁ r.2.2.1 + ξ h₁ r.2.2.2)).card : ℕ) : ℝ) := by
-  have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
-  obtain ⟨ξ, hξ⟩ := u4_parseval_extract q f hf
-  refine ⟨ξ, hξ, ?_⟩
-  let S : ℝ := ∑ h₁ : ZMod q, ∑ h₂ : ZMod q,
-    ‖∑ x : ZMod q, ((f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) : ℝ) : ℂ) * eChar q (x * ξ h₁ h₂)‖ ^ 2
-  have hSnn : 0 ≤ S := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-  let η : ℝ := S / (q : ℝ) ^ 4
-  have hη : 0 ≤ η := div_nonneg hSnn (by positivity)
-  have hbound : (q : ℝ) ^ 4 * η ≤ S := by
-    dsimp only [η]; field_simp [hqpos.ne']; exact le_rfl
-  have hE := u4_additive_energy q f ξ hf hη hbound
-  have hcalc : S ^ 4 = (q : ℝ) ^ 12 * ((q : ℝ) ^ 4 * η ^ 4) := by
-    dsimp only [η]; field_simp [hqpos.ne']
-  rw [show (∑ h₁ : ZMod q, ∑ h₂ : ZMod q,
-    ‖∑ x : ZMod q, ((f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) : ℝ) : ℂ) * eChar q (x * ξ h₁ h₂)‖ ^ 2) ^ 4 = S ^ 4 from rfl, hcalc]
-  exact mul_le_mul_of_nonneg_left hE (by positivity)
 
 end GowersEngine
 

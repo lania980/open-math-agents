@@ -713,40 +713,6 @@ private theorem choose_threshold (d : ℕ) (hd : 0 < d) (L β K δ : ℝ)
 
 local instance gaussProb (n : ℕ) : IsProbabilityMeasure (gauss n) := by unfold gauss; infer_instance
 
-theorem sharp_of_limit (d : ℕ) (hd : 1 ≤ d) (N : ℕ → ℕ) (c : (i : ℕ) → Coeff (N i))
-    (L : ℝ) (hL : 0 < L)
-    (hn : ∀ᶠ i in atTop, degreeExactly (c i) d ∧ (∫ x, (value (c i) x)^2 ∂gauss (N i)) = 1)
-    (hl : TendstoInDistribution (fun i => value (c i)) atTop (fun x : ℝ => L*x^d)
-      (fun i => gauss (N i)) (gaussianReal 0 1))
-    (β K δ : ℝ) (hβ : 1/(d:ℝ) < β) (hK : 0 < K) (hδ : 0 < δ) :
-    ∃ (n : ℕ) (c : Coeff n) (u : ℝ), degreeExactly c d ∧
-      (∫ x, (value c x)^2 ∂gauss n) = 1 ∧ 0 < u ∧ u < δ ∧ K*u^β < smallBall (value c) 0 u := by
-  obtain ⟨x,hx,hx1,hδ',hsmall⟩ := choose_threshold d hd L β K δ hL hβ hK hδ
-  let u := L*x^d
-  have hu : 0 < u := by dsimp [u]; positivity
-  let B := Ioo (-u) u
-  have hmass : ENNReal.ofReal (K*u^β) < (gaussianReal 0 1).map (fun y : ℝ => L*y^d) B := by
-    rw [Measure.map_apply (by fun_prop) measurableSet_Ioo]
-    apply ((ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).2 hsmall).trans_le
-    apply (interval_lower hx hx1.le).trans
-    apply measure_mono
-    intro y hy
-    change -u < L*y^d ∧ L*y^d < L*x^d
-    refine ⟨(neg_lt_zero.mpr hu).trans (mul_pos hL (pow_pos hy.1 _)), mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hy.2 hy.1.le (by omega)) hL⟩
-  have H := ProbabilityMeasure.le_liminf_measure_open_of_tendsto hl.tendsto (G := B) isOpen_Ioo
-  have hfreq := eventually_lt_of_lt_liminf (hmass.trans_le H)
-  obtain ⟨i,hi,hi'⟩ := (hn.and hfreq).exists
-  refine ⟨N i,c i,u,hi.1,hi.2,hu,hδ',?_⟩
-  have hme : Measurable (value (c i)) := by unfold value; fun_prop
-  change ENNReal.ofReal (K*u^β) < (gauss (N i)).map (value (c i)) B at hi'
-  rw [Measure.map_apply hme measurableSet_Ioo] at hi'
-  have Hle : (value (c i)) ⁻¹' B ⊆ {x | |value (c i) x - 0| ≤ u} := by
-    intro z hz
-    simpa [abs_le] using And.intro hz.1.le hz.2.le
-  have h := hi'.trans_le (measure_mono Hle)
-  change K*u^β < ((gauss (N i)) _).toReal
-  simpa [ENNReal.toReal_ofReal (show 0 ≤ K*u^β by positivity)] using
-    (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top (measure_ne_top _ _)).mpr h
 
 private lemma scaled_value {n : ℕ} (a : ℝ) (c : Coeff n) (x : Fin n → ℝ) :
     value (fun I => a*c I) x = a*value c x := by

@@ -1,19 +1,22 @@
 import OMAReductions.R_opg_the_large_sets_conjecture_R1
 
--- Step opg-the-large-sets-conjecture.R1.H1: hypothesis H1 of reduction opg-the-large-sets-conjecture.R1
+-- Credit: @Oceanswave
 
-/-! Van der Waerden (Mathlib Combinatorics.exists_mono_homothetic_copy) applied to the colouring t -> f((t+1) d0) gives a monochromatic progression (k s + b + 1) d0, s <= m; take a = (b+1) d0 and d = k d0, a multiple of d0, hence in L. -/
+/-!
+# Sets containing all positive multiples of `d₀` are large
+
+Given `d₀ > 0` with `k * d₀ ∈ L` for all `k > 0`, applying `Combinatorics.exists_mono_homothetic_copy`
+to `x ↦ f (1 + d₀ * x)` on `Finset.range (m + 1)` yields `k > 0` and `b` such that `a := 1 + d₀ * b`
+and `d := k * d₀ ∈ L` give an `f`-monochromatic arithmetic progression of length `m`.
+-/
 
 theorem OMA.solution : OMA.R_opg_the_large_sets_conjecture_R1.H1 := by
-  intro L _ hmult _ r _ f m
-  obtain ⟨d₀, hd₀, hk⟩ := hmult
-  obtain ⟨k, hkpos, b, c, hc⟩ := Combinatorics.exists_mono_homothetic_copy
-    (Finset.range (m + 1)) (fun t : ℕ => f ((t + 1) * d₀))
-  refine ⟨(b + 1) * d₀, k * d₀, Nat.mul_pos (Nat.succ_pos b) hd₀, hk k hkpos, ?_⟩
-  intro i hi
-  have h1 := hc i (Finset.mem_range.mpr (by omega))
-  have h0 := hc 0 (Finset.mem_range.mpr (by omega))
-  simp only [smul_eq_mul] at h1 h0
-  have e1 : (b + 1) * d₀ + i * (k * d₀) = (k * i + b + 1) * d₀ := by ring
-  have e0 : (k * 0 + b + 1) * d₀ = (b + 1) * d₀ := by ring
-  rw [e1, h1, ← h0, e0]
+  intro L _ ⟨d₀, _, hmul⟩ _ r _ f m
+  obtain ⟨k, hk, b, c, hmono⟩ :=
+    Combinatorics.exists_mono_homothetic_copy (Finset.range (m + 1)) fun x : ℕ => f (1 + d₀ * x)
+  refine ⟨1 + d₀ * b, k * d₀, by omega, hmul k hk, fun i hi => ?_⟩
+  have h0 : f (1 + d₀ * b) = c := by
+    simpa using hmono 0 ((Finset.mem_range).mpr (Nat.succ_pos m))
+  have h1 := hmono i ((Finset.mem_range).mpr (Nat.lt_succ_of_lt hi))
+  rw [smul_eq_mul] at h1
+  rw [show 1 + d₀ * b + i * (k * d₀) = 1 + d₀ * (k * i + b) by ring, h1, h0]

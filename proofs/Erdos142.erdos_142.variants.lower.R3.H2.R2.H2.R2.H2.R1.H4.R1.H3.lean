@@ -74,60 +74,6 @@ theorem abs_mul_le_one {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| �
   rw [abs_mul]
   exact mul_le_one₀ ha (abs_nonneg _) hb
 
-theorem step12 {p : ℕ} [Fact p.Prime] (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (ξ : ZMod p → ZMod p) :
-    (∑ h : ZMod p, ‖∑ x : ZMod p, ((f x * f (x + h) : ℝ) : ℂ) * stdAddChar (x * ξ h)‖ ^ 2) ^ 2 ≤
-      (p : ℝ) ^ 2 * ∑ u : ZMod p, ∑ y : ZMod p,
-        ‖∑ h : ZMod p, ((f (y + h) * f (y + h + u) : ℝ) : ℂ) * stdAddChar (u * ξ h)‖ ^ 2 := by
-  set S := ∑ h : ZMod p, ‖∑ x : ZMod p, ((f x * f (x + h) : ℝ) : ℂ) * stdAddChar (x * ξ h)‖ ^ 2
-    with hS
-  set T : ZMod p → ZMod p → ℂ :=
-    fun u y => ∑ h : ZMod p, ((f (y + h) * f (y + h + u) : ℝ) : ℂ) * stdAddChar (u * ξ h) with hT
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun h _ => by positivity
-  have hSC : (S : ℂ) = ∑ u, ∑ y, ((f y * f (y + u) : ℝ) : ℂ) * T u y := by
-    rw [hS, Complex.ofReal_sum]
-    have e : ∀ h : ZMod p,
-        ((‖∑ x : ZMod p, ((f x * f (x + h) : ℝ) : ℂ) * stdAddChar (x * ξ h)‖ ^ 2 : ℝ) : ℂ) =
-        ∑ a, ((∑ y, f y * f (y + h) * (f (y + a) * f (y + a + h)) : ℝ) : ℂ) *
-          stdAddChar (a * ξ h) := fun h => autocorr (fun x => f x * f (x + h)) (ξ h)
-    simp_rw [e]
-    rw [Finset.sum_comm]
-    refine sum_congr rfl fun u _ => ?_
-    simp only [hT]
-    push_cast
-    simp_rw [Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine sum_congr rfl fun y _ => sum_congr rfl fun h _ => ?_
-    rw [add_right_comm y u h]
-    ring
-  have hle : S ≤ ∑ u, ∑ y, ‖T u y‖ := by
-    have h1 : S = ‖(S : ℂ)‖ := by rw [Complex.norm_real, Real.norm_of_nonneg hS0]
-    rw [h1, hSC]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun u _ => ?_)
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun y _ => ?_)
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    have := abs_mul_le_one (hf y) (hf (y + u))
-    nlinarith [norm_nonneg (T u y)]
-  have hp : (0 : ℝ) ≤ p := Nat.cast_nonneg _
-  have h2 : (∑ u, ∑ y, ‖T u y‖) ^ 2 ≤ (p : ℝ) * ∑ u, (∑ y, ‖T u y‖) ^ 2 := by
-    have := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (ZMod p)))
-      (f := fun u => ∑ y, ‖T u y‖)
-    simpa [Finset.card_univ, ZMod.card] using this
-  have h3 : ∀ u, (∑ y, ‖T u y‖) ^ 2 ≤ (p : ℝ) * ∑ y, ‖T u y‖ ^ 2 := by
-    intro u
-    have := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (ZMod p)))
-      (f := fun y => ‖T u y‖)
-    simpa [Finset.card_univ, ZMod.card] using this
-  have hpos : 0 ≤ ∑ u, ∑ y, ‖T u y‖ :=
-    Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun y _ => norm_nonneg _
-  calc S ^ 2 ≤ (∑ u, ∑ y, ‖T u y‖) ^ 2 := pow_le_pow_left₀ hS0 hle 2
-    _ ≤ (p : ℝ) * ∑ u, (∑ y, ‖T u y‖) ^ 2 := h2
-    _ ≤ (p : ℝ) * ∑ u, (p : ℝ) * ∑ y, ‖T u y‖ ^ 2 :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun u _ => h3 u) hp
-    _ = (p : ℝ) ^ 2 * ∑ u, ∑ y, ‖T u y‖ ^ 2 := by
-        rw [← Finset.mul_sum]
-        ring
-
 end OMA.EN
 
 namespace OMA.BG
@@ -407,7 +353,6 @@ theorem bogolyubov {p : ℕ} [Fact p.Prime] (H : Finset (ZMod p)) (hH : H.Nonemp
       _ ≤ B.card := by exact_mod_cast hle
 
 end OMA.BG
-
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R2_H2_R2_H2_R1_H4_R1.H3 := by
   intro p _ H hH

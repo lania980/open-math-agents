@@ -5,19 +5,33 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_
 
 A unitary perfect number `n = 2 ^ a * 17 ^ e * (simple odd primes)` with `32 ∣ e` in the setting of the parent step
 (the primes 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161 simple, 487, 823 not dividing `n`) has `a ≤ 63` when of each of the 2 listed sets of primes some member
-does not divide `n`: with the states that contain a whole listed set closed, the frontier search ends after 2623 states.
+does not divide `n`: with the states that contain a whole listed set closed, the frontier v2 ends after 2623 states.
 
-The proof runs the frontier search of the merged proof of step `...R1.H4.R1.H4.R1.H2.R1.H1.R2.H2.R1.H1` by
-@cristian-frunze (`z = 17` with `13` excluded; the search is from @aroth01's `z = 13` sibling step and takes the
-repeated prime `z` as a parameter). Its Sections 1 to 6 are copied with one change: that search treats the prime `5`
+The proof runs the frontier v2 of the merged proof of step `...R1.H4.R1.H4.R1.H2.R1.H1.R2.H2.R1.H1` by
+@cristian-frunze (`z = 17` with `13` excluded; the v2 is from @aroth01's `z = 13` sibling step and takes the
+repeated prime `z` as a parameter). Its Sections 1 to 6 are copied with one change: that v2 treats the prime `5`
 as closed (for `a = 2 mod 4` it divides `2 ^ a + 1`); here nothing is assumed about `a mod 4`, so the test `c != 5`
-is removed from `opens` and `opensCons`, the field `hc5` from `Ctx`, and the two uses of `hc5` from the proofs.
-`setupG` builds the starting state from divisibility facts. The search has a list of "holes", states it may assume
+is removed from `opens` and `v7`, the field `hc5` from `Ctx`, and the two uses of `hc5` from the proofs.
+`v22` builds the starting state from divisibility facts. The v2 has a list of "holes", states it may assume
 closed: the roots of the chunks below a chunk, and the states whose included primes contain a whole listed set
 (closing a state that contains a fixed set is the idea of @Kay0k1's reductions for `z = 41` and `z = 53`).
 -/
 
-namespace OMA.P_Erdos1052_glayer_1_H4_R1_H2_R1_H1_R2_H4_R2_H2_R1_H2_R1_H1
+namespace Ns
+private def L1 : List ℕ := [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L2 : List ℕ := [5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L3 : List ℕ := [2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L4 : List ℕ := [1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L5 : List ℕ := [2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L6 : List ℕ := [2143, 577, 541, 17, 487, 823]
+private def L7 : List ℕ := [541, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L8 : List ℕ := [577, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]
+private def L9 : List ℕ := [17, 487, 823]
+private def L10 : List ℕ := [1951, 577, 541, 17, 487, 823]
+private def L11 : List ℕ := [1087, 577, 541, 17, 487, 823]
+private def L12 : List ℕ := [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+private def L13 : List ℕ := [577, 541, 17, 487, 823]
+private def L14 : List ℕ := [541, 17, 487, 823]
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exists_child two_mul_le B_step B_anti
   B_nonneg one_add_le_B kernel_balance_one two_pow_of_no_odd_prime five_dvd_two_pow_add_one prime_dvd_prime_pow
@@ -27,44 +41,44 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 -- Section 1. The checks, as computable functions on lists of numbers. The repeated prime `z` is a parameter.
 
 /-- The products of the sublists of a list that are at most `N`. -/
-def subProdsLe (N : ℕ) : List ℕ → List ℕ
+def v4 (N : ℕ) : List ℕ → List ℕ
   | [] => [1]
-  | c :: t => subProdsLe N t ++ ((subProdsLe N t).map (fun d => c * d)).filter (fun d => decide (d ≤ N))
+  | c :: t => v4 N t ++ ((v4 N t).map (fun d => c * d)).filter (fun d => decide (d ≤ N))
 
-/-- `powMod v f b e` is `b ^ e % v` when `e < 256 ^ f` (eight bits of the exponent at a time, so that the kernel
+/-- `v18 v f b e` is `b ^ e % v` when `e < 256 ^ f` (eight bits of the exponent at a time, so that the kernel
 does the arithmetic on numerals). -/
-def powMod (v : ℕ) : ℕ → ℕ → ℕ → ℕ
+def v18 (v : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 1 % v
-  | f + 1, b, e => (powMod v f b (e / 256)) ^ 256 * b ^ (e % 256) % v
+  | f + 1, b, e => (v18 v f b (e / 256)) ^ 256 * b ^ (e % 256) % v
 
 /-- A certificate that the number `v` is not prime: a small proper factor, or the failure of Fermat's test to the
 base 2 or 3. -/
 def comp (v : ℕ) : Bool :=
-  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47].any (fun q => v % q == 0 && Nat.blt q v) ||
+  L12.any (fun q => v % q == 0 && Nat.blt q v) ||
     (Nat.blt v (2 ^ 64) &&
-      (powMod v 8 2 (v - 1) != 1 % v || (Nat.blt 3 v && powMod v 8 3 (v - 1) != 1 % v)))
+      (v18 v 8 2 (v - 1) != 1 % v || (Nat.blt 3 v && v18 v 8 3 (v - 1) != 1 % v)))
 
 /-- The open members of `X`: those dividing no `x + 1` with `x` in `X`. -/
 def opens (X : List ℕ) : List ℕ :=
   X.filter (fun c => X.all (fun x => (x + 1) % c != 0))
 
 /-- The open members of `y :: X` from those of `X`. -/
-def opensCons (y : ℕ) (X O : List ℕ) : List ℕ :=
+def v7 (y : ℕ) (X O : List ℕ) : List ℕ :=
   (if (y :: X).all (fun x => (x + 1) % y != 0) then [y] else []) ++
     O.filter (fun c => (y + 1) % c != 0)
 
 /-- The product of the `x + 1`. -/
-def succProd (X : List ℕ) : ℕ := (X.map (fun x => x + 1)).prod
+def v1 (X : List ℕ) : ℕ := (X.map (fun x => x + 1)).prod
 
 /-- The candidates of the window `[N, 2 * N - 1)`: for `z ^ j ≤ N` and `d` a product of distinct open members of
 `X` with `z ^ j * d ≤ N`, the only number `2 ^ i * z ^ j * d - 1` in `[N, 2 * N)`. -/
-def candsA (z : ℕ) (O : List ℕ) (N : ℕ) : List ℕ :=
+def v19 (z : ℕ) (O : List ℕ) (N : ℕ) : List ℕ :=
   (((List.range (Nat.log2 N + 2)).filter (fun j => Nat.ble (z ^ j) N)).flatMap (fun j =>
-    (subProdsLe (N / z ^ j) O).map (fun d =>
+    (v4 (N / z ^ j) O).map (fun d =>
       2 ^ (Nat.log2 (N / (z ^ j * d)) + 1) * (z ^ j * d) - 1))).filter (fun v => Nat.blt (v + 1) (2 * N))
 
 /-- The candidates of the state `X`. -/
-def cands (z : ℕ) (X : List ℕ) (N : ℕ) : List ℕ := candsA z (opens X) N
+def cands (z : ℕ) (X : List ℕ) (N : ℕ) : List ℕ := v19 z (opens X) N
 
 /-- Membership in a list, as a computation on numerals. -/
 def memB (v : ℕ) : List ℕ → Bool
@@ -76,40 +90,40 @@ def dead (X Y : List ℕ) (v : ℕ) : Bool :=
   v == 0 || comp v || memB v X || memB v Y
 
 /-- The least member of a list, if any. -/
-def minOpt : List ℕ → Option ℕ
+def v13 : List ℕ → Option ℕ
   | [] => none
-  | v :: t => match minOpt t with
+  | v :: t => match v13 t with
     | none => some v
     | some u => some (min v u)
 
 /-- The least member of `l` that is not dead, with the members of `l` above it (the candidates are looked at in
 increasing order, so that the expensive test `comp` is run on few of them). -/
-def firstLive (X Y : List ℕ) : ℕ → List ℕ → Option (ℕ × List ℕ)
+def v5 (X Y : List ℕ) : ℕ → List ℕ → Option (ℕ × List ℕ)
   | 0, _ => none
-  | f + 1, l => match minOpt l with
+  | f + 1, l => match v13 l with
     | none => none
-    | some v => if dead X Y v then firstLive X Y f (l.filter (fun u => u != v))
+    | some v => if dead X Y v then v5 X Y f (l.filter (fun u => u != v))
       else some (v, l.filter (fun u => u != v))
 
 /-- The weight of `X` alone is already too large. -/
 def upOkA (Pi S : ℕ) : Bool := Nat.ble (2 * Pi) S
 
 /-- The weight of `X` alone is already too large. -/
-def upOk (X : List ℕ) : Bool := upOkA X.prod (succProd X)
+def upOk (X : List ℕ) : Bool := upOkA X.prod (v1 X)
 
 /-- The number of `j ≥ 1` with `z ^ j ≤ N`: the fibers `2 ^ k * z ^ j - 1` that are bounded one by one. -/
 def jOf (z N : ℕ) : ℕ := ((List.range (Nat.log2 N + 1)).filter (fun j => Nat.ble (z ^ (j + 1)) N)).length
 
 /-- The weight of `X` together with everything that can still come above `N` is too small. -/
-def lowOkA (z : ℕ) (O : List ℕ) (S Pi N : ℕ) : Bool :=
+def v23 (z : ℕ) (O : List ℕ) (S Pi N : ℕ) : Bool :=
   Nat.ble 5 N &&
     Nat.blt ((2 ^ 64 + 1) * (z ^ 32 + 1) * S * (N + 1) ^ (O.length + (jOf z N + 1)) * z ^ (jOf z N + 1))
       (2 * 2 ^ 64 * z ^ 32 * Pi * (N - 1) ^ O.length * (N - 3) ^ (jOf z N + 1) * (z ^ (jOf z N + 1) - 3))
 
 /-- The weight of `X` together with everything that can still come above `N` is too small. -/
-def lowOk (z : ℕ) (X : List ℕ) (N : ℕ) : Bool := lowOkA z (opens X) (succProd X) X.prod N
+def lowOk (z : ℕ) (X : List ℕ) (N : ℕ) : Bool := v23 z (opens X) (v1 X) X.prod N
 
--- Section 2. The setting and the state of the search.
+-- Section 2. The setting and the state of the v2.
 
 /-- What is known about the set `P` of simple odd primes of `n = 2 ^ m * z ^ e * ∏ P` (`K = z ^ e`, `K' = 1 + z ^ e`,
 `32 ≤ e`, `m = 2 mod 4`). -/
@@ -148,8 +162,8 @@ theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
 
 -- Section 3. Elementary lemmas.
 
-theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : ℕ, d ∣ l.prod → d ≤ N →
-    d ∈ subProdsLe N l
+theorem v6 (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : ℕ, d ∣ l.prod → d ≤ N →
+    d ∈ v4 N l
   | [], _, d, hd, _ => by
     rw [List.prod_nil, Nat.dvd_one] at hd
     rw [hd]
@@ -158,18 +172,18 @@ theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) �
     have hc : c.Prime := hl c List.mem_cons_self
     have ht : ∀ x ∈ t, x.Prime := fun x hx => hl x (List.mem_cons_of_mem _ hx)
     rw [List.prod_cons] at hd
-    unfold subProdsLe
+    unfold v4
     rw [List.mem_append, List.mem_filter, List.mem_map]
     by_cases hcd : c ∣ d
     · obtain ⟨d', rfl⟩ := hcd
       have hd'N : d' ≤ N := (Nat.le_mul_of_pos_left d' hc.pos).trans hdN
-      exact Or.inr ⟨⟨d', mem_subProdsLe N t ht d' (Nat.dvd_of_mul_dvd_mul_left hc.pos hd) hd'N, rfl⟩,
+      exact Or.inr ⟨⟨d', v6 N t ht d' (Nat.dvd_of_mul_dvd_mul_left hc.pos hd) hd'N, rfl⟩,
         decide_eq_true hdN⟩
     · have hcop : Nat.Coprime d c := ((Nat.Prime.coprime_iff_not_dvd hc).mpr hcd).symm
       rw [mul_comm] at hd
-      exact Or.inl (mem_subProdsLe N t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd) hdN)
+      exact Or.inl (v6 N t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd) hdN)
 
-theorem powMod_eq (v : ℕ) : ∀ (f b e : ℕ), e < 256 ^ f → powMod v f b e = b ^ e % v
+theorem v14 (v : ℕ) : ∀ (f b e : ℕ), e < 256 ^ f → v18 v f b e = b ^ e % v
   | 0, b, e, h => by
     have he : e = 0 := by
       rw [pow_zero] at h
@@ -180,8 +194,8 @@ theorem powMod_eq (v : ℕ) : ∀ (f b e : ℕ), e < 256 ^ f → powMod v f b e 
     have hlt : e / 256 < 256 ^ f := by
       rw [pow_succ] at h
       omega
-    unfold powMod
-    rw [powMod_eq v f b (e / 256) hlt]
+    unfold v18
+    rw [v14 v f b (e / 256) hlt]
     conv_rhs => rw [← Nat.div_add_mod e 256, pow_add, pow_mul']
     rw [Nat.mul_mod, ← Nat.pow_mod, ← Nat.mul_mod]
 
@@ -191,7 +205,7 @@ theorem not_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : comp p = false := by
     have h := Nat.ModEq.pow_totient hcop
     rw [Nat.totient_prime hp] at h
     exact h
-  have hsm : ∀ q ∈ [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47], 1 < q := by decide
+  have hsm : ∀ q ∈ L12, 1 < q := by decide
   unfold comp
   rw [Bool.or_eq_false_iff]
   refine ⟨?_, ?_⟩
@@ -206,12 +220,12 @@ theorem not_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : comp p = false := by
       have hfuel : p - 1 < 256 ^ 8 := by
         norm_num at hlt ⊢
         omega
-      rw [Bool.or_eq_false_iff, powMod_eq p 8 2 (p - 1) hfuel, hfermat 2 Nat.prime_two (Ne.symm hp2)]
+      rw [Bool.or_eq_false_iff, v14 p 8 2 (p - 1) hfuel, hfermat 2 Nat.prime_two (Ne.symm hp2)]
       refine ⟨bne_self_eq_false' .., ?_⟩
       rw [Bool.and_eq_false_iff]
       by_cases h3 : 3 < p
       · right
-        rw [powMod_eq p 8 3 (p - 1) hfuel, hfermat 3 Nat.prime_three (by omega)]
+        rw [v14 p 8 3 (p - 1) hfuel, hfermat 3 Nat.prime_three (by omega)]
         exact bne_self_eq_false' ..
       · left
         by_contra hb
@@ -222,25 +236,25 @@ theorem not_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : comp p = false := by
       rw [Bool.not_eq_false, Nat.blt_eq] at hb
       exact hlt hb
 
-theorem minOpt_none : ∀ l : List ℕ, minOpt l = none → l = []
+theorem v17 : ∀ l : List ℕ, v13 l = none → l = []
   | [], _ => rfl
   | v :: t, h => by
-    unfold minOpt at h
+    unfold v13 at h
     split at h <;> exact absurd h (by simp)
 
-theorem minOpt_some : ∀ (l : List ℕ) (y : ℕ), minOpt l = some y → y ∈ l ∧ ∀ v ∈ l, y ≤ v
-  | [], y, h => by simp [minOpt] at h
+theorem v12 : ∀ (l : List ℕ) (y : ℕ), v13 l = some y → y ∈ l ∧ ∀ v ∈ l, y ≤ v
+  | [], y, h => by simp [v13] at h
   | v :: t, y, h => by
-    unfold minOpt at h
+    unfold v13 at h
     split at h
     · rename_i hn
-      have ht := minOpt_none t hn
+      have ht := v17 t hn
       rw [Option.some.injEq] at h
       subst h
       subst ht
       exact ⟨List.mem_cons_self, fun w hw => by rw [List.mem_singleton.mp hw]⟩
     · rename_i u hu
-      obtain ⟨hut, hmin⟩ := minOpt_some t u hu
+      obtain ⟨hut, hmin⟩ := v12 t u hu
       rw [Option.some.injEq] at h
       subst h
       refine ⟨?_, fun w hw => ?_⟩
@@ -253,11 +267,11 @@ theorem minOpt_some : ∀ (l : List ℕ) (y : ℕ), minOpt l = some y → y ∈ 
         · exact Nat.min_le_left _ _
         · exact (Nat.min_le_right _ _).trans (hmin w hw)
 
-theorem memB_iff (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
+theorem v8 (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
   | [] => by simp [memB]
   | x :: t => by
     unfold memB
-    rw [Bool.or_eq_true, memB_iff v t, List.mem_cons]
+    rw [Bool.or_eq_true, v8 v t, List.mem_cons]
     constructor
     · rintro (h | h)
       · exact Or.inl (Nat.eq_of_beq_eq_true h)
@@ -266,30 +280,30 @@ theorem memB_iff (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
       · exact Or.inl (h ▸ Nat.beq_refl v)
       · exact Or.inr h
 
-theorem dead_cons {X Y : List ℕ} {y v : ℕ} (h : dead X (y :: Y) v = false) : dead X Y v = false ∧ v ≠ y := by
+theorem v15 {X Y : List ℕ} {y v : ℕ} (h : dead X (y :: Y) v = false) : dead X Y v = false ∧ v ≠ y := by
   unfold dead at h ⊢
   rw [Bool.or_eq_false_iff, Bool.or_eq_false_iff, Bool.or_eq_false_iff] at h ⊢
   have h2 : ¬ v ∈ y :: Y := fun hm => by
-    rw [(memB_iff v (y :: Y)).mpr hm] at h
+    rw [(v8 v (y :: Y)).mpr hm] at h
     exact absurd h.2 (by simp)
   refine ⟨⟨h.1, ?_⟩, fun hvy => h2 (hvy ▸ List.mem_cons_self)⟩
   by_contra hc
-  rw [Bool.not_eq_false, memB_iff] at hc
+  rw [Bool.not_eq_false, v8] at hc
   exact h2 (List.mem_cons_of_mem _ hc)
 
-theorem firstLive_some (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ) (y : ℕ) (r : List ℕ),
-    firstLive X Y f l = some (y, r) →
+theorem v10 (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ) (y : ℕ) (r : List ℕ),
+    v5 X Y f l = some (y, r) →
     y ∈ l ∧ dead X Y y = false ∧ (∀ v ∈ l, dead X Y v = false → y ≤ v) ∧
       (∀ v ∈ l, dead X Y v = false → v ≠ y → v ∈ r) ∧ ∀ v ∈ r, v ∈ l
-  | 0, _, _, _, h => by simp [firstLive] at h
+  | 0, _, _, _, h => by simp [v5] at h
   | f + 1, l, y, r, h => by
-    unfold firstLive at h
+    unfold v5 at h
     split at h
     · exact absurd h (by simp)
     · rename_i v hv
-      obtain ⟨hvl, hvmin⟩ := minOpt_some l v hv
+      obtain ⟨hvl, hvmin⟩ := v12 l v hv
       split_ifs at h with hd
-      · obtain ⟨hy, hyd, hymin, hrest, hsub⟩ := firstLive_some X Y f _ y r h
+      · obtain ⟨hy, hyd, hymin, hrest, hsub⟩ := v10 X Y f _ y r h
         have hne : ∀ w ∈ l, dead X Y w = false → (w != v) = true := fun w _ hwd => by
           rw [bne_iff_ne]
           rintro rfl
@@ -305,22 +319,22 @@ theorem firstLive_some (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ) (y : ℕ)
           fun w hw _ hwy => List.mem_filter.mpr ⟨hw, by rw [bne_iff_ne]; exact hwy⟩,
           fun w hw => (List.mem_filter.mp hw).1⟩
 
-theorem firstLive_none (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ), l.length < f → firstLive X Y f l = none →
+theorem v11 (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ), l.length < f → v5 X Y f l = none →
     ∀ v ∈ l, dead X Y v = true
   | 0, _, hf, _ => absurd hf (Nat.not_lt_zero _)
   | f + 1, l, hf, h => by
-    unfold firstLive at h
+    unfold v5 at h
     split at h
     · rename_i hn
-      rw [minOpt_none l hn]
+      rw [v17 l hn]
       intro v hv
       exact absurd hv List.not_mem_nil
     · rename_i v hv
-      obtain ⟨hvl, -⟩ := minOpt_some l v hv
+      obtain ⟨hvl, -⟩ := v12 l v hv
       split_ifs at h with hd
       · have hlen : (l.filter (fun u => u != v)).length < l.length :=
           List.length_filter_lt_length_iff_exists.mpr ⟨v, hvl, by simp⟩
-        have ih := firstLive_none X Y f _ (by omega) h
+        have ih := v11 X Y f _ (by omega) h
         intro w hw
         by_cases hwv : w = v
         · rw [hwv]
@@ -337,14 +351,14 @@ theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d
     exact h c hc hck
   · exact absurd ((Dvd.intro (c ^ k) (by ring) : c * c ∣ c ^ (k + 1 + 1)).trans hck) (hsq c hc)
 
-theorem mem_opens {X : List ℕ} {c : ℕ} (hc : c ∈ X)
+theorem v21 {X : List ℕ} {c : ℕ} (hc : c ∈ X)
     (h : ∀ x ∈ X, ¬ c ∣ x + 1) : c ∈ opens X := by
   refine List.mem_filter.mpr ⟨hc, ?_⟩
   simp only [bne_iff_ne, ne_eq, List.all_eq_true]
   exact fun x hx hmod => h x hx (Nat.dvd_of_mod_eq_zero hmod)
 
-theorem opens_cons (y : ℕ) (X : List ℕ) : opens (y :: X) = opensCons y X (opens X) := by
-  unfold opens opensCons
+theorem v20 (y : ℕ) (X : List ℕ) : opens (y :: X) = v7 y X (opens X) := by
+  unfold opens v7
   rw [List.filter_cons, List.filter_filter]
   have hrest : List.filter (fun c => (y :: X).all (fun x => (x + 1) % c != 0)) X =
       List.filter (fun c => ((y + 1) % c != 0) && (X.all (fun x => (x + 1) % c != 0))) X := by
@@ -353,7 +367,7 @@ theorem opens_cons (y : ℕ) (X : List ℕ) : opens (y :: X) = opensCons y X (op
   rw [hrest]
   split_ifs <;> rfl
 
-theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = succProd X :=
+theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = v1 X :=
   List.prod_toFinset _ hn
 
 theorem prod_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, x = X.prod := by
@@ -408,7 +422,7 @@ theorem cand_mem {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : L
     have hcP : c ∈ P := C.s1 c hc hc2 hcz p hp hcp
     have h2c := two_mul_le hc hc2 hpp hp2 hcp
     have hcX : c ∈ X := hcl c hcP (by omega)
-    refine mem_opens hcX fun x hx hcx => ?_
+    refine v21 hcX fun x hx hcx => ?_
     exact hpX ((C.s3 c hc hc2 hcz p hp x (hXP x hx) hcp hcx) ▸ hx)
   have hdD : d ∣ (opens X).prod := dvd_of_primes
     (fun c hc hcc => by
@@ -444,13 +458,13 @@ theorem cand_mem {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : L
     have h3 : 2 ^ (Nat.log2 N + 2) ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (not_lt.mp hge)
     rw [pow_succ] at h3
     omega
-  have hmem : d ∈ subProdsLe (N / z ^ j) (opens X) := mem_subProdsLe _ _
+  have hmem : d ∈ v4 (N / z ^ j) (opens X) := v6 _ _
     (fun c hc => (C.hP c (hXP c (List.mem_filter.mp hc).1)).1) d hdD
     ((Nat.le_div_iff_mul_le hzj).mpr (by rw [mul_comm]; exact hwN))
   have hv : 2 ^ (Nat.log2 (N / (z ^ j * d)) + 1) * (z ^ j * d) - 1 = p := by
     rw [pow_window hw0 hwN hpw (by omega) (by omega), Nat.add_sub_cancel]
   refine ⟨?_, ?_⟩
-  · unfold cands candsA
+  · unfold cands v19
     rw [List.mem_filter, List.mem_flatMap, Nat.blt_eq]
     refine ⟨⟨j, List.mem_filter.mpr ⟨List.mem_range.mpr hjlt, ?_⟩, List.mem_map.mpr ⟨d, hmem, hv⟩⟩, hpN'⟩
     rw [Nat.ble_eq]
@@ -459,13 +473,13 @@ theorem cand_mem {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : L
     rw [Bool.or_eq_false_iff, Bool.or_eq_false_iff, Bool.or_eq_false_iff, beq_eq_false_iff_ne]
     refine ⟨⟨⟨hpp.ne_zero, not_comp hpp hp2⟩, ?_⟩, ?_⟩
     · by_contra hc
-      rw [Bool.not_eq_false, memB_iff] at hc
+      rw [Bool.not_eq_false, v8] at hc
       exact hpX hc
     · by_contra hc
-      rw [Bool.not_eq_false, memB_iff] at hc
+      rw [Bool.not_eq_false, v8] at hc
       exact hY p hc hp
 
-theorem extend {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : List ℕ} {N N' : ℕ}
+theorem v24 {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : List ℕ} {N N' : ℕ}
     (h : St P X Y N) (hN' : N' < 2 * N) (hchk : ∀ v ∈ cands z X N, dead X Y v = false → N' ≤ v) :
     St P X Y N' := by
   refine ⟨h.1, h.2.1, h.2.2.1, fun p hp hpN' => ?_⟩
@@ -490,8 +504,8 @@ theorem up_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : Li
   have hQ : ∏ p ∈ P \ X.toFinset, p ≤ ∏ p ∈ P \ X.toFinset, (p + 1) :=
     Finset.prod_le_prod (fun i _ => Nat.zero_le _) (fun i _ => Nat.le_succ i)
   have hpos : 0 < ∏ p ∈ P \ X.toFinset, (p + 1) := Finset.prod_pos fun p _ => Nat.succ_pos p
-  have hSpos : 0 < succProd X := by
-    unfold succProd
+  have hSpos : 0 < v1 X := by
+    unfold v1
     exact List.prod_pos (fun a ha => by
       obtain ⟨x, -, rfl⟩ := List.mem_map.mp ha
       exact Nat.succ_pos x)
@@ -499,14 +513,14 @@ theorem up_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : Li
   rw [← h1, ← h2] at E
   have hK' : 0 < K' := lt_of_lt_of_le C.hK0 C.hKK
   have key : 2 ^ (m + 1) * K * ((∏ p ∈ P \ X.toFinset, p) * X.prod) <
-      (2 ^ m + 1) * K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * succProd X) :=
+      (2 ^ m + 1) * K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * v1 X) :=
     calc 2 ^ (m + 1) * K * ((∏ p ∈ P \ X.toFinset, p) * X.prod)
         = 2 ^ m * (K * ((∏ p ∈ P \ X.toFinset, p) * (2 * X.prod))) := by ring
-      _ ≤ 2 ^ m * (K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * succProd X)) :=
+      _ ≤ 2 ^ m * (K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * v1 X)) :=
           Nat.mul_le_mul_left _ (Nat.mul_le_mul C.hKK (Nat.mul_le_mul hQ hchk))
-      _ < (2 ^ m + 1) * (K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * succProd X)) :=
+      _ < (2 ^ m + 1) * (K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * v1 X)) :=
           Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self _) (Nat.mul_pos hK' (Nat.mul_pos hpos hSpos))
-      _ = (2 ^ m + 1) * K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * succProd X) := by ring
+      _ = (2 ^ m + 1) * K' * ((∏ p ∈ P \ X.toFinset, (p + 1)) * v1 X) := by ring
   exact absurd E.symm (Nat.ne_of_lt key)
 
 theorem balance_q {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') :
@@ -529,15 +543,15 @@ theorem balance_q {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') :
   rw [pow_succ] at hcast
   linarith
 
-theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
-    (X.map (fun x : ℕ => 1 + 1 / (x : ℚ))).prod = (succProd X : ℚ) / (X.prod : ℚ)
-  | [], _ => by simp [succProd]
+theorem v16 : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
+    (X.map (fun x : ℕ => 1 + 1 / (x : ℚ))).prod = (v1 X : ℚ) / (X.prod : ℚ)
+  | [], _ => by simp [v1]
   | x :: t, h => by
     have hx : (0 : ℚ) < x := by exact_mod_cast h x List.mem_cons_self
     have ht : (0 : ℚ) < (t.prod : ℚ) := by
       exact_mod_cast List.prod_pos (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    have ih := weight_list t (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    unfold succProd at ih ⊢
+    have ih := v16 t (fun a ha => h a (List.mem_cons_of_mem _ ha))
+    unfold v1 at ih ⊢
     rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.prod_cons]
     push_cast
     field_simp
@@ -634,7 +648,7 @@ theorem final_ineq {z S Pi N E J : ℕ} (hz : 4 ≤ z) (hN : 5 ≤ N) (hPi : 0 <
 theorem low_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk z X N = true) : False := by
   obtain ⟨hXP, hXn, -, hcl⟩ := h
-  simp only [lowOk, lowOkA, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hchk
+  simp only [lowOk, v23, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hchk
   obtain ⟨hN5, hnum⟩ := hchk
   have hz4 : 4 ≤ z := by
     have := C.hz5
@@ -688,7 +702,7 @@ theorem low_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : L
     have hcX : g q ∈ X := by
       by_contra hcX
       exact hRg q hq (Finset.mem_filter.mpr ⟨hcP, hcX⟩)
-    refine mem_opens hcX fun x hx hcx => ?_
+    refine v21 hcX fun x hx hcx => ?_
     exact hQX q (hRQ q hq) ((C.s3 _ hc hc2 hcz q hqP x (hXP x hx) (hg q).1 hcx) ▸ hx)
   have hβN : ∀ q ∈ R, ((q : ℚ) + 1) / ((q : ℚ) - 1) ≤ ((N : ℚ) + 1) / ((N : ℚ) - 1) := fun q hq =>
     B_anti (by omega) (hQN q (hRQ q hq))
@@ -788,73 +802,73 @@ theorem low_kill {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') {X Y : L
     rw [Finset.mem_filter, List.mem_toFinset]
     exact ⟨fun h => h.2, fun h => ⟨hXP x h, h⟩⟩
   have hsplitP := Finset.prod_filter_mul_prod_filter_not P (fun p => p ∈ X) (fun p => 1 + 1 / (p : ℚ))
-  rw [hfil, List.prod_toFinset _ hXn, weight_list X hXpos] at hsplitP
+  rw [hfil, List.prod_toFinset _ hXn, v16 X hXpos] at hsplitP
   have hbal := balance_q C
   rw [← hsplitP] at hbal
   have hPipos : 0 < X.prod := List.prod_pos hXpos
   have hfin := final_ineq hz4 hN5 hPipos hnum
   have hm64 : (1 : ℚ) / 2 ^ m ≤ 1 / 2 ^ 64 :=
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) C.hm)
-  have hSq : (0 : ℚ) ≤ (succProd X : ℚ) / (X.prod : ℚ) := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  have hSq : (0 : ℚ) ≤ (v1 X : ℚ) / (X.prod : ℚ) := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hQle := hpath.trans hRbound
   have hQ0 : (0 : ℚ) ≤ ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ)) :=
     Finset.prod_nonneg fun p _ => by positivity
   have hKq0 : (0 : ℚ) ≤ (K' : ℚ) / K := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hzq : (0 : ℚ) < (z : ℚ) := by exact_mod_cast (by omega : 0 < z)
   have hchain : (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) *
-      ((succProd X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ))) ≤
-      (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) * ((succProd X : ℚ) / (X.prod : ℚ)) *
+      ((v1 X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ))) ≤
+      (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) * ((v1 X : ℚ) / (X.prod : ℚ)) *
         (((N : ℚ) + 1) / ((N : ℚ) - 1)) ^ (opens X).length *
         ((((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ (jOf z N + 1) *
           ((z : ℚ) ^ (jOf z N + 1) / ((z : ℚ) ^ (jOf z N + 1) - 3))) := by
     have h1 : (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) ≤
         (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) :=
       mul_le_mul (by linarith) C.hKq hKq0 (by positivity)
-    have h2 : (succProd X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ)) ≤
-        (succProd X : ℚ) / (X.prod : ℚ) * ((((N : ℚ) + 1) / ((N : ℚ) - 1)) ^ (opens X).length *
+    have h2 : (v1 X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ)) ≤
+        (v1 X : ℚ) / (X.prod : ℚ) * ((((N : ℚ) + 1) / ((N : ℚ) - 1)) ^ (opens X).length *
           ((((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ (jOf z N + 1) *
             ((z : ℚ) ^ (jOf z N + 1) / ((z : ℚ) ^ (jOf z N + 1) - 3)))) := mul_le_mul_of_nonneg_left hQle hSq
     calc (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) *
-        ((succProd X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ)))
-        ≤ (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) * ((succProd X : ℚ) / (X.prod : ℚ) *
+        ((v1 X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ)))
+        ≤ (1 + 1 / (2 : ℚ) ^ 64) * (((z : ℚ) ^ 32 + 1) / (z : ℚ) ^ 32) * ((v1 X : ℚ) / (X.prod : ℚ) *
           ((((N : ℚ) + 1) / ((N : ℚ) - 1)) ^ (opens X).length *
             ((((N : ℚ) + 1) / ((N : ℚ) - 3)) ^ (jOf z N + 1) *
               ((z : ℚ) ^ (jOf z N + 1) / ((z : ℚ) ^ (jOf z N + 1) - 3))))) :=
           mul_le_mul h1 h2 (mul_nonneg hSq hQ0) (by positivity)
       _ = _ := by ring
   have hbal' : (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) *
-      ((succProd X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ))) = 2 := hbal
+      ((v1 X : ℚ) / (X.prod : ℚ) * ∏ p ∈ P.filter (fun p => p ∉ X), (1 + 1 / (p : ℚ))) = 2 := hbal
   linarith
 
--- Section 6. The search, run by the kernel.
+-- Section 6. The v2, run by the kernel.
 
-/-- The search with fuel `f` from the state `X`, `Y`, `N`. `O`, `S`, `Pi` are the open members of `X`, the product of
+/-- The v2 with fuel `f` from the state `X`, `Y`, `N`. `O`, `S`, `Pi` are the open members of `X`, the product of
 the `x + 1` and the product of `X`, kept up to date; `l` holds the candidates of the window `[N, 2 * N - 1)` that
 are still to be looked at. A step is a contradiction of one of the two kinds, a hole (a state proved in another
 evaluation), the next window when `l` has no live member, or a split on the least live member `y` of `l`: with `y`
-the closure moves to `y`, without `y` the search goes on in the same window. -/
-def search (z : ℕ) (holes : List (List ℕ × List ℕ × ℕ)) :
+the closure moves to `y`, without `y` the v2 goes on in the same window. -/
+def v2 (z : ℕ) (holes : List (List ℕ × List ℕ × ℕ)) :
     ℕ → List ℕ → List ℕ → ℕ → List ℕ → ℕ → ℕ → List ℕ → Bool
   | 0, _, _, _, _, _, _, _ => false
   | f + 1, X, Y, N, O, S, Pi, l =>
-    upOkA Pi S || lowOkA z O S Pi N || holes.any (fun h => h.1 == X && h.2.1 == Y && h.2.2 == N) ||
-      match firstLive X Y (l.length + 1) l with
-      | none => search z holes f X Y (2 * N - 1) O S Pi (candsA z O (2 * N - 1))
+    upOkA Pi S || v23 z O S Pi N || holes.any (fun h => h.1 == X && h.2.1 == Y && h.2.2 == N) ||
+      match v5 X Y (l.length + 1) l with
+      | none => v2 z holes f X Y (2 * N - 1) O S Pi (v19 z O (2 * N - 1))
       | some (y, r) =>
-        search z holes f (y :: X) Y y (opensCons y X O) ((y + 1) * S) (y * Pi)
-            (candsA z (opensCons y X O) y) &&
-          search z holes f X (y :: Y) N O S Pi r
+        v2 z holes f (y :: X) Y y (v7 y X O) ((y + 1) * S) (y * Pi)
+            (v19 z (v7 y X O) y) &&
+          v2 z holes f X (y :: Y) N O S Pi r
 
 theorem sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : List (List ℕ × List ℕ × ℕ))
     (hh : ∀ X Y N, (X, Y, N) ∈ holes → St P X Y N → False) :
     ∀ (f : ℕ) (X Y : List ℕ) (N : ℕ) (O : List ℕ) (S Pi : ℕ) (l : List ℕ),
-      O = opens X → S = succProd X → Pi = X.prod → 1 ≤ N →
+      O = opens X → S = v1 X → Pi = X.prod → 1 ≤ N →
       (∀ v ∈ cands z X N, dead X Y v = false → v ∈ l) → (∀ v ∈ l, v ∈ cands z X N) →
-      search z holes f X Y N O S Pi l = true → St P X Y N → False
-  | 0, _, _, _, _, _, _, _, _, _, _, _, _, _, h, _ => by simp [search] at h
+      v2 z holes f X Y N O S Pi l = true → St P X Y N → False
+  | 0, _, _, _, _, _, _, _, _, _, _, _, _, _, h, _ => by simp [v2] at h
   | f + 1, X, Y, N, O, S, Pi, l, hO, hS, hPi, hN1, hI, hII, h, hs => by
     subst hO hS hPi
-    unfold search at h
+    unfold v2 at h
     rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at h
     rcases h with ((h | h) | h) | h
     · exact up_kill C hs h
@@ -866,129 +880,129 @@ theorem sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : Li
       exact hh _ _ _ hmem hs
     · split at h
       · rename_i hnone
-        have hall := firstLive_none X Y _ _ (Nat.lt_succ_self _) hnone
+        have hall := v11 X Y _ _ (Nat.lt_succ_self _) hnone
         refine sound C holes hh f X Y (2 * N - 1) _ _ _ _ rfl rfl rfl (by omega) (fun _ hv _ => hv)
-          (fun _ hv => hv) h (extend C hs (by omega) fun v hv hd => ?_)
+          (fun _ hv => hv) h (v24 C hs (by omega) fun v hv hd => ?_)
         rw [hall v (hI v hv hd)] at hd
         exact absurd hd (by simp)
       · rename_i y r hsome
-        obtain ⟨hymem, hyd, hymin, hrest, hsub⟩ := firstLive_some X Y _ _ y r hsome
+        obtain ⟨hymem, hyd, hymin, hrest, hsub⟩ := v10 X Y _ _ y r hsome
         have hylt : y + 1 < 2 * N := by
           have hyc := hII y hymem
-          unfold cands candsA at hyc
+          unfold cands v19 at hyc
           have := (List.mem_filter.mp hyc).2
           rwa [Nat.blt_eq] at this
         have hyd' := hyd
         unfold dead at hyd'
         rw [Bool.or_eq_false_iff, Bool.or_eq_false_iff, Bool.or_eq_false_iff, beq_eq_false_iff_ne] at hyd'
         have hyX : y ∉ X := fun hm => by
-          rw [(memB_iff y X).mpr hm] at hyd'
+          rw [(v8 y X).mpr hm] at hyd'
           exact absurd hyd'.1.2 (by simp)
         rw [Bool.and_eq_true] at h
-        have hs' : St P X Y y := extend C hs (by omega) fun v hv hd => hymin v (hI v hv hd) hd
+        have hs' : St P X Y y := v24 C hs (by omega) fun v hv hd => hymin v (hI v hv hd) hd
         have hy1 : 1 ≤ y := Nat.pos_of_ne_zero hyd'.1.1.1
         by_cases hy : y ∈ P
-        · have hl : candsA z (opensCons y X (opens X)) y = cands z (y :: X) y := by
+        · have hl : v19 z (v7 y X (opens X)) y = cands z (y :: X) y := by
             unfold cands
-            rw [opens_cons]
-          exact sound C holes hh f (y :: X) Y y _ _ _ _ (opens_cons y X).symm rfl rfl hy1
+            rw [v20]
+          exact sound C holes hh f (y :: X) Y y _ _ _ _ (v20 y X).symm rfl rfl hy1
             (fun v hv _ => hl ▸ hv) (fun v hv => hl ▸ hv) h.1 (incl hs' hy hyX)
         · exact sound C holes hh f X (y :: Y) N _ _ _ _ rfl rfl rfl hN1
-            (fun v hv hd => hrest v (hI v hv (dead_cons hd).1) (dead_cons hd).1 (dead_cons hd).2)
+            (fun v hv hd => hrest v (hI v hv (v15 hd).1) (v15 hd).1 (v15 hd).2)
             (fun v hv => hII v (hsub v hv)) h.2 (excl hs hy)
 
-/-- One evaluation of the search, started at a state with the candidates of its window. -/
-theorem chunk_sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : List (List ℕ × List ℕ × ℕ))
+/-- One evaluation of the v2, started at a state with the candidates of its window. -/
+theorem v3 {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (holes : List (List ℕ × List ℕ × ℕ))
     (hh : ∀ X Y N, (X, Y, N) ∈ holes → St P X Y N → False) (f : ℕ) (X Y : List ℕ) (N : ℕ) (hN : 1 ≤ N)
-    (h : search z holes f X Y N (opens X) (succProd X) X.prod (cands z X N) = true) : St P X Y N → False :=
+    (h : v2 z holes f X Y N (opens X) (v1 X) X.prod (cands z X N) = true) : St P X Y N → False :=
   sound C holes hh f X Y N _ _ _ _ rfl rfl rfl hN (fun _ hv _ => hv) (fun _ hv => hv) h
 
 -- Section 7. The evaluations.
 
-/-- A list of states each refuted on its own gives the holes hypothesis of `chunk_sound`. -/
-theorem holes_ok {P : Finset ℕ} {L : List (List ℕ × List ℕ × ℕ)}
+/-- A list of states each refuted on its own gives the holes hypothesis of `v3`. -/
+theorem v9 {P : Finset ℕ} {L : List (List ℕ × List ℕ × ℕ)}
     (h : ∀ t ∈ L, St P t.1 t.2.1 t.2.2 → False) : ∀ X Y N, (X, Y, N) ∈ L → St P X Y N → False :=
   fun X Y N hm => h (X, Y, N) hm
 
 
--- z = 17, start [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], excluded [17, 487, 823], cores [541] [577]
+-- z = 17, start L1, excluded L9, cores [541] [577]
 set_option maxHeartbeats 0 in
-theorem cg_0 : search 17 [] 100000 [2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [577, 541, 17, 487, 823] 2311
-    (opens [2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) (succProd [2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) ([2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ).prod (cands 17 [2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] 2311) = true := by
+theorem cg_0 : v2 17 [] 100000 L3 L13 2311
+    (opens L3) (v1 L3) (L3 : List ℕ).prod (cands 17 L3 2311) = true := by
   decide +kernel
 
 theorem dg_0 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hK : ∀ k ∈ ([] : List ℕ), k ∈ P) (hc0 : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) (hc1 : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [577, 541, 17, 487, 823] 2311 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_0
+    St P L3 L13 2311 → False := by
+  refine v3 C _ (v9 ?_) _ _ _ _ (by norm_num) cg_0
   exact fun _ h => absurd h List.not_mem_nil
 
 set_option maxHeartbeats 0 in
-theorem cg_1 : search 17 [] 100000 [5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [2143, 577, 541, 17, 487, 823] 5503
-    (opens [5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) (succProd [5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) ([5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ).prod (cands 17 [5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] 5503) = true := by
+theorem cg_1 : v2 17 [] 100000 L2 L6 5503
+    (opens L2) (v1 L2) (L2 : List ℕ).prod (cands 17 L2 5503) = true := by
   decide +kernel
 
 theorem dg_1 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hK : ∀ k ∈ ([] : List ℕ), k ∈ P) (hc0 : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) (hc1 : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [2143, 577, 541, 17, 487, 823] 5503 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_1
+    St P L2 L6 5503 → False := by
+  refine v3 C _ (v9 ?_) _ _ _ _ (by norm_num) cg_1
   exact fun _ h => absurd h List.not_mem_nil
 
 set_option maxHeartbeats 0 in
-theorem cg_2 : search 17 [([5503, 4621, 2311, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [2143, 577, 541, 17, 487, 823], 5503)] 100000 [1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [2143, 577, 541, 17, 487, 823] 1951
-    (opens [1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) (succProd [1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) ([1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ).prod (cands 17 [1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] 1951) = true := by
+theorem cg_2 : v2 17 [(L2, L6, 5503)] 100000 L4 L6 1951
+    (opens L4) (v1 L4) (L4 : List ℕ).prod (cands 17 L4 1951) = true := by
   decide +kernel
 
 theorem dg_2 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hK : ∀ k ∈ ([] : List ℕ), k ∈ P) (hc0 : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) (hc1 : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [2143, 577, 541, 17, 487, 823] 1951 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_2
+    St P L4 L6 1951 → False := by
+  refine v3 C _ (v9 ?_) _ _ _ _ (by norm_num) cg_2
   exact List.forall_mem_cons.mpr ⟨dg_1 C hK hc0 hc1, fun _ h => absurd h List.not_mem_nil⟩
 
 set_option maxHeartbeats 0 in
-theorem cg_3 : search 17 [] 100000 [2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [1951, 577, 541, 17, 487, 823] 2143
-    (opens [2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) (succProd [2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) ([2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ).prod (cands 17 [2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] 2143) = true := by
+theorem cg_3 : v2 17 [] 100000 L5 L10 2143
+    (opens L5) (v1 L5) (L5 : List ℕ).prod (cands 17 L5 2143) = true := by
   decide +kernel
 
 theorem dg_3 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hK : ∀ k ∈ ([] : List ℕ), k ∈ P) (hc0 : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) (hc1 : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [1951, 577, 541, 17, 487, 823] 2143 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_3
+    St P L5 L10 2143 → False := by
+  refine v3 C _ (v9 ?_) _ _ _ _ (by norm_num) cg_3
   exact fun _ h => absurd h List.not_mem_nil
 
 set_option maxHeartbeats 0 in
-theorem cg_4 : search 17 [] 100000 [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [1087, 577, 541, 17, 487, 823] 1025
-    (opens [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) (succProd [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) ([3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ).prod (cands 17 [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] 1025) = true := by
+theorem cg_4 : v2 17 [] 100000 L1 L11 1025
+    (opens L1) (v1 L1) (L1 : List ℕ).prod (cands 17 L1 1025) = true := by
   decide +kernel
 
 theorem dg_4 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hK : ∀ k ∈ ([] : List ℕ), k ∈ P) (hc0 : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) (hc1 : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [1087, 577, 541, 17, 487, 823] 1025 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_4
+    St P L1 L11 1025 → False := by
+  refine v3 C _ (v9 ?_) _ _ _ _ (by norm_num) cg_4
   exact fun _ h => absurd h List.not_mem_nil
 
 theorem kg_0 {P : Finset ℕ} (hc : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) :
-    St P [541, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [17, 487, 823] 541 → False := by
+    St P L7 L9 541 → False := by
   rintro ⟨hXP, -, -, -⟩
   exact hc fun c hcm => hXP c ((by decide +kernel :
-    ∀ c ∈ ([541] : List ℕ), c ∈ ([541, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ)) c hcm)
+    ∀ c ∈ ([541] : List ℕ), c ∈ (L7 : List ℕ)) c hcm)
 
 theorem kg_1 {P : Finset ℕ} (hc : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [577, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [541, 17, 487, 823] 577 → False := by
+    St P L8 L14 577 → False := by
   rintro ⟨hXP, -, -, -⟩
   exact hc fun c hcm => hXP c ((by decide +kernel :
-    ∀ c ∈ ([577] : List ℕ), c ∈ ([577, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ)) c hcm)
+    ∀ c ∈ ([577] : List ℕ), c ∈ (L8 : List ℕ)) c hcm)
 
 set_option maxHeartbeats 0 in
-theorem cg_5 : search 17 [([541, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [17, 487, 823], 541), ([577, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [541, 17, 487, 823], 577), ([2311, 2143, 1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [577, 541, 17, 487, 823], 2311), ([1951, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [2143, 577, 541, 17, 487, 823], 1951), ([2143, 1087, 3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [1951, 577, 541, 17, 487, 823], 2143), ([3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161], [1087, 577, 541, 17, 487, 823], 1025)] 100000 [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [17, 487, 823] 3
-    (opens [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) (succProd [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161]) ([3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] : List ℕ).prod (cands 17 [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] 3) = true := by
+theorem cg_5 : v2 17 [(L7, L9, 541), (L8, L14, 577), (L3, L13, 2311), (L4, L6, 1951), (L5, L10, 2143), (L1, L11, 1025)] 100000 L1 L9 3
+    (opens L1) (v1 L1) (L1 : List ℕ).prod (cands 17 L1 3) = true := by
   decide +kernel
 
 theorem dg_5 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hK : ∀ k ∈ ([] : List ℕ), k ∈ P) (hc0 : ¬ ∀ c ∈ ([541] : List ℕ), c ∈ P) (hc1 : ¬ ∀ c ∈ ([577] : List ℕ), c ∈ P) :
-    St P [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [17, 487, 823] 3 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_5
+    St P L1 L9 3 → False := by
+  refine v3 C _ (v9 ?_) _ _ _ _ (by norm_num) cg_5
   exact List.forall_mem_cons.mpr ⟨kg_0 hc0, List.forall_mem_cons.mpr ⟨kg_1 hc1, List.forall_mem_cons.mpr ⟨dg_0 C hK hc0 hc1, List.forall_mem_cons.mpr ⟨dg_2 C hK hc0 hc1, List.forall_mem_cons.mpr ⟨dg_3 C hK hc0 hc1, List.forall_mem_cons.mpr ⟨dg_4 C hK hc0 hc1, fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩
 
 -- Section 8. The setting for a prime z with given simple primes and non-divisors, and the step.
 
 /-- The setting for a prime `z`: the set `P` of simple odd primes, with given lists `X` of simple primes and `Y` of
 numbers that are not simple primes. Nothing is assumed about `a` beyond `64 ≤ a`. -/
-theorem setupG {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) (hz7 : 7 ≤ z)
+theorem v22 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) (hz7 : 7 ≤ z)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) (he : n.factorization z % 32 = 0)
     (hm : 64 ≤ padicValNat 2 n)
     (X Y : List ℕ) (hXn : X.Nodup) (hX : ∀ x ∈ X, x.Prime ∧ x ≠ 2 ∧ x ≠ z ∧ x ∣ n)
@@ -1052,7 +1066,7 @@ theorem child_dvd {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) 
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) (he : n.factorization z % 32 = 0)
     (hm : 64 ≤ padicValNat 2 n) {c p : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ≠ z)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpz : p ≠ z) (hpn : p ∣ n) (hcp : c ∣ p + 1) : c ∣ n := by
-  obtain ⟨P, m, K, K', C, -, hPn, hnP⟩ := setupG h hz hz7 hS he hm [] [] List.nodup_nil
+  obtain ⟨P, m, K, K', C, -, hPn, hnP⟩ := v22 h hz hz7 hS he hm [] [] List.nodup_nil
     (fun x hx => absurd hx List.not_mem_nil) (fun y hy => absurd hy List.not_mem_nil)
   exact hPn c (C.s1 c hc hc2 hcz p (hnP p hp hp2 hpz hpn) hcp)
 
@@ -1065,11 +1079,11 @@ theorem step_proof : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1
   have he32 : n.factorization 17 % 32 = 0 := by omega
   obtain ⟨hA0, hall1⟩ := List.forall_mem_cons.mp hall
   obtain ⟨hA1, hall2⟩ := List.forall_mem_cons.mp hall1
-  obtain ⟨P, m, K, K', C, hSt, hPn, hnP⟩ := setupG h hzp (by norm_num) hS he32 hm
-    [3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 26161] [17, 487, 823] (by decide)
+  obtain ⟨P, m, K, K', C, hSt, hPn, hnP⟩ := v22 h hzp (by norm_num) hS he32 hm
+    L1 L9 (by decide)
     (by
       intro x hx
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      simp only [L1, List.mem_cons, List.not_mem_nil, or_false] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
       · exact ⟨by norm_num, by norm_num, by norm_num, (x5 3 (by simp))⟩
       · exact ⟨by norm_num, by norm_num, by norm_num, (x5 7 (by simp))⟩
@@ -1085,7 +1099,7 @@ theorem step_proof : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1
       · exact ⟨by norm_num, by norm_num, by norm_num, x6⟩)
     (by
       intro y hy
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
+      simp only [L9, List.mem_cons, List.not_mem_nil, or_false] at hy
       rcases hy with rfl | rfl | rfl
       · exact Or.inl rfl
       · exact Or.inr x9
@@ -1099,7 +1113,7 @@ theorem step_proof : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1
     exact fun hh => hpn (hPn p (hh p (by simpa using hp)))
   exact dg_5 C hK hc0 hc1 hSt
 
-end OMA.P_Erdos1052_glayer_1_H4_R1_H2_R1_H1_R2_H4_R2_H2_R1_H2_R1_H1
+end Ns
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R2_H4_R2_H2_R1_H2_R1_H1_R1.H1 :=
-  OMA.P_Erdos1052_glayer_1_H4_R1_H2_R1_H1_R2_H4_R2_H2_R1_H2_R1_H1.step_proof
+  Ns.step_proof

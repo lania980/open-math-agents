@@ -1,38 +1,13 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R2_H1_R1_H1_R3
 import Mathlib
 
-/-!
-# Additive energy of the derivative spectrum (step `H2`)
 
-If `ξ : ZMod p → ZMod p` has `∑_h |∑_x f(x) f(x+h) e(x ξ(h)/p)|^2 ≥ p^3 η` with `η = (α^4/8)^8`, then the graph
-`Γ = {(h, ξ h)}` has at least `η^4 p^3` additive quadruples, so `c₁ = 8^(-32)` and `K₁ = 128` work.
-
-This is Gowers' Cauchy-Schwarz argument (`gowers_energy`: `(∑_{γ ∈ Γ} Φ(γ))^4 ≤ p^9 E(Γ)` for every set `Γ` of
-pairs), with `Φ(h, ξ) = |∑_x f(x) f(x+h) e(xξ/p)|^2`. Writing `K4 y k u = f(y) f(y+k) f(y+u) f(y+u+k)`:
-* `Φ(k, ξ) = ∑_u (∑_y K4 y k u) e(uξ/p)`                       (`Phi_eq`)
-* `∑_ξ Φ(k, ξ) = p ∑_y (f(y) f(y+k))^2 ≤ p^2`                  (`sum_Phi_le`)
-* `∑_ξ Φ(k, ξ)^2 = p ∑_u (∑_y K4 y k u)^2`, and summing over `k` gives `p` times the cube sum
-* `W = ∑_{γ ∈ Γ} Φ(γ) = ∑_{u,y} f(y) f(y+u) T(u,y)` with
-  `T(u,y) = ∑_{γ ∈ Γ} f(y+γ.1) f(y+γ.1+u) e(u γ.2/p)`, so `W^2 ≤ p^2 ∑ |T|^2 = p^2 ∑_{γ,γ'} Φ(γ-γ')`, and
-  Cauchy-Schwarz over the differences gives `W^4 ≤ p^9 E(Γ)`.
-
-The lemmas up to `gowers_energy` are the ones of my merged proof of
-`Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R1.H1.R1.H1.R1.H1.R1.H2`.
--/
 
 namespace E142GraphEnergy
 
 open Finset
 
 section General
-
-lemma sum_rot {ι : Type*} [Fintype ι] (G : ι → ι → ι → ι → ℝ) :
-    ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, G x h₁ h₂ h₃ = ∑ h₃, ∑ x, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ := by
-  calc ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, G x h₁ h₂ h₃ = ∑ x, ∑ h₁, ∑ h₃, ∑ h₂, G x h₁ h₂ h₃ :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun h₁ _ => Finset.sum_comm))
-    _ = ∑ x, ∑ h₃, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_comm)
-    _ = ∑ h₃, ∑ x, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ := Finset.sum_comm
 
 lemma sum_swap4 {ι κ : Type*} (s : Finset ι) (t : Finset κ) (G : ι → ι → κ → κ → ℂ) :
     ∑ u ∈ s, ∑ y ∈ s, ∑ γ ∈ t, ∑ γ' ∈ t, G u y γ γ'
@@ -56,7 +31,7 @@ lemma abs_mul_le_one' {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) : |x * y| �
   rw [abs_mul]
   exact mul_le_one₀ hx (abs_nonneg _) hy
 
-/-- Cauchy-Schwarz over the differences of a finite set: the energy bounds the sum of `Φ (γ - γ')`. -/
+
 lemma energy_cs {α : Type*} [AddCommGroup α] [Fintype α] [DecidableEq α] (Γ : Finset α)
     (Φ : α → ℝ) :
     (∑ γ ∈ Γ, ∑ γ' ∈ Γ, Φ (γ - γ')) ^ 2 ≤
@@ -217,48 +192,14 @@ lemma parseval (a : ZMod p → ℝ) :
     ring
   exact_mod_cast h
 
-lemma fourth_moment (a : ZMod p → ℝ) :
-    ∑ ξ : ZMod p, (‖∑ x : ZMod p, (a x : ℂ) * ZMod.stdAddChar (x * ξ)‖ ^ 2) ^ 2
-      = (p : ℝ) * ∑ u : ZMod p, (∑ y : ZMod p, a y * a (y + u)) ^ 2 := by
-  have key : ∀ ξ : ZMod p,
-      (((‖∑ x : ZMod p, (a x : ℂ) * ZMod.stdAddChar (x * ξ)‖ ^ 2) ^ 2 : ℝ) : ℂ)
-      = (∑ u : ZMod p, ((∑ y : ZMod p, a y * a (y + u) : ℝ) : ℂ) * ZMod.stdAddChar (u * ξ)) *
-        (∑ v : ZMod p, ((∑ y : ZMod p, a y * a (y + v) : ℝ) : ℂ)
-          * ZMod.stdAddChar (-(v * ξ))) := by
-    intro ξ
-    have h1 := normSq_fourier a ξ
-    have h2 : (starRingEnd ℂ)
-          ((‖∑ x : ZMod p, (a x : ℂ) * ZMod.stdAddChar (x * ξ)‖ ^ 2 : ℝ) : ℂ)
-        = ∑ v : ZMod p, ((∑ y : ZMod p, a y * a (y + v) : ℝ) : ℂ)
-          * ZMod.stdAddChar (-(v * ξ)) := by
-      rw [h1, map_sum]
-      refine Finset.sum_congr rfl (fun v _ => ?_)
-      rw [map_mul (starRingEnd ℂ), Complex.conj_ofReal, conj_char]
-    rw [Complex.conj_ofReal] at h2
-    rw [← h1, ← h2]
-    push_cast
-    ring
-  have h : ((∑ ξ : ZMod p,
-        (‖∑ x : ZMod p, (a x : ℂ) * ZMod.stdAddChar (x * ξ)‖ ^ 2) ^ 2 : ℝ) : ℂ)
-      = (((p : ℝ) * ∑ u : ZMod p, (∑ y : ZMod p, a y * a (y + u)) ^ 2 : ℝ) : ℂ) := by
-    rw [Complex.ofReal_sum]
-    simp_rw [key]
-    rw [plancherel]
-    push_cast
-    congr 1
-    refine Finset.sum_congr rfl (fun u _ => ?_)
-    ring
-  exact_mod_cast h
-
-/-- the squared derivative Fourier coefficient -/
 noncomputable def Phi (f : ZMod p → ℝ) (k ξ : ZMod p) : ℝ :=
   ‖∑ x : ZMod p, ((f x * f (x + k) : ℝ) : ℂ) * ZMod.stdAddChar (x * ξ)‖ ^ 2
 
-/-- the four-fold kernel -/
+
 noncomputable def K4 (f : ZMod p → ℝ) (y k u : ZMod p) : ℝ :=
   f y * f (y + k) * (f (y + u) * f (y + u + k))
 
-/-- Gowers' auxiliary sum -/
+
 noncomputable def TT (f : ZMod p → ℝ) (Γ : Finset (ZMod p × ZMod p)) (u y : ZMod p) : ℂ :=
   ∑ γ ∈ Γ, ((f (y + γ.1) * f (y + γ.1 + u) : ℝ) : ℂ) * ZMod.stdAddChar (u * γ.2)
 
@@ -297,42 +238,6 @@ lemma sum_Phi_le (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1) (k : ZMod p) :
         rw [← sq_abs]
         exact pow_le_one₀ (abs_nonneg _) h1
     _ = (p : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_one, card_zmod_real]
-
-lemma sum_Phi_sq (f : ZMod p → ℝ) (k : ZMod p) :
-    ∑ ξ : ZMod p, Phi f k ξ ^ 2 = (p : ℝ) * ∑ u : ZMod p, (∑ y : ZMod p, K4 f y k u) ^ 2 :=
-  fourth_moment (fun x => f x * f (x + k))
-
-lemma sq_sum_K4 (f : ZMod p → ℝ) (k u : ZMod p) :
-    (∑ y : ZMod p, K4 f y k u) ^ 2
-      = ∑ x : ZMod p, ∑ h₂ : ZMod p, K4 f x k u * K4 f (x + h₂) k u := by
-  rw [sq, Finset.sum_mul_sum]
-  refine Finset.sum_congr rfl (fun x _ => ?_)
-  exact (Fintype.sum_equiv (Equiv.addLeft x) (fun h₂ => K4 f x k u * K4 f (x + h₂) k u)
-    (fun z => K4 f x k u * K4 f z k u) (fun _ => rfl)).symm
-
-lemma u3_eq (f : ZMod p → ℝ) :
-    ∑ k : ZMod p, ∑ u : ZMod p, (∑ y : ZMod p, K4 f y k u) ^ 2 =
-      ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-  rw [sum_rot]
-  refine Finset.sum_congr rfl (fun k _ => ?_)
-  simp_rw [sq_sum_K4]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun h₁ _ =>
-    Finset.sum_congr rfl (fun h₂ _ => ?_)))
-  unfold K4
-  rw [add_right_comm x h₂ h₁]
-  ring
-
-/-- the total fourth moment is `p` times the cube sum -/
-lemma sum_all_Phi_sq (f : ZMod p → ℝ) :
-    ∑ γ : ZMod p × ZMod p, Phi f γ.1 γ.2 ^ 2 = (p : ℝ) *
-      ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-  rw [Fintype.sum_prod_type, ← u3_eq, Finset.mul_sum]
-  exact Finset.sum_congr rfl (fun k _ => sum_Phi_sq f k)
 
 lemma sum_all_Phi_le (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1) :
     ∑ γ : ZMod p × ZMod p, Phi f γ.1 γ.2 ≤ (p : ℝ) ^ 3 := by
@@ -440,7 +345,7 @@ lemma sum_normSq_TT (f : ZMod p → ℝ) (Γ : Finset (ZMod p × ZMod p)) :
     ring
   exact_mod_cast h
 
-/-- Gowers: the fourth power of the spectral mass is at most `p^9` times the additive energy. -/
+
 lemma gowers_energy (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1) (Γ : Finset (ZMod p × ZMod p)) :
     (∑ γ ∈ Γ, Phi f γ.1 γ.2) ^ 4 ≤ (p : ℝ) ^ 9 *
       ((((Γ ×ˢ Γ) ×ˢ (Γ ×ˢ Γ)).filter (fun q => q.1.1 + q.1.2 = q.2.1 + q.2.2)).card : ℝ) := by

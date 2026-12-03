@@ -140,17 +140,95 @@ else:
 # A secret marker printed right before the axiom report: only output after it is trusted, so nothing the submission
 # prints (#eval, IO.println, a custom command) can pose as the report (1 Dec: a forged line passed the audit).
 NONCE="OMA_AUDIT_$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+# The audit names every declaration from the root namespace, whatever namespace the file ends in.
+ROOT_SKIP=""; for s in $SKIP; do ROOT_SKIP="$ROOT_SKIP _root_.$s"; done
 if [ -n "$SKIP" ]; then
-  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n' "$GUARD"; cat "$ROOT/tools/oma_audit.lean"; printf '\n#print "%s"\n#oma_axioms %s skipping %s\n' "$NONCE" "$THM" "$SKIP"; } > "$SUB"
+  # tools/oma_audit.lean goes right after the imports, so it is elaborated before any declaration of the file; the
+  # command that runs it stays at the end. The header is read the way Lean reads it (whitespace, comments, then
+  # `import <module>`): if this split disagreed with Lean, the file would not compile.
+  { { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; } | python3 -I -c '
+import re, sys
+src = sys.stdin.buffer.read().decode("utf-8", "surrogateescape")
+audit = open(sys.argv[1], encoding="utf-8").read()
+i, end, n = 0, 0, len(src)
+module = re.compile(r"(?:«[^»]*»|[^\s«/-])+")
+while i < n:
+    if src[i] in " \t\r\n":
+        i += 1
+    elif src.startswith("--", i):
+        j = src.find("\n", i)
+        i = n if j < 0 else j + 1
+    elif src.startswith("/-", i):
+        depth, i = 1, i + 2
+        while i < n and depth:
+            if src.startswith("-/", i):
+                depth, i = depth - 1, i + 2
+            elif src.startswith("/-", i):
+                depth, i = depth + 1, i + 2
+            else:
+                i += 1
+        if depth:
+            break
+    elif re.match(r"import[ \t\r\n]", src[i:i + 7]):
+        i += 7
+        while i < n and src[i] in " \t\r\n":
+            i += 1
+        m = module.match(src, i)
+        if not m:
+            break
+        i = end = m.end()
+    else:
+        break
+out = src[:end] + "\n" + audit + "\n" + src[end:]
+sys.stdout.buffer.write(out.encode("utf-8", "surrogateescape"))
+# The line the audit goes after, and how many lines it adds: the log shows the line numbers of the submitted file.
+open(sys.argv[2], "w").write("%d %d" % (src[:end].count("\n") + 1, audit.count("\n") + 2))
+' "$ROOT/tools/oma_audit.lean" "$SUB.lines"
+    printf '\n%s\n#print "%s"\n#oma_axioms _root_.%s skipping%s\n' "$GUARD" "$NONCE" "$THM" "$ROOT_SKIP"; } > "$SUB"
 else
-  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n#print "%s"\n#print axioms %s\n' "$GUARD" "$NONCE" "$THM"; } > "$SUB"
+  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n#print "%s"\n#print axioms _root_.%s\n' "$GUARD" "$NONCE" "$THM"; } > "$SUB"
 fi
 # `lake build` compiles with the package's leanOptions (formal-conjectures: autoImplicit = false), `lake env lean` does
 # not. Reductions and statements are later built as libraries for the files that import them: one that compiled here
 # only thanks to an auto-bound variable was accepted, then failed to build and blocked every step below it (#126030).
 OPTS=(); case "$TYPE" in reduction|statement) OPTS=(-DautoImplicit=false -DrelaxedAutoImplicit=false) ;; esac
-LOG="$(timeout 1800 lake env lean ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>&1)"; RC=$?
-rm -f "$SUB"
+# The audit command is the last line of the file and the marker the line before it.
+AUDIT_LINE="$(wc -l < "$SUB")"
+INSERTED="$(cat "$SUB.lines" 2>/dev/null || echo 0 0)"; rm -f "$SUB.lines"
+# Lean's messages come as JSON lines on stdout, each with its file and position; the audit reads only those. Standard
+# error is kept apart and only shown in the log.
+ERR="OMASubmission_$$.stderr"
+MSGS="$(timeout 1800 lake env lean --json ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>"$ERR")"; RC=$?
+# The log shown in the verdict, in Lean's usual text format, with the line numbers of the submitted file.
+LOG="$(printf '%s\n' "$MSGS" | python3 -I -c '
+import json, os, sys
+sub, (after, added) = sys.argv[2], map(int, sys.argv[3].split())
+out = []
+for line in os.fsdecode(sys.stdin.buffer.read()).split("\n"):
+    try:
+        m = json.loads(line)
+        text, sev = m["data"], m["severity"]
+        if m.get("caption"):
+            text = m["caption"] + ":\n" + text
+        if sev != "information":
+            line = m["pos"]["line"]
+            if added and m["fileName"] == sub and line >= after + added:
+                line -= added
+            text = "%s:%d:%d: %s: %s" % (m["fileName"], line, m["pos"]["column"], sev, text)
+    except (ValueError, KeyError, TypeError):
+        text = line
+    out.append(text[:-1] if text.endswith("\n") else text)
+while out and not out[-1]:
+    out.pop()
+try:
+    err = open(sys.argv[1], "rb").read()
+except OSError:
+    err = b""
+if err:
+    out.append(os.fsdecode(err))
+sys.stdout.buffer.write(os.fsencode("\n".join(out)))
+' "$ERR" "$SUB" "$INSERTED")" || LOG="$MSGS"
+rm -f "$SUB" "$ERR"
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
 [ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
 # Read the whole pipe. With grep -q an early match can close it while printf is
@@ -167,25 +245,47 @@ if [ "$TYPE" = "statement" ]; then
   # whether it elaborates. Whether it says what the problem says is decided by a person.
   emit accepted "the statement compiles; it now needs a human review of the translation" "$LOG"; exit 0
 fi
-# Stream the full log to avoid the per-argument size limit. Decode it the same
+# Stream the messages to avoid the per-argument size limit. Decode them the same
 # way Python decoded argv.
-if ! AX="$(printf '%s' "$LOG" | python3 -I -c '
-import os, re, sys
-log, thm, nonce = os.fsdecode(sys.stdin.buffer.read()), sys.argv[1], sys.argv[2]
-cut = log.rfind(nonce)
-if cut < 0:
+if ! AX="$(printf '%s' "$MSGS" | python3 -I -c '
+import json, os, re, sys
+lines, thm, nonce, sub = os.fsdecode(sys.stdin.buffer.read()).split("\n"), sys.argv[1], sys.argv[2], sys.argv[3]
+audit_line = int(sys.argv[4])
+def message(line):
+    try:
+        m = json.loads(line)
+    except ValueError:
+        return None
+    return m if isinstance(m, dict) and isinstance(m.get("data"), str) else None
+def at(m, line):
+    # an information message of the given line of the compiled file, from the command that starts there
+    pos = m.get("pos")
+    return (m.get("fileName") == sub and m.get("severity") == "information" and not m.get("caption")
+            and isinstance(pos, dict) and pos.get("line") == line and pos.get("column") == 0)
+marks = [i for i, line in enumerate(lines)
+         if (m := message(line)) and m["data"] == nonce and at(m, audit_line - 1)]
+if len(marks) != 1:
     print("NOAX"); sys.exit()
-log = log[cut + len(nonce):]
+# Exactly one report-shaped line after the marker (other messages, such as linter warnings, may come in between),
+# and it is a message of the audit command.
+shaped = re.compile(r"depends? on (any )?axioms")
+reports = [line for line in lines[marks[0] + 1:] if shaped.search((message(line) or {}).get("data", line))]
+if len(reports) != 1:
+    print("NOAX"); sys.exit()
+m = message(reports[0])
+if not m or not at(m, audit_line):
+    print("NOAX"); sys.exit()
 quoted_thm = re.escape("\x27" + thm + "\x27")
-if re.search(quoted_thm + r" does not depend on any axioms", log):
+report = m["data"].rstrip()
+if re.fullmatch(quoted_thm + r" does not depend on any axioms", report):
     print("OK"); sys.exit()
-m = re.search(quoted_thm + r" depends on axioms: \[(.*?)\]", log, re.S)
-if not m:
+r = re.fullmatch(quoted_thm + r" depends on axioms: \[([^\]]*)\]", report)
+if not r:
     print("NOAX"); sys.exit()
-ax = {a.strip() for a in m.group(1).replace("\n", " ").split(",") if a.strip()}
+ax = {a.strip() for a in r.group(1).replace("\n", " ").split(",") if a.strip()}
 bad = ax - {"propext", "Classical.choice", "Quot.sound"}
 print("OK" if not bad else "BAD " + ", ".join(sorted(bad)))
-' "$THM" "$NONCE")"; then
+' "$THM" "$NONCE" "$SUB" "$AUDIT_LINE")"; then
   emit fault "axiom audit failed" "$LOG"
   exit 2
 fi

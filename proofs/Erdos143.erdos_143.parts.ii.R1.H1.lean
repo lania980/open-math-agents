@@ -1,18 +1,9 @@
 import OMAReductions.R_Erdos143_erdos_143_parts_ii_R1
 
--- Credit: @Oceanswave
-/-! Floor-injective monotone enumeration of `A ∩ (2, ∞)` and finite-prefix splitting bridge
-(`Erdos143.erdos_143.parts.ii.R1.H1`). -/
+
+
 
 open scoped Classical
-
-private lemma floor_lt_of_add_one_le {x y : ℝ} (hx : 0 ≤ x) (hxy : x + 1 ≤ y) :
-    ⌊x⌋₊ < ⌊y⌋₊ := by
-  have h1 : (⌊x⌋₊ : ℝ) + 1 ≤ y := by
-    have := Nat.floor_le hx
-    linarith
-  have h2 : ⌊x⌋₊ + 1 ≤ ⌊y⌋₊ := (Nat.le_floor_iff (by linarith)).mpr (by exact_mod_cast h1)
-  omega
 
 private lemma floor_injOn_of_sep {A : Set ℝ} (hpos : ∀ x ∈ A, (0 : ℝ) ≤ x)
     (hsep : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → (1 : ℝ) ≤ |x - y|) :

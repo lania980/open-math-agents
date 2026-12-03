@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a183063
+-- Credit: @LordMike. Shortened from the proof by @xor2k.
 import Mathlib
+open Finset Real
+
 
 /-!
 Proof of Yanev's limit formula for A183063. Split the series at N = 2n: the finitely many
@@ -10,25 +13,25 @@ and is killed by the factor sin x.
 
 namespace OMA.P183063
 
-lemma cot_bound_pos {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) : |Real.cot y - 1 / y| ≤ y := by
-  have hc := Real.cos_bound (x := y) (by rw [abs_of_pos h0]; exact h1)
-  have hs := Real.sin_bound (x := y) (by rw [abs_of_pos h0]; exact h1)
+lemma cot_bound_pos {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) : |cot y - 1 / y| ≤ y := by
+  have hc := cos_bound (x := y) (by rw [abs_of_pos h0]; exact h1)
+  have hs := sin_bound (x := y) (by rw [abs_of_pos h0]; exact h1)
   rw [abs_of_pos h0] at hc hs
-  have hsp : 0 < Real.sin y := Real.sin_pos_of_pos_of_lt_pi h0 (by linarith [Real.pi_gt_three])
-  have hsl : y - y ^ 3 / 6 < Real.sin y := Real.sin_gt_sub_cube h0
-  rw [Real.cot_eq_cos_div_sin, div_sub_div _ _ hsp.ne' h0.ne', abs_div,
+  have hsp : 0 < sin y := sin_pos_of_pos_of_lt_pi h0 (by linarith [pi_gt_three])
+  have hsl : y - y ^ 3 / 6 < sin y := sin_gt_sub_cube h0
+  rw [cot_eq_cos_div_sin, div_sub_div _ _ hsp.ne' h0.ne', abs_div,
     abs_of_pos (mul_pos hsp h0), div_le_iff₀ (mul_pos hsp h0)]
-  set e1 := Real.cos y - (1 - y ^ 2 / 2)
-  set e2 := Real.sin y - (y - y ^ 3 / 6)
-  have hcos : Real.cos y = 1 - y ^ 2 / 2 + e1 := by simp [e1]
-  have hsin : Real.sin y = y - y ^ 3 / 6 + e2 := by simp [e2]
+  set e1 := cos y - (1 - y ^ 2 / 2)
+  set e2 := sin y - (y - y ^ 3 / 6)
+  have hcos : cos y = 1 - y ^ 2 / 2 + e1 := by simp [e1]
+  have hsin : sin y = y - y ^ 3 / 6 + e2 := by simp [e2]
   have h4 : y ^ 4 ≤ y ^ 3 := by
     have := pow_le_pow_of_le_one h0.le h1 (show 3 ≤ 4 by norm_num); exact this
   have h5 : y ^ 5 ≤ y ^ 3 := pow_le_pow_of_le_one h0.le h1 (show 3 ≤ 5 by norm_num)
   have hy3 : 0 < y ^ 3 := by positivity
   have he1 := abs_le.mp hc
   have he2 := abs_le.mp hs
-  have key : Real.cos y * y - Real.sin y * 1 = -y ^ 3 / 3 + y * e1 - e2 := by
+  have key : cos y * y - sin y * 1 = -y ^ 3 / 3 + y * e1 - e2 := by
     rw [hcos, hsin]; ring
   rw [key]
   have hye1 : |y * e1| ≤ y ^ 3 * (5 / 96) := by
@@ -36,8 +39,8 @@ lemma cot_bound_pos {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) : |Real.cot y - 1 / y|
     calc y * |e1| ≤ y * (y ^ 4 * (5 / 96)) := by gcongr
       _ = y ^ 5 * (5 / 96) := by ring
       _ ≤ y ^ 3 * (5 / 96) := by gcongr
-  have hrhs : y ^ 3 * (3 / 4) ≤ Real.sin y * y * y := by
-    have : y - y ^ 3 / 4 ≤ Real.sin y := by
+  have hrhs : y ^ 3 * (3 / 4) ≤ sin y * y * y := by
+    have : y - y ^ 3 / 4 ≤ sin y := by
       have : y ^ 3 / 6 ≤ y ^ 3 / 4 := by linarith
       linarith
     nlinarith [sq_nonneg y, mul_pos h0 h0, h5]
@@ -45,22 +48,22 @@ lemma cot_bound_pos {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) : |Real.cot y - 1 / y|
   rw [abs_le]
   constructor <;> nlinarith [he2.1, he2.2, hb.1, hb.2, h5, hrhs]
 
-lemma cot_bound {y : ℝ} (h1 : |y| ≤ 1) : |Real.cot y - 1 / y| ≤ |y| := by
+lemma cot_bound {y : ℝ} (h1 : |y| ≤ 1) : |cot y - 1 / y| ≤ |y| := by
   rcases lt_trichotomy y 0 with h | h | h
   · have := cot_bound_pos (y := -y) (by linarith) (by rw [abs_of_neg h] at h1; exact h1)
-    rw [Real.cot_eq_cos_div_sin] at this ⊢
-    rw [Real.cos_neg, Real.sin_neg, abs_of_neg h] at *
-    rw [show Real.cos y / Real.sin y - 1 / y = -(Real.cos y / -Real.sin y - 1 / -y) by
+    rw [cot_eq_cos_div_sin] at this ⊢
+    rw [cos_neg, sin_neg, abs_of_neg h] at *
+    rw [show cos y / sin y - 1 / y = -(cos y / -sin y - 1 / -y) by
       rw [div_neg, div_neg]; ring, abs_neg]
     exact this
-  · subst h; simp [Real.cot_eq_cos_div_sin]
+  · subst h; simp [cot_eq_cos_div_sin]
   · rw [abs_of_pos h] at h1 ⊢; exact cot_bound_pos h h1
 
 
 open Filter Topology
 
 noncomputable def g (k : ℕ) (x : ℝ) : ℝ :=
-  Real.cot (x / (2 * ((k : ℝ) + 1))) / (2 * ((k : ℝ) + 1)) - 1 / x
+  cot (x / (2 * ((k : ℝ) + 1))) / (2 * ((k : ℝ) + 1)) - 1 / x
 
 lemma g_bound {k : ℕ} {x : ℝ} (hx : |x| ≤ 2 * ((k : ℝ) + 1)) :
     |g k x| ≤ |x| / (2 * ((k : ℝ) + 1)) ^ 2 := by
@@ -68,14 +71,14 @@ lemma g_bound {k : ℕ} {x : ℝ} (hx : |x| ≤ 2 * ((k : ℝ) + 1)) :
   set c := 2 * ((k : ℝ) + 1) with hcdef
   have hy : |x / c| ≤ 1 := by
     rw [abs_div, abs_of_pos hc, div_le_one hc]; exact hx
-  have key : g k x = (Real.cot (x / c) - 1 / (x / c)) / c := by
+  have key : g k x = (cot (x / c) - 1 / (x / c)) / c := by
     unfold g
     rw [← hcdef]
     rcases eq_or_ne x 0 with h | h
     · subst h; simp
     · field_simp
   rw [key, abs_div, abs_of_pos hc]
-  calc |Real.cot (x / c) - 1 / (x / c)| / c ≤ |x / c| / c := by
+  calc |cot (x / c) - 1 / (x / c)| / c ≤ |x / c| / c := by
         exact div_le_div_of_nonneg_right (cot_bound hy) hc.le
     _ = |x| / c ^ 2 := by rw [abs_div, abs_of_pos hc]; ring
 
@@ -92,12 +95,12 @@ lemma g_tail_bound {N k : ℕ} {x : ℝ} (hx : |x| ≤ 2 * ((N : ℝ) + 1)) :
   nlinarith
 
 lemma summable_inv_sq : Summable (fun k : ℕ => 1 / ((k : ℝ) + 1) ^ 2) := by
-  have := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
+  have := (summable_nat_add_iff 1).mpr (summable_one_div_nat_pow.mpr one_lt_two)
   simpa using this
 
 
 lemma lim_pole {n k m : ℕ} (hn1 : 1 ≤ n) (hn : n = 2 * (k + 1) * m) :
-    Tendsto (fun x => Real.sin x * g k x) (𝓝[≠] (Real.pi * n)) (𝓝 1) := by
+    Tendsto (fun x => sin x * g k x) (𝓝[≠] (Real.pi * n)) (𝓝 1) := by
   set c : ℝ := 2 * ((k : ℝ) + 1) with hcdef
   have hc : 0 < c := by positivity
   set x0 : ℝ := Real.pi * n with hx0
@@ -105,23 +108,23 @@ lemma lim_pole {n k m : ℕ} (hn1 : 1 ≤ n) (hn : n = 2 * (k + 1) * m) :
   have hx0ne : x0 ≠ 0 := by
     rw [hx0]
     have : (0 : ℝ) < n := by exact_mod_cast hn1
-    exact (mul_pos Real.pi_pos this).ne'
-  have h1 : Real.sinc (x0 / c - m * Real.pi) ≠ 0 := by
-    rw [hx0c, mul_div_cancel_left₀ _ hc.ne', sub_self, Real.sinc_zero]; exact one_ne_zero
-  have hFc : Tendsto (fun x => Real.sinc (x - x0) * Real.cos (x / c - m * Real.pi) /
-      Real.sinc (x / c - m * Real.pi)) (𝓝 x0) (𝓝 (Real.sinc (x0 - x0) *
-      Real.cos (x0 / c - m * Real.pi) / Real.sinc (x0 / c - m * Real.pi))) := by
-    have : ContinuousAt (fun x => Real.sinc (x - x0) * Real.cos (x / c - m * Real.pi) /
-      Real.sinc (x / c - m * Real.pi)) x0 := ContinuousAt.div (by fun_prop) (by fun_prop) h1
+    exact (mul_pos pi_pos this).ne'
+  have h1 : sinc (x0 / c - m * Real.pi) ≠ 0 := by
+    rw [hx0c, mul_div_cancel_left₀ _ hc.ne', sub_self, sinc_zero]; exact one_ne_zero
+  have hFc : Tendsto (fun x => sinc (x - x0) * cos (x / c - m * Real.pi) /
+      sinc (x / c - m * Real.pi)) (𝓝 x0) (𝓝 (sinc (x0 - x0) *
+      cos (x0 / c - m * Real.pi) / sinc (x0 / c - m * Real.pi))) := by
+    have : ContinuousAt (fun x => sinc (x - x0) * cos (x / c - m * Real.pi) /
+      sinc (x / c - m * Real.pi)) x0 := ContinuousAt.div (by fun_prop) (by fun_prop) h1
     exact this.tendsto
-  have hFv : Real.sinc (x0 - x0) * Real.cos (x0 / c - m * Real.pi) /
-      Real.sinc (x0 / c - m * Real.pi) = 1 := by
-    rw [hx0c, mul_div_cancel_left₀ _ hc.ne', sub_self, sub_self, Real.cos_zero, Real.sinc_zero]
+  have hFv : sinc (x0 - x0) * cos (x0 / c - m * Real.pi) /
+      sinc (x0 / c - m * Real.pi) = 1 := by
+    rw [hx0c, mul_div_cancel_left₀ _ hc.ne', sub_self, sub_self, cos_zero, sinc_zero]
     norm_num
-  have hsx : Tendsto (fun x => Real.sin x / x) (𝓝 x0) (𝓝 (Real.sin x0 / x0)) :=
-    Real.continuous_sin.continuousAt.tendsto.div tendsto_id hx0ne
-  have hsv : Real.sin x0 / x0 = 0 := by
-    rw [hx0, mul_comm, Real.sin_nat_mul_pi, zero_div]
+  have hsx : Tendsto (fun x => sin x / x) (𝓝 x0) (𝓝 (sin x0 / x0)) :=
+    continuous_sin.continuousAt.tendsto.div tendsto_id hx0ne
+  have hsv : sin x0 / x0 = 0 := by
+    rw [hx0, mul_comm, sin_nat_mul_pi, zero_div]
   have hlim := tendsto_nhdsWithin_of_tendsto_nhds (s := {x0}ᶜ) (hFc.sub hsx)
   rw [hFv, hsv, sub_zero] at hlim
   refine hlim.congr' ?_
@@ -136,79 +139,79 @@ lemma lim_pole {n k m : ℕ} (hn1 : 1 ≤ n) (hn : n = 2 * (k + 1) * m) :
   set u := x / c - m * Real.pi with hudef
   have hxu : x - x0 = c * u := by rw [hudef, hx0c]; field_simp
   have hxc : x / c = u + m * Real.pi := by rw [hudef]; ring
-  have hsin : Real.sin x = Real.sin (c * u) := by
+  have hsin : sin x = sin (c * u) := by
     have : x = c * u + ((k + 1) * m : ℕ) * (2 * Real.pi) := by
       push_cast; rw [← hxu, hx0c, hcdef]; ring
-    rw [this, Real.sin_add_nat_mul_two_pi]
+    rw [this, sin_add_nat_mul_two_pi]
   simp only [g]
-  rw [← hcdef, hxu, hxc, Real.cot_eq_cos_div_sin, Real.sin_add_nat_mul_pi,
-    Real.cos_add_nat_mul_pi, hsin, mul_div_mul_left _ _ (pow_ne_zero m (by norm_num : (-1 : ℝ) ≠ 0)),
-    Real.sinc_of_ne_zero hu, Real.sinc_of_ne_zero (mul_ne_zero hc.ne' hu)]
-  have key : Real.sin (c * u) / (c * u) * Real.cos u / (Real.sin u / u) =
-      Real.sin (c * u) * (Real.cos u / Real.sin u / c) := by
-    rcases eq_or_ne (Real.sin u) 0 with h | h
+  rw [← hcdef, hxu, hxc, cot_eq_cos_div_sin, sin_add_nat_mul_pi,
+    cos_add_nat_mul_pi, hsin, mul_div_mul_left _ _ (pow_ne_zero m (by norm_num : (-1 : ℝ) ≠ 0)),
+    sinc_of_ne_zero hu, sinc_of_ne_zero (mul_ne_zero hc.ne' hu)]
+  have key : sin (c * u) / (c * u) * cos u / (sin u / u) =
+      sin (c * u) * (cos u / sin u / c) := by
+    rcases eq_or_ne (sin u) 0 with h | h
     · simp [h]
     · field_simp
   rw [key]; ring
 
 
 lemma lim_reg {n k : ℕ} (hn1 : 1 ≤ n) (hnd : ¬ 2 * (k + 1) ∣ n) :
-    Tendsto (fun x => Real.sin x * g k x) (𝓝[≠] (Real.pi * n)) (𝓝 0) := by
+    Tendsto (fun x => sin x * g k x) (𝓝[≠] (Real.pi * n)) (𝓝 0) := by
   set c : ℝ := 2 * ((k : ℝ) + 1) with hcdef
   have hc : 0 < c := by positivity
   set x0 : ℝ := Real.pi * n with hx0
   have hx0ne : x0 ≠ 0 := by
     rw [hx0]
     have : (0 : ℝ) < n := by exact_mod_cast hn1
-    exact (mul_pos Real.pi_pos this).ne'
-  have hs : Real.sin (x0 / c) ≠ 0 := by
+    exact (mul_pos pi_pos this).ne'
+  have hs : sin (x0 / c) ≠ 0 := by
     intro h
-    obtain ⟨j, hj⟩ := Real.sin_eq_zero_iff.mp h
+    obtain ⟨j, hj⟩ := sin_eq_zero_iff.mp h
     apply hnd
     have h2 : (j : ℝ) * c = n := by
       rw [hx0] at hj
       field_simp at hj
-      nlinarith [Real.pi_pos]
+      nlinarith [pi_pos]
     have h3 : (j * (2 * ((k : ℤ) + 1)) : ℤ) = (n : ℤ) := by
       have : ((j * (2 * ((k : ℤ) + 1)) : ℤ) : ℝ) = ((n : ℤ) : ℝ) := by
         push_cast; rw [← h2, hcdef]
       exact_mod_cast this
     have h4 : ((2 * (k + 1) : ℕ) : ℤ) ∣ (n : ℤ) := ⟨j, by push_cast; rw [← h3]; ring⟩
     exact Int.natCast_dvd_natCast.mp h4
-  have hcont : ContinuousAt (fun x => Real.sin x * g k x) x0 := by
-    simp only [g, Real.cot_eq_cos_div_sin]
+  have hcont : ContinuousAt (fun x => sin x * g k x) x0 := by
+    simp only [g, cot_eq_cos_div_sin]
     rw [← hcdef]
-    apply Real.continuous_sin.continuousAt.mul
+    apply continuous_sin.continuousAt.mul
     apply ContinuousAt.sub
     · apply ContinuousAt.div_const
-      exact ContinuousAt.div (f := fun x => Real.cos (x / c)) (g := fun x => Real.sin (x / c))
+      exact ContinuousAt.div (f := fun x => cos (x / c)) (g := fun x => sin (x / c))
         (by fun_prop) (by fun_prop) hs
     · exact continuousAt_const.div continuousAt_id hx0ne
   have := tendsto_nhdsWithin_of_tendsto_nhds (s := {x0}ᶜ) hcont.tendsto
-  have hv : Real.sin x0 = 0 := by rw [hx0, mul_comm, Real.sin_nat_mul_pi]
+  have hv : sin x0 = 0 := by rw [hx0, mul_comm, sin_nat_mul_pi]
   simp only [hv, zero_mul] at this
   exact this
 
 lemma card_eq (n : ℕ) (hn1 : 1 ≤ n) :
-    ∑ k ∈ Finset.range (2 * n), (if 2 * (k + 1) ∣ n then (1 : ℝ) else 0) =
+    ∑ k ∈ range (2 * n), (if 2 * (k + 1) ∣ n then (1 : ℝ) else 0) =
       (((Nat.divisors n).filter Even).card : ℝ) := by
-  rw [Finset.sum_boole]
+  rw [sum_boole]
   congr 1
-  apply Finset.card_nbij (fun k => 2 * (k + 1))
+  apply card_nbij (fun k => 2 * (k + 1))
   · intro k hk
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hk
-    simp only [Finset.coe_filter, Nat.mem_divisors, Set.mem_ofPred_eq]
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hk
+    simp only [coe_filter, Nat.mem_divisors, Set.mem_ofPred_eq]
     exact ⟨⟨hk.2, by omega⟩, ⟨k + 1, by ring⟩⟩
   · intro a _ b _ h
     simp only at h
     omega
   · intro d hd
-    simp only [Finset.coe_filter, Nat.mem_divisors, Set.mem_ofPred_eq] at hd
+    simp only [coe_filter, Nat.mem_divisors, Set.mem_ofPred_eq] at hd
     obtain ⟨⟨hdn, _⟩, e, he⟩ := hd
     have hdle := Nat.le_of_dvd (by omega) hdn
     have hd0 : d ≠ 0 := by rintro rfl; simp at hdn; omega
     refine ⟨e - 1, ?_, ?_⟩
-    · simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
+    · simp only [coe_filter, mem_range, Set.mem_ofPred_eq]
       refine ⟨by omega, ?_⟩
       have : 2 * (e - 1 + 1) = d := by omega
       rw [this]; exact hdn
@@ -221,30 +224,30 @@ lemma near_bound {n : ℕ} {x : ℝ} (hx : |x - Real.pi * n| < 1) :
     have := abs_sub_abs_le_abs_sub x (Real.pi * n); linarith
   rw [abs_of_nonneg (show (0 : ℝ) ≤ Real.pi * n by positivity)] at h1
   have : Real.pi * n ≤ 4 * n := by
-    have := Real.pi_le_four
+    have := pi_le_four
     have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     nlinarith
   push_cast; linarith
 
 lemma tendsto_f {n : ℕ} (hn1 : 1 ≤ n) :
-    Tendsto (fun x => Real.sin x * ∑' k : ℕ, g k x) (𝓝[≠] (Real.pi * n))
+    Tendsto (fun x => sin x * ∑' k : ℕ, g k x) (𝓝[≠] (Real.pi * n))
       (𝓝 (((Nat.divisors n).filter Even).card : ℝ)) := by
   set x0 : ℝ := Real.pi * n with hx0
   set N : ℕ := 2 * n with hN
   have hball : ∀ᶠ x in 𝓝 x0, |x - x0| < 1 := by
     filter_upwards [Metric.ball_mem_nhds x0 one_pos] with x hx
-    rwa [Metric.mem_ball, Real.dist_eq] at hx
-  have hsplit : ∀ᶠ x in 𝓝 x0, Real.sin x * ∑' k : ℕ, g k x =
-      ∑ k ∈ Finset.range N, Real.sin x * g k x + Real.sin x * ∑' k : ℕ, g (k + N) x := by
+    rwa [Metric.mem_ball, dist_eq] at hx
+  have hsplit : ∀ᶠ x in 𝓝 x0, sin x * ∑' k : ℕ, g k x =
+      ∑ k ∈ range N, sin x * g k x + sin x * ∑' k : ℕ, g (k + N) x := by
     filter_upwards [hball] with x hx
     have hb := near_bound hx
     have hs : Summable (fun k => g (k + N) x) :=
       Summable.of_norm_bounded (summable_inv_sq.mul_left |x|) (fun k => by
-        rw [Real.norm_eq_abs]; exact g_tail_bound hb)
+        rw [norm_eq_abs]; exact g_tail_bound hb)
     have hs2 : Summable (fun k => g k x) := (summable_nat_add_iff (f := fun k => g k x) N).mp hs
-    rw [← hs2.sum_add_tsum_nat_add N, mul_add, Finset.mul_sum]
-  have hfin : Tendsto (fun x => ∑ k ∈ Finset.range N, Real.sin x * g k x) (𝓝[≠] x0)
-      (𝓝 (∑ k ∈ Finset.range N, (if 2 * (k + 1) ∣ n then (1 : ℝ) else 0))) := by
+    rw [← hs2.sum_add_tsum_nat_add N, mul_add, mul_sum]
+  have hfin : Tendsto (fun x => ∑ k ∈ range N, sin x * g k x) (𝓝[≠] x0)
+      (𝓝 (∑ k ∈ range N, (if 2 * (k + 1) ∣ n then (1 : ℝ) else 0))) := by
     apply tendsto_finsetSum
     intro k _
     by_cases h : 2 * (k + 1) ∣ n
@@ -253,19 +256,19 @@ lemma tendsto_f {n : ℕ} (hn1 : 1 ≤ n) :
       exact lim_pole hn1 hm
     · rw [if_neg h]
       exact lim_reg hn1 h
-  have htail : Tendsto (fun x => Real.sin x * ∑' k : ℕ, g (k + N) x) (𝓝[≠] x0) (𝓝 0) := by
+  have htail : Tendsto (fun x => sin x * ∑' k : ℕ, g (k + N) x) (𝓝[≠] x0) (𝓝 0) := by
     set C := ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 2
-    apply squeeze_zero_norm' (a := fun x => |Real.sin x| * (|x| * C))
+    apply squeeze_zero_norm' (a := fun x => |sin x| * (|x| * C))
     · filter_upwards [nhdsWithin_le_nhds hball] with x hx
       have hb := near_bound hx
-      rw [Real.norm_eq_abs, abs_mul]
+      rw [norm_eq_abs, abs_mul]
       gcongr
       have := tsum_of_norm_bounded (summable_inv_sq.hasSum.mul_left |x|) (fun k => by
-        rw [Real.norm_eq_abs]; exact g_tail_bound (k := k) hb)
-      rwa [Real.norm_eq_abs] at this
-    · have hc : Continuous (fun x => |Real.sin x| * (|x| * C)) := by fun_prop
+        rw [norm_eq_abs]; exact g_tail_bound (k := k) hb)
+      rwa [norm_eq_abs] at this
+    · have hc : Continuous (fun x => |sin x| * (|x| * C)) := by fun_prop
       have := hc.tendsto x0
-      have hv : Real.sin x0 = 0 := by rw [hx0, mul_comm, Real.sin_nat_mul_pi]
+      have hv : sin x0 = 0 := by rw [hx0, mul_comm, sin_nat_mul_pi]
       simp only [hv, abs_zero, zero_mul] at this
       exact tendsto_nhdsWithin_of_tendsto_nhds this
   have := hfin.add htail
@@ -279,7 +282,7 @@ lemma tendsto_scale {n : ℕ} : Tendsto (fun x : ℝ => Real.pi * x) (𝓝[≠] 
   · filter_upwards [self_mem_nhdsWithin] with x hx
     intro h
     apply hx
-    exact mul_left_cancel₀ Real.pi_ne_zero h
+    exact mul_left_cancel₀ pi_ne_zero h
 
 end OMA.P183063
 

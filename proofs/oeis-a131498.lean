@@ -1,11 +1,8 @@
 import OMAStatements.S_oeis_a131498
-import Mathlib
 
 open OMA.S_oeis_a131498 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a131498.main := by
-  have d (m : ℕ) : 2*(m+1)*(2*(m+1)-1)/2 = (m+1)*(2*m+1) := by
-    rw [mul_assoc, Nat.mul_div_cancel_left _ two_pos, mul_add 2 m 1]
-    rfl
+  have d (m : ℕ) : 2*(m+1)*(2*(m+1)-1)/2 = (m+1)*(2*m+1) := by grind
   have h (n : ℕ) : (a (n+13) : ℤ) = 3*a (n+9) - 3*a (n+5) + a (n+1) := by
     obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 4 ∧ n = 4*q+r := ⟨n/4, n%4, by omega⟩
     interval_cases r <;>

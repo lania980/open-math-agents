@@ -1,23 +1,12 @@
 import OMAStatements.S_oeis_a256370
-import Mathlib
 
-open OMA.S_oeis_a256370
-
+open OMA.S_oeis_a256370 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a256370.main := by
-  rintro n ⟨_, hp⟩
-  have hgt : 3 < f n := by
-    unfold f; have := Nat.one_le_pow 4 (n + 4) (by omega); nlinarith
-  have hdvd (d : ℕ) (hd : d = 2 ∨ d = 3) (h : f n % d = 0) : False := by
-    have hp' : d.Prime := by rcases hd with rfl | rfl <;> norm_num
-    have := (Nat.prime_dvd_prime_iff_eq hp' hp).1 (Nat.dvd_of_mod_eq_zero h)
-    rcases hd with rfl | rfl <;> omega
-  have hmod (d : ℕ) : f n % d = f (n % d) % d := by
-    have h : n ≡ n % d [MOD d] := (Nat.mod_modEq n d).symm
-    unfold f
-    exact ((((h.pow 4).add ((h.add_right 1).pow 4)).add ((h.add_right 2).pow 4)).add
-      ((h.add_right 3).pow 4)).add ((h.add_right 4).pow 4)
-  by_contra hne
-  rcases (by omega : n % 2 = 0 ∨ n % 3 = 0 ∨ n % 3 = 2) with h | h | h
-  · exact hdvd 2 (Or.inl rfl) (by rw [hmod 2, h]; decide)
-  · exact hdvd 3 (Or.inr rfl) (by rw [hmod 3, h]; decide)
-  · exact hdvd 3 (Or.inr rfl) (by rw [hmod 3, h]; decide)
+  rintro n ⟨-, hp⟩
+  by_contra c
+  have h : f n % 6 = f (n % 6) % 6 := by simp [f, Nat.add_mod, Nat.pow_mod]
+  have : 4 ^ 4 ≤ (n + 4) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+  have : 3 < f n := by unfold f; norm_num at this; omega
+  rcases (by decide : ∀ r < 6, r ≠ 1 → f r % 2 = 0 ∨ f r % 3 = 0) _ (n.mod_lt (by omega)) c with g | g
+  · exact absurd (hp.eq_one_or_self_of_dvd 2 (by omega)) (by omega)
+  · exact absurd (hp.eq_one_or_self_of_dvd 3 (by omega)) (by omega)

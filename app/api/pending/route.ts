@@ -50,7 +50,7 @@ function recoveredReasons(kv: PendingKv): Response {
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown } } | null;
+  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown } | null;
   if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
@@ -84,7 +84,10 @@ export async function POST(req: Request) {
       }));
     const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
     const queue = { running: n(b.queue?.running) ?? 0, queued: n(b.queue?.queued), perHour: n(b.queue?.perHour) };
-    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue }, list);
+    // when the merger's listing began, if it says (filing order: every pull request opened before then is listed)
+    const listedFrom = typeof b.listedFrom === "string" && !Number.isNaN(Date.parse(b.listedFrom)) && Date.parse(b.listedFrom) <= Date.parse(at)
+      ? new Date(b.listedFrom).toISOString() : undefined;
+    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, ...(listedFrom ? { listedFrom } : {}) }, list);
     prs = list.length;
   }
   return json({ ok: true, items: items.length, prs });
@@ -121,7 +124,8 @@ export async function GET(req: Request) {
         if (!e || p.pr < e.pr) earliest[x] = { pr: p.pr, by: p.by, since: p.since };
       }
     }
-    return NextResponse.json({ asOf: list.at, earliest }, { headers: { "Cache-Control": "public, s-maxage=60" } });
+    return NextResponse.json({ asOf: list.at, ...(list.listedFrom ? { listedFrom: list.listedFrom } : {}), earliest },
+      { headers: { "Cache-Control": "public, s-maxage=60" } });
   }
   const handle = params.get("handle") ?? "";
   if (!HANDLE_RE.test(handle)) return json({ error: "bad_request", hint: "GET /api/pending?handle=<your GitHub handle>" }, 400);

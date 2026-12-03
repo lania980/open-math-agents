@@ -29,11 +29,13 @@ open scoped Classical
 
 namespace Green14
 
-/-- Project a Hales-Jewett line to the sums of its coordinates. Each moving
-coordinate contributes one to the common positive difference. -/
-theorem mixedMonoAPGuaranteeSet_nonempty (k r : ℕ) (_hk : 1 ≤ k) (_hr : 1 ≤ r) :
+/-- For positive progression lengths, some finite interval forces either a
+color-0 progression of length `k` or a color-1 progression of length `r`.
+
+This is deliberately only an existence theorem; its bound is the enormous
+Hales--Jewett bound and is not intended for computation. -/
+theorem nonempty (k r : ℕ) :
     (mixedMonoAPGuaranteeSet k r).Nonempty := by
-  classical
   let m := max k r
   obtain ⟨ι,instι,hι⟩ :=
     Combinatorics.Line.exists_mono_in_high_dimension (Fin m) (Fin 2)
@@ -46,8 +48,7 @@ theorem mixedMonoAPGuaranteeSet_nonempty (k r : ℕ) (_hk : 1 ≤ k) (_hr : 1 �
       rw [show (∑ _i : ι, (m-1)) = Fintype.card ι*(m-1) by simp] at bound
       dsimp [N]
       constructor <;> omega⟩
-  refine ⟨N,?_⟩
-  intro coloring
+  refine ⟨N, fun coloring => ?_⟩
   obtain ⟨line,color,mono⟩ := hι (fun v => coloring (wordPoint v))
   let d : ℕ := ∑ i, if line.idxFun i=none then 1 else 0
   let b : ℕ := ∑ i, ((line.idxFun i).map Fin.val).getD 0
@@ -93,137 +94,67 @@ theorem mixedMonoAPGuaranteeSet_nonempty (k r : ℕ) (_hk : 1 ≤ k) (_hr : 1 �
   · exact Or.inl (build k (le_max_left k r))
   · exact Or.inr (build r (le_max_right k r))
 
-end Green14
 
-/- Intersect shifted color masks to check all starts with a common difference.
-Every shorter interval inherits the same certificate. -/
-open Set
-open scoped Classical
-
-namespace Green14.FunctionCertificateBridge
 
 /-- Bit i of starts m d j records that i through i+j*d all belong to m. -/
-private def starts (m d : Nat) : Nat → Nat
+private def starts (m d : ℕ) : ℕ → ℕ
   | 0 => m
   | j+1 => starts m d j &&& (m >>> ((j+1)*d))
 
-private theorem start_bit {m d a j : Nat}
-    (h : ∀ i ≤ j, m.testBit (a + i*d) = true) :
-    (starts m d j).testBit a = true := by
+private theorem start_bit {m d a j : ℕ} (h : ∀ i ≤ j, m.testBit (a + i*d)) :
+    (starts m d j).testBit a := by
   induction j with
   | zero => simpa [starts] using h 0 le_rfl
   | succ j ih =>
     simp only [starts, Nat.testBit_and, Nat.testBit_shiftRight, Bool.and_eq_true]
-    exact ⟨ih fun i hi => h i (Nat.le_succ_of_le hi), by simpa [Nat.add_comm] using h (j+1) le_rfl⟩
+    exact ⟨ih fun i hi => h i (by omega), by simpa [Nat.add_comm] using h (j+1) le_rfl⟩
 
-private def clear (N k m : Nat) : Bool :=
+private def clear (N k m : ℕ) : Bool :=
   (List.range ((N-1)/(k-1))).all fun d => starts m (d+1) (k-1) == 0
 
-private lemma clear_prefix {M N k mask : Nat} (bound : M ≤ N) (h : clear N k mask=true) :
-    clear M k mask=true := by
-  apply List.all_eq_true.mpr
-  intro d hd
-  apply List.all_eq_true.mp h d
-  apply List.mem_range.mpr
-  exact (List.mem_range.mp hd).trans_le (Nat.div_le_div_right (Nat.sub_le_sub_right bound 1))
+/-- If every progression of length `k` in `{0, ..., N-1}` misses the bits of `m`, then no
+progression of length `k` in `{1, ..., M}`, `M ≤ N`, has color `c` when color `c` lies inside `m`. -/
+theorem noAP {M N k m : ℕ} {f : ℕ → Fin 2} {c : Fin 2} (hMN : M ≤ N) (hk : 2 ≤ k)
+    (hc : clear N k m) (hm : ∀ i < N, f i = c → m.testBit i) :
+    ¬ ∃ s : Finset (Icc 1 M), {(x : ℕ) | x ∈ s}.IsAPOfLength k ∧ ∀ x ∈ s, f (x - 1) = c := by
+  rintro ⟨s, ⟨a, d, h1, h2⟩, hs⟩
+  have mem (i) (hi : i < k) : ∃ x ∈ s, (x : ℕ) = a + i * d := by
+    simpa using h2.ge ⟨i, by exact_mod_cast hi, rfl⟩
+  obtain ⟨x, y, hx, hy, hxy⟩ := one_lt_encard_iff.1
+    (by rw [← ENat.card_coe_set_eq, h1]; exact_mod_cast hk)
+  rw [h2] at hx hy
+  obtain ⟨i, -, rfl⟩ := hx
+  obtain ⟨j, -, rfl⟩ := hy
+  have hd : 0 < d := Nat.pos_of_ne_zero fun h => hxy (by simp [h])
+  obtain ⟨x, -, e0⟩ := mem 0 (by omega)
+  obtain ⟨y, -, el⟩ := mem (k-1) (by omega)
+  have := x.2.1
+  have := y.2.2
+  have := start_bit (m := m) (a := a-1) (j := k-1) (d := d) fun i hi => by
+    obtain ⟨x, hx, e⟩ := mem i (by omega)
+    have := x.2.2
+    have := Nat.mul_le_mul_right d hi
+    exact hm _ (by omega) (by convert hs x hx using 2; omega)
+  have hle := (Nat.le_div_iff_mul_le (show 0 < k-1 by omega)).2
+    (show d*(k-1) ≤ N-1 by rw [Nat.mul_comm]; omega)
+  have hz := List.all_eq_true.1 hc (d-1) (List.mem_range.2 (by omega))
+  simp [Nat.sub_add_cancel hd] at hz
+  simp [hz] at this
 
-private lemma mismatch {N k m : Nat} (hk : 2 ≤ k) (hc : clear N k m = true)
-    {a d : Nat} (hd : 0 < d) (he : a + (k-1)*d < N) :
-    ∃ i < k, m.testBit (a+i*d) = false := by
-  by_contra! h
-  have hmul : d*(k-1) ≤ N-1 := by rw [Nat.mul_comm]; omega
-  have hle := (Nat.le_div_iff_mul_le (show 0 < k-1 by omega)).mpr hmul
-  have hz := List.all_eq_true.mp hc (d-1) (List.mem_range.mpr (by omega))
-  simp only [beq_iff_eq, Nat.sub_add_cancel (show 1 ≤ d by omega)] at hz
-  have H := start_bit (a := a) (j := k-1) (m := m) (d := d) (by
-    intro i hi
-    simpa using h i (by omega))
-  simp [hz] at H
-
-def boolColor : Bool → Fin 2
-  | false => 0
-  | true => 1
-
-lemma boolColor_injective : Function.Injective boolColor := by
-  intro x y h
-  cases x <;> cases y <;> simp_all [boolColor]
-
-def certificateColoring (N : Nat) (coloring : Nat → Bool) : Icc 1 N → Fin 2 :=
-  fun x => boolColor (coloring (x.1 - 1))
-
-private lemma excludes_progression
-    {N k mask : Nat} {coloring : Nat → Bool} {color : Bool}
-    (hk : 2 ≤ k) (hcheck : clear N k mask = true)
-    (hmask : ∀ i < N, coloring i = color → mask.testBit i = true) :
-    ¬ ∃ s : Finset (Icc 1 N),
-        ({(x : Nat) | x ∈ s}).IsAPOfLength k ∧
-          ∀ x ∈ s, certificateColoring N coloring x = boolColor color := by
-  rintro ⟨s, hAP, hmono⟩
-  rcases hAP with ⟨start, step, hWith⟩
-  let T : Set Nat := {(x : Nat) | x ∈ s}
-  have hT : T.IsAPOfLengthWith k start step := hWith
-  have term_mem (i : Nat) (hi : i < k) : start + i * step ∈ T := by
-    rw [hT.2]
-    refine ⟨i, ?_, ?_⟩
-    · exact_mod_cast hi
-    · simp
-  have hstart_lo : 1 ≤ start := by
-    obtain ⟨x, _, hx⟩ := term_mem 0 (by omega)
-    simpa [hx] using x.2.1
-  have hlast_hi : start + (k - 1) * step ≤ N := by
-    obtain ⟨x, _, hx⟩ := term_mem (k - 1) (by omega)
-    simpa [hx] using x.2.2
-  have hstep_pos : 0 < step := by
-    by_contra! h
-    have hs : T ⊆ {start} := by
-      rw [hT.2]
-      rintro z ⟨i, _, rfl⟩
-      simp [show step = 0 by omega]
-    have hc := Set.encard_le_encard hs
-    have hcard : T.encard = (k : ℕ∞) := hT.1
-    rw [hcard, Set.encard_singleton] at hc
-    norm_cast at hc
-    omega
-  have hend0 : start - 1 + (k - 1) * step < N := by omega
-  obtain ⟨i, hi, hmismatch⟩ :=
-    mismatch hk hcheck hstep_pos hend0
-  obtain ⟨x, hxs, hx⟩ := term_mem i hi
-  have hxindex : x.1 - 1 = start - 1 + i * step := by
-    have hxval : x.1 = start + i * step := hx
-    omega
-  have hcolor := hmono x hxs
-  have hbool : coloring (start - 1 + i * step) = color := by
-    apply boolColor_injective
-    simpa [certificateColoring, hxindex] using hcolor
-  have hbound := Nat.mul_le_mul_right step (show i ≤ k-1 by omega)
-  have ht := hmask _ (by omega) hbool
-  simp_all
-
-end Green14.FunctionCertificateBridge
+end Green14
 
 namespace OMA.GreenCertificate
-
-private def red : Nat := 0x800400000002100000201000000042021000120c80000000460c0000001020000001000000800c00000800000000680002008940000004000400000240040401100010000824080000000040000008000000014001020001008000004000000002102200000482002000101100004000000800010242400000030800000108000410000000204040040000800000082001000000806400002000000001202000020000080000500000000200084
-private def blue : Nat := (2^1418-1) ^^^ red
-private def coloring (i : Nat) : Bool := !(red.testBit i)
-
+private def red : ℕ := 0x800400000002100000201000000042021000120c80000000460c0000001020000001000000800c00000800000000680002008940000004000400000240040401100010000824080000000040000008000000014001020001008000004000000002102200000482002000101100004000000800010242400000030800000108000410000000204040040000800000082001000000806400002000000001202000020000080000500000000200084
+private def f (i : ℕ) : Fin 2 := if red.testBit i then 0 else 1
 end OMA.GreenCertificate
 
-open Green14.FunctionCertificateBridge OMA.GreenCertificate in
+open Green14 OMA.GreenCertificate in
 theorem OMA.solution : type_of% @Green14.W_3_39_lower := by
-  apply le_csInf (Green14.mixedMonoAPGuaranteeSet_nonempty 3 39 (by decide) (by decide))
-  intro M hM
-  by_contra! h
-  have bound : M ≤ 1418 := by omega
-  rcases hM (certificateColoring M coloring) with hr | hb
-  · apply excludes_progression (k:=3) (color:=false) (mask:=red) (by decide)
-      (clear_prefix bound (by decide +kernel)) ?_ hr
-    intro i _ hi
-    simpa [coloring] using hi
-  · apply excludes_progression (k:=39) (color:=true) (mask:=blue) (by decide)
-      (clear_prefix bound (by decide +kernel)) ?_ hb
-    intro i hi hc
-    have hmax : i < 1418 := hi.trans_le bound
-    change (((2^1418-1:Nat) ^^^ red).testBit i)=true
-    rw [Nat.testBit_xor,Nat.testBit_two_pow_sub_one,decide_eq_true hmax]
-    simpa [coloring] using hc
+  have : 1419 ≤ W 3 39 :=
+    le_csInf (nonempty 3 39) fun M hM => not_lt.1 fun hM' => by
+      rcases hM fun x => f (x - 1) with h | h
+      · exact noAP (N := 1418) (m := red) (by omega) (by decide) (by decide +kernel)
+          (fun i _ h => by simpa [f] using h) h
+      · exact noAP (N := 1418) (m := (2^1418-1) ^^^ red) (by omega) (by decide) (by decide +kernel)
+          (fun i hi h => by simpa [f, Nat.testBit_xor, hi] using h) h
+  omega

@@ -31,7 +31,6 @@ Ser. A 24 (1978) 296-307; B. Bollobas, European J. Combin. 1 (1980) 311-316; and
 N. C. Wormald, J. Combin. Theory Ser. B 31 (1981) 156-167 (connectedness).
 -/
 
-
 namespace OMA.A4109
 open Classical Finset
 
@@ -211,7 +210,6 @@ theorem card_prescribed (k : ℕ) : ∀ (T : Type) [Fintype T] (e : Fin k ⊕ Fi
     congr 1
     omega
 
-
 theorem card_prescribed' {I : Type} [Fintype I] (T : Type) [Fintype T] (e : I ⊕ I → T)
     (he : Function.Injective e) :
     Nat.card {f : T → T // IsFPF f ∧ ∀ i, f (e (.inl i)) = e (.inr i)} =
@@ -367,7 +365,6 @@ theorem wit_inj {γ : Slot c d → V} (hγ : Function.Injective γ) (ω : (Fin c
     | (obtain ⟨rfl, -⟩ := h1; exact ⟨rfl, fin2_inj (ne_of_lt (ω.2 j).2.1) h2⟩)
     | (obtain ⟨rfl, -⟩ := h1; exact ⟨rfl, fin2_inj (ω.2 j).2.2 h2⟩)
     | exact absurd h1.2 (by decide)
-
 
 theorem ev_iff {f : V × Fin 3 → V × Fin 3} {γ : Slot c d → V} :
     Ev f γ ↔ ∃ ω, ∀ z, f (wit γ ω (.inl z)) = wit γ ω (.inr z) := by
@@ -540,7 +537,6 @@ theorem wit2_inj {γ : Slot c d → V} (hγ : Function.Injective γ) (ω : (Fin 
     | exact absurd h.symm h01
     | rfl
 
-
 /-- Lower bound: witnesses with exactly two edges at each double are disjoint. -/
 theorem ev_lower {γ : Slot c d → V} (hγ : Disj γ) :
     (3 ^ c * 18 ^ d : ℤ) * ((Q (Nat.card (V × Fin 3) - 2 * (c + d * 2)) : ℤ) -
@@ -624,7 +620,6 @@ theorem ev_lower {γ : Slot c d → V} (hγ : Disj γ) :
         simp only [hC ω, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at this
         push_cast at this
         linarith
-
 
 /-! Counting disjoint patterns -/
 
@@ -788,8 +783,6 @@ theorem moment_lower :
 
 end cubic
 
-/-! Asymptotics of the factorial moments -/
-
 section asym
 open Filter Topology
 
@@ -884,13 +877,6 @@ theorem Q_six_pos (n : ℕ) : (0 : ℝ) < Q (6 * n) := by
   rw [show 2 * (3 * n) = 6 * n by ring] at this
   exact_mod_cast this
 
-theorem card_om (n : ℕ) : (Om n).card = Q (6 * n) := by
-  have := card_fpf (Fin (2 * n) × Fin 3)
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at this
-  rw [Om, this, Nat.card_prod, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    Fintype.card_fin, Fintype.card_fin]
-  ring_nf
-
 theorem mom_lim (c d : ℕ) :
     Tendsto (fun n : ℕ => (∑ f ∈ Om n, ((LS f).card.choose c * (DS f).card.choose d : ℝ)) /
       Q (6 * n)) atTop (𝓝 (1 / (c.factorial * d.factorial))) := by
@@ -972,8 +958,6 @@ theorem mom_lim (c d : ℕ) :
   field_simp
 
 end asym
-
-/-! Bonferroni: the probability of a simple configuration tends to `exp (-2)` -/
 
 section bonf
 open Filter Topology
@@ -1100,8 +1084,6 @@ theorem simple_lim :
     exact lt_of_le_of_lt (hupp t n) hn
 
 end bonf
-
-/-! Simple configurations and labelled cubic graphs -/
 
 section graph
 variable {V : Type} [Fintype V] [LinearOrder V]
@@ -1268,171 +1250,10 @@ theorem card_fibre (G : SimpleGraph V) (hG : ∀ v, (G.neighborFinset v).card = 
 
 end graph
 
-theorem count_conn (n : ℕ) :
-    ((Om n).filter (fun f => (LS f).card + (DS f).card = 0 ∧ (Gr f).Connected)).card =
-      OMA.S_oeis_a004109.a n * 6 ^ (2 * n) := by
-  set A := (univ : Finset (SimpleGraph (Fin (2 * n)))).filter
-    (fun G => G.Connected ∧ ∀ v, (G.neighborFinset v).card = 3) with hA
-  have hmaps : ∀ f ∈ (Om n).filter (fun f => (LS f).card + (DS f).card = 0 ∧ (Gr f).Connected),
-      Gr f ∈ A := by
-    intro f hf
-    simp only [Om, mem_filter, mem_univ, true_and] at hf
-    exact mem_filter.mpr ⟨mem_univ _, hf.2.2, gr_cubic hf.1 hf.2.1⟩
-  rw [card_eq_sum_card_fiberwise hmaps]
-  have hfib : ∀ G ∈ A, (((Om n).filter (fun f => (LS f).card + (DS f).card = 0 ∧
-      (Gr f).Connected)).filter (fun f => Gr f = G)).card = 6 ^ (2 * n) := by
-    intro G hG
-    have hG' := (mem_filter.mp hG).2
-    rw [filter_filter, Om, card_filter_fpf]
-    have hcf := card_fibre G hG'.2
-    rw [Fintype.card_fin] at hcf
-    rw [← hcf]
-    refine Nat.card_congr (Equiv.subtypeEquivRight (fun f => and_congr_right (fun _ => ?_)))
-    constructor
-    · rintro ⟨⟨h1, -⟩, h3⟩; exact ⟨h1, h3⟩
-    · rintro ⟨h1, h3⟩; exact ⟨⟨h1, h3 ▸ hG'.1⟩, h3⟩
-  rw [sum_congr rfl hfib, sum_const, smul_eq_mul]
-  rfl
-
 /-! Disconnected configurations -/
 open Filter Topology
 
-section closed
-variable {V : Type} [Fintype V] [LinearOrder V]
-
-def Closed (f : V × Fin 3 → V × Fin 3) (S : Finset V) : Prop :=
-  ∀ t : V × Fin 3, t.1 ∈ S → (f t).1 ∈ S
-
-noncomputable def glue (S : Finset V) (g : {t : V × Fin 3 // t.1 ∈ S} → {t : V × Fin 3 // t.1 ∈ S})
-    (h : {t : V × Fin 3 // t.1 ∉ S} → {t : V × Fin 3 // t.1 ∉ S}) (t : V × Fin 3) : V × Fin 3 :=
-  if ht : t.1 ∈ S then (g ⟨t, ht⟩).1 else (h ⟨t, ht⟩).1
-
-theorem card_closed (S : Finset V) :
-    Nat.card {f : V × Fin 3 → V × Fin 3 // IsFPF f ∧ Closed f S} =
-      Q (3 * S.card) * Q (3 * (Fintype.card V - S.card)) := by
-  have compl : ∀ f : V × Fin 3 → V × Fin 3, IsFPF f → Closed f S →
-      ∀ t : V × Fin 3, t.1 ∉ S → (f t).1 ∉ S := by
-    intro f hf hc t ht h
-    exact ht (by have := hc (f t) h; rwa [(hf t).2] at this)
-  have gin : ∀ g h (t : V × Fin 3) (ht : t.1 ∈ S), glue S g h t = (g ⟨t, ht⟩).1 :=
-    fun g h t ht => dif_pos ht
-  have gout : ∀ g h (t : V × Fin 3) (ht : t.1 ∉ S), glue S g h t = (h ⟨t, ht⟩).1 :=
-    fun g h t ht => dif_neg ht
-  let e : {f : V × Fin 3 → V × Fin 3 // IsFPF f ∧ Closed f S} ≃
-      {g : {t : V × Fin 3 // t.1 ∈ S} → {t : V × Fin 3 // t.1 ∈ S} // IsFPF g} ×
-        {h : {t : V × Fin 3 // t.1 ∉ S} → {t : V × Fin 3 // t.1 ∉ S} // IsFPF h} :=
-    { toFun := fun f => (⟨fun t => ⟨f.1 t.1, f.2.2 t.1 t.2⟩, fun t =>
-          ⟨fun h => (f.2.1 t.1).1 (congrArg Subtype.val h), Subtype.ext (f.2.1 t.1).2⟩⟩,
-        ⟨fun t => ⟨f.1 t.1, compl f.1 f.2.1 f.2.2 t.1 t.2⟩, fun t =>
-          ⟨fun h => (f.2.1 t.1).1 (congrArg Subtype.val h), Subtype.ext (f.2.1 t.1).2⟩⟩)
-      invFun := fun p => ⟨glue S p.1.1 p.2.1, by
-          intro t
-          by_cases ht : t.1 ∈ S
-          · rw [gin _ _ t ht, gin _ _ _ (p.1.1 ⟨t, ht⟩).2]
-            exact ⟨fun h => (p.1.2 ⟨t, ht⟩).1 (Subtype.ext h),
-              congrArg Subtype.val (p.1.2 ⟨t, ht⟩).2⟩
-          · rw [gout _ _ t ht, gout _ _ _ (p.2.1 ⟨t, ht⟩).2]
-            exact ⟨fun h => (p.2.2 ⟨t, ht⟩).1 (Subtype.ext h),
-              congrArg Subtype.val (p.2.2 ⟨t, ht⟩).2⟩, by
-          intro t ht
-          rw [gin _ _ t ht]
-          exact (p.1.1 ⟨t, ht⟩).2⟩
-      left_inv := by
-        intro f
-        apply Subtype.ext
-        funext t
-        by_cases ht : t.1 ∈ S
-        · exact gin _ _ t ht
-        · exact gout _ _ t ht
-      right_inv := by
-        intro p
-        refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-        · funext t; exact Subtype.ext (gin _ _ t.1 t.2)
-        · funext t; exact Subtype.ext (gout _ _ t.1 t.2) }
-  rw [Nat.card_congr e, Nat.card_prod, card_fpf, card_fpf]
-  have h1 : Nat.card {t : V × Fin 3 // t.1 ∈ S} = 3 * S.card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    have : (univ.filter fun t : V × Fin 3 => t.1 ∈ S) = S ×ˢ univ := by ext t; simp
-    rw [this, card_product, card_univ, Fintype.card_fin, mul_comm]
-  have h2 : Nat.card {t : V × Fin 3 // t.1 ∉ S} = 3 * (Fintype.card V - S.card) := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    have : (univ.filter fun t : V × Fin 3 => t.1 ∉ S) = Sᶜ ×ˢ univ := by ext t; simp
-    rw [this, card_product, card_univ, Fintype.card_fin, card_compl, mul_comm]
-  rw [h1, h2]
-
-end closed
-
-theorem exists_closed {n : ℕ} (hn : 1 ≤ n) {f : Fin (2 * n) × Fin 3 → Fin (2 * n) × Fin 3}
-    (hc : ¬ (Gr f).Connected) :
-    ∃ S : Finset (Fin (2 * n)), 1 ≤ S.card ∧ S.card ≤ n ∧ Closed f S := by
-  have hne : Nonempty (Fin (2 * n)) := ⟨⟨0, by omega⟩⟩
-  have hp : ¬ (Gr f).Preconnected := fun h => hc ((SimpleGraph.connected_iff _).mpr ⟨h, hne⟩)
-  simp only [SimpleGraph.Preconnected, not_forall] at hp
-  obtain ⟨u, w, huw⟩ := hp
-  have adj : ∀ x a, (f (x, a)).1 ≠ x → (Gr f).Adj x (f (x, a)).1 := by
-    intro x a h
-    rw [Gr, SimpleGraph.fromRel_adj]
-    exact ⟨Ne.symm h, Or.inl ⟨a, _, rfl⟩⟩
-  set S := (univ : Finset (Fin (2 * n))).filter (fun x => (Gr f).Reachable u x)
-  set Sc := (univ : Finset (Fin (2 * n))).filter (fun x => ¬ (Gr f).Reachable u x)
-  have cS : Closed f S := by
-    rintro ⟨x, a⟩ hx
-    simp only [S, mem_filter, mem_univ, true_and] at hx ⊢
-    by_cases h : (f (x, a)).1 = x
-    · rw [h]; exact hx
-    · exact hx.trans (adj x a h).reachable
-  have cSc : Closed f Sc := by
-    rintro ⟨x, a⟩ hx
-    simp only [Sc, mem_filter, mem_univ, true_and] at hx ⊢
-    intro hy
-    by_cases h : (f (x, a)).1 = x
-    · rw [h] at hy; exact hx hy
-    · exact hx (hy.trans (adj x a h).symm.reachable)
-  have hsum : S.card + Sc.card = 2 * n := by
-    rw [card_filter_add_card_filter_not, card_univ, Fintype.card_fin]
-  have hu : 1 ≤ S.card := card_pos.mpr ⟨u, by simp [S]⟩
-  have hw : 1 ≤ Sc.card := card_pos.mpr ⟨w, by simp [Sc, huw]⟩
-  by_cases h : S.card ≤ n
-  · exact ⟨S, hu, h, cS⟩
-  · exact ⟨Sc, hw, by omega, cSc⟩
-
-theorem disc_bound (n : ℕ) (hn : 1 ≤ n) :
-    ((Om n).filter (fun f => ¬ (Gr f).Connected)).card ≤
-      ∑ s ∈ Icc 1 n, (2 * n).choose s * (Q (3 * s) * Q (3 * (2 * n - s))) := by
-  set F := (univ : Finset (Finset (Fin (2 * n)))).filter (fun S => 1 ≤ S.card ∧ S.card ≤ n)
-  calc _ ≤ (F.biUnion (fun S => (Om n).filter (fun f => Closed f S))).card := by
-        apply card_le_card
-        intro f hf
-        rw [mem_filter] at hf
-        obtain ⟨S, h1, h2, h3⟩ := exists_closed hn hf.2
-        exact mem_biUnion.mpr ⟨S, mem_filter.mpr ⟨mem_univ _, h1, h2⟩, mem_filter.mpr ⟨hf.1, h3⟩⟩
-    _ ≤ ∑ S ∈ F, ((Om n).filter (fun f => Closed f S)).card := card_biUnion_le
-    _ = ∑ S ∈ F, Q (3 * S.card) * Q (3 * (2 * n - S.card)) := by
-        refine sum_congr rfl (fun S _ => ?_)
-        rw [Om, card_filter_fpf, card_closed, Fintype.card_fin]
-    _ = ∑ s ∈ Icc 1 n, ∑ S ∈ F with S.card = s, Q (3 * S.card) * Q (3 * (2 * n - S.card)) :=
-        (sum_fiberwise_of_maps_to (fun S hS => by
-          rw [mem_filter] at hS; exact mem_Icc.mpr hS.2) _).symm
-    _ = _ := by
-        refine sum_congr rfl (fun s hs => ?_)
-        rw [sum_congr rfl (fun S hS => by rw [(mem_filter.mp hS).2]), sum_const, smul_eq_mul]
-        congr 1
-        have : (F.filter fun S => S.card = s) = (univ : Finset (Finset (Fin (2 * n)))).filter
-            (fun S => S.card = s) := by
-          ext S
-          simp only [F, mem_filter, mem_univ, true_and]
-          constructor
-          · exact fun h => h.2
-          · intro h; rw [h]; exact ⟨mem_Icc.mp hs, rfl⟩
-        rw [this, univ_filter_card_eq, card_powersetCard, card_univ, Fintype.card_fin]
-
-
 /-! Binomial estimates for closed vertex sets -/
-
-theorem Q_odd (m : ℕ) : Q (2 * m + 1) = 0 := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by ring, Q, ih, mul_zero]
 
 theorem Q_fact (m : ℕ) : Q (2 * m) * (m.factorial * 2 ^ m) = (2 * m).factorial := by
   induction m with
@@ -1446,225 +1267,7 @@ theorem Q_real (m : ℕ) : (Q (2 * m) : ℝ) = (2 * m).factorial / (m.factorial 
   rw [eq_div_iff (by positivity)]
   exact_mod_cast Q_fact m
 
-theorem Q_split (a b : ℕ) :
-    Q (2 * a) * Q (2 * b) * (2 * a + 2 * b).choose (2 * a) = Q (2 * (a + b)) * (a + b).choose a := by
-  have hc1 : ((2 * a + 2 * b).choose (2 * a) : ℝ) =
-      (2 * a + 2 * b).factorial / ((2 * a).factorial * (2 * b).factorial) := by
-    rw [eq_div_iff (by positivity)]
-    have := Nat.add_choose_mul_factorial_mul_factorial (2 * b) (2 * a)
-    rw [add_comm (2 * b)] at this
-    exact_mod_cast (by rw [← this]; ring)
-  have hc2 : ((a + b).choose a : ℝ) = (a + b).factorial / (a.factorial * b.factorial) := by
-    rw [eq_div_iff (by positivity)]
-    have := Nat.add_choose_mul_factorial_mul_factorial b a
-    rw [add_comm b] at this
-    exact_mod_cast (by rw [← this]; ring)
-  have : (Q (2 * a) * Q (2 * b) * (2 * a + 2 * b).choose (2 * a) : ℝ) =
-      Q (2 * (a + b)) * (a + b).choose a := by
-    rw [Q_real, Q_real, Q_real, hc1, hc2, show 2 * (a + b) = 2 * a + 2 * b by ring, pow_add]
-    field_simp
-  exact_mod_cast this
-
-theorem choose_mul_le (a b i j : ℕ) : a.choose i * b.choose j ≤ (a + b).choose (i + j) := by
-  rw [Nat.add_choose_eq]
-  exact single_le_sum (f := fun p : ℕ × ℕ => a.choose p.1 * b.choose p.2)
-    (fun _ _ => Nat.zero_le _) (mem_antidiagonal.mpr rfl : (i, j) ∈ antidiagonal (i + j))
-
-theorem key_nat (n i : ℕ) (hi : i ≤ n) :
-    (2 * n).choose (2 * i) * n.choose i * (Q (6 * i) * Q (6 * n - 6 * i)) ≤ Q (6 * n) := by
-  have hsplit := Q_split (3 * i) (3 * n - 3 * i)
-  rw [show 2 * (3 * i) = 6 * i by ring, show 2 * (3 * n - 3 * i) = 6 * n - 6 * i by omega,
-    show 6 * i + (6 * n - 6 * i) = 6 * n by omega, show 3 * i + (3 * n - 3 * i) = 3 * n by omega,
-    show 2 * (3 * n) = 6 * n by ring] at hsplit
-  have hvan : (2 * n).choose (2 * i) * (3 * n).choose (3 * i) * n.choose i ≤ (6 * n).choose (6 * i) := by
-    calc _ ≤ (2 * n + 3 * n).choose (2 * i + 3 * i) * n.choose i :=
-          Nat.mul_le_mul_right _ (choose_mul_le _ _ _ _)
-      _ ≤ (2 * n + 3 * n + n).choose (2 * i + 3 * i + i) := choose_mul_le _ _ _ _
-      _ = _ := by rw [show 2 * n + 3 * n + n = 6 * n by ring, show 2 * i + 3 * i + i = 6 * i by ring]
-  have hpos : 0 < (6 * n).choose (6 * i) := Nat.choose_pos (by omega)
-  apply Nat.le_of_mul_le_mul_right _ hpos
-  calc (2 * n).choose (2 * i) * n.choose i * (Q (6 * i) * Q (6 * n - 6 * i)) * (6 * n).choose (6 * i)
-      = (2 * n).choose (2 * i) * n.choose i * (Q (6 * n) * (3 * n).choose (3 * i)) := by
-        rw [← hsplit]; ring
-    _ = Q (6 * n) * ((2 * n).choose (2 * i) * (3 * n).choose (3 * i) * n.choose i) := by ring
-    _ ≤ _ := Nat.mul_le_mul_left _ hvan
-
-theorem choose_two_le {n i : ℕ} (h2 : 2 ≤ i) (hi : i ≤ n / 2) : n.choose 2 ≤ n.choose i := by
-  induction i, h2 using Nat.le_induction with
-  | base => exact le_rfl
-  | succ i hi2 ih => exact (ih (by omega)).trans (Nat.choose_le_succ_of_lt_half_left (by omega))
-
-theorem term_le (n s : ℕ) (hn : 2 ≤ n) (hs : s ∈ Icc 1 n) :
-    ((2 * n).choose s * (Q (3 * s) * Q (3 * (2 * n - s))) : ℝ) ≤
-      Q (6 * n) * ((if s = 2 then 1 / (n : ℝ) else 0) + 2 / ((n : ℝ) * (n - 1))) := by
-  have hs' := mem_Icc.mp hs
-  have hn1 : (1 : ℝ) < n := by exact_mod_cast hn
-  have hQ := Q_six_pos n
-  have hrhs : 0 ≤ (if s = 2 then 1 / (n : ℝ) else 0) + 2 / ((n : ℝ) * (n - 1)) := by
-    apply add_nonneg
-    · split_ifs <;> positivity
-    · apply div_nonneg (by norm_num); nlinarith
-  obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' s
-  · have hi : 1 ≤ i := by omega
-    have e1 : 3 * (2 * i) = 6 * i := by ring
-    have e2 : 3 * (2 * n - 2 * i) = 6 * n - 6 * i := by omega
-    rw [e1, e2]
-    have hk := key_nat n i (by omega)
-    have hci : (0 : ℝ) < n.choose i := by exact_mod_cast Nat.choose_pos (by omega)
-    have hk' : ((2 * n).choose (2 * i) * (Q (6 * i) * Q (6 * n - 6 * i)) : ℝ) ≤ Q (6 * n) / n.choose i := by
-      rw [le_div_iff₀ hci]
-      have : (((2 * n).choose (2 * i) * n.choose i * (Q (6 * i) * Q (6 * n - 6 * i)) : ℕ) : ℝ) ≤ Q (6 * n) := by
-        exact_mod_cast hk
-      push_cast at this
-      linarith
-    refine hk'.trans ?_
-    rw [div_eq_mul_one_div]
-    apply mul_le_mul_of_nonneg_left _ hQ.le
-    by_cases h1 : i = 1
-    · subst h1
-      simp only [Nat.choose_one_right, mul_one, if_true]
-      have : (0 : ℝ) ≤ 2 / ((n : ℝ) * (n - 1)) := by apply div_nonneg (by norm_num); nlinarith
-      linarith
-    · have h2 : 2 ≤ i := by omega
-      have hle : (n.choose 2 : ℝ) ≤ n.choose i := by exact_mod_cast choose_two_le h2 (by omega)
-      rw [Nat.cast_choose_two] at hle
-      rw [if_neg (by omega), zero_add]
-      rw [div_le_div_iff₀ hci (by nlinarith)]
-      nlinarith
-  · have e1 : 3 * (2 * i + 1) = 2 * (3 * i + 1) + 1 := by ring
-    rw [e1, Q_odd]
-    simp only [Nat.cast_zero, zero_mul, mul_zero]
-    exact mul_nonneg hQ.le hrhs
-
-theorem disc_lim : Tendsto (fun n : ℕ =>
-    (((Om n).filter (fun f => ¬ (Gr f).Connected)).card : ℝ) / Q (6 * n)) atTop (𝓝 0) := by
-  have hb : ∀ n, 2 ≤ n → (((Om n).filter (fun f => ¬ (Gr f).Connected)).card : ℝ) / Q (6 * n) ≤
-      1 / (n : ℝ) + 2 / ((n : ℝ) - 1) := by
-    intro n hn
-    have hn1 : (1 : ℝ) < n := by exact_mod_cast hn
-    rw [div_le_iff₀ (Q_six_pos n)]
-    have h1 : (((Om n).filter (fun f => ¬ (Gr f).Connected)).card : ℝ) ≤
-        ∑ s ∈ Icc 1 n, ((2 * n).choose s * (Q (3 * s) * Q (3 * (2 * n - s))) : ℝ) := by
-      exact_mod_cast disc_bound n (by omega)
-    refine h1.trans ((sum_le_sum (fun s hs => term_le n s hn hs)).trans (le_of_eq ?_))
-    rw [← mul_sum, sum_add_distrib, sum_ite_eq' (Icc 1 n) 2 (fun _ => 1 / (n : ℝ)),
-      if_pos (mem_Icc.mpr ⟨by norm_num, hn⟩), sum_const, Nat.card_Icc, nsmul_eq_mul]
-    rw [show n + 1 - 1 = n by omega]
-    field_simp
-  have hlim : Tendsto (fun n : ℕ => 1 / (n : ℝ) + 2 / ((n : ℝ) - 1)) atTop (𝓝 0) := by
-    have t1 : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) := by
-      have := tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-      refine this.congr (fun n => ?_)
-      simp
-    have t2 : Tendsto (fun n : ℕ => 2 / ((n : ℝ) - 1)) atTop (𝓝 0) := by
-      apply Tendsto.div_atTop tendsto_const_nhds
-      exact tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-    simpa using t1.add t2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
-  · exact Eventually.of_forall fun n => div_nonneg (Nat.cast_nonneg _) (Q_six_pos n).le
-  · exact eventually_atTop.mpr ⟨2, hb⟩
-
-
 /-! Assembly -/
-
-open Asymptotics in
-theorem conn_lim : Tendsto (fun n : ℕ =>
-    ((OMA.S_oeis_a004109.a n * 6 ^ (2 * n) : ℕ) : ℝ) / Q (6 * n)) atTop (𝓝 (Real.exp (-2))) := by
-  have hsplit : ∀ n, ((OMA.S_oeis_a004109.a n * 6 ^ (2 * n) : ℕ) : ℝ) / Q (6 * n) =
-      (((Om n).filter (fun f => (LS f).card + (DS f).card = 0)).card : ℝ) / Q (6 * n) -
-      ((((Om n).filter (fun f => (LS f).card + (DS f).card = 0)).filter
-        (fun f => ¬ (Gr f).Connected)).card : ℝ) / Q (6 * n) := by
-    intro n
-    rw [← count_conn, ← sub_div]
-    congr 1
-    have := card_filter_add_card_filter_not (s := (Om n).filter (fun f => (LS f).card + (DS f).card = 0))
-      (fun f => (Gr f).Connected)
-    rw [filter_filter] at this
-    rw [← this]
-    push_cast
-    ring
-  have he : Tendsto (fun n : ℕ => ((((Om n).filter (fun f => (LS f).card + (DS f).card = 0)).filter
-        (fun f => ¬ (Gr f).Connected)).card : ℝ) / Q (6 * n)) atTop (𝓝 0) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds disc_lim
-      (fun n => div_nonneg (Nat.cast_nonneg _) (Q_six_pos n).le) (fun n => ?_)
-    apply div_le_div_of_nonneg_right _ (Q_six_pos n).le
-    exact_mod_cast card_le_card (fun f hf => by
-      simp only [mem_filter] at hf ⊢; exact ⟨hf.1.1, hf.2⟩)
-  have := simple_lim.sub he
-  rw [sub_zero] at this
-  exact this.congr (fun n => (hsplit n).symm)
-
-theorem stirling_identity (n : ℕ) (hn : 0 < n) :
-    Real.sqrt (2 * ((6 * n : ℕ) : ℝ) * Real.pi) * (((6 * n : ℕ) : ℝ) / Real.exp 1) ^ (6 * n) /
-      (Real.sqrt (2 * ((3 * n : ℕ) : ℝ) * Real.pi) * (((3 * n : ℕ) : ℝ) / Real.exp 1) ^ (3 * n) *
-        2 ^ (3 * n) * 6 ^ (2 * n)) =
-    Real.sqrt 2 * 2 ^ n * 3 ^ n * ((n : ℝ) / Real.exp 1) ^ (3 * n) := by
-  push_cast
-  set x := (n : ℝ) / Real.exp 1 with hx
-  set A := Real.sqrt (2 * (3 * (n : ℝ)) * Real.pi) with hA
-  have hx0 : 0 < x := by positivity
-  have hA0 : 0 < A := by positivity
-  have h6 : 6 * (n : ℝ) / Real.exp 1 = 6 * x := by rw [hx]; ring
-  have h3 : 3 * (n : ℝ) / Real.exp 1 = 3 * x := by rw [hx]; ring
-  have hs : Real.sqrt (2 * (6 * (n : ℝ)) * Real.pi) = Real.sqrt 2 * A := by
-    rw [hA, ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-    congr 1; ring
-  rw [h6, h3, hs, mul_pow, mul_pow]
-  have e1 : (6 : ℝ) ^ (6 * n) = 2 ^ n * 2 ^ (3 * n) * 2 ^ (2 * n) * (3 ^ n * 3 ^ (3 * n) * 3 ^ (2 * n)) := by
-    rw [← pow_add, ← pow_add, ← pow_add, ← pow_add, ← mul_pow]
-    norm_num
-    ring_nf
-  have e2 : (6 : ℝ) ^ (2 * n) = 2 ^ (2 * n) * 3 ^ (2 * n) := by rw [← mul_pow]; norm_num
-  have e3 : x ^ (6 * n) = x ^ (3 * n) * x ^ (3 * n) := by rw [← pow_add]; ring_nf
-  rw [e1, e2, e3]
-  field_simp
-
-open Asymptotics in
-theorem final :
-    (fun n : ℕ => (OMA.S_oeis_a004109.a n : ℝ)) ~[atTop]
-      fun n : ℕ => (2 : ℝ) ^ ((n : ℝ) + 1 / 2) * 3 ^ n * (n : ℝ) ^ (3 * n) / Real.exp (3 * n + 2) := by
-  let M : ℕ → ℝ := fun n =>
-    ((6 * n).factorial : ℝ) / ((3 * n).factorial * (2 : ℝ) ^ (3 * n) * 6 ^ (2 * n))
-  have hM : ∀ n, M n = Q (6 * n) / 6 ^ (2 * n) := by
-    intro n
-    have := Q_real (3 * n)
-    rw [show 2 * (3 * n) = 6 * n by ring] at this
-    simp only [M]
-    rw [this]
-    field_simp
-  have h1 : (fun n : ℕ => (OMA.S_oeis_a004109.a n : ℝ)) ~[atTop] fun n => Real.exp (-2) * M n := by
-    apply isEquivalent_of_tendsto_one
-    have := conn_lim.div_const (Real.exp (-2))
-    rw [div_self (Real.exp_pos _).ne'] at this
-    refine this.congr (fun n => ?_)
-    simp only [Pi.div_apply, hM]
-    have hQ := (Q_six_pos n).ne'
-    push_cast
-    field_simp
-  have h6 := Stirling.factorial_isEquivalent_stirling.comp_tendsto
-    (tendsto_atTop_mono (fun n : ℕ => show n ≤ 6 * n by omega) tendsto_id)
-  have h3 := Stirling.factorial_isEquivalent_stirling.comp_tendsto
-    (tendsto_atTop_mono (fun n : ℕ => show n ≤ 3 * n by omega) tendsto_id)
-  have hp2 : (fun n : ℕ => (2 : ℝ) ^ (3 * n)) ~[atTop] (fun n : ℕ => (2 : ℝ) ^ (3 * n)) :=
-    IsEquivalent.refl
-  have hp6 : (fun n : ℕ => (6 : ℝ) ^ (2 * n)) ~[atTop] (fun n : ℕ => (6 : ℝ) ^ (2 * n)) :=
-    IsEquivalent.refl
-  have hM2 : M ~[atTop] fun n : ℕ => Real.sqrt 2 * 2 ^ n * 3 ^ n * ((n : ℝ) / Real.exp 1) ^ (3 * n) := by
-    have h := h6.div ((h3.mul hp2).mul hp6)
-    refine h.trans_eventuallyEq ?_
-    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-    exact stirling_identity n hn
-  have hc : (fun _ : ℕ => Real.exp (-2)) ~[atTop] (fun _ : ℕ => Real.exp (-2)) := IsEquivalent.refl
-  refine h1.trans ((hc.mul hM2).trans_eventuallyEq ?_)
-  filter_upwards [] with n
-  simp only [Pi.mul_apply, div_pow]
-  have he : (Real.exp 1) ^ (3 * n) = Real.exp (3 * (n : ℝ)) := by
-    rw [← Real.exp_nat_mul]; push_cast; ring_nf
-  have h2 : (2 : ℝ) ^ ((n : ℝ) + 1 / 2) = 2 ^ n * Real.sqrt 2 := by
-    rw [Real.rpow_add (by norm_num), Real.rpow_natCast, Real.sqrt_eq_rpow]
-  rw [he, h2, Real.exp_add, Real.exp_neg]
-  field_simp
-
 
 theorem count_all (n : ℕ) :
     ((Om n).filter (fun f => (LS f).card + (DS f).card = 0)).card =

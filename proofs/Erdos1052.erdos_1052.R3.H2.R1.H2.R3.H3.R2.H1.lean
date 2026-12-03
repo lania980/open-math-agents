@@ -792,31 +792,6 @@ theorem upj1052_L5_sound (a b c d e : ℕ) (ha : 2 ≤ a) (hab : a < b) (hbc : b
   exact upj1052_L4_sound a (a + 1) (2 * a) (1 * (a + 1)) hf (by omega) (by omega)
     b c d e hab hbc hcd hde (by linarith)
 
-theorem upj1052_sum_all (n : ℕ) (hn : 0 < n) :
-    ∑ d ∈ n.divisors.filter (fun d => d.Coprime (n / d)), d
-      = (∑ i ∈ Erdos1052.properUnitaryDivisors n, i) + n := by
-  have hset : n.divisors.filter (fun d => d.Coprime (n / d))
-      = insert n (Erdos1052.properUnitaryDivisors n) := by
-    ext d
-    simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_insert,
-      Erdos1052.properUnitaryDivisors, Finset.mem_Ico]
-    constructor
-    · rintro ⟨⟨hd, -⟩, hc⟩
-      rcases (Nat.le_of_dvd hn hd).lt_or_eq with h | h
-      · right; exact ⟨⟨Nat.pos_of_dvd_of_pos hd hn, h⟩, hd, hc⟩
-      · left; exact h
-    · rintro (rfl | ⟨⟨_, _⟩, hd, hc⟩)
-      · refine ⟨⟨dvd_rfl, hn.ne'⟩, ?_⟩
-        rw [Nat.div_self hn]; exact Nat.coprime_one_right _
-      · exact ⟨⟨hd, hn.ne'⟩, hc⟩
-  rw [hset, Finset.sum_insert, add_comm]
-  simp [Erdos1052.properUnitaryDivisors]
-
-theorem upj1052_prod_ne_zero (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
-    (∏ p ∈ T, p ^ n.factorization p) ≠ 0 :=
-  Finset.prod_ne_zero_iff.2 fun _ hp =>
-    pow_ne_zero _ (Nat.mem_primeFactors.1 (hT hp)).1.ne_zero
-
 theorem upj1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     (∏ p ∈ T, p ^ n.factorization p) ∈ n.divisors.filter (fun d => d.Coprime (n / d)) := by
   have hn' : (∏ p ∈ n.primeFactors \ T, p ^ n.factorization p)
@@ -824,7 +799,7 @@ theorem upj1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.pr
     rw [Finset.prod_sdiff hT]
     exact (Nat.prod_primeFactors_pow_factorization hn.ne').symm
   have hd0 : 0 < ∏ p ∈ T, p ^ n.factorization p :=
-    Nat.pos_of_ne_zero (upj1052_prod_ne_zero n T hT)
+    Nat.pos_of_ne_zero (upi1052_prod_ne_zero n T hT)
   have hdiv : n / (∏ p ∈ T, p ^ n.factorization p)
       = ∏ p ∈ n.primeFactors \ T, p ^ n.factorization p := by
     exact Nat.div_eq_of_eq_mul_left hd0 hn'.symm
@@ -843,10 +818,6 @@ theorem upj1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.pr
   rintro rfl
   exact hq.2 hp
 
-theorem upj1052_fact_ne (n p : ℕ) (hp : p ∈ n.primeFactors) : n.factorization p ≠ 0 := by
-  have h := Nat.mem_primeFactors.1 hp
-  exact (Nat.Prime.factorization_pos_of_dvd h.1 h.2.2 h.2.1).ne'
-
 theorem upj1052_pf_prod (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     (∏ p ∈ T, p ^ n.factorization p).primeFactors = T := by
   ext p
@@ -859,32 +830,9 @@ theorem upj1052_pf_prod (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     exact hq
   · intro hp
     have hpP := Nat.mem_primeFactors.1 (hT hp)
-    refine ⟨hpP.1, ?_, upj1052_prod_ne_zero n T hT⟩
-    exact dvd_trans (dvd_pow_self p (upj1052_fact_ne n p (hT hp)))
+    refine ⟨hpP.1, ?_, upi1052_prod_ne_zero n T hT⟩
+    exact dvd_trans (dvd_pow_self p (upi1052_fact_ne n p (hT hp)))
       (Finset.dvd_prod_of_mem _ hp)
-
-theorem upj1052_right_inv (n : ℕ) (hn : 0 < n) (d : ℕ)
-    (hd : d ∈ n.divisors.filter (fun d => d.Coprime (n / d))) :
-    ∏ p ∈ d.primeFactors, p ^ n.factorization p = d := by
-  simp only [Finset.mem_filter, Nat.mem_divisors] at hd
-  obtain ⟨⟨hd, -⟩, hc⟩ := hd
-  have hd0 : d ≠ 0 := ne_zero_of_dvd_ne_zero hn.ne' hd
-  have hq0 : n / d ≠ 0 := (Nat.div_pos (Nat.le_of_dvd hn hd) (Nat.pos_of_ne_zero hd0)).ne'
-  conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hd0]
-  apply Finset.prod_congr rfl
-  intro p hp
-  have hp' := Nat.mem_primeFactors.1 hp
-  have hnd : n = d * (n / d) := (Nat.mul_div_cancel' hd).symm
-  have hz : (n / d).factorization p = 0 := by
-    apply Nat.factorization_eq_zero_of_not_dvd
-    intro h
-    have := Nat.dvd_gcd hp'.2.1 h
-    rw [Nat.Coprime.gcd_eq_one hc] at this
-    exact hp'.1.not_dvd_one this
-  have h2 : n.factorization p = d.factorization p := by
-    conv_lhs => rw [hnd]
-    rw [Nat.factorization_mul hd0 hq0, Finsupp.add_apply, hz, add_zero]
-  rw [h2]
 
 theorem upj1052_sum_eq_prod (n : ℕ) (hn : 0 < n) :
     ∑ d ∈ n.divisors.filter (fun d => d.Coprime (n / d)), d
@@ -903,17 +851,17 @@ theorem upj1052_sum_eq_prod (n : ℕ) (hn : 0 < n) :
     rw [Finset.mem_powerset] at hT
     exact upj1052_pf_prod n T hT
   · intro d hd
-    exact upj1052_right_inv n hn d hd
+    exact upi1052_right_inv n hn d hd
   · intro T _
     rfl
 
 theorem upj1052_formula (n : ℕ) (h : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
-  rw [← upj1052_sum_eq_prod n h.2, upj1052_sum_all n h.2, h.1]
+  rw [← upj1052_sum_eq_prod n h.2, upi1052_sum_all n h.2, h.1]
   ring
 
 theorem upj1052_part_ge (n p : ℕ) (hp : p ∈ n.primeFactors) : 2 ≤ p ^ n.factorization p := by
-  have h1 := Nat.one_lt_pow (upj1052_fact_ne n p hp) (Nat.mem_primeFactors.1 hp).1.one_lt
+  have h1 := Nat.one_lt_pow (upi1052_fact_ne n p hp) (Nat.mem_primeFactors.1 hp).1.one_lt
   omega
 
 theorem upj1052_part_cop (n p q : ℕ) (hp : p ∈ n.primeFactors) (hq : q ∈ n.primeFactors)
@@ -993,32 +941,23 @@ theorem upj1052_five : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFact
 
 /-- Loop over `q, q + 1, ...` with fuel: stops with `true` once `(q + 1) ^ k * D < N * q ^ k`,
 otherwise requires `f q`. -/
-def upw1052_lp (k N D : ℕ) (f : ℕ → Bool) (fuel : ℕ) : ℕ → Bool :=
-  Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => false)
-    (fun _ ih q => cond (Nat.blt ((q + 1) ^ k * D) (N * q ^ k)) true (f q && ih (q + 1))) fuel
-
 theorem upw1052_lp_succ (k N D : ℕ) (f : ℕ → Bool) (fuel q : ℕ) :
-    upw1052_lp k N D f (fuel + 1) q =
+    upj1052_lp k N D f (fuel + 1) q =
       cond (Nat.blt ((q + 1) ^ k * D) (N * q ^ k)) true
-        (f q && upw1052_lp k N D f fuel (q + 1)) := rfl
-
-theorem upw1052_ratio (k q x : ℕ) (h : q ≤ x) :
-    (x + 1) ^ k * q ^ k ≤ (q + 1) ^ k * x ^ k := by
-  rw [← mul_pow, ← mul_pow]
-  exact Nat.pow_le_pow_left (by nlinarith) k
+        (f q && upj1052_lp k N D f fuel (q + 1)) := rfl
 
 theorem upw1052_lp_sound (k N D : ℕ) (f : ℕ → Bool) : ∀ fuel q,
-    upw1052_lp k N D f fuel q = true → 1 ≤ q →
+    upj1052_lp k N D f fuel q = true → 1 ≤ q →
     ∀ x, q ≤ x → N * x ^ k ≤ (x + 1) ^ k * D → f x = true := by
   intro fuel
   induction fuel with
-  | zero => intro q h; exact absurd h (by simp [upw1052_lp])
+  | zero => intro q h; exact absurd h (by simp [upj1052_lp])
   | succ fuel ih =>
     intro q h hq x hqx hx
     rw [upw1052_lp_succ] at h
     by_cases hc : (q + 1) ^ k * D < N * q ^ k
     · exfalso
-      have h1 := upw1052_ratio k q x hqx
+      have h1 := upj1052_ratio k q x hqx
       have hxk : 0 < x ^ k := Nat.pow_pos (by omega)
       have e1 : N * x ^ k * q ^ k ≤ (x + 1) ^ k * D * q ^ k := Nat.mul_le_mul_right _ hx
       have e2 : (x + 1) ^ k * D * q ^ k ≤ (q + 1) ^ k * D * x ^ k := by
@@ -1037,28 +976,6 @@ theorem upw1052_lp_sound (k N D : ℕ) (f : ℕ → Bool) : ∀ fuel q,
       rcases Nat.eq_or_lt_of_le hqx with rfl | hlt
       · exact h.1
       · exact ih (q + 1) h.2 (by omega) x hlt hx
-
-theorem upw1052_key (j x N D P Q : ℕ) (hQ : 0 < Q) (h : (1 + x) * P * D = N * x * Q)
-    (hPQ : P * x ^ j ≤ (1 + x) ^ j * Q) : N * x ^ (j + 1) ≤ (x + 1) ^ (j + 1) * D := by
-  apply Nat.le_of_mul_le_mul_right (c := Q) _ hQ
-  calc N * x ^ (j + 1) * Q = (N * x * Q) * x ^ j := by ring
-    _ = (1 + x) * P * D * x ^ j := by rw [h]
-    _ = (1 + x) * D * (P * x ^ j) := by ring
-    _ ≤ (1 + x) * D * ((1 + x) ^ j * Q) := Nat.mul_le_mul_left _ hPQ
-    _ = (x + 1) ^ (j + 1) * D * Q := by ring
-
-theorem upw1052_strict (x N D P Q : ℕ) (hD : 0 < D) (hQP : Q < P)
-    (h : (1 + x) * P * D = N * x * Q) : (x + 1) * D < N * x := by
-  by_contra hc
-  rw [not_lt] at hc
-  have h1 : N * x * Q ≤ (x + 1) * D * Q := Nat.mul_le_mul_right _ hc
-  have h2 : (x + 1) * D * Q < (x + 1) * D * P :=
-    Nat.mul_lt_mul_of_pos_left hQP (Nat.mul_pos (by omega) hD)
-  have h3 : (x + 1) * D * P = (1 + x) * P * D := by ring
-  omega
-
-theorem upw1052_one (x y : ℕ) (h : x ≤ y) : (1 + y) * x ^ 1 ≤ (1 + x) ^ 1 * y := by
-  rw [pow_one, pow_one]; nlinarith
 
 theorem upw1052_pm (x P1 Q1 P2 Q2 i j : ℕ) (h1 : P1 * x ^ i ≤ (1 + x) ^ i * Q1)
     (h2 : P2 * x ^ j ≤ (1 + x) ^ j * Q2) : P1 * P2 * x ^ (i + j) ≤ (1 + x) ^ (i + j) * (Q1 * Q2) := by
@@ -1122,7 +1039,7 @@ theorem upw1052_beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
 /-- One level: loop over the next part `q`, skipping parts that share a factor with `P` and
 parts that fail the valuation rule. -/
 def upw1052_lev (k : ℕ) (g : ℕ → ℕ → ℕ → ℕ → Bool) (P m N D : ℕ) : Bool :=
-  upw1052_lp k N D (fun q => cond (Nat.beq (Nat.gcd q P) 1 && Nat.blt ((q + 1) * D) (N * q)
+  upj1052_lp k N D (fun q => cond (Nat.beq (Nat.gcd q P) 1 && Nat.blt ((q + 1) * D) (N * q)
       && Nat.beq (Nat.gcd (D * (q + 1) / Nat.gcd (D * (q + 1)) (N * q)) (P * q)) 1)
     (g (P * q) (q + 1) (N * q) (D * (q + 1))) true) 100000 m
 
@@ -1217,8 +1134,8 @@ theorem upw1052_tw_bound (x y N D : ℕ) (hD : 0 < D) (hx : 1 ≤ x) (hxy : x < 
     (h : (1 + x) * (1 + y) * D = N * x * y) :
     x ≤ D * (1 + 3 * D / (N - D)) ∧ y ≤ D * (1 + 3 * D / (N - D)) := by
   have hb : N * x ^ 2 ≤ (x + 1) ^ 2 * D :=
-    upw1052_key 1 x N D (1 + y) y (by omega) h (upw1052_one x y hxy.le)
-  have hs := upw1052_strict x N D (1 + y) y hD (by omega) h
+    upj1052_key 1 x N D (1 + y) y (by omega) h (upj1052_one x y hxy.le)
+  have hs := upj1052_strict x N D (1 + y) y hD (by omega) h
   have hND : D < N := by
     rcases Nat.lt_or_ge D N with hc | hc
     · exact hc
@@ -1301,8 +1218,8 @@ theorem upw1052_L2_sound (P m N D : ℕ) (hL : upw1052_L2 P m N D = true)
   · have hb : Nat.beq (N % 4) 2 = false := upw1052_beq_false hN
     rw [hb, cond_false] at hL
     have hb2 : N * a1 ^ 2 ≤ (a1 + 1) ^ 2 * D :=
-      upw1052_key 1 a1 N D (1 + a2) a2 (by omega) heq (upw1052_one a1 a2 o1.le)
-    have hs := upw1052_strict a1 N D (1 + a2) a2 hD (by omega) heq
+      upj1052_key 1 a1 N D (1 + a2) a2 (by omega) heq (upj1052_one a1 a2 o1.le)
+    have hs := upj1052_strict a1 N D (1 + a2) a2 hD (by omega) heq
     have hf := upw1052_lev_sound 2 upw1052_L1 P m N D hL hm hD a1 hm1 hb2 c1 hs a2 (1 + a2)
       (by rw [← heq]; ring) c2
     exact upw1052_L1_sound _ _ _ _ hf (Nat.mul_pos hD (by omega)) a2 o1 (by rw [← heq]; ring) c2
@@ -1315,10 +1232,10 @@ theorem upw1052_L3_sound (P m N D : ℕ) (hL : upw1052_L3 P m N D = true)
     (heq : (1 + a1) * ((1 + a2) * (1 + a3)) * D = N * a1 * (a2 * a3)) : False := by
   have hQ : 0 < a2 * a3 := Nat.mul_pos (by omega) (by omega)
   have hPQ : (1 + a2) * (1 + a3) * a1 ^ 2 ≤ (1 + a1) ^ 2 * (a2 * a3) :=
-    upw1052_pm a1 _ _ _ _ 1 1 (upw1052_one a1 a2 o1.le) (upw1052_one a1 a3 (by omega))
-  have hb : N * a1 ^ 3 ≤ (a1 + 1) ^ 3 * D := upw1052_key 2 a1 N D _ _ hQ heq hPQ
+    upw1052_pm a1 _ _ _ _ 1 1 (upj1052_one a1 a2 o1.le) (upj1052_one a1 a3 (by omega))
+  have hb : N * a1 ^ 3 ≤ (a1 + 1) ^ 3 * D := upj1052_key 2 a1 N D _ _ hQ heq hPQ
   have hlt : a2 * a3 < (1 + a2) * (1 + a3) := Nat.mul_lt_mul'' (by omega) (by omega)
-  have hs := upw1052_strict a1 N D _ _ hD hlt heq
+  have hs := upj1052_strict a1 N D _ _ hD hlt heq
   have hcR : Nat.Coprime (a2 * a3) (P * a1) := (Nat.Coprime.mul_left c2 (Nat.Coprime.coprime_dvd_right (⟨a2, by ring⟩ : P * a1 ∣ P * a1 * a2) c3))
   have hf := upw1052_lev_sound 3 upw1052_L2 P m N D hL hm hD a1 hm1 hb c1 hs (a2 * a3) ((1 + a2) * (1 + a3))
     (by rw [← heq]; ring) hcR
@@ -1334,10 +1251,10 @@ theorem upw1052_L4_sound (P m N D : ℕ) (hL : upw1052_L4 P m N D = true)
     (heq : (1 + a1) * ((1 + a2) * (1 + a3) * (1 + a4)) * D = N * a1 * (a2 * a3 * a4)) : False := by
   have hQ : 0 < a2 * a3 * a4 := Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
   have hPQ : (1 + a2) * (1 + a3) * (1 + a4) * a1 ^ 3 ≤ (1 + a1) ^ 3 * (a2 * a3 * a4) :=
-    upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upw1052_one a1 a2 o1.le) (upw1052_one a1 a3 (by omega))) (upw1052_one a1 a4 (by omega))
-  have hb : N * a1 ^ 4 ≤ (a1 + 1) ^ 4 * D := upw1052_key 3 a1 N D _ _ hQ heq hPQ
+    upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upj1052_one a1 a2 o1.le) (upj1052_one a1 a3 (by omega))) (upj1052_one a1 a4 (by omega))
+  have hb : N * a1 ^ 4 ≤ (a1 + 1) ^ 4 * D := upj1052_key 3 a1 N D _ _ hQ heq hPQ
   have hlt : a2 * a3 * a4 < (1 + a2) * (1 + a3) * (1 + a4) := Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)
-  have hs := upw1052_strict a1 N D _ _ hD hlt heq
+  have hs := upj1052_strict a1 N D _ _ hD hlt heq
   have hcR : Nat.Coprime (a2 * a3 * a4) (P * a1) := (Nat.Coprime.mul_left (Nat.Coprime.mul_left c2 (Nat.Coprime.coprime_dvd_right (⟨a2, by ring⟩ : P * a1 ∣ P * a1 * a2) c3)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3) c4))
   have hf := upw1052_lev_sound 4 upw1052_L3 P m N D hL hm hD a1 hm1 hb c1 hs (a2 * a3 * a4) ((1 + a2) * (1 + a3) * (1 + a4))
     (by rw [← heq]; ring) hcR
@@ -1353,10 +1270,10 @@ theorem upw1052_L5_sound (P m N D : ℕ) (hL : upw1052_L5 P m N D = true)
     (heq : (1 + a1) * ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5)) * D = N * a1 * (a2 * a3 * a4 * a5)) : False := by
   have hQ : 0 < a2 * a3 * a4 * a5 := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)
   have hPQ : (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * a1 ^ 4 ≤ (1 + a1) ^ 4 * (a2 * a3 * a4 * a5) :=
-    upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upw1052_one a1 a2 o1.le) (upw1052_one a1 a3 (by omega))) (upw1052_one a1 a4 (by omega))) (upw1052_one a1 a5 (by omega))
-  have hb : N * a1 ^ 5 ≤ (a1 + 1) ^ 5 * D := upw1052_key 4 a1 N D _ _ hQ heq hPQ
+    upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upj1052_one a1 a2 o1.le) (upj1052_one a1 a3 (by omega))) (upj1052_one a1 a4 (by omega))) (upj1052_one a1 a5 (by omega))
+  have hb : N * a1 ^ 5 ≤ (a1 + 1) ^ 5 * D := upj1052_key 4 a1 N D _ _ hQ heq hPQ
   have hlt : a2 * a3 * a4 * a5 < (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) := Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)) (by omega)
-  have hs := upw1052_strict a1 N D _ _ hD hlt heq
+  have hs := upj1052_strict a1 N D _ _ hD hlt heq
   have hcR : Nat.Coprime (a2 * a3 * a4 * a5) (P * a1) := (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left c2 (Nat.Coprime.coprime_dvd_right (⟨a2, by ring⟩ : P * a1 ∣ P * a1 * a2) c3)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3) c4)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4) c5))
   have hf := upw1052_lev_sound 5 upw1052_L4 P m N D hL hm hD a1 hm1 hb c1 hs (a2 * a3 * a4 * a5) ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5))
     (by rw [← heq]; ring) hcR
@@ -1372,10 +1289,10 @@ theorem upw1052_L6_sound (P m N D : ℕ) (hL : upw1052_L6 P m N D = true)
     (heq : (1 + a1) * ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6)) * D = N * a1 * (a2 * a3 * a4 * a5 * a6)) : False := by
   have hQ : 0 < a2 * a3 * a4 * a5 * a6 := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)) (by omega)
   have hPQ : (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * a1 ^ 5 ≤ (1 + a1) ^ 5 * (a2 * a3 * a4 * a5 * a6) :=
-    upw1052_pm a1 _ _ _ _ 4 1 (upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upw1052_one a1 a2 o1.le) (upw1052_one a1 a3 (by omega))) (upw1052_one a1 a4 (by omega))) (upw1052_one a1 a5 (by omega))) (upw1052_one a1 a6 (by omega))
-  have hb : N * a1 ^ 6 ≤ (a1 + 1) ^ 6 * D := upw1052_key 5 a1 N D _ _ hQ heq hPQ
+    upw1052_pm a1 _ _ _ _ 4 1 (upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upj1052_one a1 a2 o1.le) (upj1052_one a1 a3 (by omega))) (upj1052_one a1 a4 (by omega))) (upj1052_one a1 a5 (by omega))) (upj1052_one a1 a6 (by omega))
+  have hb : N * a1 ^ 6 ≤ (a1 + 1) ^ 6 * D := upj1052_key 5 a1 N D _ _ hQ heq hPQ
   have hlt : a2 * a3 * a4 * a5 * a6 < (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) := Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)) (by omega)) (by omega)
-  have hs := upw1052_strict a1 N D _ _ hD hlt heq
+  have hs := upj1052_strict a1 N D _ _ hD hlt heq
   have hcR : Nat.Coprime (a2 * a3 * a4 * a5 * a6) (P * a1) := (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left c2 (Nat.Coprime.coprime_dvd_right (⟨a2, by ring⟩ : P * a1 ∣ P * a1 * a2) c3)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3) c4)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4) c5)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4 * a5, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4 * a5) c6))
   have hf := upw1052_lev_sound 6 upw1052_L5 P m N D hL hm hD a1 hm1 hb c1 hs (a2 * a3 * a4 * a5 * a6) ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6))
     (by rw [← heq]; ring) hcR
@@ -1391,10 +1308,10 @@ theorem upw1052_L7_sound (P m N D : ℕ) (hL : upw1052_L7 P m N D = true)
     (heq : (1 + a1) * ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7)) * D = N * a1 * (a2 * a3 * a4 * a5 * a6 * a7)) : False := by
   have hQ : 0 < a2 * a3 * a4 * a5 * a6 * a7 := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)) (by omega)) (by omega)
   have hPQ : (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7) * a1 ^ 6 ≤ (1 + a1) ^ 6 * (a2 * a3 * a4 * a5 * a6 * a7) :=
-    upw1052_pm a1 _ _ _ _ 5 1 (upw1052_pm a1 _ _ _ _ 4 1 (upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upw1052_one a1 a2 o1.le) (upw1052_one a1 a3 (by omega))) (upw1052_one a1 a4 (by omega))) (upw1052_one a1 a5 (by omega))) (upw1052_one a1 a6 (by omega))) (upw1052_one a1 a7 (by omega))
-  have hb : N * a1 ^ 7 ≤ (a1 + 1) ^ 7 * D := upw1052_key 6 a1 N D _ _ hQ heq hPQ
+    upw1052_pm a1 _ _ _ _ 5 1 (upw1052_pm a1 _ _ _ _ 4 1 (upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upj1052_one a1 a2 o1.le) (upj1052_one a1 a3 (by omega))) (upj1052_one a1 a4 (by omega))) (upj1052_one a1 a5 (by omega))) (upj1052_one a1 a6 (by omega))) (upj1052_one a1 a7 (by omega))
+  have hb : N * a1 ^ 7 ≤ (a1 + 1) ^ 7 * D := upj1052_key 6 a1 N D _ _ hQ heq hPQ
   have hlt : a2 * a3 * a4 * a5 * a6 * a7 < (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7) := Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)) (by omega)) (by omega)) (by omega)
-  have hs := upw1052_strict a1 N D _ _ hD hlt heq
+  have hs := upj1052_strict a1 N D _ _ hD hlt heq
   have hcR : Nat.Coprime (a2 * a3 * a4 * a5 * a6 * a7) (P * a1) := (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left c2 (Nat.Coprime.coprime_dvd_right (⟨a2, by ring⟩ : P * a1 ∣ P * a1 * a2) c3)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3) c4)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4) c5)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4 * a5, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4 * a5) c6)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4 * a5 * a6, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4 * a5 * a6) c7))
   have hf := upw1052_lev_sound 7 upw1052_L6 P m N D hL hm hD a1 hm1 hb c1 hs (a2 * a3 * a4 * a5 * a6 * a7) ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7))
     (by rw [← heq]; ring) hcR
@@ -1410,10 +1327,10 @@ theorem upw1052_L8_sound (P m N D : ℕ) (hL : upw1052_L8 P m N D = true)
     (heq : (1 + a1) * ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7) * (1 + a8)) * D = N * a1 * (a2 * a3 * a4 * a5 * a6 * a7 * a8)) : False := by
   have hQ : 0 < a2 * a3 * a4 * a5 * a6 * a7 * a8 := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)) (by omega)) (by omega)) (by omega)
   have hPQ : (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7) * (1 + a8) * a1 ^ 7 ≤ (1 + a1) ^ 7 * (a2 * a3 * a4 * a5 * a6 * a7 * a8) :=
-    upw1052_pm a1 _ _ _ _ 6 1 (upw1052_pm a1 _ _ _ _ 5 1 (upw1052_pm a1 _ _ _ _ 4 1 (upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upw1052_one a1 a2 o1.le) (upw1052_one a1 a3 (by omega))) (upw1052_one a1 a4 (by omega))) (upw1052_one a1 a5 (by omega))) (upw1052_one a1 a6 (by omega))) (upw1052_one a1 a7 (by omega))) (upw1052_one a1 a8 (by omega))
-  have hb : N * a1 ^ 8 ≤ (a1 + 1) ^ 8 * D := upw1052_key 7 a1 N D _ _ hQ heq hPQ
+    upw1052_pm a1 _ _ _ _ 6 1 (upw1052_pm a1 _ _ _ _ 5 1 (upw1052_pm a1 _ _ _ _ 4 1 (upw1052_pm a1 _ _ _ _ 3 1 (upw1052_pm a1 _ _ _ _ 2 1 (upw1052_pm a1 _ _ _ _ 1 1 (upj1052_one a1 a2 o1.le) (upj1052_one a1 a3 (by omega))) (upj1052_one a1 a4 (by omega))) (upj1052_one a1 a5 (by omega))) (upj1052_one a1 a6 (by omega))) (upj1052_one a1 a7 (by omega))) (upj1052_one a1 a8 (by omega))
+  have hb : N * a1 ^ 8 ≤ (a1 + 1) ^ 8 * D := upj1052_key 7 a1 N D _ _ hQ heq hPQ
   have hlt : a2 * a3 * a4 * a5 * a6 * a7 * a8 < (1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7) * (1 + a8) := Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (Nat.mul_lt_mul'' (by omega) (by omega)) (by omega)) (by omega)) (by omega)) (by omega)) (by omega)
-  have hs := upw1052_strict a1 N D _ _ hD hlt heq
+  have hs := upj1052_strict a1 N D _ _ hD hlt heq
   have hcR : Nat.Coprime (a2 * a3 * a4 * a5 * a6 * a7 * a8) (P * a1) := (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left (Nat.Coprime.mul_left c2 (Nat.Coprime.coprime_dvd_right (⟨a2, by ring⟩ : P * a1 ∣ P * a1 * a2) c3)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3) c4)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4) c5)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4 * a5, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4 * a5) c6)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4 * a5 * a6, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4 * a5 * a6) c7)) (Nat.Coprime.coprime_dvd_right (⟨a2 * a3 * a4 * a5 * a6 * a7, by ring⟩ : P * a1 ∣ P * a1 * a2 * a3 * a4 * a5 * a6 * a7) c8))
   have hf := upw1052_lev_sound 8 upw1052_L7 P m N D hL hm hD a1 hm1 hb c1 hs (a2 * a3 * a4 * a5 * a6 * a7 * a8) ((1 + a2) * (1 + a3) * (1 + a4) * (1 + a5) * (1 + a6) * (1 + a7) * (1 + a8))
     (by rw [← heq]; ring) hcR
@@ -1472,31 +1389,6 @@ theorem upw1052_sorted8 (a1 a2 a3 a4 a5 a6 a7 a8 : ℕ) (ha : 2 ≤ a1) (o1 : a1
     w1 w2 w3 w4 w5 w6 w7 w8
     (by rw [show 2 * a1 * (a2 * a3 * a4 * a5 * a6 * a7 * a8) = 2 * (a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8) by ring, ← h]; ring)
 
-theorem upw1052_sum_all (n : ℕ) (hn : 0 < n) :
-    ∑ d ∈ n.divisors.filter (fun d => d.Coprime (n / d)), d
-      = (∑ i ∈ Erdos1052.properUnitaryDivisors n, i) + n := by
-  have hset : n.divisors.filter (fun d => d.Coprime (n / d))
-      = insert n (Erdos1052.properUnitaryDivisors n) := by
-    ext d
-    simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_insert,
-      Erdos1052.properUnitaryDivisors, Finset.mem_Ico]
-    constructor
-    · rintro ⟨⟨hd, -⟩, hc⟩
-      rcases (Nat.le_of_dvd hn hd).lt_or_eq with h | h
-      · right; exact ⟨⟨Nat.pos_of_dvd_of_pos hd hn, h⟩, hd, hc⟩
-      · left; exact h
-    · rintro (rfl | ⟨⟨_, _⟩, hd, hc⟩)
-      · refine ⟨⟨dvd_rfl, hn.ne'⟩, ?_⟩
-        rw [Nat.div_self hn]; exact Nat.coprime_one_right _
-      · exact ⟨⟨hd, hn.ne'⟩, hc⟩
-  rw [hset, Finset.sum_insert, add_comm]
-  simp [Erdos1052.properUnitaryDivisors]
-
-theorem upw1052_prod_ne_zero (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
-    (∏ p ∈ T, p ^ n.factorization p) ≠ 0 :=
-  Finset.prod_ne_zero_iff.2 fun _ hp =>
-    pow_ne_zero _ (Nat.mem_primeFactors.1 (hT hp)).1.ne_zero
-
 theorem upw1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     (∏ p ∈ T, p ^ n.factorization p) ∈ n.divisors.filter (fun d => d.Coprime (n / d)) := by
   have hn' : (∏ p ∈ n.primeFactors \ T, p ^ n.factorization p)
@@ -1504,7 +1396,7 @@ theorem upw1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.pr
     rw [Finset.prod_sdiff hT]
     exact (Nat.prod_primeFactors_pow_factorization hn.ne').symm
   have hd0 : 0 < ∏ p ∈ T, p ^ n.factorization p :=
-    Nat.pos_of_ne_zero (upw1052_prod_ne_zero n T hT)
+    Nat.pos_of_ne_zero (upi1052_prod_ne_zero n T hT)
   have hdiv : n / (∏ p ∈ T, p ^ n.factorization p)
       = ∏ p ∈ n.primeFactors \ T, p ^ n.factorization p := by
     exact Nat.div_eq_of_eq_mul_left hd0 hn'.symm
@@ -1523,10 +1415,6 @@ theorem upw1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.pr
   rintro rfl
   exact hq.2 hp
 
-theorem upw1052_fact_ne (n p : ℕ) (hp : p ∈ n.primeFactors) : n.factorization p ≠ 0 := by
-  have h := Nat.mem_primeFactors.1 hp
-  exact (Nat.Prime.factorization_pos_of_dvd h.1 h.2.2 h.2.1).ne'
-
 theorem upw1052_pf_prod (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     (∏ p ∈ T, p ^ n.factorization p).primeFactors = T := by
   ext p
@@ -1539,32 +1427,9 @@ theorem upw1052_pf_prod (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
     exact hq
   · intro hp
     have hpP := Nat.mem_primeFactors.1 (hT hp)
-    refine ⟨hpP.1, ?_, upw1052_prod_ne_zero n T hT⟩
-    exact dvd_trans (dvd_pow_self p (upw1052_fact_ne n p (hT hp)))
+    refine ⟨hpP.1, ?_, upi1052_prod_ne_zero n T hT⟩
+    exact dvd_trans (dvd_pow_self p (upi1052_fact_ne n p (hT hp)))
       (Finset.dvd_prod_of_mem _ hp)
-
-theorem upw1052_right_inv (n : ℕ) (hn : 0 < n) (d : ℕ)
-    (hd : d ∈ n.divisors.filter (fun d => d.Coprime (n / d))) :
-    ∏ p ∈ d.primeFactors, p ^ n.factorization p = d := by
-  simp only [Finset.mem_filter, Nat.mem_divisors] at hd
-  obtain ⟨⟨hd, -⟩, hc⟩ := hd
-  have hd0 : d ≠ 0 := ne_zero_of_dvd_ne_zero hn.ne' hd
-  have hq0 : n / d ≠ 0 := (Nat.div_pos (Nat.le_of_dvd hn hd) (Nat.pos_of_ne_zero hd0)).ne'
-  conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hd0]
-  apply Finset.prod_congr rfl
-  intro p hp
-  have hp' := Nat.mem_primeFactors.1 hp
-  have hnd : n = d * (n / d) := (Nat.mul_div_cancel' hd).symm
-  have hz : (n / d).factorization p = 0 := by
-    apply Nat.factorization_eq_zero_of_not_dvd
-    intro h
-    have := Nat.dvd_gcd hp'.2.1 h
-    rw [Nat.Coprime.gcd_eq_one hc] at this
-    exact hp'.1.not_dvd_one this
-  have h2 : n.factorization p = d.factorization p := by
-    conv_lhs => rw [hnd]
-    rw [Nat.factorization_mul hd0 hq0, Finsupp.add_apply, hz, add_zero]
-  rw [h2]
 
 theorem upw1052_sum_eq_prod (n : ℕ) (hn : 0 < n) :
     ∑ d ∈ n.divisors.filter (fun d => d.Coprime (n / d)), d
@@ -1583,22 +1448,18 @@ theorem upw1052_sum_eq_prod (n : ℕ) (hn : 0 < n) :
     rw [Finset.mem_powerset] at hT
     exact upw1052_pf_prod n T hT
   · intro d hd
-    exact upw1052_right_inv n hn d hd
+    exact upi1052_right_inv n hn d hd
   · intro T _
     rfl
 
 theorem upw1052_formula (n : ℕ) (h : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
-  rw [← upw1052_sum_eq_prod n h.2, upw1052_sum_all n h.2, h.1]
+  rw [← upw1052_sum_eq_prod n h.2, upi1052_sum_all n h.2, h.1]
   ring
 
 theorem upw1052_part_ge (n p : ℕ) (hp : p ∈ n.primeFactors) : 2 ≤ p ^ n.factorization p := by
-  have h1 := Nat.one_lt_pow (upw1052_fact_ne n p hp) (Nat.mem_primeFactors.1 hp).1.one_lt
+  have h1 := Nat.one_lt_pow (upi1052_fact_ne n p hp) (Nat.mem_primeFactors.1 hp).1.one_lt
   omega
-
-theorem upw1052_part_cop (n p q : ℕ) (hp : p ∈ n.primeFactors) (hq : q ∈ n.primeFactors)
-    (hne : p ≠ q) : Nat.Coprime (p ^ n.factorization p) (q ^ n.factorization q) :=
-  Nat.coprime_pow_primes _ _ (Nat.mem_primeFactors.1 hp).1 (Nat.mem_primeFactors.1 hq).1 hne
 
 theorem upw1052_part_pt (n p : ℕ) (hp : p ∈ n.primeFactors) :
     upw1052_pt (p ^ n.factorization p) := by
@@ -1617,7 +1478,7 @@ theorem upw1052_parts (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) (k : ℕ)
   have hinj : Set.InjOn (fun p => p ^ n.factorization p) (n.primeFactors : Set ℕ) := by
     intro p hp q hq hpq
     by_contra hne
-    have hcop := upw1052_part_cop n p q hp hq hne
+    have hcop := upj1052_part_cop n p q hp hq hne
     simp only at hpq
     rw [hpq, Nat.coprime_self] at hcop
     have := upw1052_part_ge n q hq
@@ -1637,7 +1498,7 @@ theorem upw1052_parts (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) (k : ℕ)
     intro x hx y hy hxy
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
-    exact upw1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
+    exact upj1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
   have h1 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), (1 + x) = 2 * n := by
     rw [Finset.prod_image hinj]; exact hf
   have h2 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), x = n := by

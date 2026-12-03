@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a064807_R1_H3_R1
-import Mathlib
 
 open ArithmeticFunction
 
@@ -17,8 +16,7 @@ theorem OMA.solution : OMA.R_oeis_a064807_R1_H3_R1.H1 := by
     rw [sigma_one_apply_prime_pow hp, Finset.sum_range_succ']
     refine ⟨∑ i ∈ Finset.range ((n).factorization p), p ^ i, ?_⟩
     rw [Finset.mul_sum, pow_zero, add_comm]
-    congr 1
-    exact Finset.sum_congr rfl (fun i _ => by ring)
+    ring
   have hG : sigma 1 (n) = sigma 1 M + p * (X * sigma 1 M) := by
     rw [← hsplit, isMultiplicative_sigma.map_mul_of_coprime hcop, hX]
     ring

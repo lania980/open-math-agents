@@ -87,14 +87,10 @@ private lemma linSubst_G_H_not_avoid_4 (A : Matrix (Fin 5) (Fin 5) ℂ) (hA : Is
   · change A.mulVec v 3 = 0 at hAk0; rw [hAk0] at hG_eq; norm_num at hG_eq
   · change A.mulVec v 4 = 0 at hAk0; rw [hAk0] at hG_eq; norm_num at hG_eq
 
-theorem main_proof :
-    ∃ (G H : MvPolynomial (Fin 5) ℂ) (d : ℕ) (pt : Fin 3 → ℂ × ℂ),
-      G.IsHomogeneous d ∧ H.IsHomogeneous d ∧
-      (∀ a b : ℂ, a • G = b • H → a = 0 ∧ b = 0) ∧
-      (∀ A : Matrix (Fin 5) (Fin 5) ℂ, IsUnit A.det →
-        ¬ (4 ∉ (linSubst A G).vars ∧ 4 ∉ (linSubst A H).vars)) ∧
-      (∀ i, pt i ≠ 0) ∧ (∀ i j, i ≠ j → (pt i).1 * (pt j).2 ≠ (pt j).1 * (pt i).2) ∧
-      ∀ i, IsProdLinear (C (pt i).2 * G - C (pt i).1 * H) := by
+end OMA.S_mo_5041_Proof
+
+open OMA.S_mo_5041 MvPolynomial OMA.S_mo_5041_Proof in
+theorem OMA.solution : type_of% @OMA.S_mo_5041.main := by
   let pt : Fin 3 → ℂ × ℂ := ![(0, 1), (1, 0), (1, 1)]
   refine ⟨G, H, 4, pt, ?_, ?_, ?_, linSubst_G_H_not_avoid_4, ?_, ?_, ?_⟩
   · -- G.IsHomogeneous 4
@@ -151,8 +147,3 @@ theorem main_proof :
         · exact isHomogeneous_X ℂ _
         · exact isHomogeneous_X ℂ _
       · simp [pt, G, H]; ring
-
-end OMA.S_mo_5041_Proof
-
-theorem OMA.solution : type_of% @OMA.S_mo_5041.main :=
-  OMA.S_mo_5041_Proof.main_proof

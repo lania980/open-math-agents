@@ -100,77 +100,21 @@ lemma a_step_odd (n : ℕ) (h : n % 2 = 1) : a (n + 2) = 16 * a n + (-9) :=
     unfold p; apply decide_eq_decide.mpr; push_cast; constructor <;> intro h' <;> omega) (by decide)
 
 open OMA.S_oeis_a267805 in
-lemma recQ (m : ℕ) : (a (m + 4) : ℚ) = 17 * a (m + 2) - 16 * a (m) := by
+lemma recQ (m : ℕ) : (a (m + 4) : ℚ) = 17 * a (m + 2) - 16 * a m := by
   rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · have h1 := a_step_even (m + 2) (by omega)
-    have h2 := a_step_even (m) (by omega)
-    rw [show m + 2 + 2 = m + 4 by ring] at h1
-    
-    rw [h1, h2]
-    push_cast
-    ring
-  · have h1 := a_step_odd (m + 2) (by omega)
-    have h2 := a_step_odd (m) (by omega)
-    rw [show m + 2 + 2 = m + 4 by ring] at h1
-    
-    rw [h1, h2]
-    push_cast
-    ring
-
-open OMA.S_oeis_a267805 in
-lemma e0 : (a 0 : ℚ) = 1 := by
-  have h : a 0 = 1 := by decide
-  rw [h]; norm_num
-
-open OMA.S_oeis_a267805 in
-lemma e1 : (a 1 : ℚ) = 7 := by
-  have h : a 1 = 7 := by decide
-  rw [h]; norm_num
-
-open OMA.S_oeis_a267805 in
-lemma e2 : (a 2 : ℚ) = 23 := by
-  rw [a_step_even 0 rfl]
-  push_cast
-  rw [e0]
-  norm_num
-
-open OMA.S_oeis_a267805 in
-lemma e3 : (a 3 : ℚ) = 103 := by
-  rw [a_step_odd 1 rfl]
-  push_cast
-  rw [e1]
-  norm_num
-
-open PowerSeries in
-lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
-    coeff n (mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by
-  rw [← mul_assoc, mul_comm (mk f) (C c), mul_assoc, coeff_C_mul, coeff_mul_X_pow']
-  split_ifs <;> simp [coeff_mk]
+  · rw [a_step_even (m + 2) (by omega), a_step_even m h]; push_cast; ring
+  · rw [a_step_odd (m + 2) (by omega), a_step_odd m h]; push_cast; ring
 
 end A267805Aux
 
-set_option maxHeartbeats 1600000 in
 open OMA.S_oeis_a267805 A267805Aux PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267805.main := by
-  refine ⟨?_, ?_⟩
-  · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-    simp only [show m + 4 - 2 = m + 2 by omega, show m + 4 - 4 = m by omega]
-    linarith [recQ m]
-  · have hD : ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) : PowerSeries ℚ) =
-        PowerSeries.C 1 * PowerSeries.X ^ 0 + PowerSeries.C (-17) * PowerSeries.X ^ 2 + PowerSeries.C 16 * PowerSeries.X ^ 4 := by
-      simp only [map_one, map_ofNat, map_neg]; ring
-    have hN : (1 + 7 * X + 6 * X ^ 2 - 16 * X ^ 3 : PowerSeries ℚ) =
-        PowerSeries.C 1 * PowerSeries.X ^ 0 + PowerSeries.C 7 * PowerSeries.X ^ 1 + PowerSeries.C 6 * PowerSeries.X ^ 2 + PowerSeries.C (-16) * PowerSeries.X ^ 3 := by
-      simp only [map_one, map_ofNat, map_neg]; ring
-    rw [hD, hN]
-    ext n
-    simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
-    rcases n with _ | _ | _ | _ | n
-    · norm_num [e0]
-    · norm_num [e1]
-    · norm_num [e0, e2]
-    · norm_num [e1, e3]
-    · have hr := recQ (n)
-      simp [show n + 4 - 2 = n + 2 by omega, show n + 4 - 4 = n by omega]
-      linarith
+  refine ⟨fun n hn => ?_, ?_⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+    simpa using recQ m
+  rw [show ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X) : ℚ⟦X⟧) = 1 - 17 * X ^ 2 + 16 * X ^ 4 by ring]
+  have : a 0 = 1 ∧ a 1 = 7 ∧ a 2 = 23 ∧ a 3 = 103 := by decide
+  ext n
+  rcases n with _ | _ | _ | _ | n <;>
+    simp [mul_sub, mul_add, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat C, this, recQ]
+  all_goals ring

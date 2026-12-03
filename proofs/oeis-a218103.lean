@@ -1139,168 +1139,6 @@ private instance instDecidableIsTotalPreorder {β : Type*} [Fintype β] (R : β 
   unfold IsTotalPreorder
   infer_instance
 
-private lemma surj_totalPreorder_bij {β : Type*} [Fintype β] [DecidableEq β]
-    (hcard : Fintype.card β = n) :
-    Fintype.card {R : β → β → Bool // IsTotalPreorder R} =
-      ∑ r ∈ Finset.range (n + 1), surj n r := by
-  have hequiv : {R : β → β → Bool // IsTotalPreorder R} ≃
-      Σ r : Fin (n + 1), {f : β → Fin r.val // Function.Surjective f} := by
-    let toR : (Σ r : Fin (n + 1), {f : β → Fin r.val // Function.Surjective f}) →
-        {R : β → β → Bool // IsTotalPreorder R} :=
-      fun ⟨r, f, _⟩ =>
-        ⟨fun x y => decide (f x ≤ f y),
-         ⟨fun x => by simp,
-          fun x y z hxy hyz => by simp only [decide_eq_true_eq] at hxy hyz ⊢; exact le_trans hxy hyz,
-          fun x y => by simp only [decide_eq_true_eq]; exact le_total (f x) (f y)⟩⟩
-    have hinj : Function.Injective toR := by
-      rintro ⟨r1, f1, hf1⟩ ⟨r2, f2, hf2⟩ h
-      have hrel : ∀ x y : β, f1 x ≤ f1 y ↔ f2 x ≤ f2 y := by
-        intro x y
-        have hxy := congrFun (congrFun (congrArg Subtype.val h) x) y
-        simpa [toR] using hxy
-      let φ : Fin r1.val → Fin r2.val := fun i => f2 (Classical.choose (hf1 i))
-      let ψ : Fin r2.val → Fin r1.val := fun j => f1 (Classical.choose (hf2 j))
-      have hφf : ∀ x : β, φ (f1 x) = f2 x := by
-        intro x
-        have hx : f1 (Classical.choose (hf1 (f1 x))) = f1 x := Classical.choose_spec (hf1 (f1 x))
-        exact le_antisymm ((hrel _ _).mp (le_of_eq hx)) ((hrel _ _).mp (le_of_eq hx.symm))
-      have hψf : ∀ x : β, ψ (f2 x) = f1 x := by
-        intro x
-        have hx : f2 (Classical.choose (hf2 (f2 x))) = f2 x := Classical.choose_spec (hf2 (f2 x))
-        exact le_antisymm ((hrel _ _).mpr (le_of_eq hx)) ((hrel _ _).mpr (le_of_eq hx.symm))
-      have hφ_mono : StrictMono φ := by
-        intro i j hij
-        have hi := Classical.choose_spec (hf1 i)
-        have hj := Classical.choose_spec (hf1 j)
-        have hle : f2 (Classical.choose (hf1 i)) ≤ f2 (Classical.choose (hf1 j)) :=
-          (hrel _ _).mp (by rw [hi, hj]; exact le_of_lt hij)
-        have hne : f2 (Classical.choose (hf1 i)) ≠ f2 (Classical.choose (hf1 j)) := by
-          intro heq
-          have := (hrel _ _).mpr (le_of_eq heq.symm)
-          rw [hi, hj] at this
-          exact not_le_of_gt hij this
-        exact lt_of_le_of_ne hle hne
-      have hψ_mono : StrictMono ψ := by
-        intro i j hij
-        have hi := Classical.choose_spec (hf2 i)
-        have hj := Classical.choose_spec (hf2 j)
-        have hle : f1 (Classical.choose (hf2 i)) ≤ f1 (Classical.choose (hf2 j)) :=
-          (hrel _ _).mpr (by rw [hi, hj]; exact le_of_lt hij)
-        have hne : f1 (Classical.choose (hf2 i)) ≠ f1 (Classical.choose (hf2 j)) := by
-          intro heq
-          have := (hrel _ _).mp (le_of_eq heq.symm)
-          rw [hi, hj] at this
-          exact not_le_of_gt hij this
-        exact lt_of_le_of_ne hle hne
-      have hψφ : ∀ i, ψ (φ i) = i := by
-        intro i
-        have hi := Classical.choose_spec (hf1 i)
-        rw [show φ i = f2 (Classical.choose (hf1 i)) from rfl, hψf, hi]
-      have hφψ : ∀ j, φ (ψ j) = j := by
-        intro j
-        have hj := Classical.choose_spec (hf2 j)
-        rw [show ψ j = f1 (Classical.choose (hf2 j)) from rfl, hφf, hj]
-      have hr : r1 = r2 := by
-        apply Fin.ext
-        have e : Fin r1.val ≃ Fin r2.val := ⟨φ, ψ, hψφ, hφψ⟩
-        simpa using Fintype.card_congr e
-      subst hr
-      have hφ_id : ∀ i : Fin r1.val, φ i = i := by
-        have hle : ∀ i : Fin r1.val, i.val ≤ (φ i).val := by
-          intro ⟨i, hi⟩
-          induction i with
-          | zero => exact Nat.zero_le _
-          | succ i ih =>
-            have hlt : (φ ⟨i, by omega⟩).val < (φ ⟨i + 1, hi⟩).val :=
-              hφ_mono (show (⟨i, by omega⟩ : Fin r1.val) < ⟨i + 1, hi⟩ from Nat.lt_succ_self i)
-            have hih := ih (by omega)
-            dsimp only at hih ⊢
-            omega
-        have hle' : ∀ i : Fin r1.val, i.val ≤ (ψ i).val := by
-          intro ⟨i, hi⟩
-          induction i with
-          | zero => exact Nat.zero_le _
-          | succ i ih =>
-            have hlt : (ψ ⟨i, by omega⟩).val < (ψ ⟨i + 1, hi⟩).val :=
-              hψ_mono (show (⟨i, by omega⟩ : Fin r1.val) < ⟨i + 1, hi⟩ from Nat.lt_succ_self i)
-            have hih := ih (by omega)
-            dsimp only at hih ⊢
-            omega
-        intro i
-        apply Fin.ext
-        have h1 := hle i
-        have h2 := hle' (φ i)
-        rw [hψφ] at h2
-        omega
-      congr 1
-      apply Subtype.ext
-      funext x
-      dsimp only
-      rw [← hφf x, hφ_id]
-    have hsurj : Function.Surjective toR := by
-      rintro ⟨R, hrefl, htrans, htot⟩
-      let deg : β → ℕ := fun x => (Finset.univ.filter (fun y => R y x = true)).card
-      have hdeg : ∀ x y : β, R x y = true ↔ deg x ≤ deg y := by
-        intro x y
-        constructor
-        · intro hxy
-          apply Finset.card_le_card
-          intro z hz
-          rw [Finset.mem_filter] at hz ⊢
-          exact ⟨Finset.mem_univ z, htrans z x y hz.2 hxy⟩
-        · intro hle
-          by_contra hne
-          have hfalse : R x y = false := Bool.eq_false_iff.mpr hne
-          have hyx : R y x = true := (htot x y).resolve_left hne
-          have hss : Finset.univ.filter (fun z => R z y = true) ⊂
-              Finset.univ.filter (fun z => R z x = true) := by
-            rw [Finset.ssubset_iff_of_subset]
-            · refine ⟨x, ?_, ?_⟩
-              · simp [hrefl]
-              · simp [hfalse]
-            · intro z hz
-              rw [Finset.mem_filter] at hz ⊢
-              exact ⟨Finset.mem_univ z, htrans z y x hz.2 hyx⟩
-          exact not_lt_of_ge hle (Finset.card_lt_card hss)
-      let S : Finset ℕ := Finset.univ.image deg
-      have hScard : S.card < n + 1 := by
-        have hle := Finset.card_image_le (s := (Finset.univ : Finset β)) (f := deg)
-        rw [Finset.card_univ, hcard] at hle
-        exact Nat.lt_succ_of_le hle
-      let eS : Fin S.card ≃o S := S.orderIsoOfFin rfl
-      let f : β → Fin S.card :=
-        fun x => eS.symm ⟨deg x, Finset.mem_image_of_mem deg (Finset.mem_univ x)⟩
-      have hf_surj : Function.Surjective f := by
-        intro i
-        have hi : (eS i).val ∈ S := (eS i).property
-        rcases Finset.mem_image.mp hi with ⟨x, _, hx⟩
-        refine ⟨x, ?_⟩
-        apply eS.injective
-        apply Subtype.ext
-        simp [f, hx]
-      refine ⟨⟨⟨S.card, hScard⟩, ⟨f, hf_surj⟩⟩, ?_⟩
-      apply Subtype.ext
-      funext x y
-      simp only [toR]
-      rw [Bool.eq_iff_iff]
-      simp only [decide_eq_true_eq]
-      rw [hdeg x y]
-      have hle_iff : f x ≤ f y ↔ eS (f x) ≤ eS (f y) := eS.le_iff_le.symm
-      rw [hle_iff]
-      simp [f]
-    exact (Equiv.ofBijective toR ⟨hinj, hsurj⟩).symm
-  rw [Fintype.card_congr hequiv, Fintype.card_sigma,
-      Fin.sum_univ_eq_sum_range (fun r => Fintype.card {f : β → Fin r // Function.Surjective f})]
-  apply Finset.sum_congr rfl
-  intro r _
-  unfold surj
-  let eβ : β ≃ Fin n := Fintype.equivFinOfCardEq hcard
-  exact Fintype.card_congr
-    { toFun := fun ⟨f, hf⟩ => ⟨f ∘ eβ.symm, hf.comp eβ.symm.surjective⟩
-      invFun := fun ⟨g, hg⟩ => ⟨g ∘ eβ, hg.comp eβ.surjective⟩
-      left_inv := fun ⟨f, _⟩ => by apply Subtype.ext; funext x; simp
-      right_inv := fun ⟨g, _⟩ => by apply Subtype.ext; funext x; simp }
-
 -- Helper: every total preorder on β admits a unique (r, f) representation
 private lemma totalPreorder_exists_surj {β : Type*} [Fintype β] [DecidableEq β]
     {R : β → β → Bool} (hR : IsTotalPreorder R) :
@@ -1427,6 +1265,51 @@ private lemma surj_eq_of_rel_eq {β : Type*} {r1 r2 : ℕ}
   rw [← hφf x]
   omega
 
+
+private lemma surj_totalPreorder_bij {β : Type*} [Fintype β] [DecidableEq β]
+    (hcard : Fintype.card β = n) :
+    Fintype.card {R : β → β → Bool // IsTotalPreorder R} =
+      ∑ r ∈ Finset.range (n + 1), surj n r := by
+  have hequiv : {R : β → β → Bool // IsTotalPreorder R} ≃
+      Σ r : Fin (n + 1), {f : β → Fin r.val // Function.Surjective f} := by
+    let toR : (Σ r : Fin (n + 1), {f : β → Fin r.val // Function.Surjective f}) →
+        {R : β → β → Bool // IsTotalPreorder R} :=
+      fun ⟨r, f, _⟩ =>
+        ⟨fun x y => decide (f x ≤ f y),
+         ⟨fun x => by simp,
+          fun x y z hxy hyz => by simp only [decide_eq_true_eq] at hxy hyz ⊢; exact le_trans hxy hyz,
+          fun x y => by simp only [decide_eq_true_eq]; exact le_total (f x) (f y)⟩⟩
+    have hinj : Function.Injective toR := by
+      rintro ⟨r1, f1, hf1⟩ ⟨r2, f2, hf2⟩ h
+      have hrel : ∀ x y : β, f1 x ≤ f1 y ↔ f2 x ≤ f2 y := by
+        intro x y
+        have hxy := congrFun (congrFun (congrArg Subtype.val h) x) y
+        simpa [toR] using hxy
+      obtain ⟨hr, hv⟩ := surj_eq_of_rel_eq hf1 hf2 hrel
+      cases Fin.ext hr
+      have hf : f1 = f2 := funext fun x => Fin.ext (hv x)
+      cases hf
+      rfl
+    have hsurj : Function.Surjective toR := by
+      rintro ⟨R, hrefl, htrans, htot⟩
+      obtain ⟨r, hr, f, hf, hR⟩ := totalPreorder_exists_surj ⟨hrefl, htrans, htot⟩
+      refine ⟨⟨⟨r, by omega⟩, ⟨f, hf⟩⟩, ?_⟩
+      apply Subtype.ext
+      funext x y
+      exact (hR x y).symm
+    exact (Equiv.ofBijective toR ⟨hinj, hsurj⟩).symm
+  rw [Fintype.card_congr hequiv, Fintype.card_sigma,
+      Fin.sum_univ_eq_sum_range (fun r => Fintype.card {f : β → Fin r // Function.Surjective f})]
+  apply Finset.sum_congr rfl
+  intro r _
+  unfold surj
+  let eβ : β ≃ Fin n := Fintype.equivFinOfCardEq hcard
+  exact Fintype.card_congr
+    { toFun := fun ⟨f, hf⟩ => ⟨f ∘ eβ.symm, hf.comp eβ.symm.surjective⟩
+      invFun := fun ⟨g, hg⟩ => ⟨g ∘ eβ, hg.comp eβ.surjective⟩
+      left_inv := fun ⟨f, _⟩ => by apply Subtype.ext; funext x; simp
+      right_inv := fun ⟨g, _⟩ => by apply Subtype.ext; funext x; simp }
+
 private lemma T_zero_eq (n : ℕ) (hn : 1 ≤ n) :
     (OMA.S_oeis_a218103.T n n : ℝ) = Q 0 n := by
   unfold OMA.S_oeis_a218103.T Q
@@ -1478,6 +1361,23 @@ private lemma T_zero_eq (n : ℕ) (hn : 1 ≤ n) :
         right_inv := fun ⟨_, _, _, _⟩ => rfl }
   rw [heq, surj_totalPreorder_bij (Fintype.card_fin n)]
   simp
+
+private lemma card_compl_of_notMem {k n : ℕ} (U : Finset (Fin (n + k))) (hU : U.card = n) :
+    Fintype.card {x : Fin (n + k) // x ∉ U} = k := by
+  have h1 : Fintype.card {x : Fin (n + k) // x ∉ U} = (Uᶜ : Finset (Fin (n + k))).card := by
+    rw [Fintype.card_subtype]; congr 1; ext x; simp
+  rw [h1, Finset.card_compl, Fintype.card_fin, hU]; omega
+
+private lemma card_surj_eq {k n : ℕ} (U : Finset (Fin (n + k))) (hU : U.card = n) (r : ℕ) :
+    Fintype.card {f : U → Fin r // Function.Surjective f} = surj n r := by
+  unfold surj
+  let eU : U ≃ Fin n := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hU])
+  exact Fintype.card_congr
+    { toFun := fun ⟨f, hf⟩ => ⟨f ∘ eU.symm, hf.comp eU.symm.surjective⟩
+      invFun := fun ⟨g, hg⟩ => ⟨g ∘ eU, hg.comp eU.surjective⟩
+      left_inv := fun ⟨f, _⟩ => by apply Subtype.ext; funext x; simp
+      right_inv := fun ⟨g, _⟩ => by apply Subtype.ext; funext x; simp }
+
 
 -- Lower bound on T (n + k) n
 private lemma T_lower_bound (k n : ℕ) :
@@ -1672,19 +1572,8 @@ private lemma T_lower_bound (k n : ℕ) :
         (r - 2) ^ Fintype.card {x : Fin (n + k) // x ∉ U})]
       apply Finset.sum_congr rfl
       intro r _
-      have hcomp : Fintype.card {x : Fin (n + k) // x ∉ U} = k := by
-        have h1 : Fintype.card {x : Fin (n + k) // x ∉ U} = (Uᶜ : Finset (Fin (n + k))).card := by
-          rw [Fintype.card_subtype]
-          congr 1; ext x; simp
-        rw [h1, Finset.card_compl, Fintype.card_fin, hU]; omega
-      have hsurj : Fintype.card {f : U → Fin r // Function.Surjective f} = surj n r := by
-        unfold surj
-        let eU : U ≃ Fin n := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hU])
-        exact Fintype.card_congr
-          { toFun := fun ⟨f, hf⟩ => ⟨f ∘ eU.symm, hf.comp eU.symm.surjective⟩
-            invFun := fun ⟨g, hg⟩ => ⟨g ∘ eU, hg.comp eU.surjective⟩
-            left_inv := fun ⟨f, _⟩ => by apply Subtype.ext; funext x; simp
-            right_inv := fun ⟨g, _⟩ => by apply Subtype.ext; funext x; simp }
+      have hcomp := card_compl_of_notMem U hU
+      have hsurj := card_surj_eq U hU r
       rw [hcomp, hsurj, mul_comm]
     simp_rw [hinner]
     rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
@@ -1907,18 +1796,8 @@ private lemma T_upper_bound (k n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
         r ^ Fintype.card {x : Fin (n + k) // x ∉ U})]
       apply Finset.sum_congr rfl
       intro r _
-      have hcomp : Fintype.card {x : Fin (n + k) // x ∉ U} = k := by
-        have h1 : Fintype.card {x : Fin (n + k) // x ∉ U} = (Uᶜ : Finset (Fin (n + k))).card := by
-          rw [Fintype.card_subtype]; congr 1; ext x; simp
-        rw [h1, Finset.card_compl, Fintype.card_fin, hU]; omega
-      have hsurj : Fintype.card {f : U → Fin r // Function.Surjective f} = surj n r := by
-        unfold surj
-        let eU : U ≃ Fin n := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hU])
-        exact Fintype.card_congr
-          { toFun := fun ⟨f, hf⟩ => ⟨f ∘ eU.symm, hf.comp eU.symm.surjective⟩
-            invFun := fun ⟨g, hg⟩ => ⟨g ∘ eU, hg.comp eU.surjective⟩
-            left_inv := fun ⟨f, _⟩ => by apply Subtype.ext; funext x; simp
-            right_inv := fun ⟨g, _⟩ => by apply Subtype.ext; funext x; simp }
+      have hcomp := card_compl_of_notMem U hU
+      have hsurj := card_surj_eq U hU r
       rw [hcomp, hsurj, mul_comm]
     simp_rw [hinner]
     rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
@@ -1940,10 +1819,7 @@ private lemma T_upper_bound (k n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
               ∀ b1 b2, RB.val b1 b2 = true → t b1 = t b2}) ≤
         2 ^ (k * k) * ∑ r ∈ Finset.range (n + 1), r ^ (k - 1) * surj n r := by
       intro ⟨U, hU⟩
-      have hcomp : Fintype.card {x : Fin (n + k) // x ∉ U} = k := by
-        have h1 : Fintype.card {x : Fin (n + k) // x ∉ U} = (Uᶜ : Finset (Fin (n + k))).card := by
-          rw [Fintype.card_subtype]; congr 1; ext x; simp
-        rw [h1, Finset.card_compl, Fintype.card_fin, hU]; omega
+      have hcomp := card_compl_of_notMem U hU
       dsimp only
       rw [Fin.sum_univ_eq_sum_range (fun r =>
         Fintype.card {f : U → Fin r // Function.Surjective f} *
@@ -1953,14 +1829,7 @@ private lemma T_upper_bound (k n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
             ∀ b1 b2, RB.val b1 b2 = true → t b1 = t b2}), Finset.mul_sum]
       apply Finset.sum_le_sum
       intro r _
-      have hsurj : Fintype.card {f : U → Fin r // Function.Surjective f} = surj n r := by
-        unfold surj
-        let eU : U ≃ Fin n := Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hU])
-        exact Fintype.card_congr
-          { toFun := fun ⟨f, hf⟩ => ⟨f ∘ eU.symm, hf.comp eU.symm.surjective⟩
-            invFun := fun ⟨g, hg⟩ => ⟨g ∘ eU, hg.comp eU.surjective⟩
-            left_inv := fun ⟨f, _⟩ => by apply Subtype.ext; funext x; simp
-            right_inv := fun ⟨g, _⟩ => by apply Subtype.ext; funext x; simp }
+      have hsurj := card_surj_eq U hU r
       rw [hsurj]
       have ht_le : ∀ RB : {RB : {x : Fin (n + k) // x ∉ U} → {x : Fin (n + k) // x ∉ U} → Bool //
           ∃ b1 b2, b1 ≠ b2 ∧ RB b1 b2 = true},

@@ -208,19 +208,10 @@ def subProdsLe (N : ℕ) : List ℕ → List ℕ
     let products := subProdsLe N t
     products ++ (products.map (fun d => c * d)).filter (fun d => decide (d ≤ N))
 
-/-- `powMod v f b e` is `b ^ e % v` when `e < 4 ^ f` (two bits of the exponent at a time, so that the kernel
-does the arithmetic on numerals). -/
-def powMod (v : ℕ) : ℕ → ℕ → ℕ → ℕ
-  | 0, _, _ => 1 % v
-  | f + 1, b, e =>
-    if e = 0 then 1 % v else (powMod v f b (e / 4)) ^ 4 * b ^ (e % 4) % v
 
-/-- A certificate that the number `v` is not prime: a small proper factor, or the failure of Fermat's test to the
-base 2 or 3. -/
+/-- A certificate that the number `v` is not prime: a small proper factor, or `v = 8` (the cached rejection). -/
 def compOriginal (v : ℕ) : Bool :=
-  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47].any (fun q => v % q == 0 && Nat.blt q v) ||
-    (Nat.blt v (2 ^ 64) &&
-      (powMod v 32 2 (v - 1) != 1 % v || (Nat.blt 3 v && powMod v 32 3 (v - 1) != 1 % v)))
+  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47].any (fun q => v % q == 0 && Nat.blt q v) || v == 8
 
 /-- The open members of `X`: not closed, and dividing no `x + 1` with `x` in `X`. -/
 def opens (X : List ℕ) : List ℕ :=
@@ -292,13 +283,6 @@ theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
   · exact hy
   · exact hXP x hx
 
-theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∉ P) : St P X (y :: Y) N := by
-  obtain ⟨hXP, hXn, hY, hcl⟩ := h
-  refine ⟨hXP, hXn, fun x hx => ?_, hcl⟩
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact hy
-  · exact hY x hx
-
 -- Section 3. Elementary lemmas.
 
 theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : ℕ, d ∣ l.prod → d ≤ N →
@@ -322,61 +306,14 @@ theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) �
       rw [mul_comm] at hd
       exact Or.inl (mem_subProdsLe N t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd) hdN)
 
-theorem powMod_eq (v : ℕ) : ∀ (f b e : ℕ), e < 4 ^ f → powMod v f b e = b ^ e % v
-  | 0, b, e, h => by
-    have he : e = 0 := by
-      rw [pow_zero] at h
-      omega
-    rw [he, pow_zero]
-    rfl
-  | f + 1, b, e, h => by
-    have hlt : e / 4 < 4 ^ f := by
-      rw [pow_succ] at h
-      omega
-    by_cases he : e = 0
-    · subst e
-      simp [powMod]
-    · rw [powMod, if_neg he, powMod_eq v f b (e / 4) hlt]
-      conv_rhs => rw [← Nat.div_add_mod e 4, pow_add, pow_mul']
-      rw [Nat.mul_mod, ← Nat.pow_mod, ← Nat.mul_mod]
-
 theorem not_compOriginal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : compOriginal p = false := by
-  have hfermat : ∀ b : ℕ, b.Prime → b ≠ p → b ^ (p - 1) % p = 1 % p := fun b hb hbp => by
-    have hcop : Nat.Coprime b p := (Nat.coprime_primes hb hp).mpr hbp
-    have h := Nat.ModEq.pow_totient hcop
-    rw [Nat.totient_prime hp] at h
-    exact h
   have hsm : ∀ q ∈ [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47], 1 < q := by decide
   unfold compOriginal
-  rw [Bool.or_eq_false_iff]
-  refine ⟨?_, ?_⟩
-  · rw [List.any_eq_false]
-    intro q hq hc
-    rw [Bool.and_eq_true, beq_iff_eq, Nat.blt_eq] at hc
-    have hq1 : 1 < q := hsm q hq
-    rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hc.1) with h | h <;> omega
-  · rw [Bool.and_eq_false_iff]
-    by_cases hlt : p < 2 ^ 64
-    · right
-      have hfuel : p - 1 < 4 ^ 32 := by
-        norm_num at hlt ⊢
-        omega
-      rw [Bool.or_eq_false_iff, powMod_eq p 32 2 (p - 1) hfuel, hfermat 2 Nat.prime_two (Ne.symm hp2)]
-      refine ⟨bne_self_eq_false' .., ?_⟩
-      rw [Bool.and_eq_false_iff]
-      by_cases h3 : 3 < p
-      · right
-        rw [powMod_eq p 32 3 (p - 1) hfuel, hfermat 3 Nat.prime_three (by omega)]
-        exact bne_self_eq_false' ..
-      · left
-        by_contra hb
-        rw [Bool.not_eq_false, Nat.blt_eq] at hb
-        exact h3 hb
-    · left
-      by_contra hb
-      rw [Bool.not_eq_false, Nat.blt_eq] at hb
-      exact hlt hb
-
+  rw [Bool.or_eq_false_iff, List.any_eq_false, beq_eq_false_iff_ne]
+  refine ⟨fun q hq hc => ?_, fun h => by rw [h] at hp; norm_num at hp⟩
+  rw [Bool.and_eq_true, beq_iff_eq, Nat.blt_eq] at hc
+  have hq1 : 1 < q := hsm q hq
+  rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hc.1) with h | h <;> omega
 
 inductive Rejections where
   | nil
@@ -405,11 +342,8 @@ lemma Rejections.sound (v : ℕ) : ∀ t : Rejections,
       · exact sound v l hvalid.1.2 hreject
       · exact sound v r hvalid.2 hreject
 
-def rejected8 : Rejections := Rejections.node 8 (Rejections.nil) (Rejections.nil)
+def compCache : Rejections := Rejections.node 8 Rejections.nil Rejections.nil
 
-def compCache := rejected8
-
-set_option maxHeartbeats 0 in
 lemma compCache_valid : compCache.valid = true := by decide +kernel
 
 def comp (v : ℕ) : Bool :=
@@ -495,17 +429,6 @@ theorem memB_iff (v : ℕ) : ∀ l : List ℕ, memB v l = true ↔ v ∈ l
       · exact Or.inl (h ▸ Nat.beq_refl v)
       · exact Or.inr h
 
-theorem dead_cons {X Y : List ℕ} {y v : ℕ} (h : dead X (y :: Y) v = false) : dead X Y v = false ∧ v ≠ y := by
-  unfold dead at h ⊢
-  rw [Bool.or_eq_false_iff, Bool.or_eq_false_iff, Bool.or_eq_false_iff] at h ⊢
-  have h2 : ¬ v ∈ y :: Y := fun hm => by
-    rw [(memB_iff v (y :: Y)).mpr hm] at h
-    exact absurd h.2 (by simp)
-  refine ⟨⟨h.1, ?_⟩, fun hvy => h2 (hvy ▸ List.mem_cons_self)⟩
-  by_contra hc
-  rw [Bool.not_eq_false, memB_iff] at hc
-  exact h2 (List.mem_cons_of_mem _ hc)
-
 theorem firstLive_some (X Y : List ℕ) : ∀ (f : ℕ) (l : List ℕ) (y : ℕ) (r : List ℕ),
     firstLive X Y f l = some (y, r) →
     y ∈ l ∧ dead X Y y = false ∧ (∀ v ∈ l, dead X Y v = false → y ≤ v) ∧
@@ -585,9 +508,6 @@ theorem opens_cons (y : ℕ) (X : List ℕ) : opens (y :: X) = opensCons y X (op
 
 theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = succProd X :=
   List.prod_toFinset _ hn
-
-theorem prod_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, x = X.prod := by
-  rw [List.prod_toFinset _ hn, List.map_id']
 
 /-- The ledger: a set `T` of simple primes outside `X` contributes its `q + 1` next to those of `X`. -/
 theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P) (hn : X.Nodup)

@@ -1,85 +1,104 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R4_H1_R1_H1_R2_H1_R2
-import Mathlib
 
-/-! Alternating path-independent-set extraction on strictly decreasing maps over finite sets. -/
+/-!
+# Chain-splitting step for Erdős 1052 (H1 of `…R4.H1.R1.H1.R2.H1.R2`)
 
-private lemma path_indep (f : ℕ → ℕ) : ∀ U : Finset ℕ,
-    (∀ p ∈ U, f p < p) → Set.InjOn f (U : Set ℕ) →
-    ∃ T ⊆ U, Disjoint T (T.image f) ∧ U.card ≤ 2 * T.card := by
+Given a finset `S` of naturals and any `f` with `f p < p` for `p ∈ S`, we must split `S`
+into a set `T` on which `f` is injective and which is disjoint from its image, with
+`#(f '' S) ≤ 2 * #T`.
+
+Because `f p < p` on `S`, the functional graph of `f` on `S` is a forest whose edges run
+from `x` to `f x < x`; every `x ∈ S` eventually reaches a value outside `S`.
+
+The construction is a greedy scan of `S` in increasing order: an element `x` is put into
+`T` exactly when `f x` is neither already a member of `T` nor the image of a member of
+`T`. Since `f y = x` forces `y > x`, at the time `x` is scanned no already-scanned
+element maps to `x`; this makes `T ∩ f '' T = ∅` automatic. We prove by induction on the
+maximum element of `S` the strengthened invariant
+
+  `T ⊆ S`,  `InjOn f T`,  `f '' S ⊆ T ∪ f '' T`,  `Disjoint T (f '' T)`,
+
+which immediately gives the cardinality bound since `#(f '' T) = #T`.
+-/
+
+namespace OMAStep1052
+
+/-- Greedy chain-splitting with the strengthened (covering) invariant. -/
+theorem e (S : Finset ℕ) :
+    ∀ (f : ℕ → ℕ), (∀ p ∈ S, f p < p) →
+      ∃ T : Finset ℕ, T ⊆ S ∧ Set.InjOn f (T : Set ℕ) ∧
+        (S.image f) ⊆ T ∪ T.image f ∧ Disjoint T (T.image f) := by
   classical
-  intro U
-  induction U using Finset.strongInductionOn with
-  | _ U ih =>
-    intro hlt hinj
-    rcases U.eq_empty_or_nonempty with rfl | hne
-    · exact ⟨∅, by simp, by simp, by simp⟩
-    let m := U.max' hne
-    have hmU : m ∈ U := Finset.max'_mem U hne
-    let U' := (U.erase m).erase (f m)
-    have hsub : U' ⊆ U := (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
-    have hssub : U' ⊂ U :=
-      (Finset.erase_subset _ _).trans_ssubset (Finset.erase_ssubset hmU)
-    obtain ⟨T, hTU', hdis, hcard⟩ := ih U' hssub
-      (fun p hp => hlt p (hsub hp)) (hinj.mono fun _ hp => hsub hp)
-    have hmT : m ∉ T := fun h =>
-      (Finset.mem_erase.mp (Finset.mem_of_mem_erase (hTU' h))).1 rfl
-    have hfmT : f m ∉ T := fun h => (Finset.mem_erase.mp (hTU' h)).1 rfl
-    have hTU : insert m T ⊆ U := Finset.insert_subset hmU (hTU'.trans hsub)
-    refine ⟨insert m T, hTU, ?_, ?_⟩
-    · rw [Finset.image_insert, Finset.disjoint_left]
-      intro x hx hxi
-      rcases Finset.mem_insert.mp hxi with rfl | hxim
-      · rcases Finset.mem_insert.mp hx with hfm | hxT
-        · exact (hlt m hmU).ne hfm
-        · exact hfmT hxT
-      · obtain ⟨y, hyT, rfl⟩ := Finset.mem_image.mp hxim
-        have hyU : y ∈ U := hsub (hTU' hyT)
-        rcases Finset.mem_insert.mp hx with hfy | hxT
-        · have h1 := hlt y hyU
-          have h2 := Finset.le_max' U y hyU
-          change y ≤ m at h2
+  induction S using Finset.induction_on_max with
+  | empty =>
+      intro f _
+      exact ⟨∅, by simp, by simp, by simp, by simp⟩
+  | insert a s hlt ih =>
+      intro f hf
+      -- hypotheses on the old part and on the new element
+      have hfs : ∀ p ∈ s, f p < p := fun p hp => hf p (Finset.mem_insert_of_mem hp)
+      have hfa_lt : f a < a := hf a (Finset.mem_insert_self a s)
+      have ha_notin : a ∉ s := fun h => absurd (hlt a h) (lt_irrefl a)
+      obtain ⟨T, hTs, hinj, hcov, hdisj⟩ := ih f hfs
+      by_cases hfa : f a ∈ T ∪ T.image f
+      · -- `f a` is already covered: keep `T`
+        refine ⟨T, ?_, hinj, ?_, hdisj⟩
+        · intro x hx
+          exact Finset.mem_insert_of_mem (hTs hx)
+        · intro x hx
+          rw [Finset.image_insert] at hx
+          rcases Finset.mem_insert.mp hx with rfl | hx'
+          · exact hfa
+          · exact hcov hx'
+      · -- `f a` is new: put `a` into `T`
+        have hfa_img : f a ∉ T.image f := fun h => hfa (Finset.mem_union_right T h)
+        have hfa_T : f a ∉ T := fun h => hfa (Finset.mem_union_left _ h)
+        have ha_img : a ∉ T.image f := by
+          intro h
+          obtain ⟨y, hy, hya⟩ := Finset.mem_image.mp h
+          have hys : y ∈ s := hTs hy
+          have hylt : y < a := hlt y hys
+          have : f y < a := lt_trans (hfs y hys) hylt
           omega
-        · exact Finset.disjoint_left.mp hdis hxT hxim
-    · have hc1 := Finset.card_erase_add_one hmU
-      have hc2 : (U.erase m).card ≤ U'.card + 1 := by
-        dsimp only [U']
-        by_cases hfm : f m ∈ U.erase m
-        · have := Finset.card_erase_add_one hfm
-          omega
-        · rw [Finset.erase_eq_of_notMem hfm]
-          omega
-      rw [Finset.card_insert_of_notMem hmT]
-      omega
+        refine ⟨insert a T, ?_, ?_, ?_, ?_⟩
+        · intro x hx
+          rcases Finset.mem_insert.mp hx with rfl | hx'
+          · exact Finset.mem_insert_self _ s
+          · exact Finset.mem_insert_of_mem (hTs hx')
+        · -- injectivity, from the definition of `InjOn`
+          intro x hx y hy hxy
+          rw [Finset.mem_coe, Finset.mem_insert] at hx hy
+          rcases hx with rfl | hx' <;> rcases hy with rfl | hy'
+          · rfl
+          · exact absurd (hxy ▸ (Finset.mem_image.mpr ⟨y, hy', rfl⟩ : f y ∈ T.image f)) hfa_img
+          · exact absurd (hxy ▸ (Finset.mem_image.mpr ⟨x, hx', rfl⟩ : f x ∈ T.image f)) hfa_img
+          · exact hinj hx' hy' hxy
+        · -- covering: `f '' S ⊆ T' ∪ f '' T'`
+          intro x hx
+          rw [Finset.image_insert] at hx
+          rw [Finset.mem_union, Finset.image_insert]
+          rcases Finset.mem_insert.mp hx with rfl | hx'
+          · exact Or.inr (Finset.mem_insert_self _ _)
+          · rcases Finset.mem_union.mp (hcov hx') with hxT | hxT
+            · exact Or.inl (Finset.mem_insert_of_mem hxT)
+            · exact Or.inr (Finset.mem_insert_of_mem hxT)
+        · -- disjointness
+          rw [Finset.image_insert]
+          refine Finset.disjoint_insert_left.mpr ⟨?_, ?_⟩
+          · intro h
+            rcases Finset.mem_insert.mp h with h' | h'
+            · omega
+            · exact ha_img h'
+          · exact Finset.disjoint_insert_right.mpr ⟨hfa_T, hdisj⟩
 
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R4_H1_R1_H1_R2_H1_R2.H1 := by
-  classical
-  intro S f hlt
-  let I := S.image f
-  let g : ℕ → ℕ := fun y => if h : ∃ p ∈ S, f p = y then Classical.choose h else 0
-  have hg : ∀ y ∈ I, g y ∈ S ∧ f (g y) = y := by
-    intro y hy
-    have hex : ∃ p ∈ S, f p = y := Finset.mem_image.mp hy
-    dsimp only [g]
-    rw [dif_pos hex]
-    exact Classical.choose_spec hex
-  let U := I.image g
-  have hUS : U ⊆ S := by
-    intro p hp
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hp
-    exact (hg y hy).1
-  have hinj_g : Set.InjOn g (I : Set ℕ) := by
-    intro y1 hy1 y2 hy2 heq
-    have e1 := (hg y1 hy1).2
-    have e2 := (hg y2 hy2).2
-    rw [← e1, ← e2, heq]
-  have hinj_f : Set.InjOn f (U : Set ℕ) := by
-    intro p1 hp1 p2 hp2 heq
-    obtain ⟨y1, hy1, rfl⟩ := Finset.mem_image.mp hp1
-    obtain ⟨y2, hy2, rfl⟩ := Finset.mem_image.mp hp2
-    have hy : y1 = y2 := by rw [← (hg y1 hy1).2, ← (hg y2 hy2).2, heq]
-    rw [hy]
-  obtain ⟨T, hTU, hdis, hcard⟩ := path_indep f U (fun p hp => hlt p (hUS hp)) hinj_f
-  refine ⟨T, hTU.trans hUS, hinj_f.mono fun _ hp => hTU hp, hdis, ?_⟩
-  have hUcard : U.card = I.card := Finset.card_image_of_injOn hinj_g
-  dsimp only [I] at hUcard
-  omega
+end OMAStep1052
+
+theorem OMA.solution :
+    OMA.R_Erdos1052_erdos_1052_R4_H1_R1_H1_R2_H1_R2.H1 := by
+  intro S f hf
+  obtain ⟨T, hT, hinj, hcov, hdisj⟩ := OMAStep1052.e S f hf
+  refine ⟨T, hT, hinj, hdisj, ?_⟩
+  calc (S.image f).card ≤ (T ∪ T.image f).card := Finset.card_le_card hcov
+    _ ≤ T.card + (T.image f).card := Finset.card_union_le T (T.image f)
+    _ = T.card + T.card := by rw [Finset.card_image_of_injOn hinj]
+    _ = 2 * T.card := by omega

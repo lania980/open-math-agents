@@ -1,6 +1,9 @@
 import FormalConjectures.ErdosProblems.«1121»
 
 /-!
+Original formalization by @vkascheev. This shortening simplifies the projection
+bound and the normalized-vector and weighted-center calculations.
+
 A nonseparable family of balls is covered by the ball of total radius about its
 radius-weighted center. We first bound the right endpoints of its projections.
 -/
@@ -33,7 +36,7 @@ lemma eg {n : ℕ} (t r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
         exact Set.mem_iUnion₂.2 ⟨k, by simpa [s] using hx.1.trans_le hk.2, hk⟩
       · push Not at h
         rcases hcut x h with hl | hr'
-        · exact absurd ⟨(sub_le_self _ (hr j)).trans (hl j).le, hx.2⟩ (h j)
+        · exact (h j ⟨by linarith [hr j, hl j], hx.2⟩).elim
         · linarith [hr i, hr' i, hx.1]
     _ ≤ ∑ k ∈ s, volume (Set.Icc (t k - r k) (t k + r k)) := measure_biUnion_finset_le s _
     _ = _ := sum_congr rfl fun k _ => by rw [Real.volume_Icc]; congr 1; ring
@@ -64,10 +67,10 @@ lemma pb {d : ℕ} {v c p : EuclideanSpace ℝ (Fin d)} {r : ℝ}
     (hv : ‖v‖ = 1) (hp : p ∈ Metric.closedBall c r) :
     inner ℝ v p ∈ Set.Icc (inner ℝ v c - r) (inner ℝ v c + r) := by
   have h := abs_real_inner_le_norm v (p - c)
-  rw [hv, one_mul, inner_sub_right] at h
-  have hd : ‖p - c‖ ≤ r := by simpa only [Metric.mem_closedBall, dist_eq_norm] using hp
-  obtain ⟨hl, hu⟩ := abs_le.mp (h.trans hd)
-  exact ⟨by linarith only [hl], by linarith only [hu]⟩
+  obtain ⟨hl, hu⟩ := abs_le.mp (h.trans
+    (by simpa [hv, Metric.mem_closedBall, dist_eq_norm] using hp))
+  rw [inner_sub_right] at hl hu
+  constructor <;> linarith
 
 end Erdos1121Cover
 
@@ -78,7 +81,7 @@ theorem OMA.solution : type_of% @Erdos1121.erdos_1121.variants.higher_dimension 
   let z := R⁻¹ • ∑ i, r i • c i
   refine ⟨z, fun p hp => ?_⟩
   obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hp
-  have hR : 0 < R := (hr j).trans_le (single_le_sum (fun i _ => (hr i).le) (mem_univ j))
+  have hR := (hr j).trans_le (single_le_sum (fun i _ => (hr i).le) (mem_univ j))
   rw [Metric.mem_closedBall, dist_eq_norm]
   change ‖p - z‖ ≤ R
   by_cases heq : p - z = 0
@@ -93,13 +96,10 @@ theorem OMA.solution : type_of% @Erdos1121.erdos_1121.variants.higher_dimension 
     hx i (he ▸ Erdos1121Cover.pb hv hq)) j
   have hbound := (mul_le_mul_of_nonneg_left (Erdos1121Cover.pb hv hj).2 hR.le).trans hend
   have hz : R * inner ℝ v z = ∑ i, r i * t i := by
-    dsimp only [z]
-    rw [real_inner_smul_right, inner_sum]
-    simp only [real_inner_smul_right, ← mul_assoc, mul_inv_cancel₀ hR.ne', one_mul, t]
+    simp [z, R, inner_sum, real_inner_smul_right, ← mul_assoc, mul_inv_cancel₀ hR.ne', one_mul, t]
   have hdir : inner ℝ v (p - z) = ‖p - z‖ := by
-    dsimp only [v]
-    rw [real_inner_smul_left, real_inner_self_eq_norm_sq, sq, ← mul_assoc,
-      inv_mul_cancel₀ (norm_ne_zero_iff.mpr heq), one_mul]
+    simp only [v, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    field_simp
   rw [← hdir, inner_sub_right]
   apply (mul_le_mul_iff_right₀ hR).mp
   linarith only [hbound, hz]

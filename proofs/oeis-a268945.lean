@@ -259,23 +259,6 @@ lemma g1_3 (n : ℕ) : g n 1 3 = (n : ℤ) := by
   rw [g, if_neg (show ¬ (ok 3 = true) by decide), g0_0, g0_1, g0_2, g0_3]
   ring
 lemma g2_0 (n : ℕ) : g n 2 0 = 1 + (n : ℤ) ^ 2 := by grind [g, g1_0, g1_1, g1_2, g1_3]
-lemma g2_1 (n : ℕ) : g n 2 1 = (n : ℤ) + (n : ℤ) ^ 2 := by grind [g, g1_0, g1_1, g1_2, g1_3]
-lemma g2_2 (n : ℕ) : g n 2 2 = 1 + (n : ℤ) ^ 2 := by
-  rw [g, if_neg (show ¬ (ok 2 = true) by decide), g1_0, g1_1, g1_2, g1_3]
-  ring
-lemma g2_3 (n : ℕ) : g n 2 3 = 1 + (n : ℤ) ^ 2 := by grind [g, g1_0, g1_1, g1_2, g1_3]
-lemma g3_0 (n : ℕ) : g n 3 0 = -1 + 2 * (n : ℤ) + (n : ℤ) ^ 3 := by
-  rw [g, if_neg (show ¬ (ok 0 = true) by decide), g2_0, g2_1, g2_2, g2_3]
-  ring
-lemma g3_1 (n : ℕ) : g n 3 1 = 1 + (n : ℤ) + (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by
-  rw [g, if_pos (show ok 1 = true from rfl), g2_0, g2_1, g2_2, g2_3]
-  ring
-lemma g3_2 (n : ℕ) : g n 3 2 = -1 + 2 * (n : ℤ) + (n : ℤ) ^ 3 := by
-  rw [g, if_neg (show ¬ (ok 2 = true) by decide), g2_0, g2_1, g2_2, g2_3]
-  ring
-lemma g3_3 (n : ℕ) : g n 3 3 = -1 + 2 * (n : ℤ) + (n : ℤ) ^ 3 := by
-  rw [g, if_neg (show ¬ (ok 3 = true) by decide), g2_0, g2_1, g2_2, g2_3]
-  ring
 
 lemma h0 (n : ℕ) : h n 0 = 1 := rfl
 lemma h1 (n : ℕ) : h n 1 = 1 + (n : ℤ) := by simp [h, g0_0]

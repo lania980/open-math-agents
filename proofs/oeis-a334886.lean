@@ -147,26 +147,19 @@ lemma choose_pred_sq {p m : ℕ} [Fact p.Prime] (hpm : p = m + 1) (k : ℕ) (hk 
 /-- L7: `Sum_{k=1..p-1} k^(p-3) = 0` in `ZMod p` for a prime `p >= 5`. -/
 lemma sum_pow {p m : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hpm : p = m + 1) :
     ∑ k ∈ Finset.Icc 1 m, ((k : ℕ) : ZMod p) ^ (p - 3) = 0 := by
-  have hbij : ∑ k ∈ Finset.Icc 1 m, ((k : ℕ) : ZMod p) ^ (p - 3) = ∑ x : ZMod p, x ^ (p - 3) := by
-    symm
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : ZMod p))]
-    rw [zero_pow (by omega : p - 3 ≠ 0), zero_add]
-    refine Finset.sum_nbij (fun x => x.val) ?_ ?_ ?_ ?_
-    · intro x hx
-      simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hx
-      simp only [Finset.mem_Icc]
-      have hpos : 0 < x.val := Nat.pos_of_ne_zero fun h => hx ((ZMod.val_eq_zero x).mp h)
-      have hlt : x.val < p := x.val_lt
-      omega
-    · intro a _ b _ h; exact ZMod.val_injective p h
-    · intro k hk
-      simp only [Finset.mem_coe, Finset.mem_Icc] at hk
-      refine ⟨(k : ZMod p), ?_, ZMod.val_natCast_of_lt (by omega)⟩
-      simp only [Finset.mem_coe, Finset.mem_erase, Finset.mem_univ, and_true]
-      intro h0
-      exact Nat.not_dvd_of_pos_of_lt hk.1 (by omega) ((ZMod.natCast_eq_zero_iff k p).mp h0)
-    · intro x _; rw [ZMod.natCast_zmod_val]
-  rw [hbij]
+  have hrange : Finset.range p = insert 0 (Finset.Icc 1 m) := by
+    ext i; simp; omega
+  have hs : ∑ k ∈ Finset.range p, (k : ZMod p) ^ (p - 3) =
+      ∑ x : ZMod p, x ^ (p - 3) := by
+    subst p
+    rw [← Fin.sum_univ_eq_sum_range]
+    apply Finset.sum_congr rfl
+    intro i _
+    congr 1
+    exact Fin.ext (Nat.mod_eq_of_lt i.isLt)
+  rw [hrange, Finset.sum_insert (by simp),
+    Nat.cast_zero, zero_pow (by omega : p - 3 ≠ 0), zero_add] at hs
+  rw [hs]
   apply FiniteField.sum_pow_lt_card_sub_one
   rw [ZMod.card]
   omega

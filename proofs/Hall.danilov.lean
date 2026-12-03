@@ -5,7 +5,10 @@ import FormalConjectures.Wikipedia.Hall
 -- Credit: @Genbox (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-/-! Danilov: the identity `(z²+6z+4)³ - (z²+1)(z²+9z+19)² = -27(2z+11)` evaluated along the
+/-! Original proof by @Genbox; this shortening simplifies real-power normalization and
+denominator clearing.
+
+Danilov: the identity `(z²+6z+4)³ - (z²+1)(z²+9z+19)² = -27(2z+11)` evaluated along the
 solutions of `z² + 1 = 5w²` gives `|y² - x³| = O(√x)` infinitely often. -/
 
 lemma pell (N : ℕ) : ∃ z w : ℕ, N < z ∧ z ^ 2 + 1 = 5 * w ^ 2 := by
@@ -29,14 +32,14 @@ theorem OMA.solution : type_of% @Hall.danilov := by
   rw [hk] at hlt
   rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)] at hlt
   push_cast at hlt
-  have hz1 : (1 : ℝ) ≤ z := by exact_mod_cast (by omega : 1 ≤ z)
+  have hz1 : (1 : ℝ) ≤ z := by norm_cast; omega
   have e : ((z : ℝ) ^ 2) ^ (2⁻¹ + δ) = z * (z : ℝ) ^ (2 * δ) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
-      show ((2 : ℕ) : ℝ) * (2⁻¹ + δ) = 1 + 2 * δ by push_cast; ring,
-      Real.rpow_add (by positivity), Real.rpow_one]
-  have h4 := mul_le_mul_of_nonneg_left (by simpa using hN z hz.le : _ ≤ (z : ℝ) ^ (2 * δ))
-    (by positivity : 0 ≤ C * z)
-  have : C * (3375 * 13 / C) = 3375 * 13 := by field_simp
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
+    norm_num [mul_add]
+    rw [Real.rpow_add (by positivity), Real.rpow_one]
+  have h4 := mul_le_mul_of_nonneg_left ((div_le_iff₀ hC).mp (hN z hz.le))
+    (Nat.cast_nonneg (α := ℝ) z)
+  dsimp at h4
   have hp : ((z : ℝ) ^ 2) ^ (2⁻¹ + δ) ≤ (5 * ((z : ℝ) ^ 2 + 6 * z + 4)) ^ (2⁻¹ + δ) :=
     Real.rpow_le_rpow (by positivity) (by nlinarith) (by positivity)
   rw [e] at hp

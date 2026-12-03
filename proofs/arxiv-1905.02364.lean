@@ -35,16 +35,10 @@ theorem block (a b m : ℕ) : ∀ l : ℕ, 10 ^ (m + l) * a / b =
     rw [hs, show l + 1 - 1 - l = 0 by omega, pow_zero, mul_one, pow_succ]
     ring
 
-theorem main_proof : ∀ a b l n L B : ℕ, 0 < a → a < b → Nat.Coprime (10 * a) b → 0 < l → 1 < n →
-    orderOf (10 : ZMod b) = l * n → L = Nat.gcd (10 ^ l - 1) b → b = B * L →
-    B ∣ (∑ i ∈ Finset.range n, 10 ^ (l * i) * a % b) ∧
-    (∑ i ∈ Finset.range n, ∑ t ∈ Finset.range l,
-        (10 ^ (l * i + t + 1) * a / b % 10) * 10 ^ (l - 1 - t)) =
-      ((∑ i ∈ Finset.range n, 10 ^ (l * i) * a % b) / B) * ((10 ^ l - 1) / L) ∧
-    (a = 1 → n = 2 →
-      B * ((∑ i ∈ Finset.range n, 10 ^ (l * i) * a % b) / B) ≡ 2 [MOD L] ∧
-      1 ≤ (∑ i ∈ Finset.range n, 10 ^ (l * i) * a % b) / B ∧
-      (∑ i ∈ Finset.range n, 10 ^ (l * i) * a % b) / B ≤ L) := by
+end OMA.Proof_arxiv_1905_02364
+
+open Finset OMA.Proof_arxiv_1905_02364 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_1905_02364.main := by
   intro a b l n L B ha hab _hcop hl hn hord hL hb
   set s : ℕ → ℕ := fun i => 10 ^ (l * i) * a % b with hs
   set S := ∑ i ∈ range n, s i with hS
@@ -136,8 +130,3 @@ theorem main_proof : ∀ a b l n L B : ℕ, 0 < a → a < b → Nat.Coprime (10 
     · apply Nat.div_le_of_le_mul
       have : 10 ^ l % b < b := Nat.mod_lt _ hb0
       rw [hS2, ← hb]; omega
-
-end OMA.Proof_arxiv_1905_02364
-
-open OMA.Proof_arxiv_1905_02364 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_1905_02364.main := main_proof

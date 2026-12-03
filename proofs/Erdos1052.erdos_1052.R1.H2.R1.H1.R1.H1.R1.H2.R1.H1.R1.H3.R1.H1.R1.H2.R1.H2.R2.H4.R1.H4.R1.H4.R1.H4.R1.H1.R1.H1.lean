@@ -1,8 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R1_H4_R1_H4_R1_H1_R1
 import Mathlib
 
-/-! Proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R1.H4.R1.H4.R1.H1.R1.H1 via Pocklington primality and forced-prime squarefree contradiction. -/
-
 namespace OMA.PockBatch0
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one)
@@ -86,117 +84,6 @@ private lemma two_pow_add_one_dvd_of_mod {m d : ℕ} (hmd : m % (2 * d) = d) :
   have hodd : Odd (2 * (m / (2 * d)) + 1) := ⟨m / (2 * d), rfl⟩
   simpa using hodd.nat_add_dvd_pow_add_pow (2 ^ d) 1
 
-private def facProd (L : List (ℕ × ℕ)) : ℕ :=
-  L.foldr (fun qe acc => qe.1 ^ qe.2 * acc) 1
-
-private lemma dvd_facProd_imp_mem (L : List (ℕ × ℕ)) (hL : ∀ qe ∈ L, qe.1.Prime)
-    (r : ℕ) (hr : r.Prime) (hdvd : r ∣ facProd L) :
-    ∃ qe ∈ L, qe.1 = r := by
-  induction L with
-  | nil =>
-    simp [facProd] at hdvd
-    exact absurd hdvd hr.ne_one
-  | cons hd tl ih =>
-    simp only [facProd, List.foldr_cons] at hdvd
-    rcases hr.dvd_mul.mp hdvd with h1 | h2
-    · have hhd : hd.1.Prime := hL hd (List.mem_cons_self ..)
-      have hr1 : r ∣ hd.1 := hr.dvd_of_dvd_pow h1
-      have heq : hd.1 = r := ((Nat.prime_dvd_prime_iff_eq hr hhd).mp hr1).symm
-      exact ⟨hd, List.mem_cons_self .., heq⟩
-    · obtain ⟨qe, hmem, heq⟩ := ih (fun x hx => hL x (List.mem_cons_of_mem _ hx)) h2
-      exact ⟨qe, List.mem_cons_of_mem _ hmem, heq⟩
-
-private lemma prime_of_pocklington (N a : ℕ) (L : List (ℕ × ℕ))
-    (hN : 1 < N)
-    (hL : ∀ qe ∈ L, qe.1.Prime)
-    (hFdvd : facProd L ∣ N - 1)
-    (hF2 : N < facProd L * facProd L)
-    (ha1 : powMod a (N - 1) N = 1)
-    (hag : ∀ qe ∈ L, 1 < powMod a ((N - 1) / qe.1) N ∧
-      Nat.gcd (powMod a ((N - 1) / qe.1) N - 1) N = 1) :
-    N.Prime := by
-  by_contra hnot
-  set p := N.minFac
-  have hp : p.Prime := Nat.minFac_prime (by omega)
-  have hpN : p ∣ N := Nat.minFac_dvd N
-  have hp2 : p * p ≤ N := by simpa [sq] using Nat.minFac_sq_le_self (by omega) hnot
-  have hFlt : p < facProd L := by nlinarith
-  have : Fact p.Prime := ⟨hp⟩
-  set x : ZMod p := (a : ZMod p)
-  have hpow1 : a ^ (N - 1) % N = 1 := by rwa [← powMod_eq a (N - 1) N hN]
-  have hxpow : x ^ (N - 1) = 1 := by
-    have hmod : a ^ (N - 1) % p = 1 := by
-      have h1 : (a ^ (N - 1) % N) % p = a ^ (N - 1) % p := Nat.mod_mod_of_dvd _ hpN
-      rw [hpow1, Nat.mod_eq_of_lt hp.one_lt] at h1
-      exact h1.symm
-    have hcast : ((a ^ (N - 1) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_eq_natCast_iff', hmod, Nat.mod_eq_of_lt hp.one_lt]
-    simpa [x] using hcast
-  have hN1pos : 0 < N - 1 := Nat.sub_pos_of_lt hN
-  have hxne : x ≠ 0 := by
-    intro hx0
-    rw [hx0, zero_pow hN1pos.ne'] at hxpow
-    exact zero_ne_one hxpow
-  set d := orderOf x
-  have hdpos : 0 < d := orderOf_pos_iff.mpr (isOfFinOrder_iff_pow_eq_one.mpr ⟨N - 1, hN1pos, hxpow⟩)
-  have hdN1 : d ∣ N - 1 := orderOf_dvd_of_pow_eq_one hxpow
-  have hdp1 : d ∣ p - 1 := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hxne)
-  have hFd : facProd L ∣ d := by
-    rw [Nat.dvd_iff_prime_pow_dvd_dvd]
-    intro q k hq hqk
-    by_cases hk0 : k = 0
-    · simp [hk0]
-    · have hqF : q ∣ facProd L := (dvd_pow_self q hk0).trans hqk
-      obtain ⟨qe, hqemem, hqeq⟩ := dvd_facProd_imp_mem L hL q hq hqF
-      have hqN1 : q ^ k ∣ N - 1 := hqk.trans hFdvd
-      have hk_le : k ≤ (N - 1).factorization q :=
-        (hq.pow_dvd_iff_le_factorization hN1pos.ne').mp hqN1
-      suffices hle_d : (N - 1).factorization q ≤ d.factorization q by
-        exact (hq.pow_dvd_iff_le_factorization hdpos.ne').mpr (hk_le.trans hle_d)
-      by_contra hlt_d
-      push Not at hlt_d
-      have hd_dvd_div : d ∣ (N - 1) / q := by
-        have hq_dvd_N1 : q ∣ N - 1 := hqF.trans hFdvd
-        have hdiv0 : (N - 1) / q ≠ 0 :=
-          (Nat.div_pos (Nat.le_of_dvd hN1pos hq_dvd_N1) hq.pos).ne'
-        rw [← Nat.factorization_le_iff_dvd hdpos.ne' hdiv0]
-        intro r
-        have hfac_div : ((N - 1) / q).factorization r =
-            (N - 1).factorization r - q.factorization r := by
-          rw [Nat.factorization_div hq_dvd_N1]
-          rfl
-        rw [hfac_div]
-        have hd_le_N1 : d.factorization r ≤ (N - 1).factorization r :=
-          ((Nat.factorization_le_iff_dvd hdpos.ne' hN1pos.ne').mpr hdN1) r
-        by_cases hrq : r = q
-        · subst hrq
-          rw [hq.factorization_self]
-          omega
-        · rw [hq.factorization, Finsupp.single_eq_of_ne hrq]
-          omega
-      have hxdiv : x ^ ((N - 1) / q) = 1 := by
-        obtain ⟨t, ht⟩ := hd_dvd_div
-        rw [ht, pow_mul, pow_orderOf_eq_one, one_pow]
-      set r := powMod a ((N - 1) / q) N
-      have hr_eq : r = a ^ ((N - 1) / q) % N := powMod_eq a ((N - 1) / q) N hN
-      have hrg : 1 < r ∧ Nat.gcd (r - 1) N = 1 := by
-        have := hag qe hqemem
-        rwa [hqeq] at this
-      have hr_mod_p : r ≡ 1 [MOD p] := by
-        have h1 : r % p = a ^ ((N - 1) / q) % p := by
-          rw [hr_eq]
-          exact Nat.mod_mod_of_dvd _ hpN
-        have h2 : ((a ^ ((N - 1) / q) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-          simpa [x] using hxdiv
-        have h3 : a ^ ((N - 1) / q) % p = 1 % p := (ZMod.natCast_eq_natCast_iff' _ _ _).mp h2
-        exact h1.trans h3
-      have hp_dvd_r1 : p ∣ r - 1 := (Nat.modEq_iff_dvd' (by omega)).mp hr_mod_p.symm
-      have hp_dvd_gcd : p ∣ Nat.gcd (r - 1) N := Nat.dvd_gcd hp_dvd_r1 hpN
-      rw [hrg.2] at hp_dvd_gcd
-      exact hp.ne_one (Nat.dvd_one.mp hp_dvd_gcd)
-  have hFle : facProd L ≤ p - 1 := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) (hFd.trans hdp1)
-  omega
-
 private lemma prime_mem_of_dvd_lhs {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
@@ -268,10 +155,6 @@ private lemma pair_dvd_prod {P : Finset ℕ} {a b : ℕ} (ha : a ∈ P) (hb : b 
     rw [Finset.prod_pair hne]
   rw [← h1]
   exact Finset.prod_dvd_prod_of_subset _ P (fun p => p + 1) hsub
-
-
-
-
 
 private lemma refute_67 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hiff : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)

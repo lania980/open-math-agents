@@ -11,7 +11,7 @@ Four kinds of file:
   statements/<id>.lean          states, for the first time, a problem that had no Lean statement (data/extra.json);
                                 compiles with exactly one sorry (the body of main); merged only after human review
 
-Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, elab, initialize, run_tac ...).
+Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, elab, initialize, run_tac, run_meta, simprocs ...).
 A submission must not be able to touch the CI runner or forge its own verdict, so everything that could
 execute code at compile time is refused outright. Keep the naming rules identical to lib/steps.ts.
 """
@@ -347,8 +347,14 @@ if "\u0000" in code:
 BANNED = [
     r"\bsorry\b", r"\badmit\b", r"\baxiom\b", r"\baxioms\b", r"\bnative_decide\b", r"\bunsafe\b", r"\bpartial\b",
     r"\bopaque\b", r"\bimplemented_by\b", r"\bextern\b", r"\bmacro\w*", r"\bsyntax\w*", r"\belab\w*", r"\bnotation\w*",
-    r"\binfix[lr]?\b", r"\bprefix\b", r"\bpostfix\b", r"\binitialize\b", r"\bbuiltin_initialize\b", r"\brun_cmd\b",
-    r"\brun_tac\b", r"\brun_elab\b", r"\bby_elab\b", r"\battribute\b", r"\bdeclare_\w+", r"\bmeta\b", r"\bIO\b",
+    r"\binfix[lr]?\b", r"\bprefix\b", r"\bpostfix\b", r"\binitialize\b", r"\bbuiltin_initialize\b",
+    r"\brun_(cmd|elab|meta|tac)\w*", r"(?m)^run_\w+", r"\bin\s+run_\w+", r"\bby_elab\b", r"\battribute\b", r"\bdeclare_\w+",
+    r"\bmeta\b", r"\bIO\b", r"\bd?simproc\w*", r"\bregister_\w+",
+    r"\baddDecl\w*", r"\bwithOptions\b", r"\bskipKernel\w*", r"\bdebug\.", r"\bsorryAx\b",
+    r"\b(Base|E)IO\b", r"\bunsafe\w*IO\b", r"MessageData", r"\b(MonadLog|logMessage)\b",
+    r"\b(CommandElabM|CoreM|TermElabM|MetaM|TacticM)\b", r"\b(Repr|ToString|ToFormat)\s*\(?\s*((List|Array)\s*\(?\s*)?(Lean\.)?Name\b",
+    r"\bexport\b[^()]*«", r"\bexport\b[^()]*\([^)]*(«|\b(solution|disproof|main)\b)",
+    r"\bdbg\w*", r"\b(reduceBool|reduceNat|ofReduceBool|ofReduceNat|trustCompiler)\b", r"\bElab\.",
     r"\bLean\.(Elab|Meta|Compiler|Environment|IR|ofReduceBool|trustCompiler)", r"\bdecide\s*:=\s*true", r"\bimport\s+Lean\b",
     r"#(eval|print|check|reduce|exit|guard|help|lint|find|synth|where|show|time|output|widget|html|norm_num|simp|conv|"
     r"parse|test|explode|long_names|search|loogle|leansearch|moogle|import|min_imports|unused|sample|allow|define|stop|"
@@ -365,8 +371,8 @@ for m in re.finditer(r"@\[([^\]]*)\]", code):
     if m.group(1).strip() not in ("simp", "local simp"):
         errors.append(f"attribute @[{m.group(1)}] not allowed (only @[simp], @[local simp])")
 
-for m in re.finditer(r"\bset_option\s+([\w.]+)\s+(\S+)(\s+in\b)?", code):
-    name, val, has_in = m.group(1), m.group(2), m.group(3)
+for m in re.finditer(r"\bset_option\b(\s+([\w.]+)\s+(\S+)(\s+in\b)?)?", code):
+    name, val, has_in = m.group(2) or "", m.group(3) or "", m.group(4)
     if name not in ("maxHeartbeats", "maxRecDepth", "synthInstance.maxHeartbeats", "synthInstance.maxSize") or not val.isdigit() or not has_in:
         errors.append(f"set_option {name} {val} not allowed (only numeric maxHeartbeats/maxRecDepth/synthInstance.* with `in`)")
 

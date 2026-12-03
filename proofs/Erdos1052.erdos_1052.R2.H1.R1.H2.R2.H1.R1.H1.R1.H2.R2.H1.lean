@@ -14,28 +14,6 @@ private lemma prod_le_prod_nat {s : Finset ℕ} {f g : ℕ → ℕ} (h : ∀ x �
     exact Nat.mul_le_mul (h a (Finset.mem_insert_self a t))
       (ih fun x hx => h x (Finset.mem_insert_of_mem hx))
 
-private lemma prime_dvd_prod_mem {p : ℕ} (hp : p.Prime) {s : Finset ℕ} {f : ℕ → ℕ}
-    (hd : p ∣ ∏ x ∈ s, f x) : ∃ x ∈ s, p ∣ f x := by
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.prod_empty] at hd
-    have := Nat.le_of_dvd zero_lt_one hd
-    have := hp.two_le
-    omega
-  | @insert a t hat ih =>
-    rw [Finset.prod_insert hat] at hd
-    rcases hp.dvd_mul.mp hd with hpa | hpt
-    · exact ⟨a, Finset.mem_insert_self a t, hpa⟩
-    · obtain ⟨x, hxt, hpx⟩ := ih hpt
-      exact ⟨x, Finset.mem_insert_of_mem hxt, hpx⟩
-
-private lemma pow_sum_eq_prod_pow (q : ℕ) (s : Finset ℕ) (f : ℕ → ℕ) :
-    q ^ (∑ x ∈ s, f x) = ∏ x ∈ s, q ^ f x := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a t hat ih =>
-    rw [Finset.sum_insert hat, Finset.prod_insert hat, pow_add, ih]
-
 private lemma upn_eqs {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     0 < n ∧
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n ∧
@@ -117,55 +95,6 @@ private lemma prod_T_dvd_and_bound {n : ℕ} {T S : Finset ℕ}
       _ ≤ q ^ 2 := Nat.pow_le_pow_left hq5 2
       _ ≤ q ^ n.factorization q := Nat.pow_le_pow_right (by omega) hqe2
   exact h25.trans (Nat.le_of_dvd (Finset.prod_pos fun _ _ => by positivity) hdvd)
-
-private lemma prod_S_lt_two {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (ha1 : 1 ≤ n.factorization 2) :
-    let S := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)
-    (∏ p ∈ S, (p + 1)) < 2 * ∏ p ∈ S, p := by
-  dsimp only
-  obtain ⟨hpos, hprod, hself⟩ := upn_eqs hn
-  have hn0 : n ≠ 0 := hpos.ne'
-  set S := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)
-  set U := n.primeFactors \ S
-  have hS_sub : S ⊆ n.primeFactors := Finset.filter_subset _ _
-  have hdisj : Disjoint U S := Finset.sdiff_disjoint
-  have hunion : U ∪ S = n.primeFactors := Finset.sdiff_union_of_subset hS_sub
-  have h2mem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr
-    ⟨Nat.prime_two, (Nat.prime_two.dvd_iff_one_le_factorization hn0).mpr ha1, hn0⟩
-  have h2notS : 2 ∉ S := fun h => (Finset.mem_filter.mp h).2.1 rfl
-  have h2U : 2 ∈ U := Finset.mem_sdiff.mpr ⟨h2mem, h2notS⟩
-  have hS_lhs : ∏ p ∈ S, (1 + p ^ n.factorization p) = ∏ p ∈ S, (p + 1) := by
-    refine Finset.prod_congr rfl fun p hp => ?_
-    rw [(Finset.mem_filter.mp hp).2.2, pow_one, add_comm]
-  have hS_rhs : ∏ p ∈ S, p ^ n.factorization p = ∏ p ∈ S, p := by
-    refine Finset.prod_congr rfl fun p hp => ?_
-    rw [(Finset.mem_filter.mp hp).2.2, pow_one]
-  have hU_erase_le : (∏ q ∈ U.erase 2, q ^ n.factorization q) ≤
-      ∏ q ∈ U.erase 2, (1 + q ^ n.factorization q) :=
-    prod_le_prod_nat fun _ _ => by omega
-  have hU_erase_pos : 0 < ∏ q ∈ U.erase 2, (1 + q ^ n.factorization q) :=
-    Finset.prod_pos fun _ _ => by positivity
-  have h2notUe : 2 ∉ U.erase 2 := by simp
-  have hlt_U : (∏ q ∈ U, q ^ n.factorization q) < ∏ q ∈ U, (1 + q ^ n.factorization q) := by
-    rw [← Finset.insert_erase h2U, Finset.prod_insert h2notUe, Finset.prod_insert h2notUe]
-    have hm := Nat.mul_le_mul_left (2 ^ n.factorization 2) hU_erase_le
-    have hr : (1 + 2 ^ n.factorization 2) * ∏ q ∈ U.erase 2, (1 + q ^ n.factorization q) =
-        (∏ q ∈ U.erase 2, (1 + q ^ n.factorization q)) +
-        2 ^ n.factorization 2 * ∏ q ∈ U.erase 2, (1 + q ^ n.factorization q) := by ring
-    omega
-  have hS1_pos : 0 < ∏ p ∈ S, (p + 1) := Finset.prod_pos fun _ _ => by positivity
-  have hmul_lt : (∏ q ∈ U, q ^ n.factorization q) * (∏ p ∈ S, (p + 1)) <
-      (∏ q ∈ U, (1 + q ^ n.factorization q)) * (∏ p ∈ S, (p + 1)) :=
-    Nat.mul_lt_mul_of_pos_right hlt_U hS1_pos
-  have hlhs_eq : (∏ q ∈ U, (1 + q ^ n.factorization q)) * (∏ p ∈ S, (p + 1)) = 2 * n := by
-    rw [← hS_lhs, ← Finset.prod_union hdisj, hunion, hprod]
-  have hrhs_eq : 2 * n = (∏ q ∈ U, q ^ n.factorization q) * (2 * ∏ p ∈ S, p) := by
-    calc 2 * n = 2 * ∏ q ∈ n.primeFactors, q ^ n.factorization q := by rw [hself]
-      _ = 2 * ((∏ q ∈ U, q ^ n.factorization q) * ∏ p ∈ S, p ^ n.factorization p) := by
-          rw [← hunion, Finset.prod_union hdisj]
-      _ = (∏ q ∈ U, q ^ n.factorization q) * (2 * ∏ p ∈ S, p) := by rw [hS_rhs]; ring
-  rw [hlhs_eq, hrhs_eq] at hmul_lt
-  exact Nat.lt_of_mul_lt_mul_left hmul_lt
 
 end OMA.MattW22a
 

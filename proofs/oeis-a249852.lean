@@ -134,15 +134,8 @@ theorem egf : (4 : PowerSeries ℚ) * PowerSeries.mk (fun n => (a n : ℚ) / (n.
       field_simp
       ring
 
-theorem solve :
-    (∀ n : ℕ, 5 ≤ n → (a n : ℤ) =
-      3 * a (n - 1) - 4 * a (n - 2) + 4 * a (n - 3) - 3 * a (n - 4) + a (n - 5)) ∧
-    (PowerSeries.mk (fun n => (a n : ℤ)) * ((X - 1) ^ 3 * (X ^ 2 + 1)) =
-      -(X * (X ^ 3 + X ^ 2 + X + 2))) ∧
-    ((4 : PowerSeries ℚ) * PowerSeries.mk (fun n => (a n : ℚ) / (n.factorial : ℚ)) =
-      exp ℚ * (1 + 8 * X + 5 * X ^ 2) - cos ℚ - sin ℚ) :=
-  ⟨rec, gf, egf⟩
-
 end OMA.A249852Aux
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a249852.main := OMA.A249852Aux.solve
+open OMA.S_oeis_a249852 PowerSeries OMA.A249852Aux in
+theorem OMA.solution : type_of% @OMA.S_oeis_a249852.main :=
+  ⟨rec, gf, egf⟩

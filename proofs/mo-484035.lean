@@ -5,11 +5,10 @@ open OMA.S_mo_484035
 
 namespace Proof_mo_484035
 
-theorem main : ∀ n : ℕ, 2 ≤ n → (winners n).Nonempty ∧ ∀ w ∈ winners n,
-    w ⊆ ground n ∧ w.Nonempty ∧ (ground n \ w).Nonempty ∧
-    ∀ a : Finset ℕ, a ⊆ ground n → a.Nonempty → (ground n \ a).Nonempty →
-      min (variance (stats a)) (variance (stats (ground n \ a))) ≤
-      min (variance (stats w)) (variance (stats (ground n \ w))) := by
+end Proof_mo_484035
+
+open Proof_mo_484035 in
+theorem OMA.solution : type_of% @OMA.S_mo_484035.main := by
   have ins {s : Finset ℕ} {x : ℕ} (h : x ∉ s) :
       stats (insert x s) = takeStep x (stats s) := by simp [stats,takeStep,h,Nat.add_comm]
   have next (n : ℕ) : ground (n+1) = insert (n+1) (ground n) := by
@@ -75,7 +74,3 @@ theorem main : ∀ n : ℕ, 2 ≤ n → (winners n).Nonempty ∧ ∀ w ∈ winne
         ⟨(inv n).2 _ ha,Finset.card_pos.mpr ha₁,show a.card < n by omega⟩
       rw [comp _ ha,comp _ hs,he]
       exact hbest (stats a) haf
-
-end Proof_mo_484035
-
-theorem OMA.solution : type_of% @OMA.S_mo_484035.main := Proof_mo_484035.main

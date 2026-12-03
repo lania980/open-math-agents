@@ -381,5 +381,82 @@ class RetryRecovery(unittest.TestCase):
                 lookup.assert_not_called()
 
 
+class CarriedTries(unittest.TestCase):
+    """1 Dec: 12,600 records waited, every runner started with an empty attempt journal and retried only the
+    lowest-numbered (always failing) ones, so nothing above ~#55,000 was ever retried."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.tool = self.root / "base/tools/credit.sh"
+        self.tool.parent.mkdir(parents=True)
+        self.inbox = self.root / "credit_retry.txt"
+        self.env = {**os.environ, "ROOT": self.tmp.name, "CREDIT_RETRY_FILE": str(self.inbox)}
+        self.cli = [sys.executable, "-I", str(HELPER)]
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def snapshot(self, *args):
+        return subprocess.check_output([*self.cli, "snapshot", *args], env=self.env, text=True).split()
+
+    def handover(self):
+        # What state_save / state_load do: the list and the tries cross, the attempt journal does not.
+        saved = "".join(f"{r}\n" for r in self.snapshot(str(self.root / "tries.out")))
+        self.inbox.write_text(saved)
+        (self.root / "tries.out").replace(self.root / "credit_tries.txt")
+        (self.root / "credit_attempts.log").unlink(missing_ok=True)
+
+    def test_failed_head_no_longer_starves_the_rest_of_the_list(self):
+        # 1-30 always fail (step_not_registered_yet); 31-40 would be acknowledged if ever retried.
+        self.tool.write_text('echo "$1" >> "$ROOT/calls"\n'
+                             'if (( $1 <= 30 )); then echo \'{"error":"step_not_registered_yet"}\'; exit 1; fi\n'
+                             'echo \'{"ok":true}\'\n')
+        self.inbox.write_text("".join(f"{n}\n" for n in range(1, 41)))
+        subprocess.run([*self.cli, "retry"], env=self.env, check=True)
+        self.assertEqual((self.root / "calls").read_text().split(), [str(n) for n in range(1, 31)])
+        self.handover()
+        self.assertEqual((self.root / "credit_tries.txt").read_text(), "".join(f"1 {n}\n" for n in range(1, 31)))
+        (self.root / "calls").write_text("")
+        subprocess.run([*self.cli, "retry"], env=self.env, check=True)
+        calls = (self.root / "calls").read_text().split()
+        self.assertEqual(calls[:10], [str(n) for n in range(31, 41)])
+        # Only acknowledged credits left; every failing one is still waiting.
+        self.assertEqual(self.snapshot(), [str(n) for n in range(21, 31)] + [str(n) for n in range(1, 21)])
+        # Tries keep adding up across further hand-overs.
+        self.handover()
+        counts = dict(line.split()[::-1] for line in (self.root / "credit_tries.txt").read_text().splitlines())
+        self.assertEqual((counts["1"], counts["25"]), ("2", "1"))
+
+    def test_carried_tries_only_order_never_add_remove_or_confirm(self):
+        receipt = f"7 {'a' * 40} {'b' * 40}"
+        self.inbox.write_text(f"5\n6\n{receipt}\n")
+        (self.root / "credit_tries.txt").write_bytes(
+            b"3 5\n"            # orders 5 last
+            b"9 99\n"           # not waiting: never added
+            b"0 6\nx 6\n-1 6\n1234567 6\n6\n\n"   # malformed: ignored
+            + f"2 {receipt}\n".encode()
+            + b"1 6")           # torn last line: ignored
+        self.assertEqual(self.snapshot(), ["6", *receipt.split(), "5"])
+        out = self.root / "tries.out"
+        self.snapshot(str(out))
+        self.assertEqual(out.read_text(), f"2 {receipt}\n3 5\n")
+        # A confirmed credit leaves the list and its count is dropped with it.
+        (self.root / "credit_attempts.log").write_text("try 5\ndone 5\n")
+        self.assertEqual(self.snapshot(str(out)), ["6", *receipt.split()])
+        self.assertEqual(out.read_text(), f"2 {receipt}\n")
+        # An unwritable tries file never costs the list itself.
+        self.assertEqual(self.snapshot(str(self.root / "missing-dir/tries")), ["6", *receipt.split()])
+
+    def test_pass_summary_counts_outcomes(self):
+        self.tool.write_text('case "$1" in 1) echo \'{"ok":true}\';; 2) echo \'{"error":"unknown_problem"}\';;\n'
+                             '3|4) echo \'{"error":"step_not_registered_yet","id":"x"}\'; exit 1;; *) exit 1;; esac\n')
+        self.inbox.write_text("1\n2\n3\n4\n5\n")
+        subprocess.run([*self.cli, "retry"], env=self.env, check=True)
+        line = (self.root / "merger_out.txt").read_text().splitlines()[-1]
+        self.assertIn("credit retry pass: 5 waiting, 5 attempted: step_not_registered_yet=2 final=1 no_answer=1 ok=1", line)
+        self.assertEqual(self.snapshot(), ["3", "4", "5"])
+
+
 if __name__ == "__main__":
     unittest.main()

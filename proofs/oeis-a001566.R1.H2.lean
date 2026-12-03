@@ -50,25 +50,6 @@ theorem quotient_residues (k : ℕ) :
   unfold a
   constructor <;> omega
 
-theorem divides_iff (n : ℕ) : 55 ∣ a n ↔ n = 0 ∨ n % 2 = 1 := by
-  by_cases hn : n = 0
-  · subst n
-    simp [a, term]
-  constructor
-  · intro hd
-    by_contra h
-    have he : n % 2 = 0 := by omega
-    have hi : n = 2 * ((n - 2) / 2) + 2 := by omega
-    have hm := (quotient_residues ((n - 2) / 2)).2
-    rw [← hi] at hm
-    have hz := Nat.mod_eq_zero_of_dvd hd
-    omega
-  · rintro (h | h)
-    · exact (hn h).elim
-    · have hi : n = 2 * ((n - 1) / 2) + 1 := by omega
-      rw [hi]
-      exact Nat.dvd_of_mod_eq_zero (quotient_residues ((n - 1) / 2)).1
-
 end A001566DivisibilityParity
 
 theorem OMA.solution : OMA.R_oeis_a001566_R1.H2 := by

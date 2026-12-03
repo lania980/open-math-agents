@@ -1,5 +1,4 @@
 import OMAReductions.R_FlintCooksonHills_cookson_hills_series_converges_R1_H1_R1
-import Mathlib
 
 /-! Extend a finite sequence by choosing a denominator past the exponential
 of the required bound on its logarithmic weight. -/
@@ -47,12 +46,5 @@ theorem OMA.solution : OMA.R_FlintCooksonHills_cookson_hills_series_converges_R1
     refine ⟨p',q',?_⟩
     intro n hn
     by_cases hm : n = m
-    · subst n
-      rw [weights (le_refl m)]
-      simpa [p', q', w, bound] using
-        (show 2 ≤ b ∧ a ≠ 0 ∧ |Real.pi - (a : ℝ) / b| ≤ (b : ℝ) ^ (-ν) ∧
-          X < (Nat.ceil (Real.log b) : ℝ) ∧ bound < (Nat.ceil (Real.log b) : ℝ) from
-          ⟨hb,ha,hclose,(le_max_left X bound).trans_lt hbig,(le_max_right X bound).trans_lt hbig⟩)
-    · have hlt : n < m := by omega
-      rw [weights hlt.le]
-      simpa [p', q', w, Function.update_of_ne hm] using h n hlt
+    · grind
+    · grind

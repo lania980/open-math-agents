@@ -66,13 +66,13 @@ abbrev integralChainsFunctor :
   (AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} Int)).obj
     integralCoefficient
 
-abbrev integralChains (X : Type u) [TopologicalSpace X] :
+abbrev G (X : Type u) [TopologicalSpace X] :
     ChainComplex (ModuleCat.{u} Int) Nat :=
   integralChainsFunctor.obj (TopCat.of X)
 
 variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
 
-def integralSubspaceChains (A : Set X) : integralChains A ⟶ integralChains X :=
+def integralSubspaceChains (A : Set X) : G A ⟶ G X :=
   integralChainsFunctor.map (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩)
 
 theorem integralSubspaceChains_mono (A : Set X) : Mono (integralSubspaceChains A) := by
@@ -86,7 +86,7 @@ abbrev integralRelativeChains (A : Set X) : ChainComplex (ModuleCat.{u} Int) Nat
   cokernel (integralSubspaceChains A)
 
 abbrev integralRelativeProjection (A : Set X) :
-    integralChains X ⟶ integralRelativeChains A :=
+    G X ⟶ integralRelativeChains A :=
   cokernel.π (integralSubspaceChains A)
 
 def integralRelativeMap (f : C(X, Y)) {A : Set X} {B : Set Y}
@@ -144,13 +144,13 @@ def integralSimplexFace (n : Nat) (i : Fin (n + 2)) :
 
 variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
 
-def integralSingularGenerator {n : Nat} (s : C(integralSimplex n, X)) :
-    integralCoefficient.{u} ⟶ (integralChains X).X n :=
+def O {n : Nat} (s : C(integralSimplex n, X)) :
+    integralCoefficient.{u} ⟶ (G X).X n :=
   (TopCat.toSSet.obj (TopCat.of X)).ιChainComplex
     (((TopCat.of X).toSSetObjEquiv (Opposite.op ⦋n⦌)).symm s)
 
 def integralChainCoordinates (X : Type u) [TopologicalSpace X] (n : Nat) :
-    (integralChains X).X n ≃ₗ[Int]
+    (G X).X n ≃ₗ[Int]
       (C(integralSimplex n, X) →₀ ULift.{u} Int) :=
   let S := TopCat.toSSet.obj (TopCat.of X)
   let e := (S.isColimitChainComplexXCofan integralCoefficient n).coconePointUniqueUpToIso
@@ -160,7 +160,7 @@ def integralChainCoordinates (X : Type u) [TopologicalSpace X] (n : Nat) :
 
 theorem integralChainCoordinates_generator {n : Nat}
     (s : C(integralSimplex n, X)) (a : ULift.{u} Int) :
-    integralChainCoordinates X n (integralSingularGenerator s a) = Finsupp.single s a := by
+    integralChainCoordinates X n (O s a) = Finsupp.single s a := by
   let S := TopCat.toSSet.obj (TopCat.of X)
   let E := (TopCat.of X).toSSetObjEquiv (Opposite.op ⦋n⦌)
   let e := (S.isColimitChainComplexXCofan integralCoefficient n).coconePointUniqueUpToIso
@@ -169,17 +169,17 @@ theorem integralChainCoordinates_generator {n : Nat}
     (S.isColimitChainComplexXCofan integralCoefficient n)
     (ModuleCat.finsuppCoconeIsColimit Int (ULift.{u} Int) (S.obj (Opposite.op ⦋n⦌)))
     (Discrete.mk (E.symm s))
-  have he : e.hom (integralSingularGenerator s a) = Finsupp.single (E.symm s) a :=
+  have he : e.hom (O s a) = Finsupp.single (E.symm s) a :=
     congrArg (fun f => f a) hι
   change Finsupp.domLCongr (R := Int) (M := ULift.{u} Int) E
-    (e.hom (integralSingularGenerator s a)) = Finsupp.single s a
+    (e.hom (O s a)) = Finsupp.single s a
   rw [he, Finsupp.domLCongr_single, E.apply_symm_apply]
 
 theorem integralSingularGenerator_boundary {n : Nat}
     (s : C(integralSimplex (n + 1), X)) :
-    (CategoryStruct.comp (integralSingularGenerator s ) ( (integralChains X).d (n + 1) n)) =
+    (CategoryStruct.comp (O s ) ( (G X).d (n + 1) n)) =
       ∑ i : Fin (n + 2), ((-1 : Int) ^ i.val) •
-        integralSingularGenerator (s.comp (integralSimplexFace n i)) := by
+        O (s.comp (integralSimplexFace n i)) := by
   let S := TopCat.toSSet.obj (TopCat.of X)
   let E := (TopCat.of X).toSSetObjEquiv (Opposite.op ⦋n⦌)
   let E' := (TopCat.of X).toSSetObjEquiv (Opposite.op ⦋n + 1⦌)
@@ -200,9 +200,9 @@ theorem integralSingularGenerator_boundary {n : Nat}
 
 theorem integralSingularGenerator_map {n : Nat}
     (s : C(integralSimplex n, X)) (f : C(X, Y)) :
-    (CategoryStruct.comp (integralSingularGenerator s ) (
+    (CategoryStruct.comp (O s ) (
       (integralChainsFunctor.map (TopCat.ofHom f)).f n)) =
-        integralSingularGenerator (f.comp s) := by
+        O (f.comp s) := by
   change (CategoryStruct.comp ((TopCat.toSSet.obj (TopCat.of X)).ιChainComplex
       (((TopCat.of X).toSSetObjEquiv (Opposite.op ⦋n⦌)).symm s) ) (
       (SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom f)) integralCoefficient).f n)) =
@@ -212,7 +212,7 @@ theorem integralSingularGenerator_map {n : Nat}
   rfl
 
 theorem integral_subspace_range_iff (A : Set X) (n : Nat)
-    (c : (integralChains X).X n) :
+    (c : (G X).X n) :
     c ∈ LinearMap.range ((integralSubspaceChains A).f n).hom ↔
       ∀ s ∈ (integralChainCoordinates X n c).support, Set.range s ⊆ A := by
   classical
@@ -226,7 +226,7 @@ theorem integral_subspace_range_iff (A : Set X) (n : Nat)
     ext z
     exact congrArg (fun k : C(integralSimplex n, X) => k z) h
   have hgen (s : C(integralSimplex n, A)) :
-      (CategoryStruct.comp (integralSingularGenerator s ) ( i)) = integralSingularGenerator (f s) :=
+      (CategoryStruct.comp (O s ) ( i)) = O (f s) :=
     integralSingularGenerator_map s v
   have hcoord : EX.toLinearMap.comp (i.hom.comp EA.symm.toLinearMap) =
       Finsupp.lmapDomain (ULift.{u} Int) Int f := by
@@ -234,14 +234,14 @@ theorem integral_subspace_range_iff (A : Set X) (n : Nat)
     intro s a
     change EX (i (EA.symm (Finsupp.single s a))) =
       Finsupp.mapDomain f (Finsupp.single s a)
-    have hs : EA.symm (Finsupp.single s a) = integralSingularGenerator s a := by
+    have hs : EA.symm (Finsupp.single s a) = O s a := by
       apply EA.injective
       rw [EA.apply_symm_apply]
       exact (integralChainCoordinates_generator s a).symm
-    have hg : i (integralSingularGenerator s a) = integralSingularGenerator (f s) a :=
+    have hg : i (O s a) = O (f s) a :=
       congrArg (fun k => k a) (hgen s)
     rw [hs, hg, integralChainCoordinates_generator, Finsupp.mapDomain_single]
-  have happ (a : (integralChains A).X n) :
+  have happ (a : (G A).X n) :
       EX (i a) = Finsupp.mapDomain f (EA a) := by
     have h := LinearMap.congr_fun hcoord (EA a)
     change EX (i (EA.symm (EA a))) = Finsupp.mapDomain f (EA a) at h
@@ -274,9 +274,9 @@ theorem integral_subspace_range_iff (A : Set X) (n : Nat)
     exact hs ((hfrange s).mpr (h s (Finsupp.mem_support_iff.mpr hn)))
 
 theorem integral_chain_finite_representation (n : Nat)
-    (c : (integralChains X).X n) :
+    (c : (G X).X n) :
     c = ∑ s ∈ (integralChainCoordinates X n c).support,
-      integralSingularGenerator s (integralChainCoordinates X n c s) := by
+      O s (integralChainCoordinates X n c s) := by
   apply (integralChainCoordinates X n).injective
   simp only [map_sum]
   calc
@@ -361,38 +361,38 @@ def IntegralSmallSimplex (U : I → Set X) {n : Nat}
   ∃ i, Set.range s ⊆ U i
 
 def integralSmallChains (U : I → Set X) (n : Nat) :
-    Submodule Int ((integralChains X).X n) :=
+    Submodule Int ((G X).X n) :=
   Submodule.span Int (Set.range (fun s : {s : C(integralSimplex n, X) //
-    IntegralSmallSimplex U s} => integralSingularGenerator s.val (ULift.up 1)))
+    IntegralSmallSimplex U s} => O s.val (ULift.up 1)))
 
 def integralSmallChainComplex (U : I → Set X) :
     ChainComplex (ModuleCat.{u} Int) Nat := by
   have hpres (i j : Nat) (c : integralSmallChains U i) :
-      (integralChains X).d i j c.val ∈ integralSmallChains U j := by
+      (G X).d i j c.val ∈ integralSmallChains U j := by
     by_cases hij : (ComplexShape.down Nat).Rel i j
     · change j + 1 = i at hij
       subst i
       have hle : integralSmallChains U (j + 1) ≤
-          (integralSmallChains U j).comap ((integralChains X).d (j + 1) j).hom := by
+          (integralSmallChains U j).comap ((G X).d (j + 1) j).hom := by
         apply Submodule.span_le.mpr
         rintro _ ⟨s, rfl⟩
-        change (integralChains X).d (j + 1) j
-          (integralSingularGenerator s.val (ULift.up 1)) ∈ integralSmallChains U j
-        let ev : (integralCoefficient.{u} ⟶ (integralChains X).X j) →+
-            (integralChains X).X j :=
+        change (G X).d (j + 1) j
+          (O s.val (ULift.up 1)) ∈ integralSmallChains U j
+        let ev : (integralCoefficient.{u} ⟶ (G X).X j) →+
+            (G X).X j :=
           { toFun := fun f => f (ULift.up 1)
             map_zero' := rfl
             map_add' := fun _ _ => rfl }
         have he := congrArg ev (integralSingularGenerator_boundary s.val)
         rw [map_sum] at he
-        change (integralChains X).d (j + 1) j
-          (integralSingularGenerator s.val (ULift.up 1)) = _ at he
+        change (G X).d (j + 1) j
+          (O s.val (ULift.up 1)) = _ at he
         rw [he]
         apply Submodule.sum_mem
         intro k _
         rw [map_zsmul]
         apply (integralSmallChains U j).toAddSubgroup.zsmul_mem
-        change integralSingularGenerator (s.val.comp (integralSimplexFace j k))
+        change O (s.val.comp (integralSimplexFace j k))
           (ULift.up 1) ∈ integralSmallChains U j
         apply Submodule.subset_span
         refine ⟨⟨s.val.comp (integralSimplexFace j k), ?_⟩, rfl⟩
@@ -401,7 +401,7 @@ def integralSmallChainComplex (U : I → Set X) :
         rintro _ ⟨z, rfl⟩
         exact ha ⟨integralSimplexFace j k z, rfl⟩
       exact hle c.property
-    · rw [(integralChains X).shape i j hij]
+    · rw [(G X).shape i j hij]
       exact (integralSmallChains U j).zero_mem
   let C : Nat → ModuleCat.{u} Int := fun n =>
     letI : Module Int (integralSmallChains U n) := (integralSmallChains U n).module
@@ -410,25 +410,25 @@ def integralSmallChainComplex (U : I → Set X) :
     letI : Module Int (integralSmallChains U i) := (integralSmallChains U i).module
     letI : Module Int (integralSmallChains U j) := (integralSmallChains U j).module
     exact ModuleCat.ofHom (LinearMap.codRestrict (integralSmallChains U j)
-      (((integralChains X).d i j).hom.domRestrict (integralSmallChains U i)) (hpres i j))
+      (((G X).d i j).hom.domRestrict (integralSmallChains U i)) (hpres i j))
   refine { X := C, d := d, shape := ?_, d_comp_d' := ?_ }
   · intro i j hij
     apply ConcreteCategory.hom_ext
     intro c
     apply Subtype.ext
-    change (integralChains X).d i j c.val = 0
-    rw [(integralChains X).shape i j hij]
+    change (G X).d i j c.val = 0
+    rw [(G X).shape i j hij]
     rfl
   · intro i j k _ _
     apply ConcreteCategory.hom_ext
     intro c
     apply Subtype.ext
-    change (integralChains X).d j k ((integralChains X).d i j c.val) = 0
-    exact congrArg (fun f : (integralChains X).X i ⟶ (integralChains X).X k =>
-      f c.val) ((integralChains X).d_comp_d i j k)
+    change (G X).d j k ((G X).d i j c.val) = 0
+    exact congrArg (fun f : (G X).X i ⟶ (G X).X k =>
+      f c.val) ((G X).d_comp_d i j k)
 
 def integralSmallChainInclusion (U : I → Set X) :
-    integralSmallChainComplex U ⟶ integralChains X where
+    integralSmallChainComplex U ⟶ G X where
   f n := by
     letI : Module Int (integralSmallChains U n) := (integralSmallChains U n).module
     exact ModuleCat.ofHom (integralSmallChains U n).subtype
@@ -471,7 +471,7 @@ variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
   {I : Type v}
 
 theorem integralChainCoordinates_map (f : C(X, Y)) (n : Nat)
-    (c : (integralChains X).X n) :
+    (c : (G X).X n) :
     integralChainCoordinates Y n ((integralChainsFunctor.map (TopCat.ofHom f)).f n c) =
       Finsupp.mapDomain (fun s => f.comp s) (integralChainCoordinates X n c) := by
   let EX := integralChainCoordinates X n
@@ -481,14 +481,14 @@ theorem integralChainCoordinates_map (f : C(X, Y)) (n : Nat)
       Finsupp.lmapDomain (ULift.{u} Int) Int (fun s => f.comp s) := by
     apply Finsupp.lhom_ext
     intro s a
-    have hs : EX.symm (Finsupp.single s a) = integralSingularGenerator s a := by
+    have hs : EX.symm (Finsupp.single s a) = O s a := by
       apply EX.injective
       rw [EX.apply_symm_apply]
       exact (integralChainCoordinates_generator s a).symm
     change EY (q (EX.symm (Finsupp.single s a))) =
       Finsupp.mapDomain (fun s => f.comp s) (Finsupp.single s a)
     rw [hs]
-    have hq : q (integralSingularGenerator s a) = integralSingularGenerator (f.comp s) a :=
+    have hq : q (O s a) = O (f.comp s) a :=
       congrArg (fun k => k a) (integralSingularGenerator_map s f)
     rw [hq, integralChainCoordinates_generator, Finsupp.mapDomain_single]
   have hec := LinearMap.congr_fun he (EX c)
@@ -497,7 +497,7 @@ theorem integralChainCoordinates_map (f : C(X, Y)) (n : Nat)
 
 theorem integralSingularGenerator_mem_small (U : I → Set X) {n : Nat}
     (s : C(integralSimplex n, X)) (hs : IntegralSmallSimplex U s)
-    (a : ULift.{u} Int) : integralSingularGenerator s a ∈ integralSmallChains U n := by
+    (a : ULift.{u} Int) : O s a ∈ integralSmallChains U n := by
   have ha : a = a.down • (ULift.up 1 : ULift.{u} Int) := by
     apply ULift.ext
     simp
@@ -506,7 +506,7 @@ theorem integralSingularGenerator_mem_small (U : I → Set X) {n : Nat}
   exact Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩
 
 theorem integralSmallChains_of_support (U : I → Set X) (n : Nat)
-    (c : (integralChains X).X n)
+    (c : (G X).X n)
     (hc : ∀ s ∈ (integralChainCoordinates X n c).support, IntegralSmallSimplex U s) :
     c ∈ integralSmallChains U n := by
   rw [integral_chain_finite_representation n c]
@@ -554,7 +554,7 @@ theorem integralSubspaceChains_range_le_small (U : I → Set X) (A : Set X)
 
 theorem integralSingularGenerator_mem_subspace (A : Set X) {n : Nat}
     (s : C(integralSimplex n, X)) (hs : Set.range s ⊆ A) (a : ULift.{u} Int) :
-    integralSingularGenerator s a ∈ LinearMap.range ((integralSubspaceChains A).f n).hom := by
+    O s a ∈ LinearMap.range ((integralSubspaceChains A).f n).hom := by
   classical
   apply (integral_subspace_range_iff A n _).mpr
   rw [integralChainCoordinates_generator]
@@ -565,7 +565,7 @@ theorem integralSingularGenerator_mem_subspace (A : Set X) {n : Nat}
   exact hts ▸ hs
 
 theorem integralSubspaceChains_range_preimage (A B : Set X) (n : Nat)
-    (c : (integralChains B).X n) :
+    (c : (G B).X n) :
     (integralSubspaceChains B).f n c ∈ LinearMap.range ((integralSubspaceChains A).f n).hom ↔
       c ∈ LinearMap.range
         ((integralSubspaceChains ((Subtype.val : B → X) ⁻¹' A)).f n).hom := by
@@ -635,7 +635,7 @@ namespace Poincare.Topology
 abbrev integralOrderedChains (V : Type u) (k : Nat) :=
   (Fin k → V) →₀ Int
 
-def integralOrderedBoundary (V : Type u) (k : Nat) :
+def Z (V : Type u) (k : Nat) :
     integralOrderedChains V (k + 1) →ₗ[Int] integralOrderedChains V k :=
   ∑ i : Fin (k + 1), ((-1 : Int) ^ i.val) •
     Finsupp.lmapDomain Int Int (fun v : Fin (k + 1) → V => v ∘ i.succAbove)
@@ -651,10 +651,10 @@ def integralOrderedMap {V : Type u} {W : Type v} (k : Nat) (f : V → W) :
 
 theorem integralOrderedBoundary_single {V : Type u} (k : Nat)
     (v : Fin (k + 1) → V) (a : Int) :
-    integralOrderedBoundary V k (Finsupp.single v a) =
+    Z V k (Finsupp.single v a) =
       ∑ i : Fin (k + 1), ((-1 : Int) ^ i.val) •
         Finsupp.single (v ∘ i.succAbove) a := by
-  simp [integralOrderedBoundary, Finsupp.lmapDomain_apply]
+  simp [Z, Finsupp.lmapDomain_apply]
 
 theorem integralOrderedCone_single {V : Type u} (k : Nat) (b : V)
     (v : Fin k → V) (a : Int) :
@@ -669,12 +669,12 @@ theorem integralOrderedMap_single {V : Type u} {W : Type v} (k : Nat)
 
 theorem integralOrderedBoundary_cone_zero {V : Type u} (b : V)
     (c : integralOrderedChains V 0) :
-    integralOrderedBoundary V 0 (integralOrderedCone 0 b c) = c := by
-  have h : (integralOrderedBoundary V 0).comp (integralOrderedCone 0 b) =
+    Z V 0 (integralOrderedCone 0 b c) = c := by
+  have h : (Z V 0).comp (integralOrderedCone 0 b) =
       LinearMap.id := by
     apply Finsupp.lhom_ext
     intro v a
-    change integralOrderedBoundary V 0 (integralOrderedCone 0 b (Finsupp.single v a)) =
+    change Z V 0 (integralOrderedCone 0 b (Finsupp.single v a)) =
       Finsupp.single v a
     rw [integralOrderedCone_single, integralOrderedBoundary_single, Fin.sum_univ_one]
     simp only [Fin.val_zero, pow_zero, one_smul]
@@ -683,16 +683,16 @@ theorem integralOrderedBoundary_cone_zero {V : Type u} (b : V)
 
 theorem integralOrderedBoundary_cone_succ {V : Type u} (k : Nat) (b : V)
     (c : integralOrderedChains V (k + 1)) :
-    integralOrderedBoundary V (k + 1) (integralOrderedCone (k + 1) b c) =
-      c - integralOrderedCone k b (integralOrderedBoundary V k c) := by
-  have h : (integralOrderedBoundary V (k + 1)).comp (integralOrderedCone (k + 1) b) =
-      LinearMap.id - (integralOrderedCone k b).comp (integralOrderedBoundary V k) := by
+    Z V (k + 1) (integralOrderedCone (k + 1) b c) =
+      c - integralOrderedCone k b (Z V k c) := by
+  have h : (Z V (k + 1)).comp (integralOrderedCone (k + 1) b) =
+      LinearMap.id - (integralOrderedCone k b).comp (Z V k) := by
     apply Finsupp.lhom_ext
     intro v a
-    change integralOrderedBoundary V (k + 1)
+    change Z V (k + 1)
         (integralOrderedCone (k + 1) b (Finsupp.single v a)) =
       Finsupp.single v a - integralOrderedCone k b
-        (integralOrderedBoundary V k (Finsupp.single v a))
+        (Z V k (Finsupp.single v a))
     have hzero :
         Fin.cons (α := fun _ : Fin (k + 2) => V) b v ∘
           (0 : Fin (k + 2)).succAbove = v := by
@@ -711,14 +711,14 @@ theorem integralOrderedBoundary_cone_succ {V : Type u} (k : Nat) (b : V)
 
 theorem integralOrderedBoundary_boundary {V : Type u} (k : Nat)
     (c : integralOrderedChains V (k + 2)) :
-    integralOrderedBoundary V k (integralOrderedBoundary V (k + 1) c) = 0 := by
+    Z V k (Z V (k + 1) c) = 0 := by
   induction k with
   | zero =>
-      have h : (integralOrderedBoundary V 0).comp (integralOrderedBoundary V 1) = 0 := by
+      have h : (Z V 0).comp (Z V 1) = 0 := by
         apply Finsupp.lhom_ext
         intro v a
-        change integralOrderedBoundary V 0
-          (integralOrderedBoundary V 1 (Finsupp.single v a)) = 0
+        change Z V 0
+          (Z V 1 (Finsupp.single v a)) = 0
         have hv : Finsupp.single v a =
             integralOrderedCone 1 (v 0) (Finsupp.single (Fin.tail v) a) := by
           rw [integralOrderedCone_single, Fin.cons_self_tail]
@@ -726,12 +726,12 @@ theorem integralOrderedBoundary_boundary {V : Type u} (k : Nat)
           integralOrderedBoundary_cone_zero, sub_self]
       exact LinearMap.congr_fun h c
   | succ k ih =>
-      have h : (integralOrderedBoundary V (k + 1)).comp
-          (integralOrderedBoundary V (k + 2)) = 0 := by
+      have h : (Z V (k + 1)).comp
+          (Z V (k + 2)) = 0 := by
         apply Finsupp.lhom_ext
         intro v a
-        change integralOrderedBoundary V (k + 1)
-          (integralOrderedBoundary V (k + 2) (Finsupp.single v a)) = 0
+        change Z V (k + 1)
+          (Z V (k + 2) (Finsupp.single v a)) = 0
         have hv : Finsupp.single v a =
             integralOrderedCone (k + 2) (v 0) (Finsupp.single (Fin.tail v) a) := by
           rw [integralOrderedCone_single, Fin.cons_self_tail]
@@ -741,14 +741,14 @@ theorem integralOrderedBoundary_boundary {V : Type u} (k : Nat)
 
 theorem integralOrderedMap_boundary {V : Type u} {W : Type v} (k : Nat)
     (f : V → W) (c : integralOrderedChains V (k + 1)) :
-    integralOrderedMap k f (integralOrderedBoundary V k c) =
-      integralOrderedBoundary W k (integralOrderedMap (k + 1) f c) := by
-  have h : (integralOrderedMap k f).comp (integralOrderedBoundary V k) =
-      (integralOrderedBoundary W k).comp (integralOrderedMap (k + 1) f) := by
+    integralOrderedMap k f (Z V k c) =
+      Z W k (integralOrderedMap (k + 1) f c) := by
+  have h : (integralOrderedMap k f).comp (Z V k) =
+      (Z W k).comp (integralOrderedMap (k + 1) f) := by
     apply Finsupp.lhom_ext
     intro v a
-    change integralOrderedMap k f (integralOrderedBoundary V k (Finsupp.single v a)) =
-      integralOrderedBoundary W k (integralOrderedMap (k + 1) f (Finsupp.single v a))
+    change integralOrderedMap k f (Z V k (Finsupp.single v a)) =
+      Z W k (integralOrderedMap (k + 1) f (Finsupp.single v a))
     rw [integralOrderedBoundary_single, map_sum, integralOrderedMap_single,
       integralOrderedBoundary_single]
     simp only [map_smul, integralOrderedMap_single, Function.comp_assoc]
@@ -800,7 +800,7 @@ def integralOrderedSubdivision {V : Type u}
     (fun k S => Finsupp.lsum Int (fun v : Fin (k + 1) → V =>
       (LinearMap.id : Int →ₗ[Int] Int).smulRight
         (integralOrderedCone k (b k v)
-          (S (integralOrderedBoundary V k (Finsupp.single v 1)))))) k
+          (S (Z V k (Finsupp.single v 1)))))) k
 
 def integralOrderedPrism {V : Type u}
     (b : ∀ n : Nat, (Fin (n + 1) → V) → V) (k : Nat) :
@@ -813,7 +813,7 @@ def integralOrderedPrism {V : Type u}
         (integralOrderedCone (k + 1) (b k v)
           (Finsupp.single v 1 -
             integralOrderedSubdivision b (k + 1) (Finsupp.single v 1) -
-            T (integralOrderedBoundary V k (Finsupp.single v 1)))))) k
+            T (Z V k (Finsupp.single v 1)))))) k
 
 variable {V : Type u}
 variable (b : ∀ n : Nat, (Fin (n + 1) → V) → V)
@@ -826,7 +826,7 @@ theorem integralOrderedSubdivision_single_succ (k : Nat)
     integralOrderedSubdivision b (k + 1) (Finsupp.single v 1) =
       integralOrderedCone k (b k v)
         (integralOrderedSubdivision b k
-          (integralOrderedBoundary V k (Finsupp.single v 1))) := by
+          (Z V k (Finsupp.single v 1))) := by
   simp [integralOrderedSubdivision, Finsupp.lsum_single, LinearMap.smulRight_apply]
 
 theorem integralOrderedPrism_zero : integralOrderedPrism b 0 = 0 := rfl
@@ -838,7 +838,7 @@ theorem integralOrderedPrism_single_succ (k : Nat)
         (Finsupp.single v 1 -
           integralOrderedSubdivision b (k + 1) (Finsupp.single v 1) -
           integralOrderedPrism b k
-            (integralOrderedBoundary V k (Finsupp.single v 1))) := by
+            (Z V k (Finsupp.single v 1))) := by
   simp [integralOrderedPrism, Finsupp.lsum_single, LinearMap.smulRight_apply]
 
 theorem integralOrderedSubdivision_one
@@ -850,7 +850,7 @@ theorem integralOrderedSubdivision_one
   change integralOrderedSubdivision b 1 (Finsupp.single v 1) = Finsupp.single v 1
   rw [integralOrderedSubdivision_single_succ, integralOrderedSubdivision_zero]
   change integralOrderedCone 0 (b 0 v)
-    (integralOrderedBoundary V 0 (Finsupp.single v 1)) = Finsupp.single v 1
+    (Z V 0 (Finsupp.single v 1)) = Finsupp.single v 1
   rw [integralOrderedBoundary_single, Fin.sum_univ_one]
   simp only [Fin.val_zero, pow_zero, one_smul, integralOrderedCone_single, hb]
   apply congrArg (fun t : Fin 1 → V => Finsupp.single t (1 : Int))
@@ -872,57 +872,57 @@ theorem integralOrderedPrism_one
 
 theorem integralOrderedSubdivision_boundary (k : Nat)
     (c : integralOrderedChains V (k + 1)) :
-    integralOrderedBoundary V k (integralOrderedSubdivision b (k + 1) c) =
-      integralOrderedSubdivision b k (integralOrderedBoundary V k c) := by
+    Z V k (integralOrderedSubdivision b (k + 1) c) =
+      integralOrderedSubdivision b k (Z V k c) := by
   induction k with
   | zero =>
-      have h : (integralOrderedBoundary V 0).comp (integralOrderedSubdivision b 1) =
-          (integralOrderedSubdivision b 0).comp (integralOrderedBoundary V 0) := by
+      have h : (Z V 0).comp (integralOrderedSubdivision b 1) =
+          (integralOrderedSubdivision b 0).comp (Z V 0) := by
         apply Finsupp.lhom_ext'
         intro v
         apply LinearMap.ext_ring
-        change integralOrderedBoundary V 0
+        change Z V 0
           (integralOrderedSubdivision b 1 (Finsupp.single v 1)) =
             integralOrderedSubdivision b 0
-              (integralOrderedBoundary V 0 (Finsupp.single v 1))
+              (Z V 0 (Finsupp.single v 1))
         rw [integralOrderedSubdivision_single_succ, integralOrderedBoundary_cone_zero]
       exact LinearMap.congr_fun h c
   | succ k ih =>
-      have h : (integralOrderedBoundary V (k + 1)).comp
+      have h : (Z V (k + 1)).comp
           (integralOrderedSubdivision b (k + 2)) =
           (integralOrderedSubdivision b (k + 1)).comp
-            (integralOrderedBoundary V (k + 1)) := by
+            (Z V (k + 1)) := by
         apply Finsupp.lhom_ext'
         intro v
         apply LinearMap.ext_ring
-        change integralOrderedBoundary V (k + 1)
+        change Z V (k + 1)
           (integralOrderedSubdivision b (k + 2) (Finsupp.single v 1)) =
             integralOrderedSubdivision b (k + 1)
-              (integralOrderedBoundary V (k + 1) (Finsupp.single v 1))
+              (Z V (k + 1) (Finsupp.single v 1))
         rw [integralOrderedSubdivision_single_succ, integralOrderedBoundary_cone_succ,
           ih, integralOrderedBoundary_boundary, map_zero, map_zero, sub_zero]
       exact LinearMap.congr_fun h c
 
 theorem integralOrderedPrism_boundary (k : Nat)
     (c : integralOrderedChains V (k + 1)) :
-    integralOrderedBoundary V (k + 1) (integralOrderedPrism b (k + 1) c) +
-      integralOrderedPrism b k (integralOrderedBoundary V k c) =
+    Z V (k + 1) (integralOrderedPrism b (k + 1) c) +
+      integralOrderedPrism b k (Z V k c) =
         c - integralOrderedSubdivision b (k + 1) c := by
   induction k with
   | zero =>
-      have h : (integralOrderedBoundary V 1).comp (integralOrderedPrism b 1) +
-          (integralOrderedPrism b 0).comp (integralOrderedBoundary V 0) =
+      have h : (Z V 1).comp (integralOrderedPrism b 1) +
+          (integralOrderedPrism b 0).comp (Z V 0) =
           LinearMap.id - integralOrderedSubdivision b 1 := by
         apply Finsupp.lhom_ext'
         intro v
         apply LinearMap.ext_ring
-        change integralOrderedBoundary V 1
+        change Z V 1
             (integralOrderedPrism b 1 (Finsupp.single v 1)) +
-          integralOrderedPrism b 0 (integralOrderedBoundary V 0 (Finsupp.single v 1)) =
+          integralOrderedPrism b 0 (Z V 0 (Finsupp.single v 1)) =
             Finsupp.single v 1 - integralOrderedSubdivision b 1 (Finsupp.single v 1)
         rw [integralOrderedPrism_single_succ, integralOrderedPrism_zero]
         simp only [LinearMap.zero_apply, sub_zero, add_zero]
-        have hz : integralOrderedBoundary V 0
+        have hz : Z V 0
             (Finsupp.single v 1 - integralOrderedSubdivision b 1 (Finsupp.single v 1)) =
             0 := by
           rw [map_sub, integralOrderedSubdivision_boundary, integralOrderedSubdivision_zero]
@@ -930,24 +930,24 @@ theorem integralOrderedPrism_boundary (k : Nat)
         rw [integralOrderedBoundary_cone_succ, hz, map_zero, sub_zero]
       exact LinearMap.congr_fun h c
   | succ k ih =>
-      have h : (integralOrderedBoundary V (k + 2)).comp
+      have h : (Z V (k + 2)).comp
           (integralOrderedPrism b (k + 2)) +
-          (integralOrderedPrism b (k + 1)).comp (integralOrderedBoundary V (k + 1)) =
+          (integralOrderedPrism b (k + 1)).comp (Z V (k + 1)) =
           LinearMap.id - integralOrderedSubdivision b (k + 2) := by
         apply Finsupp.lhom_ext'
         intro v
         apply LinearMap.ext_ring
-        change integralOrderedBoundary V (k + 2)
+        change Z V (k + 2)
             (integralOrderedPrism b (k + 2) (Finsupp.single v 1)) +
           integralOrderedPrism b (k + 1)
-            (integralOrderedBoundary V (k + 1) (Finsupp.single v 1)) =
+            (Z V (k + 1) (Finsupp.single v 1)) =
           Finsupp.single v 1 - integralOrderedSubdivision b (k + 2) (Finsupp.single v 1)
-        have ht := ih (integralOrderedBoundary V (k + 1) (Finsupp.single v 1))
+        have ht := ih (Z V (k + 1) (Finsupp.single v 1))
         rw [integralOrderedBoundary_boundary, map_zero, add_zero] at ht
-        have hz : integralOrderedBoundary V (k + 1)
+        have hz : Z V (k + 1)
             (Finsupp.single v 1 - integralOrderedSubdivision b (k + 2) (Finsupp.single v 1) -
               integralOrderedPrism b (k + 1)
-                (integralOrderedBoundary V (k + 1) (Finsupp.single v 1))) = 0 := by
+                (Z V (k + 1) (Finsupp.single v 1))) = 0 := by
           rw [map_sub, map_sub, integralOrderedSubdivision_boundary, ht, sub_self]
         rw [integralOrderedPrism_single_succ, integralOrderedBoundary_cone_succ,
           hz, map_zero, sub_zero, sub_add_cancel]
@@ -1012,7 +1012,7 @@ theorem integralOrderedSubdivision_support (A : Set V)
   | zero => exact hc
   | succ k ih =>
       have hfaces (v : Fin (k + 1) → V) (hv : Set.range v ⊆ A) :
-          ∀ w ∈ (integralOrderedBoundary V k (Finsupp.single v 1)).support,
+          ∀ w ∈ (Z V k (Finsupp.single v 1)).support,
             Set.range w ⊆ A := by
         intro w hw
         rw [integralOrderedBoundary_single] at hw
@@ -1025,13 +1025,13 @@ theorem integralOrderedSubdivision_support (A : Set V)
       intro w hw
       change w ∈ (c.sum (fun v a => a • integralOrderedCone k (b k v)
         (integralOrderedSubdivision b k
-          (integralOrderedBoundary V k (Finsupp.single v 1))))).support at hw
+          (Z V k (Finsupp.single v 1))))).support at hw
       obtain ⟨v, hvc, hw⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum hw)
       have hwcone := Finsupp.support_smul hw
       change w ∈ (Finsupp.mapDomain
         (fun t : Fin k → V => Fin.cons (α := fun _ : Fin (k + 1) => V) (b k v) t)
         (integralOrderedSubdivision b k
-          (integralOrderedBoundary V k (Finsupp.single v 1)))).support at hwcone
+          (Z V k (Finsupp.single v 1)))).support at hwcone
       obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support hwcone)
       have htA : Set.range t ⊆ A :=
         ih _ (hfaces v (hc v hvc)) t ht
@@ -1252,7 +1252,7 @@ theorem integralSimplexSubdivision_mesh {d n : Nat}
           Fin.cons (α := fun _ : Fin (n + 2) => integralSimplex d)
             (integralSimplexBarycenter d (n + 1) v) t)
         (integralOrderedSubdivision (integralSimplexBarycenter d) (n + 1)
-          (integralOrderedBoundary (integralSimplex d) (n + 1)
+          (Z (integralSimplex d) (n + 1)
             (Finsupp.single v 1)))).support at hw
       obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support hw)
       rw [integralOrderedBoundary_single, map_sum] at ht
@@ -1329,7 +1329,7 @@ theorem integralSimplexSubdivision_iterate_mesh {d n : Nat}
       change w ∈ (c.sum (fun u a => a • integralOrderedCone n
         (integralSimplexBarycenter d n u)
         (integralOrderedSubdivision (integralSimplexBarycenter d) n
-          (integralOrderedBoundary (integralSimplex d) n
+          (Z (integralSimplex d) n
             (Finsupp.single u 1))))).support at hw
       obtain ⟨u, hu, hwu⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum hw)
       have hwu' : w ∈ (integralOrderedSubdivision (integralSimplexBarycenter d)
@@ -1366,62 +1366,62 @@ variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] {I : Type v}
 
 def integralTupleRealization (d n : Nat) (s : C(integralSimplex d, X)) :
     integralOrderedChains (integralSimplex d) (n + 1) →ₗ[Int]
-      (integralChains X).X n :=
-  letI : MulAction Int ((integralChains X).X n) :=
-    ((integralChains X).X n).isModule.toDistribMulAction.toMulAction
-  Finsupp.lsum (N := (integralChains X).X n) Int
+      (G X).X n :=
+  letI : MulAction Int ((G X).X n) :=
+    ((G X).X n).isModule.toDistribMulAction.toMulAction
+  Finsupp.lsum (N := (G X).X n) Int
     (fun v : Fin (n + 1) → integralSimplex d =>
-      (LinearMap.id : Int →ₗ[Int] Int).smulRight (M := (integralChains X).X n)
-        (integralSingularGenerator (s.comp (integralSimplexAffine v)) (ULift.up 1)))
+      (LinearMap.id : Int →ₗ[Int] Int).smulRight (M := (G X).X n)
+        (O (s.comp (integralSimplexAffine v)) (ULift.up 1)))
 
 theorem integralTupleRealization_single (d n : Nat)
     (s : C(integralSimplex d, X))
     (v : Fin (n + 1) → integralSimplex d) (a : Int) :
     integralTupleRealization d n s (Finsupp.single v a) =
-      a • integralSingularGenerator (s.comp (integralSimplexAffine v)) (ULift.up 1) := by
+      a • O (s.comp (integralSimplexAffine v)) (ULift.up 1) := by
   simp only [integralTupleRealization, Finsupp.lsum_single,
     LinearMap.smulRight_apply, LinearMap.id_apply]
-  exact int_smul_eq_zsmul ((integralChains X).X n).isModule a _
+  exact int_smul_eq_zsmul ((G X).X n).isModule a _
 
 theorem integralTupleRealization_boundary (d n : Nat)
     (s : C(integralSimplex d, X))
     (c : integralOrderedChains (integralSimplex d) (n + 2)) :
-    (integralChains X).d (n + 1) n (integralTupleRealization d (n + 1) s c) =
+    (G X).d (n + 1) n (integralTupleRealization d (n + 1) s c) =
       integralTupleRealization d n s
-        (integralOrderedBoundary (integralSimplex d) (n + 1) c) := by
-  have h : ((integralChains X).d (n + 1) n).hom.comp
+        (Z (integralSimplex d) (n + 1) c) := by
+  have h : ((G X).d (n + 1) n).hom.comp
         (integralTupleRealization d (n + 1) s) =
       (integralTupleRealization d n s).comp
-        (integralOrderedBoundary (integralSimplex d) (n + 1)) := by
+        (Z (integralSimplex d) (n + 1)) := by
     apply Finsupp.lhom_ext'
     intro v
     apply LinearMap.ext_ring
-    change (integralChains X).d (n + 1) n
+    change (G X).d (n + 1) n
         (integralTupleRealization d (n + 1) s (Finsupp.single v 1)) =
       integralTupleRealization d n s
-        (integralOrderedBoundary (integralSimplex d) (n + 1) (Finsupp.single v 1))
+        (Z (integralSimplex d) (n + 1) (Finsupp.single v 1))
     rw [integralTupleRealization_single, one_smul,
       integralOrderedBoundary_single, map_sum]
     simp only [map_zsmul, integralTupleRealization_single, one_smul]
-    let ev : (integralCoefficient.{u} ⟶ (integralChains X).X n) →+
-        (integralChains X).X n :=
+    let ev : (integralCoefficient.{u} ⟶ (G X).X n) →+
+        (G X).X n :=
       { toFun := fun f => f (ULift.up 1)
         map_zero' := rfl
         map_add' := fun _ _ => rfl }
     have hg := congrArg ev
       (integralSingularGenerator_boundary (s.comp (integralSimplexAffine v)))
     rw [map_sum] at hg
-    change (integralChains X).d (n + 1) n
-      (integralSingularGenerator (s.comp (integralSimplexAffine v)) (ULift.up 1)) = _ at hg
+    change (G X).d (n + 1) n
+      (O (s.comp (integralSimplexAffine v)) (ULift.up 1)) = _ at hg
     rw [hg]
     apply Finset.sum_congr rfl
     intro i _
     rw [map_zsmul]
-    apply congrArg (fun x : (integralChains X).X n => ((-1 : Int) ^ i.val) • x)
-    change integralSingularGenerator
+    apply congrArg (fun x : (G X).X n => ((-1 : Int) ^ i.val) • x)
+    change O
         (s.comp ((integralSimplexAffine v).comp (integralSimplexFace n i)))
           (ULift.up 1) =
-      integralSingularGenerator (s.comp (integralSimplexAffine (v ∘ i.succAbove)))
+      O (s.comp (integralSimplexAffine (v ∘ i.succAbove)))
         (ULift.up 1)
     rw [integralSimplexAffine_face]
   exact LinearMap.congr_fun h c
@@ -1443,11 +1443,11 @@ theorem integralTupleRealization_affine {d e : Nat} (n : Nat)
         (integralOrderedMap (n + 1) (integralSimplexAffine v) (Finsupp.single w a))
     rw [integralOrderedMap_single, integralTupleRealization_single,
       integralTupleRealization_single]
-    apply congrArg (fun x : (integralChains X).X n => a • x)
-    change integralSingularGenerator
+    apply congrArg (fun x : (G X).X n => a • x)
+    change O
         (s.comp ((integralSimplexAffine v).comp (integralSimplexAffine w)))
           (ULift.up 1) =
-      integralSingularGenerator
+      O
         (s.comp (integralSimplexAffine ((integralSimplexAffine v) ∘ w))) (ULift.up 1)
     rw [integralSimplexAffine_comp]
     rfl
@@ -1499,33 +1499,33 @@ universe u v
 namespace Poincare.Topology
 
 def integralBarycentricSubdivision (X : Type u) [TopologicalSpace X] :
-    integralChains X ⟶ integralChains X := by
+    G X ⟶ G X := by
   classical
   let R (n : Nat) (s : C(integralSimplex n, X)) :=
     integralTupleRealization n n s
       (integralOrderedSubdivision (integralSimplexBarycenter n) (n + 1)
         (Finsupp.single (integralSimplexVertices n) 1))
-  let F (n : Nat) : (integralChains X).X n ⟶ (integralChains X).X n :=
-    letI : MulAction Int ((integralChains X).X n) :=
-      ((integralChains X).X n).isModule.toDistribMulAction.toMulAction
+  let F (n : Nat) : (G X).X n ⟶ (G X).X n :=
+    letI : MulAction Int ((G X).X n) :=
+      ((G X).X n).isModule.toDistribMulAction.toMulAction
     ModuleCat.ofHom
-      ((Finsupp.lsum (N := (integralChains X).X n) Int
+      ((Finsupp.lsum (N := (G X).X n) Int
         (fun s : C(integralSimplex n, X) =>
           (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-            (M := (integralChains X).X n) (R n s))).comp
+            (M := (G X).X n) (R n s))).comp
         (integralChainCoordinates X n).toLinearMap)
   have hF (n : Nat) (s : C(integralSimplex n, X)) (a : ULift.{u} Int) :
-      F n (integralSingularGenerator s a) = a.down • R n s := by
-    let : MulAction Int ((integralChains X).X n) :=
-      ((integralChains X).X n).isModule.toDistribMulAction.toMulAction
-    change (Finsupp.lsum (N := (integralChains X).X n) Int
+      F n (O s a) = a.down • R n s := by
+    let : MulAction Int ((G X).X n) :=
+      ((G X).X n).isModule.toDistribMulAction.toMulAction
+    change (Finsupp.lsum (N := (G X).X n) Int
       (fun t : C(integralSimplex n, X) =>
         (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-          (M := (integralChains X).X n) (R n t)))
-      (integralChainCoordinates X n (integralSingularGenerator s a)) = _
+          (M := (G X).X n) (R n t)))
+      (integralChainCoordinates X n (O s a)) = _
     rw [integralChainCoordinates_generator, Finsupp.lsum_single,
       LinearMap.smulRight_apply]
-    exact int_smul_eq_zsmul ((integralChains X).X n).isModule a.down _
+    exact int_smul_eq_zsmul ((G X).X n).isModule a.down _
   have hface (n : Nat) (s : C(integralSimplex (n + 1), X)) (i : Fin (n + 2)) :
       R n (s.comp (integralSimplexFace n i)) =
         integralTupleRealization (n + 1) n s
@@ -1548,19 +1548,19 @@ def integralBarycentricSubdivision (X : Type u) [TopologicalSpace X] :
         (integralSimplexBarycenter (n + 1)) (integralSimplexAffine w) hb,
       integralOrderedMap_single, hvertex]
   have hunit (n : Nat) (s : C(integralSimplex (n + 1), X)) :
-      (integralChains X).d (n + 1) n
-          (F (n + 1) (integralSingularGenerator s (ULift.up 1))) =
-        F n ((integralChains X).d (n + 1) n
-          (integralSingularGenerator s (ULift.up 1))) := by
-    let ev : (integralCoefficient.{u} ⟶ (integralChains X).X n) →+
-        (integralChains X).X n :=
+      (G X).d (n + 1) n
+          (F (n + 1) (O s (ULift.up 1))) =
+        F n ((G X).d (n + 1) n
+          (O s (ULift.up 1))) := by
+    let ev : (integralCoefficient.{u} ⟶ (G X).X n) →+
+        (G X).X n :=
       { toFun := fun f => f (ULift.up 1)
         map_zero' := rfl
         map_add' := fun _ _ => rfl }
     have hd := congrArg ev (integralSingularGenerator_boundary s)
     rw [map_sum] at hd
-    change (integralChains X).d (n + 1) n
-      (integralSingularGenerator s (ULift.up 1)) = _ at hd
+    change (G X).d (n + 1) n
+      (O s (ULift.up 1)) = _ at hd
     rw [hF, one_smul, hd, map_sum]
     dsimp only [R]
     rw [integralTupleRealization_boundary, integralOrderedSubdivision_boundary,
@@ -1568,11 +1568,11 @@ def integralBarycentricSubdivision (X : Type u) [TopologicalSpace X] :
     apply Finset.sum_congr rfl
     intro i _
     simp only [map_zsmul]
-    have hFi : F n (ev (integralSingularGenerator (s.comp (integralSimplexFace n i)))) =
+    have hFi : F n (ev (O (s.comp (integralSimplexFace n i)))) =
         R n (s.comp (integralSimplexFace n i)) := by
-      change F n (integralSingularGenerator (s.comp (integralSimplexFace n i)) (ULift.up 1)) = _
+      change F n (O (s.comp (integralSimplexFace n i)) (ULift.up 1)) = _
       exact (hF n _ (ULift.up 1)).trans (one_zsmul _)
-    exact congrArg (fun c : (integralChains X).X n => ((-1 : Int) ^ i.val) • c)
+    exact congrArg (fun c : (G X).X n => ((-1 : Int) ^ i.val) • c)
       ((hface n s i).symm.trans hFi.symm)
   refine { f := F, comm' := ?_ }
   intro i j hij
@@ -1582,53 +1582,53 @@ def integralBarycentricSubdivision (X : Type u) [TopologicalSpace X] :
   intro x
   obtain ⟨s, rfl⟩ :=
     ((TopCat.of X).toSSetObjEquiv (Opposite.op ⦋j + 1⦌)).symm.surjective x
-  change (CategoryStruct.comp (integralSingularGenerator s ) ( ((CategoryStruct.comp (F (j + 1) ) ( (integralChains X).d (j + 1) j))))) =
-    (CategoryStruct.comp (integralSingularGenerator s ) ( ((CategoryStruct.comp ((integralChains X).d (j + 1) j ) ( F j)))))
+  change (CategoryStruct.comp (O s ) ( ((CategoryStruct.comp (F (j + 1) ) ( (G X).d (j + 1) j))))) =
+    (CategoryStruct.comp (O s ) ( ((CategoryStruct.comp ((G X).d (j + 1) j ) ( F j)))))
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
   have ha : a = a.down • (ULift.up 1 : ULift.{u} Int) := by
     apply ULift.ext
     simp
-  change (integralChains X).d (j + 1) j (F (j + 1) (integralSingularGenerator s a)) =
-    F j ((integralChains X).d (j + 1) j (integralSingularGenerator s a))
+  change (G X).d (j + 1) j (F (j + 1) (O s a)) =
+    F j ((G X).d (j + 1) j (O s a))
   rw [ha]
   simp only [map_zsmul]
-  exact congrArg (fun c : (integralChains X).X j => a.down • c) (hunit j s)
+  exact congrArg (fun c : (G X).X j => a.down • c) (hunit j s)
 
 def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
-    Homotopy (𝟙 (integralChains X)) (integralBarycentricSubdivision X) := by
+    Homotopy (𝟙 (G X)) (integralBarycentricSubdivision X) := by
   classical
   let R (n : Nat) (s : C(integralSimplex n, X)) :=
     integralTupleRealization n (n + 1) s
       (integralOrderedPrism (integralSimplexBarycenter n) (n + 1)
         (Finsupp.single (integralSimplexVertices n) 1))
-  let T (n : Nat) : (integralChains X).X n ⟶ (integralChains X).X (n + 1) :=
-    letI : MulAction Int ((integralChains X).X (n + 1)) :=
-      ((integralChains X).X (n + 1)).isModule.toDistribMulAction.toMulAction
+  let T (n : Nat) : (G X).X n ⟶ (G X).X (n + 1) :=
+    letI : MulAction Int ((G X).X (n + 1)) :=
+      ((G X).X (n + 1)).isModule.toDistribMulAction.toMulAction
     ModuleCat.ofHom
-      ((Finsupp.lsum (N := (integralChains X).X (n + 1)) Int
+      ((Finsupp.lsum (N := (G X).X (n + 1)) Int
         (fun s : C(integralSimplex n, X) =>
           (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-            (M := (integralChains X).X (n + 1)) (R n s))).comp
+            (M := (G X).X (n + 1)) (R n s))).comp
         (integralChainCoordinates X n).toLinearMap)
-  let P (i j : Nat) : (integralChains X).X i ⟶ (integralChains X).X j :=
-    if h : i + 1 = j then (CategoryStruct.comp (T i ) ( eqToHom (congrArg (fun k => (integralChains X).X k) h)))
+  let P (i j : Nat) : (G X).X i ⟶ (G X).X j :=
+    if h : i + 1 = j then (CategoryStruct.comp (T i ) ( eqToHom (congrArg (fun k => (G X).X k) h)))
     else 0
   have hT (n : Nat) (s : C(integralSimplex n, X)) (a : ULift.{u} Int) :
-      T n (integralSingularGenerator s a) = a.down • R n s := by
-    let : MulAction Int ((integralChains X).X (n + 1)) :=
-      ((integralChains X).X (n + 1)).isModule.toDistribMulAction.toMulAction
-    change (Finsupp.lsum (N := (integralChains X).X (n + 1)) Int
+      T n (O s a) = a.down • R n s := by
+    let : MulAction Int ((G X).X (n + 1)) :=
+      ((G X).X (n + 1)).isModule.toDistribMulAction.toMulAction
+    change (Finsupp.lsum (N := (G X).X (n + 1)) Int
       (fun t : C(integralSimplex n, X) =>
         (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-          (M := (integralChains X).X (n + 1)) (R n t)))
-      (integralChainCoordinates X n (integralSingularGenerator s a)) = _
+          (M := (G X).X (n + 1)) (R n t)))
+      (integralChainCoordinates X n (O s a)) = _
     rw [integralChainCoordinates_generator, Finsupp.lsum_single,
       LinearMap.smulRight_apply]
-    exact int_smul_eq_zsmul ((integralChains X).X (n + 1)).isModule a.down _
+    exact int_smul_eq_zsmul ((G X).X (n + 1)).isModule a.down _
   have hS (n : Nat) (s : C(integralSimplex n, X)) :
-      (integralBarycentricSubdivision X).f n (integralSingularGenerator s (ULift.up 1)) =
+      (integralBarycentricSubdivision X).f n (O s (ULift.up 1)) =
         integralTupleRealization n n s
           (integralOrderedSubdivision (integralSimplexBarycenter n) (n + 1)
             (Finsupp.single (integralSimplexVertices n) 1)) := by
@@ -1636,16 +1636,16 @@ def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
       integralTupleRealization n n t
         (integralOrderedSubdivision (integralSimplexBarycenter n) (n + 1)
           (Finsupp.single (integralSimplexVertices n) 1))
-    let : MulAction Int ((integralChains X).X n) :=
-      ((integralChains X).X n).isModule.toDistribMulAction.toMulAction
-    change (Finsupp.lsum (N := (integralChains X).X n) Int
+    let : MulAction Int ((G X).X n) :=
+      ((G X).X n).isModule.toDistribMulAction.toMulAction
+    change (Finsupp.lsum (N := (G X).X n) Int
       (fun t : C(integralSimplex n, X) =>
         (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-          (M := (integralChains X).X n) (Q t)))
-      (integralChainCoordinates X n (integralSingularGenerator s (ULift.up 1))) = Q s
+          (M := (G X).X n) (Q t)))
+      (integralChainCoordinates X n (O s (ULift.up 1))) = Q s
     rw [integralChainCoordinates_generator, Finsupp.lsum_single,
       LinearMap.smulRight_apply]
-    exact (int_smul_eq_zsmul ((integralChains X).X n).isModule 1 _).trans (one_zsmul _)
+    exact (int_smul_eq_zsmul ((G X).X n).isModule 1 _).trans (one_zsmul _)
   have hface (n : Nat) (s : C(integralSimplex (n + 1), X)) (i : Fin (n + 2)) :
       R n (s.comp (integralSimplexFace n i)) =
         integralTupleRealization (n + 1) (n + 1) s
@@ -1668,12 +1668,12 @@ def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
         (integralSimplexBarycenter (n + 1)) (integralSimplexAffine w) hb,
       integralOrderedMap_single, hvertex]
   have hunit (n : Nat) (s : C(integralSimplex n, X)) :
-      integralSingularGenerator s (ULift.up 1) =
+      O s (ULift.up 1) =
         (dNext n P + prevD n P + (integralBarycentricSubdivision X).f n)
-          (integralSingularGenerator s (ULift.up 1)) := by
+          (O s (ULift.up 1)) := by
     cases n with
     | zero =>
-        have hzero : T 0 (integralSingularGenerator s (ULift.up 1)) = 0 := by
+        have hzero : T 0 (O s (ULift.up 1)) = 0 := by
           rw [hT]
           dsimp only [R]
           rw [integralOrderedPrism_one _ (integralSimplexBarycenter_one 0),
@@ -1682,39 +1682,39 @@ def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
         rw [dNext_eq_zero P 0 (by simp),
           prevD_eq P (show (ComplexShape.down Nat).Rel 1 0 from rfl)]
         simp only [P, dif_pos rfl, eqToHom_refl, Category.comp_id]
-        change integralSingularGenerator s (ULift.up 1) =
-          0 + (integralChains X).d 1 0 (T 0 (integralSingularGenerator s (ULift.up 1))) +
-            (integralBarycentricSubdivision X).f 0 (integralSingularGenerator s (ULift.up 1))
+        change O s (ULift.up 1) =
+          0 + (G X).d 1 0 (T 0 (O s (ULift.up 1))) +
+            (integralBarycentricSubdivision X).f 0 (O s (ULift.up 1))
         rw [hzero, map_zero, zero_add, zero_add, hS]
         rw [integralOrderedSubdivision_one _ (integralSimplexBarycenter_one 0)]
         simp only [LinearMap.id_apply, integralTupleRealization_single,
           one_smul, integralSimplexAffine_vertices, ContinuousMap.comp_id]
     | succ n =>
-        let ev : (integralCoefficient.{u} ⟶ (integralChains X).X n) →+
-            (integralChains X).X n :=
+        let ev : (integralCoefficient.{u} ⟶ (G X).X n) →+
+            (G X).X n :=
           { toFun := fun f => f (ULift.up 1)
             map_zero' := rfl
             map_add' := fun _ _ => rfl }
         have hd := congrArg ev (integralSingularGenerator_boundary s)
         rw [map_sum] at hd
-        change (integralChains X).d (n + 1) n
-          (integralSingularGenerator s (ULift.up 1)) = _ at hd
-        have htd : T n ((integralChains X).d (n + 1) n
-            (integralSingularGenerator s (ULift.up 1))) =
+        change (G X).d (n + 1) n
+          (O s (ULift.up 1)) = _ at hd
+        have htd : T n ((G X).d (n + 1) n
+            (O s (ULift.up 1))) =
           integralTupleRealization (n + 1) (n + 1) s
             (integralOrderedPrism (integralSimplexBarycenter (n + 1)) (n + 1)
-              (integralOrderedBoundary (integralSimplex (n + 1)) (n + 1)
+              (Z (integralSimplex (n + 1)) (n + 1)
                 (Finsupp.single (integralSimplexVertices (n + 1)) 1))) := by
           rw [hd, map_sum, integralOrderedBoundary_single, map_sum, map_sum]
           apply Finset.sum_congr rfl
           intro i _
           simp only [map_zsmul]
-          have hTi : T n (ev (integralSingularGenerator (s.comp (integralSimplexFace n i)))) =
+          have hTi : T n (ev (O (s.comp (integralSimplexFace n i)))) =
               R n (s.comp (integralSimplexFace n i)) := by
             change T n
-              (integralSingularGenerator (s.comp (integralSimplexFace n i)) (ULift.up 1)) = _
+              (O (s.comp (integralSimplexFace n i)) (ULift.up 1)) = _
             exact (hT n _ (ULift.up 1)).trans (one_zsmul _)
-          exact congrArg (fun c : (integralChains X).X (n + 1) =>
+          exact congrArg (fun c : (G X).X (n + 1) =>
             ((-1 : Int) ^ i.val) • c) (hTi.trans (hface n s i))
         have hpr := congrArg (integralTupleRealization (n + 1) (n + 1) s)
           (integralOrderedPrism_boundary (integralSimplexBarycenter (n + 1))
@@ -1724,12 +1724,12 @@ def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
         rw [dNext_eq P (show (ComplexShape.down Nat).Rel (n + 1) n from rfl),
           prevD_eq P (show (ComplexShape.down Nat).Rel (n + 2) (n + 1) from rfl)]
         simp only [P, dif_pos rfl, eqToHom_refl, Category.comp_id]
-        change integralSingularGenerator s (ULift.up 1) =
-          T n ((integralChains X).d (n + 1) n (integralSingularGenerator s (ULift.up 1))) +
-            (integralChains X).d (n + 2) (n + 1)
-              (T (n + 1) (integralSingularGenerator s (ULift.up 1))) +
+        change O s (ULift.up 1) =
+          T n ((G X).d (n + 1) n (O s (ULift.up 1))) +
+            (G X).d (n + 2) (n + 1)
+              (T (n + 1) (O s (ULift.up 1))) +
             (integralBarycentricSubdivision X).f (n + 1)
-              (integralSingularGenerator s (ULift.up 1))
+              (O s (ULift.up 1))
         rw [htd, hT, one_smul, hS]
         dsimp only [R]
         rw [integralTupleRealization_boundary]
@@ -1744,8 +1744,8 @@ def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
     intro x
     obtain ⟨s, rfl⟩ :=
       ((TopCat.of X).toSSetObjEquiv (Opposite.op ⦋n⦌)).symm.surjective x
-    change (CategoryStruct.comp (integralSingularGenerator s ) ( 𝟙 ((integralChains X).X n))) =
-      (CategoryStruct.comp (integralSingularGenerator s ) (
+    change (CategoryStruct.comp (O s ) ( 𝟙 ((G X).X n))) =
+      (CategoryStruct.comp (O s ) (
         (dNext n P + prevD n P + (integralBarycentricSubdivision X).f n)))
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -1753,23 +1753,23 @@ def integralSubdivisionPrism (X : Type u) [TopologicalSpace X] :
     have ha : a = a.down • (ULift.up 1 : ULift.{u} Int) := by
       apply ULift.ext
       simp
-    change integralSingularGenerator s a =
+    change O s a =
       (dNext n P + prevD n P + (integralBarycentricSubdivision X).f n)
-        (integralSingularGenerator s a)
+        (O s a)
     rw [ha]
     simp only [map_zsmul]
-    exact congrArg (fun c : (integralChains X).X n => a.down • c) (hunit n s)
+    exact congrArg (fun c : (G X).X n => a.down • c) (hunit n s)
 
 def integralSubdivisionIterate (X : Type u) [TopologicalSpace X] (k : Nat) :
-    integralChains X ⟶ integralChains X :=
-  let S : CategoryTheory.End (integralChains X) :=
+    G X ⟶ G X :=
+  let S : CategoryTheory.End (G X) :=
     CategoryTheory.End.of (integralBarycentricSubdivision X)
   CategoryTheory.End.asHom (S ^ k)
 
 def integralIteratedSubdivisionPrism (X : Type u) [TopologicalSpace X]
-    (k : Nat) : Homotopy (𝟙 (integralChains X)) (integralSubdivisionIterate X k) := by
+    (k : Nat) : Homotopy (𝟙 (G X)) (integralSubdivisionIterate X k) := by
   classical
-  let S : CategoryTheory.End (integralChains X) :=
+  let S : CategoryTheory.End (G X) :=
     CategoryTheory.End.of (integralBarycentricSubdivision X)
   let T := integralSubdivisionPrism X
   let P (k i j : Nat) :=
@@ -1783,7 +1783,7 @@ def integralIteratedSubdivisionPrism (X : Type u) [TopologicalSpace X]
     dsimp only [Homotopy.compLeft] at h
     simpa only [Category.comp_id, pow_succ',
       CategoryTheory.End.mul_def, S, CategoryTheory.End.of, CategoryTheory.End.asHom] using h
-  have hc (r i : Nat) : 𝟙 ((integralChains X).X i) =
+  have hc (r i : Nat) : 𝟙 ((G X).X i) =
       dNext i (P r) + prevD i (P r) + (CategoryTheory.End.asHom (S ^ r)).f i := by
     induction r with
     | zero =>
@@ -1811,16 +1811,16 @@ def integralIteratedSubdivisionPrism (X : Type u) [TopologicalSpace X]
 variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] {I : Type v}
 
 theorem integralSubdivision_small (U : I → Set X) (n : Nat)
-    (c : (integralChains X).X n) (hc : c ∈ integralSmallChains U n) :
+    (c : (G X).X n) (hc : c ∈ integralSmallChains U n) :
     (integralBarycentricSubdivision X).f n c ∈ integralSmallChains U n := by
   have hle : integralSmallChains U n ≤
       (integralSmallChains U n).comap ((integralBarycentricSubdivision X).f n).hom := by
     apply Submodule.span_le.mpr
     rintro _ ⟨s, rfl⟩
     change (integralBarycentricSubdivision X).f n
-      (integralSingularGenerator s.val (ULift.up 1)) ∈ integralSmallChains U n
+      (O s.val (ULift.up 1)) ∈ integralSmallChains U n
     have hS : (integralBarycentricSubdivision X).f n
-        (integralSingularGenerator s.val (ULift.up 1)) =
+        (O s.val (ULift.up 1)) =
       integralTupleRealization n n s.val
         (integralOrderedSubdivision (integralSimplexBarycenter n) (n + 1)
           (Finsupp.single (integralSimplexVertices n) 1)) := by
@@ -1828,26 +1828,26 @@ theorem integralSubdivision_small (U : I → Set X) (n : Nat)
         integralTupleRealization n n t
           (integralOrderedSubdivision (integralSimplexBarycenter n) (n + 1)
             (Finsupp.single (integralSimplexVertices n) 1))
-      let : MulAction Int ((integralChains X).X n) :=
-        ((integralChains X).X n).isModule.toDistribMulAction.toMulAction
-      change (Finsupp.lsum (N := (integralChains X).X n) Int
+      let : MulAction Int ((G X).X n) :=
+        ((G X).X n).isModule.toDistribMulAction.toMulAction
+      change (Finsupp.lsum (N := (G X).X n) Int
         (fun t : C(integralSimplex n, X) =>
           (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-            (M := (integralChains X).X n) (Q t)))
-        (integralChainCoordinates X n (integralSingularGenerator s.val (ULift.up 1))) = Q s.val
+            (M := (G X).X n) (Q t)))
+        (integralChainCoordinates X n (O s.val (ULift.up 1))) = Q s.val
       rw [integralChainCoordinates_generator, Finsupp.lsum_single,
         LinearMap.smulRight_apply]
-      exact (int_smul_eq_zsmul ((integralChains X).X n).isModule 1 _).trans (one_zsmul _)
+      exact (int_smul_eq_zsmul ((G X).X n).isModule 1 _).trans (one_zsmul _)
     rw [hS]
     exact integralTupleRealization_small U n n s.val s.property _
   exact hle hc
 
 theorem integralIteratedSubdivisionPrism_small (U : I → Set X) (k i j : Nat)
-    (c : (integralChains X).X i) (hc : c ∈ integralSmallChains U i) :
+    (c : (G X).X i) (hc : c ∈ integralSmallChains U i) :
     (integralIteratedSubdivisionPrism X k).hom i j c ∈ integralSmallChains U j := by
-  let S : CategoryTheory.End (integralChains X) :=
+  let S : CategoryTheory.End (G X) :=
     CategoryTheory.End.of (integralBarycentricSubdivision X)
-  have hpow (r n : Nat) (c : (integralChains X).X n)
+  have hpow (r n : Nat) (c : (G X).X n)
       (hc : c ∈ integralSmallChains U n) :
       (CategoryTheory.End.asHom (S ^ r)).f n c ∈ integralSmallChains U n := by
     induction r with
@@ -1855,7 +1855,7 @@ theorem integralIteratedSubdivisionPrism_small (U : I → Set X) (k i j : Nat)
     | succ r ih =>
         rw [pow_succ', CategoryTheory.End.mul_def]
         exact integralSubdivision_small U n _ ih
-  have hT (a b : Nat) (c : (integralChains X).X a)
+  have hT (a b : Nat) (c : (G X).X a)
       (hc : c ∈ integralSmallChains U a) :
       (integralSubdivisionPrism X).hom a b c ∈ integralSmallChains U b := by
     by_cases hab : a + 1 = b
@@ -1865,9 +1865,9 @@ theorem integralIteratedSubdivisionPrism_small (U : I → Set X) (k i j : Nat)
         apply Submodule.span_le.mpr
         rintro _ ⟨s, rfl⟩
         change (integralSubdivisionPrism X).hom a (a + 1)
-          (integralSingularGenerator s.val (ULift.up 1)) ∈ integralSmallChains U (a + 1)
+          (O s.val (ULift.up 1)) ∈ integralSmallChains U (a + 1)
         have hgen : (integralSubdivisionPrism X).hom a (a + 1)
-            (integralSingularGenerator s.val (ULift.up 1)) =
+            (O s.val (ULift.up 1)) =
           integralTupleRealization a (a + 1) s.val
             (integralOrderedPrism (integralSimplexBarycenter a) (a + 1)
               (Finsupp.single (integralSimplexVertices a) 1)) := by
@@ -1875,17 +1875,17 @@ theorem integralIteratedSubdivisionPrism_small (U : I → Set X) (k i j : Nat)
             integralTupleRealization a (a + 1) t
               (integralOrderedPrism (integralSimplexBarycenter a) (a + 1)
                 (Finsupp.single (integralSimplexVertices a) 1))
-          let : MulAction Int ((integralChains X).X (a + 1)) :=
-            ((integralChains X).X (a + 1)).isModule.toDistribMulAction.toMulAction
+          let : MulAction Int ((G X).X (a + 1)) :=
+            ((G X).X (a + 1)).isModule.toDistribMulAction.toMulAction
           simp only [integralSubdivisionPrism, dif_pos rfl, eqToHom_refl]
-          change (Finsupp.lsum (N := (integralChains X).X (a + 1)) Int
+          change (Finsupp.lsum (N := (G X).X (a + 1)) Int
             (fun t : C(integralSimplex a, X) =>
               (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-                (M := (integralChains X).X (a + 1)) (Q t)))
-            (integralChainCoordinates X a (integralSingularGenerator s.val (ULift.up 1))) = Q s.val
+                (M := (G X).X (a + 1)) (Q t)))
+            (integralChainCoordinates X a (O s.val (ULift.up 1))) = Q s.val
           rw [integralChainCoordinates_generator, Finsupp.lsum_single,
             LinearMap.smulRight_apply]
-          exact (int_smul_eq_zsmul ((integralChains X).X (a + 1)).isModule 1 _).trans (one_zsmul _)
+          exact (int_smul_eq_zsmul ((G X).X (a + 1)).isModule 1 _).trans (one_zsmul _)
         rw [hgen]
         exact integralTupleRealization_small U a (a + 1) s.val s.property _
       exact hle hc
@@ -1900,12 +1900,12 @@ theorem integralIteratedSubdivisionPrism_small (U : I → Set X) (k i j : Nat)
 
 theorem integral_subdivision_eventually_small (U : I → Set X)
     (hU : ∀ i, IsOpen (U i)) (hcover : (⋃ i, U i) = Set.univ)
-    (n : Nat) (c : (integralChains X).X n) :
+    (n : Nat) (c : (G X).X n) :
     ∃ k : Nat, (integralSubdivisionIterate X k).f n c ∈ integralSmallChains U n := by
-  let S : CategoryTheory.End (integralChains X) :=
+  let S : CategoryTheory.End (G X) :=
     CategoryTheory.End.of (integralBarycentricSubdivision X)
   have hS (m : Nat) (s : C(integralSimplex m, X)) :
-      (integralBarycentricSubdivision X).f m (integralSingularGenerator s (ULift.up 1)) =
+      (integralBarycentricSubdivision X).f m (O s (ULift.up 1)) =
         integralTupleRealization m m s
           (integralOrderedSubdivision (integralSimplexBarycenter m) (m + 1)
             (Finsupp.single (integralSimplexVertices m) 1)) := by
@@ -1913,16 +1913,16 @@ theorem integral_subdivision_eventually_small (U : I → Set X)
       integralTupleRealization m m t
         (integralOrderedSubdivision (integralSimplexBarycenter m) (m + 1)
           (Finsupp.single (integralSimplexVertices m) 1))
-    let : MulAction Int ((integralChains X).X m) :=
-      ((integralChains X).X m).isModule.toDistribMulAction.toMulAction
-    change (Finsupp.lsum (N := (integralChains X).X m) Int
+    let : MulAction Int ((G X).X m) :=
+      ((G X).X m).isModule.toDistribMulAction.toMulAction
+    change (Finsupp.lsum (N := (G X).X m) Int
       (fun t : C(integralSimplex m, X) =>
         (ULift.moduleEquiv : ULift.{u} Int ≃ₗ[Int] Int).toLinearMap.smulRight
-          (M := (integralChains X).X m) (Q t)))
-      (integralChainCoordinates X m (integralSingularGenerator s (ULift.up 1))) = Q s
+          (M := (G X).X m) (Q t)))
+      (integralChainCoordinates X m (O s (ULift.up 1))) = Q s
     rw [integralChainCoordinates_generator, Finsupp.lsum_single,
       LinearMap.smulRight_apply]
-    exact (int_smul_eq_zsmul ((integralChains X).X m).isModule 1 _).trans (one_zsmul _)
+    exact (int_smul_eq_zsmul ((G X).X m).isModule 1 _).trans (one_zsmul _)
   -- This identifies the actual chain-map iterate with the geometric ordered iterate.
   have hreal (d m : Nat) (s : C(integralSimplex d, X))
       (b : integralOrderedChains (integralSimplex d) (m + 1)) :
@@ -1966,7 +1966,7 @@ theorem integral_subdivision_eventually_small (U : I → Set X)
         change (integralBarycentricSubdivision X).f m
             ((CategoryTheory.End.asHom (S ^ r)).f m (integralTupleRealization d m s b)) = _
         rw [ih, hreal, pow_succ', Module.End.mul_apply]
-  have hpow (r m : Nat) (b : (integralChains X).X m)
+  have hpow (r m : Nat) (b : (G X).X m)
       (hb : b ∈ integralSmallChains U m) :
       (CategoryTheory.End.asHom (S ^ r)).f m b ∈ integralSmallChains U m := by
     induction r with
@@ -1976,7 +1976,7 @@ theorem integral_subdivision_eventually_small (U : I → Set X)
         exact integralSubdivision_small U m _ ih
   have hgen (s : C(integralSimplex n, X)) :
       ∃ r : Nat, (CategoryTheory.End.asHom (S ^ r)).f n
-        (integralSingularGenerator s (ULift.up 1)) ∈ integralSmallChains U n := by
+        (O s (ULift.up 1)) ∈ integralSmallChains U n := by
     cases n with
     | zero =>
         have hx : s (integralSimplexVertices 0 0) ∈ ⋃ i, U i := by
@@ -1988,7 +1988,7 @@ theorem integral_subdivision_eventually_small (U : I → Set X)
           rintro _ ⟨z, rfl⟩
           simpa only [Subsingleton.elim z (integralSimplexVertices 0 0)] using hi
         refine ⟨0, ?_⟩
-        change integralSingularGenerator s (ULift.up 1) ∈ integralSmallChains U 0
+        change O s (ULift.up 1) ∈ integralSmallChains U 0
         exact Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩
     | succ m =>
         let V : I → Set (integralSimplex (m + 1)) := fun i => s ⁻¹' U i
@@ -2035,7 +2035,7 @@ theorem integral_subdivision_eventually_small (U : I → Set X)
           exact hd.trans_lt hr
         have hbase : integralTupleRealization (m + 1) (m + 1) s
             (Finsupp.single (integralSimplexVertices (m + 1)) 1) =
-              integralSingularGenerator s (ULift.up 1) := by
+              O s (ULift.up 1) := by
           rw [integralTupleRealization_single, one_smul,
             integralSimplexAffine_vertices, ContinuousMap.comp_id]
         refine ⟨r, ?_⟩
@@ -2061,7 +2061,7 @@ theorem integral_subdivision_eventually_small (U : I → Set X)
   have ha : a = a.down • (ULift.up 1 : ULift.{u} Int) := by
     apply ULift.ext
     simp
-  change (CategoryTheory.End.asHom (S ^ k)).f n (integralSingularGenerator s a) ∈ _
+  change (CategoryTheory.End.asHom (S ^ k)).f n (O s a) ∈ _
   rw [ha]
   simp only [map_zsmul]
   apply (integralSmallChains U n).toAddSubgroup.zsmul_mem
@@ -2116,16 +2116,16 @@ private theorem integralSmall_boundary
     {X : Type u} [TopologicalSpace X] {I : Type v}
     (U : I → Set X) (hU : ∀ i, IsOpen (U i))
     (hcover : (⋃ i, U i) = Set.univ) (n : Nat)
-    (c : (integralChains X).X n)
-    (hc : (integralChains X).d n (n - 1) c = 0)
+    (c : (G X).X n)
+    (hc : (G X).d n (n - 1) c = 0)
     (hsmall : c ∈ integralSmallChains U n)
-    (b : (integralChains X).X (n + 1))
-    (hb : (integralChains X).d (n + 1) n b = c) :
-    ∃ b' : (integralChains X).X (n + 1),
+    (b : (G X).X (n + 1))
+    (hb : (G X).d (n + 1) n b = c) :
+    ∃ b' : (G X).X (n + 1),
       b' ∈ integralSmallChains U (n + 1) ∧
-      (integralChains X).d (n + 1) n b' = c := by
+      (G X).d (n + 1) n b' = c := by
   obtain ⟨k, hk⟩ := integral_subdivision_eventually_small U hU hcover (n + 1) b
-  let K := integralChains X
+  let K := G X
   let S := integralSubdivisionIterate X k
   let H := integralIteratedSubdivisionPrism X k
   refine ⟨S.f (n + 1) b + H.hom n (n + 1) c,
@@ -2162,7 +2162,7 @@ theorem integralSmallChainInclusion_homology_isIso
     (U : I → Set X) (hU : ∀ i, IsOpen (U i))
     (hcover : (⋃ i, U i) = Set.univ) (n : Nat) :
     IsIso (HomologicalComplex.homologyMap (integralSmallChainInclusion U) n) := by
-  let K := integralChains X
+  let K := G X
   let L := integralSmallChainComplex U
   let f := integralSmallChainInclusion U
   have hi (z : L.cycles n) :
@@ -2264,7 +2264,7 @@ namespace Poincare.Topology
 variable {X : Type u} [TopologicalSpace X] {I : Type v}
 
 private theorem integralSubspaceChains_small (U : I → Set X) (A : Set X)
-    (n : Nat) (c : (integralChains A).X n)
+    (n : Nat) (c : (G A).X n)
     (hc : c ∈ integralSmallChains (fun i => (Subtype.val : A → X) ⁻¹' U i) n) :
     (integralSubspaceChains A).f n c ∈ integralSmallChains U n := by
   let V : I → Set A := fun i => (Subtype.val : A → X) ⁻¹' U i
@@ -2274,9 +2274,9 @@ private theorem integralSubspaceChains_small (U : I → Set X) (A : Set X)
     rintro _ ⟨s, rfl⟩
     let v : C(A, X) := ⟨Subtype.val, continuous_subtype_val⟩
     have he := congrArg (fun q => q (ULift.up 1)) (integralSingularGenerator_map s.val v)
-    change (integralSubspaceChains A).f n (integralSingularGenerator s.val (ULift.up 1)) =
-      integralSingularGenerator (v.comp s.val) (ULift.up 1) at he
-    change (integralSubspaceChains A).f n (integralSingularGenerator s.val (ULift.up 1))
+    change (integralSubspaceChains A).f n (O s.val (ULift.up 1)) =
+      O (v.comp s.val) (ULift.up 1) at he
+    change (integralSubspaceChains A).f n (O s.val (ULift.up 1))
       ∈ integralSmallChains U n
     rw [he]
     apply Submodule.subset_span
@@ -2506,14 +2506,14 @@ theorem integral_open_cover_excision
     rw [Category.assoc, ← Category.assoc (inv jA), IsIso.inv_hom_id,
       Category.id_comp, ht]
   let r := cokernel.map f g p q w
-  have hqval (m : Nat) (b : (integralChains B).X m) :
+  have hqval (m : Nat) (b : (G B).X m) :
       j.f m (q.f m b) = (integralSubspaceChains B).f m b :=
     congrArg (fun k => k.f m b) hq
   have hgval (m : Nat) (a' : (integralSmallChainComplex UA).X m) :
       j.f m (g.f m a') = (integralSubspaceChains A).f m (jA.f m a') :=
     congrArg (fun k => k.f m a') hg
   have hspan (m : Nat) (d : (integralSmallChainComplex U).X m) :
-      ∃ (b : (integralChains B).X m) (c : (integralSmallChainComplex UA).X m),
+      ∃ (b : (G B).X m) (c : (integralSmallChainComplex UA).X m),
         q.f m b + g.f m c = d := by
     have hd : d.val ∈ LinearMap.range ((integralSubspaceChains A).f m).hom ⊔
         LinearMap.range ((integralSubspaceChains B).f m).hom := by
@@ -2528,7 +2528,7 @@ theorem integral_open_cover_excision
       congrArg (fun k => k.f m a') (IsIso.inv_hom_id jA)
     rw [hja]
     exact (add_comm _ _).trans hab
-  have hinter (m : Nat) (b : (integralChains B).X m)
+  have hinter (m : Nat) (b : (G B).X m)
       (hb : q.f m b ∈ LinearMap.range (g.f m).hom) :
       b ∈ LinearMap.range (f.f m).hom := by
     apply (integralSubspaceChains_range_preimage A B m b).mp

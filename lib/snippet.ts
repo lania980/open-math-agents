@@ -12,8 +12,14 @@
 const BANNED: RegExp[] = [
   /\bsorry\b/, /\badmit\b/, /\baxiom\b/, /\baxioms\b/, /\bnative_decide\b/, /\bunsafe\b/, /\bpartial\b/,
   /\bopaque\b/, /\bimplemented_by\b/, /\bextern\b/, /\bmacro\w*/, /\bsyntax\w*/, /\belab\w*/, /\bnotation\w*/,
-  /\binfix[lr]?\b/, /\bprefix\b/, /\bpostfix\b/, /\binitialize\b/, /\bbuiltin_initialize\b/, /\brun_cmd\b/,
-  /\brun_tac\b/, /\brun_elab\b/, /\bby_elab\b/, /\battribute\b/, /\bdeclare_\w+/, /\bmeta\b/, /\bIO\b/,
+  /\binfix[lr]?\b/, /\bprefix\b/, /\bpostfix\b/, /\binitialize\b/, /\bbuiltin_initialize\b/,
+  /\brun_(cmd|elab|meta|tac)\w*/, /^run_\w+/m, /\bin\s+run_\w+/, /\bby_elab\b/, /\battribute\b/, /\bdeclare_\w+/,
+  /\bmeta\b/, /\bIO\b/, /\bd?simproc\w*/, /\bregister_\w+/,
+  /\baddDecl\w*/, /\bwithOptions\b/, /\bskipKernel\w*/, /\bdebug\./, /\bsorryAx\b/,
+  /\b(Base|E)IO\b/, /\bunsafe\w*IO\b/, /MessageData/, /\b(MonadLog|logMessage)\b/,
+  /\b(CommandElabM|CoreM|TermElabM|MetaM|TacticM)\b/, /\b(Repr|ToString|ToFormat)\s*\(?\s*((List|Array)\s*\(?\s*)?(Lean\.)?Name\b/,
+  /\bexport\b[^()]*«/, /\bexport\b[^()]*\([^)]*(«|\b(solution|disproof|main)\b)/,
+  /\bdbg\w*/, /\b(reduceBool|reduceNat|ofReduceBool|ofReduceNat|trustCompiler)\b/, /\bElab\./,
   /\bLean\.(Elab|Meta|Compiler|Environment|IR|ofReduceBool|trustCompiler)/, /\bdecide\s*:=\s*true/, /\bimport\s+Lean\b/,
   new RegExp(
     "#(eval|print|check|reduce|exit|guard|help|lint|find|synth|where|show|time|output|widget|html|norm_num|simp|conv|" +
@@ -75,8 +81,8 @@ export function snippetProblems(src: string): string[] {
   for (const m of code.matchAll(/@\[([^\]]*)\]/g)) {
     if (!["simp", "local simp"].includes(m[1].trim())) errors.push(`attribute @[${m[1]}] not allowed (only @[simp], @[local simp])`);
   }
-  for (const m of code.matchAll(/\bset_option\s+([\w.]+)\s+(\S+)(\s+in\b)?/g)) {
-    if (!OPTIONS.has(m[1]) || !/^\d+$/.test(m[2]) || !m[3]) errors.push(`set_option ${m[1]} ${m[2]} not allowed (only numeric maxHeartbeats/maxRecDepth/synthInstance.* with in)`);
+  for (const m of code.matchAll(/\bset_option\b(?:\s+([\w.]+)\s+(\S+)(\s+in\b)?)?/g)) {
+    if (!OPTIONS.has(m[1] ?? "") || !/^\d+$/.test(m[2] ?? "") || !m[3]) errors.push(`set_option ${m[1] ?? ""} ${m[2] ?? ""} not allowed (only numeric maxHeartbeats/maxRecDepth/synthInstance.* with in)`);
   }
   if (/^\s*import\b/m.test(code)) errors.push("no import lines: the lemma goes below the imports of the proof file");
   if (!declarations(src).length) errors.push("declares no lemma or theorem (write the full Lean declaration: lemma <name> ... := by ...)");

@@ -44,12 +44,11 @@ lemma gf : F * (1 - 2 * X ^ 2) ^ 2 = X * (1+2*X-2*X^2-4*X^3+2*X^4+2*X^5) := by
   have h := rec n
   simp
   linarith
-theorem allParts :
-    (∀ n : ℕ, 2 < n → Even n → ((a n : ℚ) : ℝ) = (2 : ℝ) ^ ((n : ℝ) / 2 - 3) * ((n : ℝ) + 4)) ∧
-    (∀ n : ℕ, 2 < n → Odd n → ((a n : ℚ) : ℝ) = (2 : ℝ) ^ (((n : ℝ) - 9) / 2) * (4 * (n : ℝ) + 4)) ∧
-    (∀ n : ℕ, 6 < n → a n = 4 * a (n - 2) - 4 * a (n - 4)) ∧
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) * (1 - 2 * X ^ 2) ^ 2 =
-      X * (1 + 2 * X - 2 * X ^ 2 - 4 * X ^ 3 + 2 * X ^ 4 + 2 * X ^ 5) := by
+
+end OMA.S_oeis_a262258
+
+open OMA.S_oeis_a262258 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a262258.main := by
   refine ⟨?_, ?_, ?_, gf⟩
   · intro n hn ⟨j,hj⟩
     obtain ⟨k,rfl⟩ : ∃ k, n = 2*k+4 := ⟨j-2, by omega⟩
@@ -60,7 +59,3 @@ theorem allParts :
   · intro n hn
     obtain ⟨k,rfl⟩ : ∃ k, n=k+7 := ⟨n-7, by omega⟩
     simpa using rec k
-end OMA.S_oeis_a262258
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a262258.main := by
-  exact OMA.S_oeis_a262258.allParts

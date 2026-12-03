@@ -29688,6 +29688,74 @@
     "https://oeis.org/A158704"
    ],
    "note": "Both parity conjectures for the neighbour-toggle (sigma) game on paths of length 4n+1 and 4n+3 are stated as GF(2) reachability. The 'at most L activations' clause is redundant, as domotorp noted, since no bit need be pressed twice. The even-position parity encodes A158705/A158704, and it is symmetric for odd length. The question has no answers. Routine linear algebra. Second review: Kurkov's lights-out conjecture is faithful and true by a short parity argument. Routine. Only the sufficiency direction is claimed, as in the source."
+  },
+  "Erdos602.erdos_602": {
+   "date": "2026-12-02",
+   "pr": 43816,
+   "routine": false,
+   "evidence": [
+    "https://www.erdosproblems.com/602",
+    "https://www.erdosproblems.com/forum/thread/602"
+   ],
+   "note": "The statement is the upstream erdos_602, faithful to the source: any family of countably infinite sets with pairwise intersections finite and of size != 1 has Property B (arbitrary index set and ground type, as in Komjath's question). The proof is a ZFC Zorn's-lemma construction of a 2-colouring; erdosproblems.com still lists the problem as open, and its forum lists only Bernstein's lemma, Miller's bounded-intersection theorem and Lovasz's finite analogue, none of which gives this case."
+  },
+  "Erdos387.erdos_387.variants.schinzel": {
+   "date": "2026-12-02",
+   "pr": 43989,
+   "routine": false,
+   "evidence": [
+    "https://www.erdosproblems.com/387",
+    "https://arxiv.org/abs/2605.21221",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115600"
+   ],
+   "note": "The statement is the upstream Schinzel conjecture (Guy B34, Colloq. Math. P 217): for all large k that are not prime powers some n has no divisor of C(n,k) in (n-k, n]; n < k cannot be a witness, so nothing degenerates. It is a variant of 387, not its headline question; the proof's prior-art section and the community check (issue 115600) found no earlier proof of the all-large-k form (BNPZ, arXiv:2605.21221, covers most k only)."
+  },
+  "Erdos1032.erdos_1032.variants.five": {
+   "date": "2026-12-02",
+   "pr": 66159,
+   "routine": false,
+   "evidence": [
+    "https://www.erdosproblems.com/1032",
+    "https://github.com/lefttosolve2/open-math-agents/issues/115565"
+   ],
+   "note": "The statement is the upstream variant: for some c > 0 and infinitely many n there is a 5-critical graph (chromatic number 5, every vertex and every edge critical) on n vertices with minimum degree >= c n; the definitions match the source. The proof is an explicit family on 12t+6 vertices with minimum degree >= t+3; erdosproblems.com says the 5-chromatic case is open and no earlier construction was found."
+  },
+  "opg-half-integral-flow-polynomial-values": {
+   "date": "2026-12-02",
+   "pr": 130472,
+   "routine": false,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/half_integral_flow_polynomial_values",
+    "https://arxiv.org/abs/1009.4062"
+   ],
+   "note": "Mohar's conjecture Phi(G, 5.5) > 0 for every 2-edge-connected graph is stated faithfully (multigraphs, bridgeless and connected, flow polynomial by the standard subset expansion), and the proof is a transfer-matrix counterexample with Phi(G, 11/2) <= 0. No earlier refutation was found: the largest real flow roots in the literature (Jacobsen-Salas, arXiv:1009.4062) are about 5.17-5.24."
+  },
+  "opg-alexas-conjecture-on-primality": {
+   "date": "2026-12-02",
+   "pr": 67053,
+   "routine": false,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/alexas_conjecture_on_primality"
+   ],
+   "note": "The statement is the corrected garden version (p >= 8 is prime iff the sum of (2i+1)^(p-1) mod p over 1 <= i <= floor(p^(1/3)/2) equals that floor), and the merged reduction proves both directions (prime direction by Fermat, even and odd composites in H1/H2 by an elementary order argument). No earlier proof was found; only numerical checks to 10^8 are reported."
+  },
+  "burdzy-synchronous-coupling-exterior-of-disc": {
+   "date": "2026-12-02",
+   "pr": 48795,
+   "routine": false,
+   "evidence": [
+    "https://sites.math.washington.edu/~burdzy/open_mathjax.php"
+   ],
+   "note": "Burdzy's Problem 5(ii) is stated faithfully: synchronous reflected Brownian motions outside a closed disc (Skorokhod equation with inward normal (z-c)/r, same driving BM), for any distinct starts, have limsup |X_t - Y_t| > 0 with positive probability; the event is a.s. equal to a measurable one, so the outer measure is the probability. Burdzy's page (updated Nov 2026) still lists 5(ii) as open."
+  },
+  "Homogeneous.monolithicSpace_exists_nhds_generated_countable": {
+   "date": "2026-12-02",
+   "pr": 135009,
+   "routine": false,
+   "evidence": [
+    "https://www.math.md/files/basm/y2013-n2-3/y2013-n2-3-(pp37-46).pdf.pdf"
+   ],
+   "note": "The statement is faithful to Arhangel'skii, 'Selected old open problems in general topology' (2013), Problem 17: 'Is it true that every nonempty monolithic compact space is first-countable at some point?' (no homogeneity assumption, unlike Problems 15-16), with monolithic as nw(Y) <= d(Y) for every subspace Y. The ZFC disproof takes the downward-closed chains of the tree of sequences alpha+1 -> omega_1 (alpha < omega_1) as a closed subspace of a Cantor cube: every chain has omega_1 one-step extensions or uncountable cofinality, so no point has countable character, while closures of sets of size kappa embed in 2^kappa. The known positive case needs countable tightness, which this compactum lacks; no earlier answer was found."
   }
  },
  "flagged": {
@@ -41507,6 +41575,56 @@
   "oeis-a002126": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): Trivial uniqueness: a is defined by an explicit finite count, so existence and uniqueness hold by definition; nothing about the entry is stated."
+  },
+  "erdos-708": {
+   "date": "2026-12-02",
+   "pr": 97511,
+   "evidence": [
+    "https://www.erdosproblems.com/708"
+   ],
+   "reason": "g(n) is the sInf of sizes k such that EVERY admissible A has a B of size exactly k inside a block of max(A) integers. For A = {2,...,n+1} the block has n+1 elements, so k <= n+1, while the Erdos-Suranyi sets force k >= (2-o(1))n; for large n no k qualifies and g(n) = sInf {} = 0, so the bound holds vacuously (the proof only shows g(n) <= n+1, which contradicts the known lower bound for the intended g)."
+  },
+  "wpc-smale-7-log-energy": {
+   "date": "2026-12-02",
+   "pr": 111341,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Smale%27s_problems"
+   ],
+   "reason": "The machine model allows an arbitrary real constant, and the proof stores in one constant (streamVal 0, base-4 digits) the coordinates of near-optimal configurations for every N, chosen non-constructively; the program only reads them off. A real-constant oracle makes the polynomial-time requirement empty, so this is not Smale's 7th problem."
+  },
+  "wp-covering-problem-of-rado": {
+   "date": "2026-12-02",
+   "pr": 125934,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Covering_problem_of_Rado",
+    "https://adriandumitrescu.org/rado.pdf"
+   ],
+   "reason": "Trivial: the statement only asks that the set of guaranteed areas have a greatest element, which holds for any such infimum (the proof takes sInf of the best disjoint-subfamily areas). Rado's problem is to determine that constant (conjectured 1/4); its value is not touched."
+  },
+  "wp-deligne-s-conjecture-on-hochschild-cohomology": {
+   "date": "2026-12-02",
+   "pr": 172986,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Deligne%27s_conjecture_on_Hochschild_cohomology",
+    "https://arxiv.org/abs/math/9910126"
+   ],
+   "reason": "Deligne's conjecture is a theorem (McClure-Smith 2002; Kontsevich-Soibelman, Tamarkin, Berger-Fresse for the Barratt-Eccles model), yet Lean accepted a disproof of this formal version: on a small noncommutative ring with 2 = 0, degree-0 cochains admit no action of the edge cell [[0,1],[1,0]] satisfying the stated boundary and sign conditions. The formal conventions therefore do not match the theorem, and the disproof says nothing about it."
+  },
+  "wp-strong-papadimitriou-ratajczak-conjecture": {
+   "date": "2026-12-02",
+   "pr": 130147,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Greedy_embedding#Planar_graphs"
+   ],
+   "reason": "faceConvex is required for every dart orbit, including the outer face, which the clockwise dart-successor traverses with the opposite turn; no straight-line drawing satisfies it, so the statement is false already for K4 and the disproof uses exactly that. The conjecture asks for convex bounded faces."
+  },
+  "Erdos321.erdos_321": {
+   "date": "2026-12-02",
+   "pr": 115403,
+   "evidence": [
+    "https://www.erdosproblems.com/321"
+   ],
+   "reason": "Trivial answer (the Erdos 500 trap): OMA.answer N is an exact finite computation of R(N) (inclusion-exclusion over subsets of {1..N}, encoded as the leading digit in base 2^N + 1), i.e. a restatement of the definition, not an answer to 'what is R(N)?'. The intended answer is asymptotic, and erdosproblems.com already records R(N) of order (N/log N) prod log_i N."
   }
  },
  "known": {
@@ -78435,6 +78553,115 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/116912"
    ],
    "reason": "The statement is Layman's 2001 conjecture in A007059 that, for n > 0, a(n+1) is the number of numbral divisors of (4^n-1)/3. Frosini and Rinaldi, J. Integer Seq. 9 (2006), Article 06.3.1, prove that the numbral divisors of 2^n-1 are counted by f_n = A079500(n) = A007059(n+1) (Lemma 3.1 and the bijection of Section 3.3; LeBrun's conjecture, confirmed by Schroeppel in 2001), and their Proposition 2.3 says x1 x2 ... xk divides 2^n-1 iff x1 0 x2 0 ... 0 xk divides (4^n-1)/3. The entry notes that the conjecture 'follows immediately from Proposition 2.3 of Frosini and Rinaldi' (N. J. A. Sloane, Apr 29 2011), and the statement's own docstring says the same, so the Lean proof formalizes a known result (community report, issue 116912)."
+  },
+  "wpc-k-server-conjecture": {
+   "date": "2026-12-02",
+   "pr": 135450,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/K-server_problem",
+    "https://arxiv.org/abs/2609.15979"
+   ],
+   "reason": "The statement is the deterministic k-server conjecture (ratio k, additive constant, any metric space with more than k points), faithfully stated. It was proved by Coester, Koutsoupias and Zbysinski, 'The k-server conjecture is true', arXiv:2609.15979 (14 Sep 2026), and the proof's own header says it formalizes that paper."
+  },
+  "wp-turan-s-brick-factory-problem": {
+   "date": "2026-12-02",
+   "pr": 135245,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Tur%C3%A1n%27s_brick_factory_problem",
+    "https://arxiv.org/abs/2611.21516",
+    "https://arxiv.org/abs/2610.34444"
+   ],
+   "reason": "Zarankiewicz's formula cr(K_{m,n}) = Z(m,n) is stated faithfully, but it was established by OpenAI in 2026 ('The crossing number of complete bipartite graphs'), which the proof header cites and ports (openai/math, lean/OAI/Combinatorics/Crossing). Schaefer and Stefankovic, arXiv:2611.21516, refer to the Zarankiewicz bound as 'recently established by OpenAI'."
+  },
+  "wp-sister-beiter-conjecture": {
+   "date": "2026-12-02",
+   "pr": 170262,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Sister_Beiter_conjecture",
+    "https://arxiv.org/abs/2304.09250"
+   ],
+   "reason": "The corrected Sister Beiter conjecture M(p) <= 2p/3 is stated faithfully, but it was proved by Juran, Moree, Riekert, Schmitz and Vollmecke, 'A proof of the corrected Sister Beiter cyclotomic coefficient conjecture inspired by Zhao and Zhang', arXiv:2304.09250 (2023), as the Wikipedia source itself records."
+  },
+  "Green22.green_22": {
+   "date": "2026-12-02",
+   "pr": 137935,
+   "evidence": [
+    "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.22",
+    "https://hexagonmath.org/pdf/2611.00978v1",
+    "https://arxiv.org/abs/2511.09365"
+   ],
+   "reason": "The formal statement only asks for some bound o(exp(exp(r^50))) on N_0(r); the proof gives exp(exp(91 r)) by the shift-averaging argument of Korsky, 'Forcing and Avoiding Monochromatic Pairs {x+y, xy}' (22 Nov 2026), which already proves R(r) <= exp(2^r r^C), as the proof header says. Green's question (reasonable bounds; the lower bound is ~3^r) stays open."
+  },
+  "Green65.green_65": {
+   "date": "2026-12-02",
+   "pr": 13326,
+   "evidence": [
+    "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.65",
+    "https://arxiv.org/abs/2611.05267"
+   ],
+   "reason": "The statement (a power saving N^(1-c) for sets without a nonzero square difference) is faithful, but the merged reduction tree is a port of openai/math (OAI.Combinatorics.SquareDifference), the Lean companion of OpenAI's 2026 preprint 'A power saving for square-difference-free sets', cited as prior work by Fan-Lott-Magyar-Matolcsi-Ruzsa, arXiv:2611.05267."
+  },
+  "Kourovka.1.35c.kourovka_1_35c": {
+   "date": "2026-12-02",
+   "pr": 118988,
+   "evidence": [
+    "https://arxiv.org/abs/1401.0300v46",
+    "https://arxiv.org/abs/2509.09186",
+    "https://doi.org/10.5281/zenodo.23419996"
+   ],
+   "reason": "Simple pro-orderable groups were already known to exist: Bagayoko, arXiv:2509.09186 (2025), Corollary 4.22 and Remark 4.23, and Lupini (2026, Thompson's group F'). The proof header says so itself ('THE ANSWER WAS KNOWN')."
+  },
+  "Erdos160.erdos_160.better_lower": {
+   "date": "2026-12-02",
+   "pr": 127647,
+   "evidence": [
+    "https://www.erdosproblems.com/160",
+    "https://arxiv.org/abs/2309.02353"
+   ],
+   "reason": "The answer exp(c (log n)^(1/9)) comes from Hunter's observation with the Kelley-Meka bound in Bloom-Sisask's form (arXiv:2302.07211, 2309.02353), already recorded on erdosproblems.com as h(N) >> exp(c (log N)^(1/9)); the upstream statement compares only against the older exponent 1/12. The proof header says it formalizes a known bound."
+  },
+  "erdos-1117": {
+   "date": "2026-12-02",
+   "pr": 135312,
+   "evidence": [
+    "https://www.erdosproblems.com/1117",
+    "https://github.com/cadamcat/max-modulus-points-lean4"
+   ],
+   "reason": "The negative answer (nu(r) does not tend to infinity) was given before this proof by Y. Li, 'A cofinal bound for maximum-modulus points of entire functions' (preprint, 11 Oct 2026), with a public Lean formalization by Yao Xu (cadamcat/max-modulus-points-lean4, Nov 2026); the merged file is a port of it and says 'No new mathematics is claimed'."
+  },
+  "erdos-1120": {
+   "date": "2026-12-02",
+   "pr": 129727,
+   "evidence": [
+    "https://www.erdosproblems.com/1120",
+    "https://arxiv.org/abs/2606.19178"
+   ],
+   "reason": "The statement (worst-case shortest path from 0 to the unit circle in {|f| <= 1} tends to infinity) is faithful, but it was proved earlier by Pendyala, arXiv:2606.19178 (June 2026), c sqrt(log n) <= S(n) <= pi n, which the proof header cites; the Lean argument is independent."
+  },
+  "erdos-177": {
+   "date": "2026-12-02",
+   "pr": 133350,
+   "evidence": [
+    "https://www.erdosproblems.com/177"
+   ],
+   "reason": "The statement only restates the known estimates (Beck's d^(8+eps) upper bound and the Roth-type d^(1/2) lower bound), both in the literature [Be17], [Ro64], as its own docstring says; the problem (find the smallest h(d)) is not addressed."
+  },
+  "opg-covering-designs": {
+   "date": "2026-12-02",
+   "pr": 171353,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/covering_designs"
+   ],
+   "reason": "The statement only formalizes known results: covering density -> 1 (Rodl 1985) and the Gordon-Kuperberg-Patashnik-Spencer bound 1 + O(log v)^(-1/(C(k,t)-1)); the garden problem (closed form, recurrence or better bounds for C(v,k,t)) is not addressed."
+  },
+  "opg-long-rainbow-arithemtic-progressions": {
+   "date": "2026-12-02",
+   "pr": 171353,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/long_rainbow_arithemtic_progressions",
+    "https://arxiv.org/abs/2607.15116"
+   ],
+   "reason": "The disproof of T_k = Theta(k^2) is faithful to the conjecture, but it was already refuted by Geneson, 'The order of long rainbow arithmetic progressions', arXiv:2607.15116 (2026), who shows the log factor is necessary (rainbow-free colourings for t <= c k^2 log k)."
   }
  },
  "reviewed": "2026-11-28"

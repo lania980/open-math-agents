@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a357589
+open Nat Real Set
 
 -- Problem: A357589: a(n) = n - A130312(n).  Conjecture (Kurkov): a(n) = 2*n - 1 - A183544(n).
 -- Upstream: statements/oeis-a357589.lean (declaration OMA.S_oeis_a357589.main)
@@ -24,24 +25,24 @@ noncomputable def L (N : ℕ) : ℕ := ⌊(N : ℝ) * goldenRatio⌋₊
 
 lemma L_le {N x : ℕ} (h : (N : ℝ) * goldenRatio < (x : ℝ) + 1) : L N ≤ x := by
   have h0 : (0 : ℝ) ≤ (N : ℝ) * goldenRatio :=
-    mul_nonneg (Nat.cast_nonneg N) Real.goldenRatio_pos.le
+    mul_nonneg (cast_nonneg N) goldenRatio_pos.le
   have h1 : L N < x + 1 := by
     unfold L
-    rw [Nat.floor_lt h0]
+    rw [floor_lt h0]
     push_cast
     exact h
   omega
 
-lemma le_L {N x : ℕ} (h : (x : ℝ) ≤ (N : ℝ) * goldenRatio) : x ≤ L N := Nat.le_floor h
+lemma le_L {N x : ℕ} (h : (x : ℝ) ≤ (N : ℝ) * goldenRatio) : x ≤ L N := le_floor h
 
 lemma L_mono {a b : ℕ} (h : a ≤ b) : L a ≤ L b :=
-  Nat.floor_mono (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr h) Real.goldenRatio_pos.le)
+  floor_mono (mul_le_mul_of_nonneg_right (cast_le.mpr h) goldenRatio_pos.le)
 
 lemma psi_bounds : -(31 / 50 : ℝ) < goldenConj ∧ goldenConj < -(3 / 5 : ℝ) := by
   have h1 : (11 / 5 : ℝ) < √5 := by
-    rw [Real.lt_sqrt (by norm_num)]; norm_num
+    rw [lt_sqrt (by norm_num)]; norm_num
   have h2 : √5 < (56 / 25 : ℝ) := by
-    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    rw [sqrt_lt' (by norm_num)]; norm_num
   unfold goldenConj
   constructor <;> linarith
 
@@ -70,7 +71,7 @@ lemma psi_pow_gt (m : ℕ) : -1 < goldenConj ^ m := by
       (show (0 : ℝ) ≤ -goldenConj by linarith)]
 
 lemma E1 (k : ℕ) : -1 < goldenConj ^ (k + 3) + goldenConj ^ (k + 1) := by
-  have h := Real.goldenConj_sq
+  have h := goldenConj_sq
   have hb := psi_bounds
   have ht := abs_le.mp (abs_psi_pow_le k)
   have e : goldenConj ^ (k + 3) + goldenConj ^ (k + 1)
@@ -81,7 +82,7 @@ lemma E1 (k : ℕ) : -1 < goldenConj ^ (k + 3) + goldenConj ^ (k + 1) := by
     (show (0 : ℝ) ≤ -(3 * goldenConj + 1) by linarith)]
 
 lemma E2 (k : ℕ) : goldenConj ^ (k + 3) + goldenConj ^ (k + 1) ≤ -goldenConj := by
-  have h := Real.goldenConj_sq
+  have h := goldenConj_sq
   have hb := psi_bounds
   cases k with
   | zero =>
@@ -97,70 +98,70 @@ lemma E2 (k : ℕ) : goldenConj ^ (k + 3) + goldenConj ^ (k + 1) ≤ -goldenConj
     nlinarith [mul_nonneg (show (0 : ℝ) ≤ 1 - goldenConj ^ j by linarith)
       (show (0 : ℝ) ≤ 4 * goldenConj + 3 by linarith)]
 
-lemma A_le (m : ℕ) : L (Nat.fib m) ≤ Nat.fib (m + 1) := by
+lemma A_le (m : ℕ) : L (fib m) ≤ fib (m + 1) := by
   apply L_le
-  have h := Real.fib_succ_sub_goldenRatio_mul_fib m
+  have h := fib_succ_sub_goldenRatio_mul_fib m
   have h2 := psi_pow_gt m
   linarith
 
-lemma B_le (m : ℕ) : Nat.fib (m + 2) + 1 ≤ L (Nat.fib (m + 1) + 1) := by
+lemma B_le (m : ℕ) : fib (m + 2) + 1 ≤ L (fib (m + 1) + 1) := by
   apply le_L
   push_cast
-  have h : (Nat.fib (m + 2) : ℝ) - goldenRatio * Nat.fib (m + 1) = goldenConj ^ (m + 1) :=
-    Real.fib_succ_sub_goldenRatio_mul_fib (m + 1)
+  have h : (fib (m + 2) : ℝ) - goldenRatio * fib (m + 1) = goldenConj ^ (m + 1) :=
+    fib_succ_sub_goldenRatio_mul_fib (m + 1)
   have h2 := psi_pow_succ_le m
-  have h3 := Real.goldenRatio_add_goldenConj
+  have h3 := goldenRatio_add_goldenConj
   linarith
 
 lemma C_le (k : ℕ) :
-    L (Nat.fib (k + 3) + Nat.fib (k + 1)) ≤ Nat.fib (k + 4) + Nat.fib (k + 2) := by
+    L (fib (k + 3) + fib (k + 1)) ≤ fib (k + 4) + fib (k + 2) := by
   apply L_le
   push_cast
-  have h1 : (Nat.fib (k + 4) : ℝ) - goldenRatio * Nat.fib (k + 3) = goldenConj ^ (k + 3) :=
-    Real.fib_succ_sub_goldenRatio_mul_fib (k + 3)
-  have h2 : (Nat.fib (k + 2) : ℝ) - goldenRatio * Nat.fib (k + 1) = goldenConj ^ (k + 1) :=
-    Real.fib_succ_sub_goldenRatio_mul_fib (k + 1)
+  have h1 : (fib (k + 4) : ℝ) - goldenRatio * fib (k + 3) = goldenConj ^ (k + 3) :=
+    fib_succ_sub_goldenRatio_mul_fib (k + 3)
+  have h2 : (fib (k + 2) : ℝ) - goldenRatio * fib (k + 1) = goldenConj ^ (k + 1) :=
+    fib_succ_sub_goldenRatio_mul_fib (k + 1)
   have h3 := E1 k
   linarith
 
 lemma D_le (k : ℕ) :
-    Nat.fib (k + 4) + Nat.fib (k + 2) + 1 ≤ L (Nat.fib (k + 3) + Nat.fib (k + 1) + 1) := by
+    fib (k + 4) + fib (k + 2) + 1 ≤ L (fib (k + 3) + fib (k + 1) + 1) := by
   apply le_L
   push_cast
-  have h1 : (Nat.fib (k + 4) : ℝ) - goldenRatio * Nat.fib (k + 3) = goldenConj ^ (k + 3) :=
-    Real.fib_succ_sub_goldenRatio_mul_fib (k + 3)
-  have h2 : (Nat.fib (k + 2) : ℝ) - goldenRatio * Nat.fib (k + 1) = goldenConj ^ (k + 1) :=
-    Real.fib_succ_sub_goldenRatio_mul_fib (k + 1)
+  have h1 : (fib (k + 4) : ℝ) - goldenRatio * fib (k + 3) = goldenConj ^ (k + 3) :=
+    fib_succ_sub_goldenRatio_mul_fib (k + 3)
+  have h2 : (fib (k + 2) : ℝ) - goldenRatio * fib (k + 1) = goldenConj ^ (k + 1) :=
+    fib_succ_sub_goldenRatio_mul_fib (k + 1)
   have h3 := E2 k
-  have h4 := Real.goldenRatio_add_goldenConj
+  have h4 := goldenRatio_add_goldenConj
   linarith
 
 lemma L_one : L 1 ≤ 2 := by
   apply L_le
   have h := psi_bounds
-  have h4 := Real.goldenRatio_add_goldenConj
+  have h4 := goldenRatio_add_goldenConj
   push_cast
   linarith
 
 lemma L_two : 3 ≤ L 2 := by
   apply le_L
   have h := psi_bounds
-  have h4 := Real.goldenRatio_add_goldenConj
+  have h4 := goldenRatio_add_goldenConj
   push_cast
   linarith
 
 /-- Rayleigh: every positive integer is a lower or an upper Wythoff number. -/
 lemma beatty (N : ℕ) (hN : 1 ≤ N) : ∃ M : ℕ, 1 ≤ M ∧ (N = L M ∨ N = M + L M) := by
   have hc : goldenRatio.HolderConjugate (goldenRatio + 1) := by
-    rw [Real.holderConjugate_iff]
-    refine ⟨Real.one_lt_goldenRatio, ?_⟩
-    have h := Real.goldenRatio_sq
-    have hp := Real.goldenRatio_pos
+    rw [holderConjugate_iff]
+    refine ⟨one_lt_goldenRatio, ?_⟩
+    have h := goldenRatio_sq
+    have hp := goldenRatio_pos
     have hp1 : (0 : ℝ) < goldenRatio + 1 := by linarith
     rw [inv_eq_one_div, inv_eq_one_div, div_add_div _ _ hp.ne' hp1.ne',
       div_eq_one_iff_eq (mul_pos hp hp1).ne']
     linear_combination (-1 : ℝ) * h
-  have hR := Irrational.beattySeq_symmDiff_beattySeq_pos hc Real.goldenRatio_irrational
+  have hR := Irrational.beattySeq_symmDiff_beattySeq_pos hc goldenRatio_irrational
   have hmem : (N : ℤ) ∈ {n : ℤ | 0 < n} := by
     show (0 : ℤ) < (N : ℤ)
     omega
@@ -169,8 +170,8 @@ lemma beatty (N : ℕ) (hN : 1 ≤ N) : ∃ M : ℕ, 1 ≤ M ∧ (N = L M ∨ N 
     intro k
     unfold L
     exact Int.natCast_floor_eq_floor
-      (mul_nonneg (Nat.cast_nonneg k) Real.goldenRatio_pos.le)
-  rcases Set.symmDiff_subset_union hmem with ⟨k, hk, hk'⟩ | ⟨k, hk, hk'⟩
+      (mul_nonneg (cast_nonneg k) goldenRatio_pos.le)
+  rcases symmDiff_subset_union hmem with ⟨k, hk, hk'⟩ | ⟨k, hk, hk'⟩
   · lift k to ℕ using hk.le
     refine ⟨k, by omega, Or.inl ?_⟩
     have h1 : ⌊(k : ℝ) * goldenRatio⌋ = (N : ℤ) := by
@@ -188,7 +189,7 @@ lemma beatty (N : ℕ) (hN : 1 ≤ N) : ∃ M : ℕ, 1 ≤ M ∧ (N = L M ∨ N 
 
 /-- Block `k` is the interval `[F(k+3) + 1, F(k+3) + F(k+1)]`. -/
 def Blk (k N : ℕ) : Prop :=
-  Nat.fib (k + 3) + 1 ≤ N ∧ N ≤ Nat.fib (k + 3) + Nat.fib (k + 1)
+  fib (k + 3) + 1 ≤ N ∧ N ≤ fib (k + 3) + fib (k + 1)
 
 lemma blk_lower {k N : ℕ} (h : Blk k N) : Blk (k + 1) (L N) := by
   obtain ⟨h1, h2⟩ := h
@@ -199,11 +200,11 @@ lemma blk_lower {k N : ℕ} (h : Blk k N) : Blk (k + 1) (L N) := by
 lemma blk_upper {k N : ℕ} (h : Blk k N) : Blk (k + 2) (N + L N) := by
   have hl := blk_lower h
   obtain ⟨h1, h2⟩ := h
-  have h3 : Nat.fib (k + 4) + 1 ≤ L N := hl.1
-  have h4 : L N ≤ Nat.fib (k + 4) + Nat.fib (k + 2) := hl.2
-  have e5 : Nat.fib (k + 5) = Nat.fib (k + 3) + Nat.fib (k + 4) := Nat.fib_add_two
-  have e3 : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) := Nat.fib_add_two
-  show Nat.fib (k + 5) + 1 ≤ N + L N ∧ N + L N ≤ Nat.fib (k + 5) + Nat.fib (k + 3)
+  have h3 : fib (k + 4) + 1 ≤ L N := hl.1
+  have h4 : L N ≤ fib (k + 4) + fib (k + 2) := hl.2
+  have e5 : fib (k + 5) = fib (k + 3) + fib (k + 4) := fib_add_two
+  have e3 : fib (k + 3) = fib (k + 1) + fib (k + 2) := fib_add_two
+  show fib (k + 5) + 1 ≤ N + L N ∧ N + L N ≤ fib (k + 5) + fib (k + 3)
   omega
 
 lemma sound {s : ℕ} (h : InS s) : ∃ k, Blk k (s + 2) := by
@@ -213,8 +214,8 @@ lemma sound {s : ℕ} (h : InS s) : ∃ k, Blk k (s + 2) := by
     obtain ⟨k, hk⟩ := ih
     refine ⟨k + 1, ?_⟩
     have h := blk_lower hk
-    have h' : Nat.fib (k + 4) + 1 ≤ L (n + 2) := h.1
-    have hpos : 0 < Nat.fib (k + 4) := Nat.fib_pos.mpr (by omega)
+    have h' : fib (k + 4) + 1 ≤ L (n + 2) := h.1
+    have hpos : 0 < fib (k + 4) := fib_pos.mpr (by omega)
     have e : L (n + 2) - 2 + 2 = L (n + 2) := by omega
     show Blk (k + 1) (L (n + 2) - 2 + 2)
     rw [e]; exact h
@@ -240,23 +241,23 @@ lemma complete : ∀ k N, Blk k N → InS (N - 2) := by
       subst hN3
       exact InS.one
     | succ k' =>
-      have h1' : Nat.fib (k' + 4) + 1 ≤ N := h1
-      have h2' : N ≤ Nat.fib (k' + 4) + Nat.fib (k' + 2) := h2
+      have h1' : fib (k' + 4) + 1 ≤ N := h1
+      have h2' : N ≤ fib (k' + 4) + fib (k' + 2) := h2
       obtain ⟨M, hM, hcase⟩ := beatty N (by omega)
       rcases hcase with hNM | hNM
       · have hblk : Blk k' M := by
           constructor
           · by_contra hlt
-            have hle : M ≤ Nat.fib (k' + 3) := by omega
-            have h : L M ≤ Nat.fib (k' + 4) := le_trans (L_mono hle) (A_le (k' + 3))
+            have hle : M ≤ fib (k' + 3) := by omega
+            have h : L M ≤ fib (k' + 4) := le_trans (L_mono hle) (A_le (k' + 3))
             omega
           · by_contra hlt
-            have hle : Nat.fib (k' + 3) + Nat.fib (k' + 1) + 1 ≤ M := by omega
-            have h : Nat.fib (k' + 4) + Nat.fib (k' + 2) + 1 ≤ L M :=
+            have hle : fib (k' + 3) + fib (k' + 1) + 1 ≤ M := by omega
+            have h : fib (k' + 4) + fib (k' + 2) + 1 ≤ L M :=
               le_trans (D_le k') (L_mono hle)
             omega
         have hin := ih k' (by omega) M hblk
-        have hpos : 0 < Nat.fib (k' + 3) := Nat.fib_pos.mpr (by omega)
+        have hpos : 0 < fib (k' + 3) := fib_pos.mpr (by omega)
         have hb1 := hblk.1
         have hlow := InS.lower hin
         have e : M - 2 + 2 = M := by omega
@@ -269,7 +270,7 @@ lemma complete : ∀ k N, Blk k N → InS (N - 2) := by
           have hN4 : N = 4 := by
             norm_num at h1' h2'
             omega
-          rcases Nat.lt_or_ge M 2 with hlt | hge
+          rcases lt_or_ge M 2 with hlt | hge
           · have h : L M ≤ L 1 := L_mono (by omega)
             have h' := L_one
             omega
@@ -277,23 +278,23 @@ lemma complete : ∀ k N, Blk k N → InS (N - 2) := by
             have h' := L_two
             omega
         | succ j =>
-          have h1'' : Nat.fib (j + 5) + 1 ≤ N := h1
-          have h2'' : N ≤ Nat.fib (j + 5) + Nat.fib (j + 3) := h2
-          have e5 : Nat.fib (j + 5) = Nat.fib (j + 3) + Nat.fib (j + 4) := Nat.fib_add_two
-          have e3 : Nat.fib (j + 3) = Nat.fib (j + 1) + Nat.fib (j + 2) := Nat.fib_add_two
+          have h1'' : fib (j + 5) + 1 ≤ N := h1
+          have h2'' : N ≤ fib (j + 5) + fib (j + 3) := h2
+          have e5 : fib (j + 5) = fib (j + 3) + fib (j + 4) := fib_add_two
+          have e3 : fib (j + 3) = fib (j + 1) + fib (j + 2) := fib_add_two
           have hblk : Blk j M := by
             constructor
             · by_contra hlt
-              have hle : M ≤ Nat.fib (j + 3) := by omega
-              have h : L M ≤ Nat.fib (j + 4) := le_trans (L_mono hle) (A_le (j + 3))
+              have hle : M ≤ fib (j + 3) := by omega
+              have h : L M ≤ fib (j + 4) := le_trans (L_mono hle) (A_le (j + 3))
               omega
             · by_contra hlt
-              have hle : Nat.fib (j + 3) + Nat.fib (j + 1) + 1 ≤ M := by omega
-              have h : Nat.fib (j + 4) + Nat.fib (j + 2) + 1 ≤ L M :=
+              have hle : fib (j + 3) + fib (j + 1) + 1 ≤ M := by omega
+              have h : fib (j + 4) + fib (j + 2) + 1 ≤ L M :=
                 le_trans (D_le j) (L_mono hle)
               omega
           have hin := ih j (by omega) M hblk
-          have hpos : 0 < Nat.fib (j + 3) := Nat.fib_pos.mpr (by omega)
+          have hpos : 0 < fib (j + 3) := fib_pos.mpr (by omega)
           have hb1 := hblk.1
           have hup := InS.upper hin
           have e : M - 2 + 2 = M := by omega
@@ -302,44 +303,44 @@ lemma complete : ∀ k N, Blk k N → InS (N - 2) := by
           rw [e']
           exact hup
 
-lemma sum_fib (k : ℕ) : ∑ j ∈ Finset.Icc 1 k, Nat.fib j = Nat.fib (k + 2) - 1 := by
+lemma sum_fib (k : ℕ) : ∑ j ∈ Finset.Icc 1 k, fib j = fib (k + 2) - 1 := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [Finset.sum_Icc_succ_top (by omega), ih]
-    have e : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) := Nat.fib_add_two
-    have hp : 0 < Nat.fib (k + 2) := Nat.fib_pos.mpr (by omega)
-    show Nat.fib (k + 2) - 1 + Nat.fib (k + 1) = Nat.fib (k + 3) - 1
+    have e : fib (k + 3) = fib (k + 1) + fib (k + 2) := fib_add_two
+    have hp : 0 < fib (k + 2) := fib_pos.mpr (by omega)
+    show fib (k + 2) - 1 + fib (k + 1) = fib (k + 3) - 1
     omega
 
-lemma A_eq {n k : ℕ} (h1 : Nat.fib (k + 1) ≤ n) (h2 : n < Nat.fib (k + 2)) :
-    A130312 n = Nat.fib k := by
+lemma A_eq {n k : ℕ} (h1 : fib (k + 1) ≤ n) (h2 : n < fib (k + 2)) :
+    A130312 n = fib k := by
   unfold A130312
   congr 1
   apply IsLeast.csInf_eq
   constructor
-  · show n ≤ ∑ j ∈ Finset.Icc 1 k, Nat.fib j
+  · show n ≤ ∑ j ∈ Finset.Icc 1 k, fib j
     rw [sum_fib]; omega
   · intro k' hk'
-    have hk'' : n ≤ ∑ j ∈ Finset.Icc 1 k', Nat.fib j := hk'
+    have hk'' : n ≤ ∑ j ∈ Finset.Icc 1 k', fib j := hk'
     rw [sum_fib] at hk''
     by_contra hlt
-    have hm : Nat.fib (k' + 2) ≤ Nat.fib (k + 1) := Nat.fib_mono (by omega)
-    have hp : 0 < Nat.fib (k' + 2) := Nat.fib_pos.mpr (by omega)
+    have hm : fib (k' + 2) ≤ fib (k + 1) := fib_mono (by omega)
+    have hp : 0 < fib (k' + 2) := fib_pos.mpr (by omega)
     omega
 
-lemma lt_fib (n : ℕ) : n < Nat.fib (n + 2) := by
+lemma lt_fib (n : ℕ) : n < fib (n + 2) := by
   induction n with
   | zero => norm_num
   | succ n ih =>
-    have e : Nat.fib (n + 3) = Nat.fib (n + 1) + Nat.fib (n + 2) := Nat.fib_add_two
-    have hp : 0 < Nat.fib (n + 1) := Nat.fib_pos.mpr (by omega)
-    show n + 1 < Nat.fib (n + 3)
+    have e : fib (n + 3) = fib (n + 1) + fib (n + 2) := fib_add_two
+    have hp : 0 < fib (n + 1) := fib_pos.mpr (by omega)
+    show n + 1 < fib (n + 3)
     omega
 
 lemma ex_k (n : ℕ) (hn : 1 ≤ n) : ∃ k, Nat.fib (k + 2) ≤ n ∧ n < Nat.fib (k + 3) := by
   classical
-  have hex : ∃ k, n < Nat.fib (k + 2) := ⟨n, lt_fib n⟩
+  have hex : ∃ k, n < fib (k + 2) := ⟨n, lt_fib n⟩
   have hk := Nat.find_spec hex
   cases hkk : Nat.find hex with
   | zero =>
@@ -360,42 +361,42 @@ lemma f_strictMono : StrictMono f := by
   intro i
   obtain ⟨a, ha1, ha2⟩ := ex_k (i + 1) (by omega)
   obtain ⟨b, hb1, hb2⟩ := ex_k (i + 2) (by omega)
-  have hA : A130312 (i + 1) = Nat.fib (a + 1) := A_eq (k := a + 1) ha1 ha2
-  have hB : A130312 (i + 2) = Nat.fib (b + 1) := A_eq (k := b + 1) hb1 hb2
+  have hA : A130312 (i + 1) = fib (a + 1) := A_eq (k := a + 1) ha1 ha2
+  have hB : A130312 (i + 2) = fib (b + 1) := A_eq (k := b + 1) hb1 hb2
   have hab : a ≤ b := by
     by_contra h
-    have hm : Nat.fib (b + 3) ≤ Nat.fib (a + 2) := Nat.fib_mono (by omega)
+    have hm : fib (b + 3) ≤ fib (a + 2) := fib_mono (by omega)
     omega
-  have hm : Nat.fib (a + 1) ≤ Nat.fib (b + 1) := Nat.fib_mono (by omega)
+  have hm : fib (a + 1) ≤ fib (b + 1) := fib_mono (by omega)
   show i + A130312 (i + 1) < i + 1 + A130312 (i + 2)
   rw [hA, hB]; omega
 
-lemma range_f : Set.range f = {s | InS s} := by
+lemma range_f : range f = {s | InS s} := by
   ext s
   constructor
   · rintro ⟨i, rfl⟩
     obtain ⟨a, ha1, ha2⟩ := ex_k (i + 1) (by omega)
-    have hA : A130312 (i + 1) = Nat.fib (a + 1) := A_eq (k := a + 1) ha1 ha2
-    have e3 : Nat.fib (a + 3) = Nat.fib (a + 1) + Nat.fib (a + 2) := Nat.fib_add_two
+    have hA : A130312 (i + 1) = fib (a + 1) := A_eq (k := a + 1) ha1 ha2
+    have e3 : fib (a + 3) = fib (a + 1) + fib (a + 2) := fib_add_two
     have hb : Blk a (f i + 2) := by
       unfold f Blk; rw [hA]; omega
     have h := complete a _ hb
     simpa using h
   · intro hs
     obtain ⟨k, h1, h2⟩ := sound hs
-    have e3 : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) := Nat.fib_add_two
-    have hp : 0 < Nat.fib (k + 2) := Nat.fib_pos.mpr (by omega)
-    refine ⟨s - Nat.fib (k + 1), ?_⟩
-    have hA : A130312 (s - Nat.fib (k + 1) + 1) = Nat.fib (k + 1) :=
-      A_eq (k := k + 1) (by show Nat.fib (k + 2) ≤ _; omega) (by show _ < Nat.fib (k + 3); omega)
+    have e3 : fib (k + 3) = fib (k + 1) + fib (k + 2) := fib_add_two
+    have hp : 0 < fib (k + 2) := fib_pos.mpr (by omega)
+    refine ⟨s - fib (k + 1), ?_⟩
+    have hA : A130312 (s - fib (k + 1) + 1) = fib (k + 1) :=
+      A_eq (k := k + 1) (by show fib (k + 2) ≤ _; omega) (by show _ < fib (k + 3); omega)
     unfold f; rw [hA]; omega
 
-lemma f_eq_nth : f = Nat.nth InS := by
+lemma f_eq_nth : f = nth InS := by
   have hinf : {s | InS s}.Infinite := by
     rw [← range_f]
-    exact Set.infinite_range_of_injective f_strictMono.injective
-  exact Set.range_injOn_strictMono f_strictMono (Nat.nth_strictMono hinf)
-    (range_f.trans (Nat.range_nth_of_infinite hinf).symm)
+    exact infinite_range_of_injective f_strictMono.injective
+  exact range_injOn_strictMono f_strictMono (nth_strictMono hinf)
+    (range_f.trans (range_nth_of_infinite hinf).symm)
 
 end OMA.P357589
 

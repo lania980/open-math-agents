@@ -1,12 +1,12 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R2_H1_R3_H3_R3
 
--- Credit: @quenzburn
--- Proof adapted from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R3.H2.R3.H1 (credit there: @cristian-frunze, PR #64399); same statement.
+
+
 import Mathlib
 
--- Engine: prod_eq_two_mul from the merged reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1 (reached through the import chain).
 
--- Unitary-divisor lemmas inlined from the merged reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1 (not an ancestor of this node).
+
+
 namespace T4Pre
 
 theorem mem_udiv {n d : ℕ} :
@@ -124,47 +124,11 @@ theorem sum_udiv_eq_prod {n : ℕ} (hn : n ≠ 0) :
     (fun S hS => primeFactors_ppart (Finset.mem_powerset.mp hS))
     (fun d hd => eq_ppart_of_mem_udiv hd)
 
-theorem prod_primeFactors_pow_self {n : ℕ} (hn : n ≠ 0) :
-    ∏ p ∈ n.primeFactors, p ^ n.factorization p = n :=
-  (eq_ppart_of_mem_udiv (self_mem_udiv hn)).symm
-
 theorem prod_eq_two_mul {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
   obtain ⟨hpos, hs⟩ := sum_udiv_of_isUnitaryPerfect h
   rw [← sum_udiv_eq_prod hpos.ne']
   exact hs
-
-theorem two_dvd_of_isUnitaryPerfect {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) : 2 ∣ n := by
-  have hn0 : n ≠ 0 := h.2.ne'
-  have hprod := prod_eq_two_mul h
-  by_contra h2
-  have hev : ∀ p ∈ n.primeFactors, 2 ∣ 1 + p ^ n.factorization p := by
-    intro p hp
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    have hp2 : p ≠ 2 := fun e => h2 (e ▸ Nat.dvd_of_mem_primeFactors hp)
-    have hpo : Odd p := hpp.odd_of_ne_two hp2
-    have := (hpo.pow (n := n.factorization p)).add_one
-    rw [add_comm]
-    exact even_iff_two_dvd.mp this
-  have h2k : 2 ^ n.primeFactors.card ∣ 2 * n := by
-    rw [← hprod, ← Finset.prod_const]
-    exact Finset.prod_dvd_prod_of_dvd _ _ hev
-  have hcard : n.primeFactors.card ≤ 1 := by
-    by_contra hc
-    have h4 : 2 ^ 2 ∣ 2 * n := (pow_dvd_pow 2 (by omega)).trans h2k
-    norm_num at h4
-    omega
-  rcases Nat.lt_or_ge n.primeFactors.card 1 with hc | hc
-  · have h0 : n.primeFactors = ∅ := Finset.card_eq_zero.mp (by omega)
-    have hself := prod_primeFactors_pow_self hn0
-    rw [h0, Finset.prod_empty] at hprod hself
-    omega
-  · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp (by omega : n.primeFactors.card = 1)
-    have hself := prod_primeFactors_pow_self hn0
-    rw [hp, Finset.prod_singleton] at hprod hself
-    have h1 : n = 1 := by omega
-    rw [h1] at hp
-    simp at hp
 
 end T4Pre
 

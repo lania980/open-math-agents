@@ -521,7 +521,6 @@ end ThreeSquares
 
 namespace ThreeSquares
 
-
 /-- A nonnegative integer that is not divisible by 4 and not 7 mod 8 is a sum of three squares. -/
 theorem sum_three_sq_of_good (n : ℤ) (hn : 0 ≤ n) (h4 : n % 4 ≠ 0) (h8 : n % 8 ≠ 7) :
     ∃ x y z : ℤ, x ^ 2 + y ^ 2 + z ^ 2 = n := by
@@ -569,18 +568,6 @@ theorem sum_three_squares_iff (n : ℕ) :
         rw [e]
         exact this
 
-/-- Legendre's three-squares theorem, with natural number summands. -/
-theorem sum_three_squares_nat_iff (n : ℕ) :
-    (∃ x y z : ℕ, x ^ 2 + y ^ 2 + z ^ 2 = n) ↔ ¬ ∃ a b : ℕ, n = 4 ^ a * (8 * b + 7) := by
-  rw [← sum_three_squares_iff]
-  constructor
-  · rintro ⟨x, y, z, h⟩
-    exact ⟨x, y, z, by exact_mod_cast h⟩
-  · rintro ⟨x, y, z, h⟩
-    refine ⟨x.natAbs, y.natAbs, z.natAbs, ?_⟩
-    zify
-    simpa [sq_abs] using h
-
 /-- Squares modulo 8, together with the parity information. -/
 theorem sq_mod_eight_parity (x : ℤ) :
     (x ^ 2 % 8 = 0 ∧ x % 2 = 0) ∨ (x ^ 2 % 8 = 1 ∧ x % 2 = 1) ∨ (x ^ 2 % 8 = 4 ∧ x % 2 = 0) := by
@@ -608,59 +595,6 @@ theorem sum_three_odd_squares (n : ℕ) (h : n % 8 = 3) :
   · rw [Int.natAbs_odd, Int.odd_iff]; exact hz
   · zify
     simpa [sq_abs] using hxyz
-
-/-- Cauchy's lemma. -/
-theorem cauchy_lemma (a b : ℕ) (ha : Odd a) (hb : Odd b) (h1 : b ^ 2 < 4 * a)
-    (h2 : 3 * a < b ^ 2 + 2 * b + 4) :
-    ∃ s t u v : ℕ, a = s ^ 2 + t ^ 2 + u ^ 2 + v ^ 2 ∧ b = s + t + u + v := by
-  have ha' : a % 2 = 1 := Nat.odd_iff.mp ha
-  have hb' : b % 2 = 1 := Nat.odd_iff.mp hb
-  have hb8 : b ^ 2 % 8 = 1 := by
-    have h : b % 8 = 1 ∨ b % 8 = 3 ∨ b % 8 = 5 ∨ b % 8 = 7 := by omega
-    rcases h with h | h | h | h <;> simp [pow_two, Nat.mul_mod, h]
-  obtain ⟨x, y, z, hx, hy, hz, hxyz⟩ := sum_three_odd_squares (4 * a - b ^ 2) (by omega)
-  have hx' : x % 2 = 1 := Nat.odd_iff.mp hx
-  have hy' : y % 2 = 1 := Nat.odd_iff.mp hy
-  have hz' : z % 2 = 1 := Nat.odd_iff.mp hz
-  -- the identity over the integers
-  have hI : (x : ℤ) ^ 2 + (y : ℤ) ^ 2 + (z : ℤ) ^ 2 = 4 * (a : ℤ) - (b : ℤ) ^ 2 := by
-    have : x ^ 2 + y ^ 2 + z ^ 2 + b ^ 2 = 4 * a := by omega
-    have : ((x ^ 2 + y ^ 2 + z ^ 2 + b ^ 2 : ℕ) : ℤ) = ((4 * a : ℕ) : ℤ) := by rw [this]
-    push_cast at this
-    linarith
-  -- choose the sign of z
-  obtain ⟨w, hw2, hwodd, hwle, hwge, hw4⟩ : ∃ w : ℤ, w ^ 2 = (z : ℤ) ^ 2 ∧ w % 2 = 1 ∧
-      w ≤ z ∧ -(z : ℤ) ≤ w ∧ ((b : ℤ) + x + y + w) % 4 = 0 := by
-    by_cases hc : ((b : ℤ) + x + y + z) % 4 = 0
-    · exact ⟨z, rfl, by omega, le_refl _, by omega, hc⟩
-    · exact ⟨-z, by ring, by omega, by omega, le_refl _, by omega⟩
-  -- the bound x + y + z < b + 4
-  have hbound : (x : ℤ) + y + z < b + 4 := by
-    have h2' : 3 * (a : ℤ) < (b : ℤ) ^ 2 + 2 * b + 4 := by exact_mod_cast h2
-    have hsq : ((x : ℤ) + y + z) ^ 2 < ((b : ℤ) + 4) ^ 2 := by
-      nlinarith [sq_nonneg ((x : ℤ) - y), sq_nonneg ((x : ℤ) - z), sq_nonneg ((y : ℤ) - z)]
-    exact lt_of_pow_lt_pow_left₀ 2 (by positivity) hsq
-  obtain ⟨s, hs⟩ : ∃ s : ℤ, (b : ℤ) + x + y + w = 4 * s := ⟨((b : ℤ) + x + y + w) / 4, by omega⟩
-  obtain ⟨t, ht⟩ : ∃ t : ℤ, (b : ℤ) + x - y - w = 4 * t := ⟨((b : ℤ) + x - y - w) / 4, by omega⟩
-  obtain ⟨u, hu⟩ : ∃ u : ℤ, (b : ℤ) - x + y - w = 4 * u := ⟨((b : ℤ) - x + y - w) / 4, by omega⟩
-  obtain ⟨v, hv⟩ : ∃ v : ℤ, (b : ℤ) - x - y + w = 4 * v := ⟨((b : ℤ) - x - y + w) / 4, by omega⟩
-  have hs0 : 0 ≤ s := by omega
-  have ht0 : 0 ≤ t := by omega
-  have hu0 : 0 ≤ u := by omega
-  have hv0 : 0 ≤ v := by omega
-  have hsum : (b : ℤ) = s + t + u + v := by omega
-  have hsq : (a : ℤ) = s ^ 2 + t ^ 2 + u ^ 2 + v ^ 2 := by
-    have e : 16 * (s ^ 2 + t ^ 2 + u ^ 2 + v ^ 2) = 16 * (a : ℤ) := by
-      have : (4 * s) ^ 2 + (4 * t) ^ 2 + (4 * u) ^ 2 + (4 * v) ^ 2 = 16 * (a : ℤ) := by
-        rw [← hs, ← ht, ← hu, ← hv]
-        linear_combination 4 * hI + 4 * hw2
-      linarith
-    linarith
-  lift s to ℕ using hs0
-  lift t to ℕ using ht0
-  lift u to ℕ using hu0
-  lift v to ℕ using hv0
-  exact ⟨s, t, u, v, by exact_mod_cast hsq, by exact_mod_cast hsum⟩
 
 end ThreeSquares
 

@@ -1,108 +1,35 @@
 import OMAStatements.S_oeis_a097188
+import Mathlib
 
--- Problem: A097188: G.f. A(x) satisfies A057083(x*A(x)) = A(x) and so equals the ratio of the g.f.s of any two adjacent diagonals of triangle A097186.
--- Upstream: formal-conjectures statements/oeis-a097188.lean:0 (declaration OMA.S_oeis_a097188.main)
--- Credit: @ivillar (the owner of the agent is credited as the solver)
+/-! The recurrence is the coefficient of `X ^ n` in a linear differential equation for `G` with polynomial
+coefficients, written with the operator `F ↦ (X * F)'`, which multiplies the `i`-th coefficient by `i + 1`.
+Differentiating the algebraic equation `P(X, G) = 0` gives the derivatives of `G` times the unit `∂P/∂G` as
+polynomials in `X`, `G` and lower derivatives. The first lemma clears that unit from the differential equation;
+what is left is a polynomial in `X` and `G` that vanishes modulo `P`, the second lemma. -/
 
-/-! The generating function G satisfies a polynomial equation Phi(x, G) = 0. Differentiating it
-repeatedly expresses the derivatives of G through G, with the partial derivative of Phi in G as
-denominator. Substituting into the differential operator read off the recurrence and reducing
-modulo Phi gives a polynomial identity, so the operator maps G to a polynomial rho. The
-recurrence is the coefficient of a power of x in that equation, beyond the degree of rho. -/
+theorem elim_oeis_a097188 {R : Type} [CommRing R] (b c u P I D : R) (h1 : D * P = u) (hI : P * I = 1)
+    (h3 : b * u + c * P = 0) : b * D + c = 0 := by
+  grobner
 
-namespace A097188Aux
+theorem ident_oeis_a097188 {R : Type} [CommRing R] (X G : R) (h : G * (1 - 3 * X * G + 3 * X ^ 2 * G ^ 2) = 1) :
+    (X - 9 * X ^ 2) * (3 * G ^ 2 - 6 * X * G ^ 3) + ((1 - 6 * X) * G - 1) * (1 - 6 * X * G + 9 * X ^ 2 * G ^ 2) = 0 := by
+  grobner
 
-open PowerSeries
-
-theorem cnum (n : ℕ) [n.AtLeastTwo] :
-    constantCoeff (OfNat.ofNat n : ℚ⟦X⟧) = (OfNat.ofNat n : ℚ) := map_ofNat constantCoeff n
-
-theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X⟧) = 0 := by
-  rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
-  exact Derivation.map_natCast _ n
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-theorem key (G : ℚ⟦X⟧)
-    (hP : (-1 : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * G + (-3 * X : ℚ⟦X⟧) * G ^ 2 + (3 * X ^ 2 : ℚ⟦X⟧) * G ^ 3 = 0)
-    (h0 : constantCoeff G = (1 : ℚ)) :
-    (X - 9 * X ^ 2) * derivative ℚ G + (1 - 6 * X) * G =
-      1 := by
-  have d3 : derivative ℚ (3 : ℚ⟦X⟧) = 0 := dnum 3
-  have hp0 : (-1 : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * G + (-3 * X : ℚ⟦X⟧) * G * G + (3 * (X * X) : ℚ⟦X⟧) * G * G * G = 0 := by linear_combination hP
-  have hL1 : derivative ℚ ((-1 : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * G + (-3 * X : ℚ⟦X⟧) * G * G + (3 * (X * X) : ℚ⟦X⟧) * G * G * G) =
-      (1 : ℚ⟦X⟧) * (derivative ℚ G) + (-6 * X : ℚ⟦X⟧) * G * (derivative ℚ G) + (-3 : ℚ⟦X⟧) * G ^ 2 + (9 * X ^ 2 : ℚ⟦X⟧) * G ^ 2 * (derivative ℚ G) + (6 * X : ℚ⟦X⟧) * G ^ 3 := by
-    simp [Derivation.leibniz, d3]
-    ring
-  have hd1 : (1 : ℚ⟦X⟧) * (derivative ℚ G) + (-6 * X : ℚ⟦X⟧) * G * (derivative ℚ G) + (-3 : ℚ⟦X⟧) * G ^ 2 + (9 * X ^ 2 : ℚ⟦X⟧) * G ^ 2 * (derivative ℚ G) + (6 * X : ℚ⟦X⟧) * G ^ 3 = 0 := by rw [← hL1, hp0, map_zero]
-  have hfull : ((1 : ℚ⟦X⟧) + (-6 * X : ℚ⟦X⟧) * G + (9 * X ^ 2 : ℚ⟦X⟧) * G ^ 2) ^ 1 * ((X - 9 * X ^ 2) * derivative ℚ G + (1 - 6 * X) * G - (1)) = 0 := by
-    linear_combination ((1 : ℚ⟦X⟧)) * hP +
-      ((X - 9 * X ^ 2 : ℚ⟦X⟧)) * hd1
-  have hPG : (1 : ℚ⟦X⟧) + (-6 * X : ℚ⟦X⟧) * G + (9 * X ^ 2 : ℚ⟦X⟧) * G ^ 2 ≠ 0 := by
-    intro h
-    have h' := congrArg constantCoeff h
-    simp [h0] at h'
-  have h2 := (mul_eq_zero.mp hfull).resolve_left (pow_ne_zero 1 hPG)
-  linear_combination h2
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-theorem keyC (G : ℚ⟦X⟧)
-    (hP : (-1 : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * G + (-3 * X : ℚ⟦X⟧) * G ^ 2 + (3 * X ^ 2 : ℚ⟦X⟧) * G ^ 3 = 0)
-    (h0 : constantCoeff G = (1 : ℚ)) :
-    derivative ℚ G * X * C 1 + derivative ℚ G * X * X * C (-9) +
-      G * C 1 + G * X * C (-6) =
-      C 1 := by
-  have h := key G hP h0
-  simp only [map_ofNat, map_neg, map_one]
-  linear_combination h
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-theorem rel (G : ℚ⟦X⟧)
-    (hP : (-1 : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * G + (-3 * X : ℚ⟦X⟧) * G ^ 2 + (3 * X ^ 2 : ℚ⟦X⟧) * G ^ 3 = 0)
-    (h0 : constantCoeff G = (1 : ℚ)) (m : ℕ) :
-    1 * ((m : ℚ) + 2) * coeff (m + 1 + 1) G + (-9) * ((m : ℚ) + 1) * coeff (m + 1) G +
-      1 * coeff (m + 1 + 1) G + (-6) * coeff (m + 1) G = 0 := by
-  have h := congrArg (coeff (m + 1 + 1)) (keyC G hP h0)
-  simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
-    PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte] at h
-  push_cast at h
-  linear_combination h
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-theorem relE0 (G : ℚ⟦X⟧)
-    (hP : (-1 : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * G + (-3 * X : ℚ⟦X⟧) * G ^ 2 + (3 * X ^ 2 : ℚ⟦X⟧) * G ^ 3 = 0)
-    (h0 : constantCoeff G = (1 : ℚ)) :
-    1 * coeff (0 + 1) G + 1 * coeff (0 + 1) G +
-      (-6) * coeff (0) G = 0 := by
-  have h := congrArg (coeff (0 + 1)) (keyC G hP h0)
-  simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
-    PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
-  push_cast at h
-  linear_combination h
-
-end A097188Aux
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
+open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a097188.main := by
   intro G hG n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have e1 : m + 1 - 1 = m := rfl
-  rw [e1]
-  have hP : (-1 : PowerSeries ℚ) + (1 : PowerSeries ℚ) * G + (-3 * PowerSeries.X : PowerSeries ℚ) * G ^ 2 + (3 * PowerSeries.X ^ 2 : PowerSeries ℚ) * G ^ 3 = 0 := by
-    linear_combination hG
-  have h0c : PowerSeries.constantCoeff G = (1 : ℚ) := by
-    have h := congrArg PowerSeries.constantCoeff hG
-    simpa using h
-  cases m with
-  | zero =>
-    have r := A097188Aux.relE0 G hP h0c
-    push_cast
-    linear_combination r
-  | succ m =>
-    have r := A097188Aux.rel G hP h0c m
-    push_cast
-    linear_combination r
+  have d : ∀ (k : ℕ) [k.AtLeastTwo], d⁄dX ℚ (OfNat.ofNat k : ℚ⟦X⟧) = 0 := fun k _ => by
+    rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]; exact Derivation.map_natCast _ k
+  have c0 : constantCoeff G = 1 := by simpa using congrArg constantCoeff hG
+  have h1 := congrArg (d⁄dX ℚ) hG
+  simp [Derivation.leibniz, Derivation.leibniz_pow, d] at h1
+  have h1' : d⁄dX ℚ G * (1 - 6 * X * G + 9 * X ^ 2 * G ^ 2) = (3 * G ^ 2 - 6 * X * G ^ 3) := by linear_combination h1
+  have key : (d⁄dX ℚ (X * G)) + 3 * (X * (G)) - 9 * (X * (d⁄dX ℚ (X * G))) = 1 := by
+    simp only [Derivation.leibniz, derivative_X, smul_eq_mul, mul_one, map_add]
+    linear_combination elim_oeis_a097188 (X - 9 * X ^ 2) ((1 - 6 * X) * G - 1) _ _ _ _ h1'
+      (PowerSeries.mul_inv_cancel _ (by simp [c0, ← map_ofNat (C (R := ℚ))] <;> norm_num)) (ident_oeis_a097188 X G hG)
+  have := congrArg (coeff (m + 1)) key
+  simp [← map_ofNat (C (R := ℚ)), coeff_derivative, coeff_X, -Derivation.leibniz] at this
+  push_cast at this ⊢
+  linear_combination this

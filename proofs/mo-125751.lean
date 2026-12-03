@@ -1,55 +1,37 @@
 import OMAStatements.S_mo_125751
 import Mathlib
-
-namespace OMA.P_mo_125751
-
-open OMA.S_mo_125751
-
-private structure Witness where
-  upper : List ℕ
-  lower : List ℕ
-  satisfied : Finset (Fin 5)
-  violated : Finset (Fin 5)
-
-private def witnesses : Fin 8 → Witness := ![
-  ⟨[1, 0, 5, 8, 9, 2, 7, 6, 3, 4], [6, 5, 7, 8, 9, 1, 0, 2, 3, 4], {0, 1, 2, 3}, {3}⟩,
-  ⟨[5, 7, 6, 8, 9, 0, 2, 1, 3, 4], [1, 0, 5, 8, 9, 2, 7, 6, 3, 4], {0, 1, 2, 3}, {2}⟩,
-  ⟨[1, 0, 3, 2, 9, 6, 5, 8, 7, 4], [1, 0, 5, 7, 9, 2, 8, 3, 6, 4], {0, 1, 2, 4}, {1}⟩,
-  ⟨[1, 0, 5, 6, 9, 2, 3, 8, 7, 4], [2, 5, 0, 6, 9, 1, 3, 8, 7, 4], {0, 1, 3, 4}, {4}⟩,
-  ⟨[1, 0, 5, 7, 9, 2, 8, 3, 6, 4], [1, 0, 5, 6, 9, 2, 3, 8, 7, 4], {0, 1, 2, 4}, {4}⟩,
-  ⟨[2, 5, 0, 6, 9, 1, 3, 8, 7, 4], [1, 0, 3, 2, 9, 6, 5, 8, 7, 4], {0, 1, 3, 4}, {0}⟩,
-  ⟨[1, 0, 3, 2, 5, 4, 8, 9, 6, 7], [1, 0, 5, 6, 7, 2, 3, 4, 9, 8], {0, 2, 3, 4}, {3}⟩,
-  ⟨[1, 0, 5, 6, 7, 2, 3, 4, 9, 8], [2, 3, 0, 1, 5, 4, 7, 6, 9, 8], {1, 2, 3, 4}, {2}⟩
-]
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem witness_valid (i : Fin 8) :
-    let w := witnesses i
-    IsMatching 5 w.upper = true ∧ IsMatching 5 w.lower = true ∧
-      (∀ c ∈ w.satisfied, Holds 5 w.upper c = true ∧ Holds 5 w.lower c = true) ∧
-      (∀ c ∈ w.violated, Holds 5 (compose 5 w.upper w.lower) c = false) := by
-  fin_cases i <;> decide
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem witness_for (selected : Finset (Fin 5)) (h₁ : selected.Nonempty)
-    (h₂ : selected ≠ Finset.univ) :
-    ∃ i : Fin 8, selected ⊆ (witnesses i).satisfied ∧
-      ∃ c ∈ selected, c ∈ (witnesses i).violated := by
-  have all :
-      ∀ s : Finset (Fin 5), s.Nonempty → s ≠ Finset.univ →
-        ∃ i : Fin 8, s ⊆ (witnesses i).satisfied ∧
-          ∃ c ∈ s, c ∈ (witnesses i).violated := by decide
-  exact all selected h₁ h₂
-
-end OMA.P_mo_125751
-
-open OMA.P_mo_125751 OMA.S_mo_125751
-
+namespace OMA.S_mo_125751
+private def pairings : Nat → List Nat → List (List (Nat × Nat))
+| 0, _ => [[]]
+| _+1, [] => [[]]
+| n+1, a::xs => xs.flatMap fun b => (pairings n (xs.erase b)).map ((a,b) :: ·)
+private def diagrams (k : Nat) := (pairings k (List.range (2*k))).map fun p => (List.range (2*k)).map fun i => ((p ++ p.map Prod.swap).lookup i).getD 0
+private def maskD (k : Nat) (d : List Nat) := (List.finRange 5).foldl (fun m i => if Holds k d i then m + 2^i.val else m) 0
+private def searchTable : List (Nat × List Nat × List Nat) := Id.run do
+  let mut t := Array.replicate 32 (0,[],[])
+  for k in [3,4,5,6] do
+    let ds := (diagrams k).map fun d => (d,maskD k d)
+    for (u,mu) in ds do
+      for (l,ml) in ds do
+        let both := mu &&& ml
+        let mut needed := false
+        for s in [1:31] do
+          if t[s]!.1 == 0 && (s &&& both) == s then needed := true
+        if needed then
+          let out := maskD k (compose k u l)
+          for s in [1:31] do
+            if t[s]!.1 == 0 && (s &&& both) == s && (s &&& out) != s then t := t.set! s (k,u,l)
+          if (List.range 30).all (fun i => t[i+1]!.1 != 0) then return t.toList
+  return t.toList
+private def tbl : List (Nat × List Nat × List Nat) := eval% searchTable
+private def idx (s : Finset (Fin 5)) := (List.finRange 5).foldl (fun m i => if i ∈ s then m + 2^i.val else m) 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem cert : ∀ s : Finset (Fin 5), s.Nonempty → s ≠ Finset.univ →
+  let w := tbl[idx s]!
+  IsMatching w.1 w.2.1 = true ∧ IsMatching w.1 w.2.2 = true ∧ (∀ c ∈ s, Holds w.1 w.2.1 c = true ∧ Holds w.1 w.2.2 c = true) ∧ ∃ c ∈ s, Holds w.1 (compose w.1 w.2.1 w.2.2) c = false := by decide +kernel
+end OMA.S_mo_125751
+open OMA.S_mo_125751 in
 theorem OMA.solution : type_of% @OMA.S_mo_125751.main := by
-  intro selected h₁ h₂
-  obtain ⟨i, hs, c, hc, hv⟩ := witness_for selected h₁ h₂
-  obtain ⟨hu, hl, hholds, hfails⟩ := witness_valid i
-  exact ⟨5, (witnesses i).upper, (witnesses i).lower, hu, hl,
-    fun a ha => hholds a (hs ha), c, hc, hfails c hv⟩
+  intro s hs hn
+  exact ⟨_,_,_,cert s hs hn⟩

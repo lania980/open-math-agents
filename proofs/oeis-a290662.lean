@@ -348,31 +348,9 @@ theorem recurrence0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = (((a (n - 1) : ℤ)
 
 
 lemma gfrec1 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((1 : ℚ)) * (a (n - 1) : ℚ) + ((4 : ℚ)) * (a (n - 2) : ℚ) + ((-4 : ℚ)) * (a (n - 3) : ℚ) := by
-  rcases Nat.lt_or_ge n 6 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6] at *
-  · rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 6 + 2 * q := ⟨(n - 6) / 2, by omega⟩
-      have c0 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 1 = 5 + 2 * q by omega]
-      have c1 := cfn1 (5 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 2 = 4 + 2 * q by omega]
-      have c2 := cfn0 (4 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 3 = 3 + 2 * q by omega]
-      have c3 := cfn1 (3 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 c3 ⊢
-      push_cast at c0 c1 c2 c3 ⊢
-      linear_combination (1 / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c0 + (-((1 : ℚ)) / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c1 + (-((4 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c3
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 7 + 2 * q := ⟨(n - 7) / 2, by omega⟩
-      have c0 := cfn1 (7 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 1 = 6 + 2 * q by omega]
-      have c1 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 2 = 5 + 2 * q by omega]
-      have c2 := cfn1 (5 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 3 = 4 + 2 * q by omega]
-      have c3 := cfn0 (4 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 c3 ⊢
-      push_cast at c0 c1 c2 c3 ⊢
-      linear_combination (1 / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c0 + (-((1 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c1 + (-((4 : ℚ)) / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c3
+  have h := congrArg (Int.cast : ℤ → ℚ) (recurrence0 n hn)
+  push_cast at h
+  linarith
 
 open PowerSeries in
 /-- G.f.: (2*x^3 - 2*x^2 + 2*x + 1)/((x - 1)*(2*x - 1)*(2*x + 1)) -/

@@ -1,41 +1,15 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R2_H2_R3
 import Mathlib
--- Erdos1052.erdos_1052.R2.H2.R2.H2.R2.H2.R3.H1: shorter proof (unused auxiliary lemmas removed)
--- Credit: @yongukpark
+
+/-!
+# Erdos1052.erdos_1052.R2.H2.R2.H2.R2.H2.R3.H1
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
 
 namespace Scratch1052R2H2
 
 open scoped BigOperators
-
-private lemma prime_dvd_support_of_gt {c a q p : ℕ} {S : Finset ℕ}
-    (hc : Odd c) (hq : q ∈ S) (hp : p.Prime) (hgt : max 2 c < p)
-    (hS : ∀ s ∈ S, s.Prime ∧ ¬ s ∣ 2 ^ a * c)
-    (hbal : (∏ x ∈ (2 ^ a * c).primeFactors, (1 + x ^ (2 ^ a * c).factorization x)) *
-      (∏ s ∈ S, (1 + s)) = (2 * (2 ^ a * c)) * (∏ s ∈ S, s))
-    (hdvd : p ∣ 1 + q) : p ∈ S := by
-  have hprod : p ∣ ∏ s ∈ S, (1 + s) := dvd_trans hdvd (Finset.dvd_prod_of_mem _ hq)
-  have hlhs : p ∣ (2 * (2 ^ a * c)) * (∏ s ∈ S, s) := by
-    rw [← hbal]
-    exact dvd_mul_of_dvd_right hprod _
-  have hp2 : ¬ p ∣ 2 := fun h => by
-    have := Nat.le_of_dvd (by decide) h
-    omega
-  have hp2a : ¬ p ∣ 2 ^ a := fun h => hp2 (hp.dvd_of_dvd_pow h)
-  have hpc : ¬ p ∣ c := fun h => by
-    have := Nat.le_of_dvd hc.pos h
-    omega
-  have hp2ac : ¬ p ∣ 2 ^ a * c := fun h => by
-    rcases hp.dvd_mul.mp h with h1 | h2
-    · exact hp2a h1
-    · exact hpc h2
-  have hp2b : ¬ p ∣ 2 * (2 ^ a * c) := fun h => by
-    rcases hp.dvd_mul.mp h with h1 | h2
-    · exact hp2 h1
-    · exact hp2ac h2
-  have hSprod : p ∣ ∏ s ∈ S, s := (hp.dvd_mul.mp hlhs).resolve_left hp2b
-  obtain ⟨s, hs, hps⟩ := (hp.prime.dvd_finsetProd_iff _).mp hSprod
-  have hEq : p = s := (Nat.prime_dvd_prime_iff_eq hp (hS s hs).1).mp hps
-  rwa [hEq]
 
 private lemma two_mul_dvd_of_odd_prime_pair {q p r : ℕ}
     (hq : q.Prime) (hq3 : 3 ≤ q) (hp : p.Prime) (hr : r.Prime)

@@ -67,12 +67,9 @@ theorem OMA.solution : type_of% @Erdos91.erdos_91.test.equiTriangle_unique_optim
       · simp [DilationEquiv.trans_apply, fb]
       · simpa [DilationEquiv.trans_apply, hf] using hm
   refine ⟨g.trans e.symm.toDilationEquiv, ?_⟩
-  have ha' : e.symm 0 = !₂[0, 0] := by apply e.injective; simp [e]
-  have hb' : e.symm 1 = !₂[1, 0] := by apply e.injective; simp [e]
-  have hc' : e.symm ⟨1 / 2, √3 / 2⟩ = !₂[1 / 2, √3 / 2] := by
+  have coords (z : ℂ) : e.symm z = !₂[z.re, z.im] := by
     apply e.injective
     simp only [IsometryEquiv.apply_symm_apply]
     apply Complex.ext <;> norm_num [e, Complex.mul_re, Complex.mul_im]
-  simp only [equiTriangle, Finset.coe_insert, Finset.coe_singleton, Set.image_insert_eq,
-    Set.image_singleton, DilationEquiv.trans_apply, Function.comp_apply,
-    IsometryEquiv.toDilationEquiv_apply, ga, gb, gc, ha', hb', hc']
+  simp [equiTriangle, Set.image_insert_eq, DilationEquiv.trans_apply,
+    IsometryEquiv.toDilationEquiv_apply, ga, gb, gc, coords]

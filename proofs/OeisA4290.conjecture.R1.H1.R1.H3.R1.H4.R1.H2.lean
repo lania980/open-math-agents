@@ -107,7 +107,6 @@ theorem below_record (l : List ℕ) (bits : ∀ d ∈ l, d ≤ 1)
     exact Finset.single_le_sum (fun j _ => Nat.zero_le (10^j)) (Finset.mem_range.mpr (by omega))
   exact ⟨m, hlt.trans_le hpow, hm, hdvd, hbits⟩
 
-
 theorem witness_three_blocks (l : List ℕ) (bits : ∀ d ∈ l, d ≤ 1) (nonempty : 0 < l.length) :
     let h := l.length
     let n := 10^h * (1 + 9 * Nat.ofDigits 10 l) + 1
@@ -157,35 +156,6 @@ theorem witness_three_blocks (l : List ℕ) (bits : ∀ d ∈ l, d ≤ 1) (nonem
     exact dvd_mul_left n _
   · rw [← hlen]
     exact Nat.ofDigits_lt_base_pow_length (by decide) (fun d hd => by have := hb d hd; omega)
-
-
-
-theorem below_record_three_blocks (l : List ℕ) (bits : ∀ d ∈ l, d ≤ 1)
-    (nonempty : 0 < l.length) (not_full : 1 + 9 * Nat.ofDigits 10 l < 10^l.length) :
-    let h := l.length
-    let n := 10^h * (1 + 9 * Nat.ofDigits 10 l) + 1
-    0 < n ∧ n < 10^(2*h)-1 ∧
-      ∃ m < (10^(9*(2*h))-1)/9, 0 < m ∧ n ∣ m ∧
-        ∀ d ∈ Nat.digits 10 m, d = 0 ∨ d = 1 := by
-  let h := l.length
-  let b := Nat.ofDigits 10 l
-  let n := 10^h * (1 + 9*b) + 1
-  change 0 < n ∧ n < 10^(2*h)-1 ∧ _
-  obtain ⟨m, hm, hdvd, hlt, hbits⟩ := witness_three_blocks l bits nonempty
-  have hp : (10 : ℕ)^1 ≤ 10^h := Nat.pow_le_pow_right (by decide) nonempty
-  have hbound : 10^h * ((1+9*b)+1) ≤ 10^h * 10^h :=
-    Nat.mul_le_mul_left _ not_full
-  rw [Nat.mul_add, mul_one] at hbound
-  have hstrict : n < 10^(2*h)-1 := by
-    rw [Nat.mul_comm 2 h, pow_mul, pow_two]
-    dsimp [n]
-    omega
-  have hmax : 10^(3*h) ≤ (10^(9*(2*h))-1)/9 := by
-    rw [← Nat.geomSum_eq (m := 10) (by decide)]
-    exact Finset.single_le_sum (fun j _ => Nat.zero_le (10^j)) (Finset.mem_range.mpr (by omega))
-  exact ⟨by dsimp [n]; omega, hstrict, m, hlt.trans_le hmax, hm, hdvd, hbits⟩
-
-
 
 def firstMask (l : List (Fin 3)) : ℕ := Nat.ofDigits 10 (l.map (fun d => if d = 0 then 0 else 1))
 
@@ -266,8 +236,6 @@ theorem witness_three_blocks_masks (l : List (Fin 3)) (nonempty : 0 < l.length) 
   · rw [← hlen]
     exact Nat.ofDigits_lt_base_pow_length (by decide) (fun d hd => by have := hb d hd; omega)
 
-
-
 theorem below_record_three_blocks_masks (l : List (Fin 3)) (nonempty : 0 < l.length)
     (not_full : 1 + 9 * firstMask l < 10^l.length) :
     let h := l.length
@@ -300,7 +268,6 @@ theorem below_record_three_blocks_masks (l : List (Fin 3)) (nonempty : 0 < l.len
     rw [← Nat.geomSum_eq (m := 10) (by decide)]
     exact Finset.single_le_sum (fun j _ => Nat.zero_le (10^j)) (Finset.mem_range.mpr (by omega))
   exact ⟨by dsimp [n]; omega, hstrict, m, hlt.trans_le hmax, hm, hdvd, hbits⟩
-
 
 end DecimalComplementProduct
 

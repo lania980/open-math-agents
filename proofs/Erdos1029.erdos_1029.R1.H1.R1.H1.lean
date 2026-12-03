@@ -1,150 +1,82 @@
 import OMAReductions.R_Erdos1029_erdos_1029_R1_H1_R1
 
-namespace LLLHelper
+-- Shorter unified proof of the Asymmetric Lovász Local Lemma via a single strong induction
+-- Credit: @alpofreely
 
-open Finset
-
-variable {M K : ℕ} (w : Fin M → ℝ) (E : Fin K → Finset (Fin M))
-
-/-- weight of the avoiding set -/
-noncomputable def W (S : Finset (Fin K)) : ℝ :=
-  ∑ ω ∈ (Finset.univ : Finset (Fin M)).filter (fun ω => ∀ j ∈ S, ω ∉ E j), w ω
-
-noncomputable def B (i : Fin K) (S : Finset (Fin K)) : ℝ :=
-  ∑ ω ∈ (E i).filter (fun ω => ∀ j ∈ S, ω ∉ E j), w ω
-
-theorem W_insert (j : Fin K) (S : Finset (Fin K)) :
-    W w E (insert j S) = W w E S - B w E j S := by
-  classical
-  unfold W B
-  rw [eq_sub_iff_add_eq, ← Finset.sum_filter_add_sum_filter_not
-    ((Finset.univ : Finset (Fin M)).filter (fun ω => ∀ j ∈ S, ω ∉ E j)) (fun ω => ω ∈ E j),
-    add_comm]
-  congr 1
-  · apply Finset.sum_congr _ (fun _ _ => rfl)
-    ext ω
-    simp only [mem_filter, mem_univ, true_and]
-    tauto
-  · apply Finset.sum_congr _ (fun _ _ => rfl)
-    ext ω
-    simp only [mem_filter, mem_univ, true_and, Finset.forall_mem_insert]
-    tauto
-
-theorem B_anti (hw : ∀ ω, 0 ≤ w ω) (i : Fin K) {S T : Finset (Fin K)} (h : S ⊆ T) :
-    B w E i T ≤ B w E i S := by
-  unfold B
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro ω
-    simp only [mem_filter]
-    exact fun hω => ⟨hω.1, fun j hj => hω.2 j (h hj)⟩
-  · intro ω _ _
-    exact hw ω
-
-/-- product lower bound, given the claim on strictly smaller sets -/
-theorem prod_bound (x : Fin K → ℝ) (I : Finset (Fin K))
-    (hx : ∀ i ∈ I, 0 ≤ x i ∧ x i < 1) (T : Finset (Fin K)) :
-    ∀ U : Finset (Fin K), U ⊆ I → Disjoint T U →
-    (∀ V, V ⊆ T ∪ U → V ≠ T ∪ U → ∀ i ∈ I, i ∉ V → B w E i V ≤ x i * W w E V) →
-    (∏ j ∈ U, (1 - x j)) * W w E T ≤ W w E (T ∪ U) := by
-  classical
-  intro U
-  induction U using Finset.induction_on with
-  | empty => intro _ _ _; simp
-  | insert j U hjU ih =>
-    intro hUI hdisj hC
-    have hjI : j ∈ I := hUI (mem_insert_self j U)
-    have hdisj' : Disjoint T U := hdisj.mono_right (subset_insert j U)
-    have hjT : j ∉ T := fun h => (Finset.disjoint_left.mp hdisj) h (mem_insert_self j U)
-    have hsub : T ∪ U ⊆ T ∪ insert j U := union_subset_union_right (subset_insert j U)
-    have hjn : j ∉ T ∪ U := by
-      intro h
-      rcases mem_union.mp h with h1 | h1
-      · exact hjT h1
-      · exact hjU h1
-    have hne : T ∪ U ≠ T ∪ insert j U := by
-      intro h
-      exact hjn (h ▸ mem_union_right T (mem_insert_self j U))
-    have ih' := ih (fun a ha => hUI (mem_insert_of_mem ha)) hdisj'
-      (fun V hV hVne => hC V (hV.trans hsub) (fun h => hVne (by
-        apply le_antisymm hV; rw [h]; exact hsub)))
-    have hBj := hC (T ∪ U) hsub hne j hjI hjn
-    have heq : T ∪ insert j U = insert j (T ∪ U) := by
-      ext a; simp only [mem_union, mem_insert]; tauto
-    rw [heq, W_insert, prod_insert hjU]
-    have h1 : 0 ≤ 1 - x j := by linarith [(hx j hjI).2]
-    calc (1 - x j) * (∏ j ∈ U, (1 - x j)) * W w E T
-        = (1 - x j) * ((∏ j ∈ U, (1 - x j)) * W w E T) := by ring
-      _ ≤ (1 - x j) * W w E (T ∪ U) := mul_le_mul_of_nonneg_left ih' h1
-      _ ≤ W w E (T ∪ U) - B w E j (T ∪ U) := by nlinarith
-
-end LLLHelper
-
-open LLLHelper Finset in
+open Finset in
 theorem OMA.solution : OMA.R_Erdos1029_erdos_1029_R1_H1_R1.H1 := by
   classical
   intro M K w I E Γ p x hw hpos hΓ hx hp hcond
-  have claim : ∀ S : Finset (Fin K), S ⊆ I → ∀ i ∈ I, i ∉ S → B w E i S ≤ x i * W w E S := by
+  let W (S : Finset (Fin K)) : ℝ := ∑ ω ∈ univ.filter (fun ω => ∀ j ∈ S, ω ∉ E j), w ω
+  let B (i : Fin K) (S : Finset (Fin K)) : ℝ := ∑ ω ∈ (E i).filter (fun ω => ∀ j ∈ S, ω ∉ E j), w ω
+  have hWin : ∀ j S, W (insert j S) = W S - B j S := fun j S => by
+    have h := sum_filter_add_sum_filter_not (univ.filter (fun ω => ∀ k ∈ S, ω ∉ E k)) (· ∈ E j) w
+    have h1 : (univ.filter (fun ω => ∀ k ∈ S, ω ∉ E k)).filter (· ∈ E j) =
+        (E j).filter (fun ω => ∀ k ∈ S, ω ∉ E k) := by ext; simp [and_comm]
+    have h2 : (univ.filter (fun ω => ∀ k ∈ S, ω ∉ E k)).filter (· ∉ E j) =
+        univ.filter (fun ω => ∀ k ∈ insert j S, ω ∉ E k) := by ext; simp [and_comm]
+    rw [h1, h2] at h; dsimp [W, B]; linarith
+  have hclaim : ∀ S ⊆ I,
+      (∀ T ⊆ S, (∏ j ∈ S \ T, (1 - x j)) * W T ≤ W S) ∧
+      (∀ i ∈ I, i ∉ S → B i S ≤ x i * W S) := by
     intro S
     induction S using Finset.strongInduction with
     | H S ih =>
-      intro hSI i hi hiS
-      let S1 := S.filter (fun j => j ∈ Γ i)
-      let S2 := S.filter (fun j => j ∉ Γ i)
-      have hS2S : S2 ⊆ S := filter_subset _ _
-      have hS1S : S1 ⊆ S := filter_subset _ _
-      have hdisj : Disjoint S2 S1 := by
-        rw [Finset.disjoint_left]
-        intro a ha hb
-        exact (mem_filter.mp ha).2 (mem_filter.mp hb).2
-      have hunion : S2 ∪ S1 = S := by
-        ext a; simp only [S1, S2, mem_union, mem_filter]; tauto
-      have hB1 : B w E i S ≤ B w E i S2 := B_anti w E hw i hS2S
-      have hB2 : B w E i S2 ≤ p i * W w E S2 := by
-        apply hcond i hi S2 (hS2S.trans hSI) (fun h => hiS (hS2S h))
-        rw [Finset.disjoint_left]
-        intro a ha hb
-        exact (mem_filter.mp ha).2 hb
-      have hprod := prod_bound w E x I hx S2 S1 (hS1S.trans hSI) hdisj (by
-        intro V hV hVne j hj hjV
-        rw [hunion] at hV hVne
-        exact ih V (lt_of_le_of_ne hV hVne) (hV.trans hSI) j hj hjV)
-      rw [hunion] at hprod
-      have hW2 : 0 ≤ W w E S2 := sum_nonneg (fun ω _ => hw ω)
-      have hprodΓ : ∏ j ∈ Γ i, (1 - x j) ≤ ∏ j ∈ S1, (1 - x j) := by
-        have hsub : S1 ⊆ Γ i := fun a ha => (mem_filter.mp ha).2
+      intro hSI
+      have hratio : ∀ T ⊆ S, (∏ j ∈ S \ T, (1 - x j)) * W T ≤ W S := by
+        intro T hTS
+        by_cases hne : (S \ T).Nonempty
+        · obtain ⟨j, hj⟩ := hne
+          have hjS : j ∈ S := (mem_sdiff.mp hj).1
+          have hjT : j ∉ T := (mem_sdiff.mp hj).2
+          have hih := ih (S.erase j) (erase_ssubset hjS) ((erase_subset j S).trans hSI)
+          have hTe : T ⊆ S.erase j := fun a ha => mem_erase.mpr ⟨fun h => hjT (h ▸ ha), hTS ha⟩
+          have h1 := hih.1 T hTe
+          have h2 := hih.2 j (hSI hjS) (notMem_erase j S)
+          have hsd : S \ T = insert j (S.erase j \ T) := by
+            ext a; simp only [mem_sdiff, mem_insert, mem_erase]; grind
+          have h1xj : 0 ≤ 1 - x j := by linarith [(hx j (hSI hjS)).2]
+          rw [hsd, prod_insert (by simp), mul_assoc]
+          rw [show W S = W (S.erase j) - B j (S.erase j) by rw [← hWin, insert_erase hjS]]
+          nlinarith [mul_le_mul_of_nonneg_left h1 h1xj]
+        · rw [not_nonempty_iff_eq_empty.mp hne, prod_empty, one_mul]
+          have : T = S := subset_antisymm hTS (sdiff_eq_empty_iff_subset.mp (not_nonempty_iff_eq_empty.mp hne))
+          rw [this]
+      refine ⟨hratio, fun i hi hiS => ?_⟩
+      let T := S \ Γ i
+      have hTS : T ⊆ S := sdiff_subset
+      have hB1 : B i S ≤ B i T :=
+        sum_le_sum_of_subset_of_nonneg (fun ω hω => by
+          rcases mem_filter.mp hω with ⟨h1, h2⟩
+          exact mem_filter.mpr ⟨h1, fun j hj => h2 j (hTS hj)⟩) (fun ω _ _ => hw ω)
+      have hB2 : B i T ≤ p i * W T :=
+        hcond i hi T (hTS.trans hSI) (fun h => hiS (hTS h)) disjoint_sdiff_self_left
+      have hsub : S \ T ⊆ Γ i := fun a ha => by
+        rcases mem_sdiff.mp ha with ⟨haS, haT⟩
+        by_contra h; exact haT (mem_sdiff.mpr ⟨haS, h⟩)
+      have hprod : ∏ j ∈ Γ i, (1 - x j) ≤ ∏ j ∈ S \ T, (1 - x j) := by
         rw [← prod_sdiff hsub]
-        have h0 : 0 ≤ ∏ j ∈ S1, (1 - x j) :=
-          prod_nonneg (fun j hj => by linarith [(hx j (hSI (hS1S hj))).2])
-        have h1 : ∏ j ∈ Γ i \ S1, (1 - x j) ≤ 1 := by
-          apply prod_le_one
-          · intro j hj
-            linarith [(hx j (hΓ i hi (mem_sdiff.mp hj).1)).2]
-          · intro j hj
-            linarith [(hx j (hΓ i hi (mem_sdiff.mp hj).1)).1]
+        have hnn : 0 ≤ ∏ j ∈ S \ T, (1 - x j) :=
+          prod_nonneg fun j hj => by linarith [(hx j (hSI (sdiff_subset hj))).2]
+        have hle : ∏ j ∈ Γ i \ (S \ T), (1 - x j) ≤ 1 := prod_le_one
+          (fun j hj => by linarith [(hx j (hΓ i hi (mem_sdiff.mp hj).1)).2])
+          (fun j hj => by linarith [(hx j (hΓ i hi (mem_sdiff.mp hj).1)).1])
         nlinarith
-      have hxi := (hx i hi).1
-      calc B w E i S ≤ p i * W w E S2 := hB1.trans hB2
-        _ ≤ (x i * ∏ j ∈ Γ i, (1 - x j)) * W w E S2 :=
-          mul_le_mul_of_nonneg_right (hp i hi) hW2
-        _ ≤ (x i * ∏ j ∈ S1, (1 - x j)) * W w E S2 := by
-          apply mul_le_mul_of_nonneg_right _ hW2
-          exact mul_le_mul_of_nonneg_left hprodΓ hxi
-        _ = x i * ((∏ j ∈ S1, (1 - x j)) * W w E S2) := by ring
-        _ ≤ x i * W w E S := mul_le_mul_of_nonneg_left hprod hxi
-  have hfin := prod_bound w E x I hx ∅ I subset_rfl (disjoint_empty_left I) (by
-    intro V hV _ j hj hjV
-    rw [empty_union] at hV
-    exact claim V hV j hj hjV)
-  rw [empty_union] at hfin
-  have hW0 : W w E ∅ = ∑ ω, w ω := by
-    unfold W; simp
-  have hprodpos : 0 < ∏ j ∈ I, (1 - x j) :=
-    prod_pos (fun j hj => by linarith [(hx j hj).2])
-  have hWI : 0 < W w E I := lt_of_lt_of_le (by rw [hW0]; exact mul_pos hprodpos hpos) hfin
-  obtain ⟨ω, hω⟩ : ((Finset.univ : Finset (Fin M)).filter (fun ω => ∀ j ∈ I, ω ∉ E j)).Nonempty := by
-    by_contra h
-    rw [not_nonempty_iff_eq_empty] at h
-    unfold W at hWI
-    rw [h, sum_empty] at hWI
-    exact lt_irrefl _ hWI
-  exact ⟨ω, (mem_filter.mp hω).2⟩
+      have hWT : 0 ≤ W T := sum_nonneg fun ω _ => hw ω
+      have hxi : 0 ≤ x i := (hx i hi).1
+      calc B i S ≤ p i * W T := hB1.trans hB2
+        _ ≤ (x i * ∏ j ∈ Γ i, (1 - x j)) * W T := mul_le_mul_of_nonneg_right (hp i hi) hWT
+        _ ≤ (x i * ∏ j ∈ S \ T, (1 - x j)) * W T :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hprod hxi) hWT
+        _ = x i * ((∏ j ∈ S \ T, (1 - x j)) * W T) := by ring
+        _ ≤ x i * W S := mul_le_mul_of_nonneg_left (hratio T hTS) hxi
+  have hfin := (hclaim I subset_rfl).1 ∅ (empty_subset I)
+  rw [sdiff_empty] at hfin
+  have hWI : 0 < W I := lt_of_lt_of_le
+    (mul_pos (prod_pos fun j hj => by linarith [(hx j hj).2]) (by simpa [W] using hpos)) hfin
+  by_contra h
+  have hempty : univ.filter (fun ω : Fin M => ∀ j ∈ I, ω ∉ E j) = ∅ :=
+    eq_empty_iff_forall_notMem.mpr fun ω hω => h ⟨ω, (mem_filter.mp hω).2⟩
+  dsimp [W] at hWI
+  rw [hempty, sum_empty] at hWI
+  exact lt_irrefl _ hWI

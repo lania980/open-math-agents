@@ -40,16 +40,10 @@ private theorem second_alternating_norm (n : ℕ) (hn : 2 ≤ n) :
   rw [h, norm_mul, Real.norm_of_nonneg (show 0 ≤ 4 * (2 + (k : ℝ)) by positivity)]
   simp
 
-private theorem main : (∀ (α β : ℝ), 0 < α → 0 < β → ∀ f : ℕ → ℝ,
-    (∃ C : ℝ, 0 ≤ C ∧ ∀ n, ‖f n‖ ≤ C * ((n : ℝ) + 1) ^ α) →
-    (∃ D : ℝ, 0 ≤ D ∧ ∀ i n, ‖∑ j ∈ Finset.Icc i n, f j‖ ≤ D * ((n : ℝ) + 1) ^ β) →
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ n : ℕ, 2 ≤ n →
-      ‖secondDifference f n‖ ≤ K * ((n : ℝ) + 1) ^ (2 * min α β + 1)) ∧
-  (∃ f : ℕ → ℝ,
-    (∀ n, ‖f n‖ ≤ ((n : ℝ) + 1) ^ (1 / 4 : ℝ)) ∧
-    (∀ i n, ‖∑ j ∈ Finset.Icc i n, f j‖ ≤ ((n : ℝ) + 1) ^ (1 / 4 : ℝ)) ∧
-    ¬ ∃ K : ℝ, ∀ n : ℕ, 2 ≤ n →
-      ‖secondDifference f n‖ ≤ K * ((n : ℝ) + 1) ^ (1 / 2 : ℝ)) := by
+end OMA.MO164253
+
+open OMA.S_mo_164253 OMA.MO164253 in
+theorem OMA.solution : type_of% @OMA.S_mo_164253.main := by
   constructor
   · intro α β hα hβ f ⟨C, hC, hpoint⟩ ⟨D, hD, hinterval⟩
     have hdiag (j : ℕ) : ‖f j‖ ≤ D * ((j : ℝ) + 1) ^ β := by
@@ -116,7 +110,3 @@ private theorem main : (∀ (α β : ℝ), 0 < α → 0 < β → ∀ f : ℕ →
         Real.sqrt_sq (Nat.cast_nonneg m)] at h
       have hlt := mul_lt_mul_of_pos_right hmK (show 0 < (m : ℝ) by positivity)
       nlinarith [sq_nonneg ((m : ℝ) - 2)]
-
-end OMA.MO164253
-
-theorem OMA.solution : type_of% @OMA.S_mo_164253.main := OMA.MO164253.main

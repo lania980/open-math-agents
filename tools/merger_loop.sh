@@ -138,6 +138,7 @@ source "$ROOT/base/tools/merger_pick.sh" || exit 1
 source "$ROOT/base/tools/merger_batch_dispatch.sh" || exit 1
 source "$ROOT/base/tools/merger_backoff.sh" || exit 1
 source "$ROOT/base/tools/flagged_hold.sh" || exit 1   # flagged statements: proofs held (verdict_one.sh)
+source "$ROOT/base/tools/site_receipt.sh" || exit 1   # site submissions, step 3: yield to earlier site receipts
 ORDER_DIR=""; ORDER_ROWS="$ROOT/review-rows"
 ORDER_SEQ=0; ORDER_ADMIT_AFTER=0; LAST_ORDER_RETRY=0
 prepare_merger_order || echo "merger: review journal unavailable, will retry before admitting work" >&2
@@ -301,6 +302,11 @@ state_save() {
   # below saw only its provisional run marker. Release the lock before Git I/O.
   (
     flock -x -w 30 9 && ls "$ROOT/done" > "$D/done.list" || exit 1
+    # An unresolved hold may have left the live queue before its archive arrived.
+    # Carry the exact recovery target before matching saved writer turns to queued rows.
+    if [[ -s "$ROOT/restored-queue.tsv" && -s "$ROOT/base/.github/merger-batch-recovery" ]]; then
+      python3 -I "$ROOT/base/tools/batch_handover.py" "$D" --repo "$REPO" --carry-from "$ROOT" || exit 1
+    fi
     if [[ -d "$ROOT/writer-turns" ]] || compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
       python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || exit 1
     fi
@@ -323,18 +329,31 @@ state_save() {
     else
       : > "$D/writer-receipt.cursor" || exit 1
     fi
-    python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt"
+    # credit_tries.txt: failed tries so far, so the next runner keeps rotating through the whole list
+    # (tools/credit_retries.py TRIES). Best effort: it only orders retries, the list above is what must be whole.
+    python3 -I "$ROOT/base/tools/credit_retries.py" snapshot "$D/credit_tries.txt" > "$D/credit_retry.txt"
   ) 9>> "$ROOT/writer-receipt.lock" || return 1
+  [[ -e "$D/credit_tries.txt" ]] || : > "$D/credit_tries.txt" || return 1
   # The one-shot credit backfill (tools/credit_backfill.py replaces its state file atomically: a copy is whole).
   if [[ -e "$ROOT/credit_backfill.state" ]]; then cp "$ROOT/credit_backfill.state" "$D/credit_backfill.state" || return 1
   else : > "$D/credit_backfill.state" || return 1; fi
+  # Flagged-statement holds (flaghold/<pr>.<head>: the id; .ctx: what the hold depended on, tools/flagged_hold.sh):
+  # "<pr>.<head>\t<id>\t<ctx line or empty>". Optional: an unreadable directory loses only skips, never a verdict.
+  (cd "$ROOT/flaghold" 2>/dev/null || exit 0
+   shopt -s nullglob
+   for F in [1-9]*; do
+     [[ $F =~ ^[1-9][0-9]{0,8}\.[0-9a-f]{40}$ && -f $F ]] || continue
+     N=$(head -c 200 "$F" 2>/dev/null | tr -cd "A-Za-z0-9_.'-") && [[ -n $N ]] || continue
+     X=""; [[ -f $F.ctx ]] && { IFS= read -r X < "$F.ctx" || X=""; }
+     printf '%s\t%s\t%s\n' "$F" "$N" "$X"
+   done; exit 0) > "$D/flaghold.tsv" || : > "$D/flaghold.tsv" || return 1
   date -u +%s > "$D/saved" || return 1
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
   if [[ -f "$ROOT/writer-decisions.log" ]]; then
     tail -n 2048 "$ROOT/writer-decisions.log" > "$D/writer-decisions.log" || return 1
   else : > "$D/writer-decisions.log" || return 1; fi
-  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv saved vlog.txt status.txt writer-decisions.log; do
+  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_tries.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv flaghold.tsv saved vlog.txt status.txt writer-decisions.log; do
         printf '100644 blob %s\t%s\n' "$($G hash-object -w "$D/$F")" "$F"; done | $G mktree) || return 0
   C=$($G -c user.name=oma-merger -c user.email=oma-merger@users.noreply.github.com commit-tree "$T" -m "merger state") || return 0
   timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null && echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
@@ -357,7 +376,7 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
   [ $(( $(date -u +%s) - S )) -lt 43200 ] || { echo "merger: saved state too old, ignored"; return 0; }
   D=$(mktemp -d "$ROOT/state-load.XXXXXXXX") || return 1
   files=$($G ls-tree --name-only "$ref") || return 1
-  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv writer-decisions.log; do
+  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_tries.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv writer-decisions.log flaghold.tsv; do
     if grep -Fqx "$F" <<< "$files"; then $G show "$ref:$F" > "$D/$F" || return 1
     elif [[ $F == queue.tsv || $F == done.list ]]; then return 1
     else : > "$D/$F" || return 1; fi   # older checkpoints predate some of the retry files
@@ -371,6 +390,19 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
     if [[ "$F" =~ ^[0-9]+$ && "$N" =~ ^[0-9]+$ ]]; then echo "$N" > "$ROOT/remerge/$F" || return 1; fi
   done < "$D/remerge.tsv"
   cat "$D/rejected.txt" >> "$ROOT/rejected.txt" && cat "$D/credit_retry.txt" >> "$CREDIT_RETRY_FILE" || return 1
+  # flagged-statement holds and their contexts (state_save); a record that does not match its key is left out
+  local FK FP FHD FID X XV XP XH XI XO XC XF XT XE
+  while IFS=$'\t' read -r FK FID X; do
+    [[ $FK =~ ^([1-9][0-9]{0,8})\.([0-9a-f]{40})$ ]] || continue
+    FP=${BASH_REMATCH[1]}; FHD=${BASH_REMATCH[2]}
+    [[ $FID =~ ^[A-Za-z0-9_.\'-]+$ ]] || continue
+    mkdir -p "$ROOT/flaghold" && printf '%s\n' "$FID" > "$ROOT/flaghold/$FK" || return 1
+    read -r XV XP XH XI XO XC XF XT XE <<< "$X"
+    if [[ $XV == v1 && $XP == "$FP" && $XH == "$FHD" && $XI == "$FID" && $XO =~ ^[0-9a-f]{40,64}$ &&
+          $XC =~ ^([0-9a-f]{40,64}|-)$ && $XF =~ ^([0-9a-f]{40,64}|-)$ && $XT =~ ^[1-9][0-9]{9}$ && -z $XE ]]; then
+      printf '%s\n' "$X" > "$ROOT/flaghold/$FK.ctx" || return 1
+    fi
+  done < "$D/flaghold.tsv"
   if [[ -s "$D/writer-decisions.log" ]]; then
     mv "$D/writer-decisions.log" "$ROOT/writer-decisions.log" || return 1
   fi
@@ -378,6 +410,8 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
     mv "$D/writer-receipt.cursor" "$ROOT/writer-receipt.cursor" || return 1
   fi
   mv "$D/credit_backfill.state" "$ROOT/credit_backfill.state" || return 1   # empty when the checkpoint has none
+  # Failed tries of the previous runners (empty from a checkpoint that predates it: lowest numbers first, as before).
+  mv "$D/credit_tries.txt" "$ROOT/credit_tries.txt" || return 1
   # Preserve this immutable list of targets for optional, run-scoped batch recovery.
   mv "$D/queue.tsv" "$ROOT/restored-queue.tsv" || echo "merger: historical batch lookup unavailable" >&2
   rm -rf "$D"
@@ -510,6 +544,7 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
   TOOLS_REV=$(review_tools_rev "$ROOT/base" || git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
   use_reviewed_checkout_revision
   load_held_batch_rows
+  load_manual_pr_holds
 }
 declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
 COLD_SYNC=""
@@ -595,12 +630,16 @@ list_pending_pulls() {
        (.author.login | endswith("[bot]") | not) then (.author.login + "[bot]") else .author.login end),
        review: any(.labels.nodes[]; .name == "needs-human-review"),
        moreLabels: .labels.pageInfo.hasNextPage}' open_page.json > open_page.jsonl || return 1
-    # A heavily labelled PR is rare. Resolve its complete label list via REST.
-    local n review
+    # A heavily labelled PR is rare. Resolve its complete label list via REST: the issue's labels, never pulls/<n>,
+    # whose read makes GitHub compute the pull request's mergeability (a test merge written under the repository's
+    # write lock). One true or false per page of labels.
+    local n review pages
     while read -r n; do
       [[ ! -e "$ROOT/budget_low" && $n =~ ^[0-9]+$ ]] || return 1
-      review=$(gh api "repos/$REPO/pulls/$n" --jq 'any(.labels[]; .name == "needs-human-review")') || return 1
-      [[ $review == true || $review == false ]] || return 1
+      pages=$(gh api "repos/$REPO/issues/$n/labels?per_page=100" --paginate \
+        --jq 'if type == "array" then any(.[]; .name == "needs-human-review") else error end') || return 1
+      [[ -n $pages ]] && ! grep -qvxE 'true|false' <<< "$pages" || return 1
+      if grep -qx true <<< "$pages"; then review=true; else review=false; fi
       jq -c --argjson n "$n" --argjson review "$review" 'if .number == $n then .review=$review else . end' \
         open_page.jsonl > resolved.jsonl && mv resolved.jsonl open_page.jsonl || return 1
     done < <(jq -r 'select(.moreLabels and (.review|not)) | .number' open_page.jsonl)
@@ -663,9 +702,41 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   jq -e '.ok == true' <<< "$reply" >/dev/null || return 1
   echo "$(date -u +%H:%M:%S) pending: published $(jq -c '{items,prs}' <<< "$reply")" >> "$ROOT/merger_out.txt"
 }
+# site_hold_save <pr> <head> <worker dir>: after a worker, the wait before the site is asked again about a head that
+# verdict_one.sh held for an earlier site receipt (or, live switch on, for no trusted answer): OMA_SITE_YIELD_RECHECK
+# seconds (600) at the first hold, doubled at each hold of the same head up to OMA_SITE_YIELD_RECHECK_MAX (3600).
+# Any other outcome forgets the head's wait.
+site_hold_save() {
+  local f="$ROOT/sitehold/$2" n=0 base=${OMA_SITE_YIELD_RECHECK:-600} max=${OMA_SITE_YIELD_RECHECK_MAX:-3600} wait p t
+  if [[ -e $3/order_hold.flag ]] && grep -q '^held: site receipt ' "$3/log.txt" 2>/dev/null; then
+    [[ $base =~ ^[0-9]{1,5}$ ]] || base=600; [[ $max =~ ^[0-9]{1,6}$ ]] || max=3600
+    read -r p n t < "$f" 2>/dev/null && [[ $n =~ ^[1-9][0-9]{0,3}$ ]] || n=0
+    (( n < 1000 )) && n=$(( n + 1 ))
+    wait=$base; for (( t = 1; t < n && wait < max; t++ )); do wait=$(( wait * 2 )); done
+    (( wait > max )) && wait=$max
+    mkdir -p "$ROOT/sitehold" && printf '%s %s %s\n' "$1" "$n" "$(( $(date -u +%s) + wait ))" > "$f.tmp" && mv -f "$f.tmp" "$f" ||
+      rm -f "$f.tmp"
+    echo "$(date -u +%H:%M:%S) #$1: held for an earlier site receipt (hold $n), asked again in ${wait}s" >> "$ROOT/vlog.txt"
+  else
+    rm -f "$f"
+  fi
+  return 0
+}
 verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot, $7 conclusion, $8 title, $9 mode
   local ID="$1" SHA="$2" ATT="$3" URL="$4" OLD="$5" B="$ROOT/base_$6" W="$ROOT/work_$6" CONC="$7" TITLE="$8" MODE="${9:-}" PR
   rm -rf "$W" && mkdir -p "$W" && ln -s "$B" "$W/base" || return 1
+  # Held for an earlier site receipt (verdict_one.sh, tools/site_receipt.sh) at this head: no worker, no API read and
+  # no site read until the wait saved in sitehold/<head> has passed (site_hold_save below); then verdict_one.sh asks the
+  # site again. The switch turned off on main (.github/merger-site-yield) ends every wait at once.
+  local SHP SHN SHT
+  if [[ -e "$ROOT/sitehold/$SHA" ]] && declare -F site_yield_on >/dev/null &&
+     site_yield_on "$ROOT/base/.github/merger-site-yield" &&
+     read -r SHP SHN SHT < "$ROOT/sitehold/$SHA" 2>/dev/null &&
+     [[ $SHP =~ ^[1-9][0-9]{0,11}$ && $SHN =~ ^[1-9][0-9]{0,3}$ && $SHT =~ ^[1-9][0-9]{9}$ ]] &&
+     (( $(date -u +%s) < SHT )); then
+    echo "$(date -u +%H:%M:%S) #$SHP run $ID.$ATT: held for an earlier site receipt (hold $SHN), asked again in $(( SHT - $(date -u +%s) ))s, no verdict yet" >> "$ROOT/vlog.txt"
+    rm -f "$ROOT/done/$ID.$ATT"; return 0
+  fi
   # green = accepted, but only for a run of the current check-proof (it ends with the step "Fail unless accepted"):
   # an old copy of the workflow on another branch is green whatever the verdict and is titled with the PR title, so
   # its title must never be trusted; those runs (and anything unusual) go through the artifact, whose pr.txt is the
@@ -727,9 +798,11 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   if [ -n "$FH" ]; then
     if declare -F flagged_hold >/dev/null && FHMSG=$(flagged_hold "$FH" "$ROOT/base" "$B"); then
       echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: $FHMSG, no verdict yet" >> "$ROOT/vlog.txt"
+      # the dispatcher skips this head's runs while nothing it depends on changes (tools/flagged_hold.sh)
+      if declare -F flaghold_note >/dev/null; then flaghold_note "$ROOT" "$PR" "$SHA" "$FH" || true; fi
       rm -f "$ROOT/done/$ID.$ATT"; return 0
     fi
-    rm -f "$ROOT/flaghold/$PR.$SHA"
+    rm -f "$ROOT/flaghold/$PR.$SHA" "$ROOT/flaghold/$PR.$SHA.ctx"
   fi
   # A pull request that answered 404 (tools/verdict_one.sh, pull_request_gone: first sighting saved in gone-prs/<n>) is
   # read again only once OMA_GONE_AFTER has passed: no worker and no pull request read before then (a batch row costs
@@ -768,7 +841,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   fi
   local VT0; VT0=$(date +%s)
   ( cd "$W" && VERDICT_MODE="$MODE" OMA_GONE_DIR="$ROOT/gone-prs" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
-      timeout 900 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
+      OMA_SITE_YIELD_DIR="$ROOT/siteyield" timeout 900 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
   local RC=$? SUM VT; VT=$(( $(date +%s) - VT0 ))
   # GitHub health for the dispatcher's back-off (tools/merger_backoff.sh)
   if declare -F github_backoff_record >/dev/null; then github_backoff_record "$RC" "$W/log.txt" || true; fi
@@ -780,6 +853,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     if [ "$NC" -lt 3 ]; then rm -f "$ROOT/done/$ID.$ATT"; echo "$ID" >> "$ROOT/watch.txt"; touch "$W/rerun.flag"; SUM="$SUM (comment refused, retried later)"; fi
   fi
   echo "$SUM"
+  if declare -F site_hold_save >/dev/null; then site_hold_save "$PR" "$SHA" "$W"; fi
   # readable while the job runs (the job log is not): the last lines of each verdict go to the saved state (state_save)
   { echo "$(date -u +%H:%M:%S) $SUM"; [ "$RC" = 0 ] || tail -n 4 "$W/log.txt" | cut -c1-300 | sed 's/^/    /'; } >> "$ROOT/vlog.txt"
   if [[ -e "$W/writer-pending.flag" ]]; then
@@ -797,6 +871,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     if [ -n "$FH" ]; then
       mkdir -p "$ROOT/flaghold" && printf '%s\n' "$FH" > "$ROOT/flaghold/$PR.$SHA"
       echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: held: statement $FH is flagged, no verdict yet" >> "$ROOT/vlog.txt"
+      if declare -F flaghold_note >/dev/null; then flaghold_note "$ROOT" "$PR" "$SHA" "$FH" || true; fi
     fi
     rm -f "$ROOT/done/$ID.$ATT"; return 0
   fi
@@ -1200,6 +1275,10 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       echo "$(date -u +%H:%M:%S) queue: ordering failed, keeping the current queue and incoming rows" >> "$ROOT/merger_out.txt"
     fi
     [ "$DROPPED" -gt 0 ] && echo "$(date -u +%H:%M:%S) queue: dropped $DROPPED duplicate check runs, ${#QL[@]} left" >> "$ROOT/merger_out.txt"
+    # one line for the runs that would only have been held again for a flagged statement (tools/merger_pick.sh)
+    if [[ ${FLAG_SKIPPED:-0} =~ ^[1-9][0-9]*$ ]]; then
+      echo "$(date -u +%H:%M:%S) queue: $FLAG_SKIPPED runs still held for a flagged statement (nothing changed on main since their hold), not dispatched" >> "$ROOT/vlog.txt"
+    fi
   fi
   # every free slot takes the next item at once
   if [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 ]] && (( NOW - LAST_WRITER_SNAPSHOT >= 10 )); then
@@ -1253,13 +1332,21 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       echo "$(date -u +%H:%M:%S) queue: dropped a malformed row: $(printf '%s' "$ROW" | tr '\t' ' ' | cut -c1-160)" >> "$ROOT/merger_out.txt"
       i=$(( i - 1 )); continue   # this slot takes the next row in the same pass
     fi
-    if (( PICKED_SETTLED )); then
+    if (( PICKED_SETTLED )) || {
+      [[ $MODE == batch && $ATT == 3 && ( $CONC == success || $CONC == failure ) ]] &&
+        canonical_batch_identity "$ID" "$SHA" "$URL" "$TITLE" &&
+        [[ -f "$ROOT/done/pr.${TITLE#batch #}.$SHA" ]]
+    }; then
       # An independent worker has delivered this exact PR and head. The old
       # run can retire even when its artifact is unavailable on a cold runner.
       touch "done/$ID.$ATT" || { QI=$((QI - 1)); break; }
-      continue
+      i=$(( i - 1 )); continue
     fi
     if ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
+    if defer_manually_held_batch "$ID" "$SHA" "$ATT" "$URL" "$TITLE" "$MODE" "$i"; then
+      # Like a held worker, leave the run eligible for the next batch scan.
+      i=$(( i - 1 )); continue
+    fi
     if ! reserve_merger_turn "$ROW" "$ID.$ATT"; then
       # A worker without a saved row could disappear on failure or handover.
       QI=$((QI - 1)); ORDER_ADMIT_AFTER=$((NOW + 30))

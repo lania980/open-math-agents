@@ -71,9 +71,7 @@ private lemma monic_X_sq_sub_one : ((X ^ 2 - 1 : ℤ[X])).Monic := by
   exact Polynomial.monic_X_pow_sub_C 1 (by decide : 2 ≠ 0)
 
 private lemma natDegree_X_sq_sub_one : ((X ^ 2 - 1 : ℤ[X])).natDegree = 2 := by
-  have h : (X ^ 2 - 1 : ℤ[X]) = X ^ 2 - C 1 := by simp
-  rw [h]
-  exact Polynomial.natDegree_X_pow_sub_C
+  simpa using (Polynomial.natDegree_X_pow_sub_C (R := ℤ) (n := 2) (r := 1))
 
 private lemma P_natDegree_and_monic (n : ℕ) :
     (P n).natDegree = 2 ^ n ∧ (P n).Monic := by
@@ -206,11 +204,7 @@ private lemma norm_pow_gaussianInt (z : GaussianInt) (k : ℕ) : (z ^ k).norm = 
   | succ k ih => rw [pow_succ, pow_succ, Zsqrtd.norm_mul, ih]
 
 private lemma four_pow_mod_three (k : ℕ) : (4 : ℤ) ^ k % 3 = 1 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    rw [pow_succ, Int.mul_emod, ih]
-    norm_num
+  simpa [Int.ModEq] using (show (4 : ℤ) ≡ 1 [ZMOD 3] by decide).pow k
 
 private lemma norm_aeval_twoI_mod_three (n : ℕ) :
     (Polynomial.aeval twoI (P n)).norm % 3 = 2 := by
@@ -272,36 +266,11 @@ private lemma norm_aeval_twoI_eq_complex (n : ℕ) :
 
 private lemma not_isSquare_rat_of_mod_three_eq_two {m : ℤ} (hm : m % 3 = 2) :
     ¬ IsSquare (m : ℚ) := by
-  rintro ⟨q, hq⟩
-  have hmul : (m : ℚ) * (q.den : ℚ) ^ 2 = (q.num : ℚ) ^ 2 := by
-    calc (m : ℚ) * (q.den : ℚ) ^ 2
-        = (q * (q.den : ℚ)) ^ 2 := by rw [hq]; ring
-      _ = (q.num : ℚ) ^ 2 := by rw [Rat.mul_den_eq_num]
-  have hint : m * (q.den : ℤ) ^ 2 = q.num ^ 2 := by
-    exact_mod_cast hmul
-  have hcop : Nat.Coprime q.num.natAbs q.den := q.reduced
-  have hndvd : ¬ (3 : ℤ) ∣ (q.den : ℤ) := by
-    intro hd
-    have h3num2 : (3 : ℤ) ∣ q.num * q.num := by
-      rw [← sq, ← hint]
-      exact dvd_mul_of_dvd_right (dvd_pow hd (by decide : 2 ≠ 0)) m
-    have h3num : (3 : ℤ) ∣ q.num := by
-      rcases Int.prime_three.dvd_or_dvd h3num2 with h | h <;> exact h
-    have h3a : 3 ∣ q.num.natAbs := Int.natCast_dvd.mp h3num
-    have h3b : 3 ∣ q.den := Int.natCast_dvd_natCast.mp hd
-    have h3gcd : 3 ∣ Nat.gcd q.num.natAbs q.den := Nat.dvd_gcd h3a h3b
-    rw [hcop.gcd_eq_one] at h3gcd
-    omega
-  have hdmod : (q.den : ℤ) % 3 = 1 ∨ (q.den : ℤ) % 3 = 2 := by omega
-  have hqmod : q.num % 3 = 0 ∨ q.num % 3 = 1 ∨ q.num % 3 = 2 := by omega
-  have h1 : (m * (q.den : ℤ) ^ 2) % 3 = 2 := by
-    rw [sq, Int.mul_emod, Int.mul_emod (q.den : ℤ), hm]
-    rcases hdmod with h | h <;> rw [h] <;> norm_num
-  have h2 : (q.num ^ 2) % 3 = 0 ∨ (q.num ^ 2) % 3 = 1 := by
-    rw [sq, Int.mul_emod]
-    rcases hqmod with h | h | h <;> rw [h] <;> norm_num
-  rw [hint] at h1
-  omega
+  rw [Rat.isSquare_intCast_iff]
+  rintro ⟨q, rfl⟩
+  rw [Int.mul_emod] at hm
+  rcases (by omega : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2) with h | h | h <;>
+    simp [h] at hm
 
 private noncomputable def genK (n : ℕ) : K n :=
   ⟨(point n).val, IntermediateField.subset_adjoin ℚ _ (Set.mem_singleton _)⟩

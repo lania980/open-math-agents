@@ -9,11 +9,10 @@ import Mathlib
 then for the unit vector `e₀` and `n = σ⁻¹ 0` we get `-e₀(σ⁻¹ 0) = e₀(0) = 1`, impossible since
 `e₀(σ⁻¹ 0) ∈ {0, 1}`. -/
 
-namespace MO110025Aux
 
 open OMA.S_mo_110025 Filter Topology
 
-noncomputable def e0 : ZeroAtInftyContinuousMap ℕ ℝ where
+def e0 : ZeroAtInftyContinuousMap ℕ ℝ where
   toFun := fun n => if n = 0 then 1 else 0
   continuous_toFun := continuous_of_discreteTopology
   zero_at_infty' := by
@@ -35,6 +34,5 @@ theorem solve : ∃ T : ZeroAtInftyContinuousMap ℕ ℝ ≃ₗᵢ[ℝ] ZeroAtIn
   rw [h2, h3, e0_apply] at h1
   split_ifs at h1 <;> norm_num at h1
 
-end MO110025Aux
 
-theorem OMA.solution : type_of% @OMA.S_mo_110025.main := MO110025Aux.solve
+theorem OMA.solution : type_of% @OMA.S_mo_110025.main := solve

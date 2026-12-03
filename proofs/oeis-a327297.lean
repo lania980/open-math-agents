@@ -1,1068 +1,653 @@
 import OMAStatements.S_oeis_a327297
 
+-- Proof sketch: if the ring of integers is a PID, every odd prime r with (D/r) = 1 gives
+-- A^2 - D V^2 = 16 r or -16 r. If D is not of Brown's form, Dirichlet's theorem and the
+-- Chinese remainder theorem give such an r for which both signs fail modulo an odd prime
+-- factor of D.
+
+namespace OMA.A327297
+
 open OMA.S_oeis_a327297
 
-namespace A327297Proof
 
-open Classical
-open scoped Function
+open QuadraticAlgebra NumberField
 
-private lemma fundamental_cases' {D : ℕ} (hD : IsFundamentalDiscriminant D) :
-    (D % 4 = 1 ∧ Squarefree D ∧ 1 < D) ∨
-    (4 ∣ D ∧ (D / 4) % 4 = 3 ∧ Squarefree (D / 4)) ∨
-    (8 ∣ D ∧ (D / 8) % 2 = 1 ∧ Squarefree (D / 8)) := by
-  rcases hD with ⟨h1, ⟨hmod, hsq⟩ | ⟨h4, h2 | h3, hsq⟩⟩
-  · exact Or.inl ⟨hmod, hsq, h1⟩
-  · have h2dvd : 2 ∣ D / 4 := by omega
-    have h8 : 8 ∣ D := by
-      obtain ⟨k, rfl⟩ := h4
-      obtain ⟨m, hm⟩ := h2dvd
-      simp only [Nat.mul_div_cancel_left _ (by omega : 0 < 4)] at hm
-      exact ⟨m, by omega⟩
-    have hdiv : D / 4 = 2 * (D / 8) := by omega
-    have hsq8 : Squarefree (D / 8) := fun x hx => hsq x (hx.trans ⟨2, by rw [mul_comm, ← hdiv]⟩)
-    have hodd : (D / 8) % 2 = 1 := by omega
-    exact Or.inr (Or.inr ⟨h8, hodd, hsq8⟩)
-  · exact Or.inr (Or.inl ⟨h4, h3, hsq⟩)
+lemma rat_int_of_sqfree (m : ℕ) (hm : Squarefree m) (w : ℚ) (k : ℤ)
+    (h : (m : ℚ) * w ^ 2 = k) : ∃ Y : ℤ, (Y : ℚ) = w := by
+  have hden : w.den = 1 := by
+    have hnd : (w.num : ℚ) / w.den = w := Rat.num_div_den w
+    have hd0 : (w.den : ℚ) ≠ 0 := by positivity
+    have h2 : (m : ℤ) * w.num ^ 2 = k * (w.den : ℤ) ^ 2 := by
+      have : (m : ℚ) * (w.num : ℚ) ^ 2 = k * (w.den : ℚ) ^ 2 := by
+        rw [← hnd] at h
+        field_simp at h
+        linear_combination h
+      exact_mod_cast this
+    have hcop : IsCoprime ((w.den : ℤ) ^ 2) (w.num ^ 2) := by
+      apply IsCoprime.pow
+      rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_comm]
+      exact w.reduced
+    have hdvd : (w.den : ℤ) ^ 2 ∣ (m : ℤ) := by
+      apply hcop.dvd_of_dvd_mul_right
+      exact ⟨k, by rw [h2]; ring⟩
+    have hdvd' : w.den * w.den ∣ m := by
+      have : ((w.den * w.den : ℕ) : ℤ) ∣ (m : ℤ) := by push_cast; rw [← sq]; exact hdvd
+      exact_mod_cast this
+    exact Nat.isUnit_iff.mp (hm _ hdvd')
+  exact ⟨w.num, (Rat.den_eq_one_iff w).mp hden⟩
 
-private lemma b_sq_add_four_a {D : ℕ} (hD : IsFundamentalDiscriminant D) :
-    ((D : ℤ) % 4) ^ 2 + 4 * ((D : ℤ) / 4) = (D : ℤ) := by
-  rcases fundamental_cases' hD with ⟨h1, _, _⟩ | ⟨h4, _, _⟩ | ⟨h8, _, _⟩
-  · have hb : (D : ℤ) % 4 = 1 := by omega
-    rw [hb]; omega
-  · have hb : (D : ℤ) % 4 = 0 := by omega
-    rw [hb]; omega
-  · have hb : (D : ℤ) % 4 = 0 := by omega
-    rw [hb]; omega
+section alg
+variable (D : ℕ) [Fact (∀ r : ℚ, r ^ 2 ≠ (D : ℚ) + 0 * r)]
 
-private def toQuadField (D : ℕ) (z : QuadraticAlgebra ℤ ((D : ℤ) / 4) ((D : ℤ) % 4)) :
-    QuadraticAlgebra ℚ (D : ℚ) 0 :=
-  ⟨(z.re : ℚ) + (((D : ℤ) % 4 : ℤ) : ℚ) / 2 * (z.im : ℚ), (z.im : ℚ) / 2⟩
+lemma star_integral {z : QuadraticAlgebra ℚ (D : ℚ) 0} (hz : IsIntegral ℤ z) :
+    IsIntegral ℤ (star z) := by
+  have := hz.map (starRingEnd (QuadraticAlgebra ℚ (D : ℚ) 0)).toIntAlgHom
+  simpa [starRingEnd_apply] using this
 
-private lemma toQuadField_isHom {D : ℕ} (hD : IsFundamentalDiscriminant D) :
-    ∃ f : QuadraticAlgebra ℤ ((D : ℤ) / 4) ((D : ℤ) % 4) →+* QuadraticAlgebra ℚ (D : ℚ) 0,
-      ∀ z, f z = toQuadField D z := by
-  have hb : ((((D : ℤ) % 4 : ℤ) : ℚ) ^ 2 + 4 * (((D : ℤ) / 4 : ℤ) : ℚ)) = (D : ℚ) := by
-    exact_mod_cast b_sq_add_four_a hD
-  refine ⟨{
-    toFun := toQuadField D
-    map_one' := by
-      ext <;> simp [toQuadField, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
-    map_mul' := fun x y => by
-      ext
-      · simp only [toQuadField, QuadraticAlgebra.re_mul, Int.cast_add, Int.cast_mul,
-          QuadraticAlgebra.im_mul]
-        rw [← hb]; ring
-      · simp only [toQuadField, QuadraticAlgebra.im_mul, QuadraticAlgebra.re_mul, Int.cast_add,
-          Int.cast_mul]
-        ring
-    map_zero' := by ext <;> simp [toQuadField]
-    map_add' := fun x y => by ext <;> simp [toQuadField] <;> ring
-  }, fun _ => rfl⟩
+lemma int_of_rat_integral {q : ℚ}
+    (hq : IsIntegral ℤ (algebraMap ℚ (QuadraticAlgebra ℚ (D : ℚ) 0) q)) :
+    ∃ n : ℤ, (n : ℚ) = q := by
+  rw [isIntegral_algebraMap_iff QuadraticAlgebra.algebraMap_injective] at hq
+  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp hq
+  exact ⟨n, by simpa using hn⟩
 
-private lemma minpoly_natDegree_eq_two_of_im_ne_zero {D : ℕ}
-    [Fact (∀ r : ℚ, r ^ 2 ≠ (D : ℚ) + 0 * r)]
-    {z : QuadraticAlgebra ℚ (D : ℚ) 0} (hz : IsIntegral ℚ z) (him : z.im ≠ 0) :
-    minpoly ℚ z =
-      Polynomial.X ^ 2 - Polynomial.C (2 * z.re) * Polynomial.X +
-        Polynomial.C (z.re ^ 2 - (D : ℚ) * z.im ^ 2) := by
-  set p : Polynomial ℚ :=
-    Polynomial.X ^ 2 - Polynomial.C (2 * z.re) * Polynomial.X +
-      Polynomial.C (z.re ^ 2 - (D : ℚ) * z.im ^ 2)
-  have hp_monic : p.Monic := by
-    dsimp [p]
-    have hdeg1 : (Polynomial.C (2 * z.re) * Polynomial.X -
-        Polynomial.C (z.re ^ 2 - (D : ℚ) * z.im ^ 2)).degree <
-        (Polynomial.X ^ 2 : Polynomial ℚ).degree := by
-      compute_degree!
-    rw [sub_add]
-    exact (Polynomial.monic_X_pow 2).sub_of_left hdeg1
-  have hp_eval : Polynomial.aeval z p = 0 := by
-    dsimp [p]
-    have h0 := QuadraticAlgebra.sq_sub_trace_smul_add_norm_eq_zero z
-    simpa [QuadraticAlgebra.trace_def, QuadraticAlgebra.norm_def, Algebra.smul_def,
-      QuadraticAlgebra.algebraMap_eq, pow_two, mul_assoc] using h0
-  have hdeg_p : p.natDegree = 2 := by
-    dsimp [p]
-    compute_degree!
-  have hdvd : minpoly ℚ z ∣ p := minpoly.dvd ℚ z hp_eval
-  have hle : (minpoly ℚ z).natDegree ≤ 2 :=
-    hdeg_p ▸ Polynomial.natDegree_le_of_dvd hdvd hp_monic.ne_zero
-  have hpos : 0 < (minpoly ℚ z).natDegree := minpoly.natDegree_pos hz
-  have hne1 : (minpoly ℚ z).natDegree ≠ 1 := by
-    intro h1
-    have heq := Polynomial.eq_X_add_C_of_degree_eq_one
-      ((Polynomial.degree_eq_iff_natDegree_eq (minpoly.ne_zero hz)).mpr h1)
-    have hlc : (minpoly ℚ z).leadingCoeff = 1 := minpoly.monic hz
-    have hroot : Polynomial.aeval z (minpoly ℚ z) = 0 := minpoly.aeval ℚ z
-    rw [heq, hlc, Polynomial.C_1, one_mul, map_add, Polynomial.aeval_X,
-      Polynomial.aeval_C] at hroot
-    have him0 : z.im = 0 := by
-      have := congr_arg QuadraticAlgebra.im hroot
-      simp at this
-      exact this
-    exact him him0
-  have hdeg_min : (minpoly ℚ z).natDegree = 2 := by omega
-  exact (Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hz) hp_monic hdvd
-    (by omega)).symm
+lemma coords (m : ℕ) (hm : Squarefree m) (hDm : D = m ∨ D = 4 * m)
+    {z : QuadraticAlgebra ℚ (D : ℚ) 0} (hz : IsIntegral ℤ z) :
+    ∃ X V N : ℤ, (X : ℚ) = 2 * z.re ∧ (V : ℚ) = 4 * z.im ∧ (N : ℚ) = QuadraticAlgebra.norm z ∧
+      (2 * X) ^ 2 - D * V ^ 2 = 16 * N := by
+  have hs := star_integral D hz
+  obtain ⟨X, hX⟩ : ∃ X : ℤ, (X : ℚ) = 2 * z.re := by
+    have h1 : IsIntegral ℤ (z + star z) := hz.add hs
+    have h2 : z + star z = algebraMap ℚ (QuadraticAlgebra ℚ (D : ℚ) 0) (2 * z.re) := by
+      ext <;> simp <;> ring
+    rw [h2] at h1
+    exact int_of_rat_integral D h1
+  obtain ⟨N, hN⟩ : ∃ N : ℤ, (N : ℚ) = QuadraticAlgebra.norm z := by
+    have h1 : IsIntegral ℤ (z * star z) := hz.mul hs
+    rw [← algebraMap_norm_eq_mul_star] at h1
+    exact int_of_rat_integral D h1
+  have hnorm : QuadraticAlgebra.norm z = z.re * z.re - D * z.im * z.im := by
+    rw [norm_def]; ring
+  obtain ⟨V, hV⟩ : ∃ V : ℤ, (V : ℚ) = 4 * z.im := by
+    rcases hDm with h | h
+    · have hDq : (D : ℚ) = m := by exact_mod_cast h
+      obtain ⟨Y, hY⟩ := rat_int_of_sqfree m hm (2 * z.im) (X ^ 2 - 4 * N) (by
+        push_cast; rw [hX, hN, hnorm]; linear_combination (-4 * z.im ^ 2) * hDq)
+      exact ⟨2 * Y, by push_cast; rw [hY]; ring⟩
+    · have hDq : (D : ℚ) = 4 * m := by exact_mod_cast h
+      obtain ⟨Y, hY⟩ := rat_int_of_sqfree m hm (4 * z.im) (X ^ 2 - 4 * N) (by
+        push_cast; rw [hX, hN, hnorm]; linear_combination (-4 * z.im ^ 2) * hDq)
+      exact ⟨Y, hY⟩
+  refine ⟨X, V, N, hX, hV, hN, ?_⟩
+  have : ((2 * X) ^ 2 - D * V ^ 2 : ℚ) = 16 * N := by
+    push_cast; rw [hX, hV, hN, hnorm]; ring
+  exact_mod_cast this
 
-private lemma int_dvd_of_rat_sq_mul {D : ℕ} (hsq : Squarefree D) {q : ℚ} {m : ℤ}
-    (hq : (D : ℚ) * q ^ 2 = (m : ℚ)) : ∃ k : ℤ, q = (k : ℚ) := by
-  have hq_eq : q = (q.num : ℚ) / (q.den : ℚ) := (Rat.num_div_den q).symm
-  rw [hq_eq, div_pow] at hq
-  have hd0 : (q.den : ℚ) ≠ 0 := by positivity
-  have hmul : (D : ℤ) * q.num ^ 2 = m * (q.den : ℤ) ^ 2 := by
-    have hq' : ((D : ℤ) * q.num ^ 2 : ℚ) = (m * (q.den : ℤ) ^ 2 : ℚ) := by
-      field_simp [hd0] at hq
-      push_cast at hq ⊢
-      linarith
-    exact_mod_cast hq'
-  have hdvd : (q.den : ℤ) ^ 2 ∣ (D : ℤ) * q.num ^ 2 := ⟨m, by linarith⟩
-  have hcop : IsCoprime (q.num ^ 2) ((q.den : ℤ) ^ 2) :=
-    (Int.isCoprime_iff_nat_coprime.mpr (by simpa using q.reduced)).pow_left.pow_right
-  have hdvdD : (q.den : ℤ) ^ 2 ∣ (D : ℤ) := hcop.symm.dvd_of_dvd_mul_right hdvd
-  have hdvdNat : q.den ^ 2 ∣ D := by exact_mod_cast hdvdD
-  have hden1 : q.den = 1 := by
-    by_contra hne
-    have hunit : IsUnit q.den := hsq q.den (by simpa [sq] using hdvdNat)
-    exact hne (Nat.isUnit_iff.mp hunit)
-  refine ⟨q.num, ?_⟩
-  rw [hq_eq, hden1]
-  simp
-
-private lemma ringOfIntegers_pid_to_quadAlg {D : ℕ} (hD : IsFundamentalDiscriminant D)
-    [Fact (∀ r : ℚ, r ^ 2 ≠ (D : ℚ) + 0 * r)]
-    (hPID : letI : NumberField (QuadraticAlgebra ℚ (D : ℚ) 0) := ⟨⟩
-      IsPrincipalIdealRing (NumberField.RingOfIntegers (QuadraticAlgebra ℚ (D : ℚ) 0))) :
-    IsPrincipalIdealRing (QuadraticAlgebra ℤ ((D : ℤ) / 4) ((D : ℤ) % 4)) := by
-  have : NumberField (QuadraticAlgebra ℚ (D : ℚ) 0) := ⟨⟩
-  obtain ⟨f, hf⟩ := toQuadField_isHom hD
-  have hf_int : ∀ z, IsIntegral ℤ (f z) := by
-    intro z
-    have hz_eq : z ^ 2 - (QuadraticAlgebra.trace z : ℤ) • z +
-        algebraMap ℤ _ (QuadraticAlgebra.norm z) = 0 :=
-      QuadraticAlgebra.sq_sub_trace_smul_add_norm_eq_zero z
-    let p : Polynomial ℤ := Polynomial.X ^ 2 -
-      Polynomial.C (QuadraticAlgebra.trace z) * Polynomial.X +
-      Polynomial.C (QuadraticAlgebra.norm z)
-    refine ⟨p, ?_, ?_⟩
-    · dsimp [p]
-      have hdeg1 : (Polynomial.C (QuadraticAlgebra.trace z) * Polynomial.X -
-          Polynomial.C (QuadraticAlgebra.norm z)).degree <
-          (Polynomial.X ^ 2 : Polynomial ℤ).degree := by
-        compute_degree!
-      rw [sub_add]
-      exact (Polynomial.monic_X_pow 2).sub_of_left hdeg1
-    · dsimp [p]
-      simp only [Polynomial.eval₂_add, Polynomial.eval₂_sub, Polynomial.eval₂_mul,
-        Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_C]
-      have hz_eq' := congr_arg f hz_eq
-      simp only [map_add, map_sub, map_pow, zsmul_eq_mul, map_zero] at hz_eq'
-      simpa [Algebra.algebraMap_eq_smul_one, zsmul_eq_mul] using hz_eq'
-  let toO : QuadraticAlgebra ℤ ((D : ℤ) / 4) ((D : ℤ) % 4) →+*
-      NumberField.RingOfIntegers (QuadraticAlgebra ℚ (D : ℚ) 0) :=
-    { toFun := fun z => ⟨f z, hf_int z⟩
-      map_one' := Subtype.ext (map_one f)
-      map_mul' := fun x y => Subtype.ext (map_mul f x y)
-      map_zero' := Subtype.ext (map_zero f)
-      map_add' := fun x y => Subtype.ext (map_add f x y) }
-  have hinj : Function.Injective toO := by
-    intro x y hxy
-    have h := congr_arg Subtype.val hxy
-    change f x = f y at h
-    rw [hf, hf] at h
-    dsimp [toQuadField] at h
-    have him : x.im = y.im := by
-      have h1 := congr_arg QuadraticAlgebra.im h
-      dsimp at h1
-      exact_mod_cast (by linarith : (x.im : ℚ) = (y.im : ℚ))
-    have hre : x.re = y.re := by
-      have h1 := congr_arg QuadraticAlgebra.re h
-      dsimp at h1
-      have himq : (x.im : ℚ) = (y.im : ℚ) := by exact_mod_cast him
-      rw [himq] at h1
-      exact_mod_cast (by linarith : (x.re : ℚ) = (y.re : ℚ))
-    ext <;> assumption
-  have hsurj : Function.Surjective toO := by
-    intro ⟨z, hz⟩
-    by_cases him : z.im = 0
-    · have hz_eq : z = algebraMap ℚ (QuadraticAlgebra ℚ (D : ℚ) 0) z.re := by
-        ext <;> simp [him]
-      rw [hz_eq] at hz
-      have hq_int : IsIntegral ℤ z.re := by
-        rwa [← isIntegral_algebraMap_iff (algebraMap ℚ (QuadraticAlgebra ℚ (D : ℚ) 0)).injective]
-      obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp hq_int
-      refine ⟨⟨k, 0⟩, Subtype.ext ?_⟩
-      change f ⟨k, 0⟩ = z
-      rw [hf]; dsimp [toQuadField]
-      ext <;> simp [← hk, him]
-    · have hzQ : IsIntegral ℚ z := Algebra.IsIntegral.isIntegral z
-      have hmp := minpoly_natDegree_eq_two_of_im_ne_zero hzQ him
-      have hfrac :=
-        minpoly.isIntegrallyClosed_eq_field_fractions ℚ (QuadraticAlgebra ℚ (D : ℚ) 0) hz
-      simp only [Algebra.algebraMap_self, RingHom.id_apply] at hfrac
-      rw [hfrac] at hmp
-      have hc1 : (Polynomial.map (algebraMap ℤ ℚ) (minpoly ℤ z)).coeff 1 = -(2 * z.re) := by
-        rw [hmp]
-        simp only [Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_X_pow,
-          Polynomial.coeff_C_mul_X, Polynomial.coeff_C]
-        norm_num
-      have hc0 : (Polynomial.map (algebraMap ℤ ℚ) (minpoly ℤ z)).coeff 0 =
-          z.re ^ 2 - (D : ℚ) * z.im ^ 2 := by
-        rw [hmp]
-        simp only [Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_X_pow,
-          Polynomial.coeff_C_mul_X, Polynomial.coeff_C]
-        norm_num
-      simp only [Polynomial.coeff_map, eq_intCast] at hc1 hc0
-      set u : ℤ := -((minpoly ℤ z).coeff 1)
-      set m : ℤ := (minpoly ℤ z).coeff 0
-      have hu : (u : ℚ) = 2 * z.re := by push_cast [u]; linarith
-      have hm : (m : ℚ) = z.re ^ 2 - (D : ℚ) * z.im ^ 2 := hc0
-      have hrat : (D : ℚ) * (2 * z.im) ^ 2 = ((u ^ 2 - 4 * m : ℤ) : ℚ) := by
-        push_cast; rw [hu, hm]; ring
-      rcases fundamental_cases' hD with ⟨h1, hsq, _⟩ | ⟨h4, h3, hsq⟩ | ⟨h8, hodd, hsq8⟩
-      · obtain ⟨v, hv⟩ := int_dvd_of_rat_sq_mul hsq hrat
-        have huv : u ^ 2 - (D : ℤ) * v ^ 2 = 4 * m := by
-          have : ((u ^ 2 - (D : ℤ) * v ^ 2 : ℤ) : ℚ) = ((4 * m : ℤ) : ℚ) := by
-            push_cast at hrat ⊢; rw [← hv]; linarith [hrat]
-          exact_mod_cast this
-        have hpar : (u - v) % 2 = 0 := by
-          have hD2 : (D : ℤ) % 2 = 1 := by omega
-          have hmod2 : (u ^ 2 - (D : ℤ) * v ^ 2) % 2 = 0 := by omega
-          have he : (u ^ 2 - (D : ℤ) * v ^ 2) % 2 =
-              ((u % 2) * (u % 2) - (D : ℤ) % 2 * ((v % 2) * (v % 2))) % 2 := by
-            simp [sq, Int.sub_emod, Int.mul_emod]
-          rw [hmod2, hD2] at he
-          rcases (by omega : u % 2 = 0 ∨ u % 2 = 1) with ha | ha <;>
-            rcases (by omega : v % 2 = 0 ∨ v % 2 = 1) with hb | hb <;>
-            simp [ha, hb] at he <;> omega
-        refine ⟨⟨(u - v) / 2, v⟩, Subtype.ext ?_⟩
-        change f ⟨(u - v) / 2, v⟩ = z
-        rw [hf]; dsimp [toQuadField]
-        have hD4 : (((D : ℤ) % 4 : ℤ) : ℚ) = 1 := by exact_mod_cast (show (D : ℤ) % 4 = 1 by omega)
-        have huv2 : (((u - v) / 2 : ℤ) : ℚ) = ((u : ℚ) - (v : ℚ)) / 2 := by
-          have : (u - v) = 2 * ((u - v) / 2) := by omega
-          have : ((u : ℚ) - (v : ℚ)) = 2 * (((u - v) / 2 : ℤ) : ℚ) := by exact_mod_cast this
-          linarith
-        ext
-        · simp only [hD4, huv2]; linarith [hu, hv]
-        · simp only; linarith [hv]
-      · set d := D / 4
-        have hDd : (D : ℚ) = 4 * (d : ℚ) := by exact_mod_cast (by omega : D = 4 * d)
-        have hrat' : (d : ℚ) * (4 * z.im) ^ 2 = ((u ^ 2 - 4 * m : ℤ) : ℚ) := by
-          calc (d : ℚ) * (4 * z.im) ^ 2 = (4 * (d : ℚ)) * (2 * z.im) ^ 2 := by ring
-            _ = (D : ℚ) * (2 * z.im) ^ 2 := by rw [← hDd]
-            _ = ((u ^ 2 - 4 * m : ℤ) : ℚ) := hrat
-        obtain ⟨w, hw⟩ := int_dvd_of_rat_sq_mul hsq hrat'
-        have huw : u ^ 2 - (d : ℤ) * w ^ 2 = 4 * m := by
-          have : ((u ^ 2 - (d : ℤ) * w ^ 2 : ℤ) : ℚ) = ((4 * m : ℤ) : ℚ) := by
-            push_cast at hrat' ⊢; rw [← hw]; linarith [hrat']
-          exact_mod_cast this
-        have hd4 : (d : ℤ) % 4 = 3 := by omega
-        have he : (u ^ 2 - (d : ℤ) * w ^ 2) % 4 =
-            ((u % 4) * (u % 4) - (d : ℤ) % 4 * ((w % 4) * (w % 4))) % 4 := by
-          simp [sq, Int.sub_emod, Int.mul_emod]
-        have hmod4 : (u ^ 2 - (d : ℤ) * w ^ 2) % 4 = 0 := by omega
-        rw [hmod4, hd4] at he
-        have hu0 : 0 ≤ u % 4 ∧ u % 4 < 4 := ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega)⟩
-        have hw0 : 0 ≤ w % 4 ∧ w % 4 < 4 := ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega)⟩
-        have h2uw : 2 ∣ u ∧ 2 ∣ w := by
-          have hpar : u % 2 = 0 ∧ w % 2 = 0 := by
-            rcases (by omega : u % 4 = 0 ∨ u % 4 = 1 ∨ u % 4 = 2 ∨ u % 4 = 3) with ha | ha | ha | ha <;>
-              rcases (by omega : w % 4 = 0 ∨ w % 4 = 1 ∨ w % 4 = 2 ∨ w % 4 = 3) with hb | hb | hb | hb <;>
-              simp [ha, hb] at he <;> omega
-          exact ⟨Int.dvd_of_emod_eq_zero hpar.1, Int.dvd_of_emod_eq_zero hpar.2⟩
-        obtain ⟨x, hx⟩ := h2uw.1
-        obtain ⟨v, hv⟩ := h2uw.2
-        refine ⟨⟨x, v⟩, Subtype.ext ?_⟩
-        change f ⟨x, v⟩ = z
-        rw [hf]; dsimp [toQuadField]
-        have hD4 : (((D : ℤ) % 4 : ℤ) : ℚ) = 0 := by exact_mod_cast (show (D : ℤ) % 4 = 0 by omega)
-        have hxq : (x : ℚ) = z.re := by
-          have : (u : ℚ) = 2 * (x : ℚ) := by exact_mod_cast hx
-          linarith [hu]
-        have hvq : (v : ℚ) / 2 = z.im := by
-          have : (w : ℚ) = 2 * (v : ℚ) := by exact_mod_cast hv
-          linarith [hw]
-        ext
-        · rw [hD4]; linarith [hxq]
-        · exact hvq
-      · set m8 := D / 8
-        have hDm : (D : ℚ) = 8 * (m8 : ℚ) := by exact_mod_cast (by omega : D = 8 * m8)
-        have hsq2m : Squarefree (2 * m8) := by
-          have hdiv : D / 4 = 2 * m8 := by omega
-          have h2dvd : Squarefree (D / 4) := by
-            rcases hD with ⟨_, ⟨h1, _⟩ | ⟨_, _, hsq4⟩⟩
-            · omega
-            · exact hsq4
-          rwa [hdiv] at h2dvd
-        have hrat' : ((2 * m8 : ℕ) : ℚ) * (4 * z.im) ^ 2 = ((u ^ 2 - 4 * m : ℤ) : ℚ) := by
-          calc ((2 * m8 : ℕ) : ℚ) * (4 * z.im) ^ 2 = (8 * (m8 : ℚ)) * (2 * z.im) ^ 2 := by
-                push_cast; ring
-            _ = (D : ℚ) * (2 * z.im) ^ 2 := by rw [← hDm]
-            _ = ((u ^ 2 - 4 * m : ℤ) : ℚ) := hrat
-        obtain ⟨w, hw⟩ := int_dvd_of_rat_sq_mul hsq2m hrat'
-        have huw : u ^ 2 - (2 * (m8 : ℤ)) * w ^ 2 = 4 * m := by
-          have : ((u ^ 2 - (2 * (m8 : ℤ)) * w ^ 2 : ℤ) : ℚ) = ((4 * m : ℤ) : ℚ) := by
-            push_cast at hrat' ⊢; rw [← hw]; linarith [hrat']
-          exact_mod_cast this
-        have hm2 : (m8 : ℤ) % 2 = 1 := by omega
-        have he : (u ^ 2 - (2 * (m8 : ℤ)) * w ^ 2) % 4 =
-            ((u % 4) * (u % 4) - (2 * (m8 : ℤ)) % 4 * ((w % 4) * (w % 4))) % 4 := by
-          simp [sq, Int.sub_emod, Int.mul_emod]
-        have hmod4 : (u ^ 2 - (2 * (m8 : ℤ)) * w ^ 2) % 4 = 0 := by omega
-        have h2m4 : (2 * (m8 : ℤ)) % 4 = 2 := by omega
-        rw [hmod4, h2m4] at he
-        have h2uw : 2 ∣ u ∧ 2 ∣ w := by
-          have hpar : u % 2 = 0 ∧ w % 2 = 0 := by
-            rcases (by omega : u % 4 = 0 ∨ u % 4 = 1 ∨ u % 4 = 2 ∨ u % 4 = 3) with ha | ha | ha | ha <;>
-              rcases (by omega : w % 4 = 0 ∨ w % 4 = 1 ∨ w % 4 = 2 ∨ w % 4 = 3) with hb | hb | hb | hb <;>
-              simp [ha, hb] at he <;> omega
-          exact ⟨Int.dvd_of_emod_eq_zero hpar.1, Int.dvd_of_emod_eq_zero hpar.2⟩
-        obtain ⟨x, hx⟩ := h2uw.1
-        obtain ⟨v, hv⟩ := h2uw.2
-        refine ⟨⟨x, v⟩, Subtype.ext ?_⟩
-        change f ⟨x, v⟩ = z
-        rw [hf]; dsimp [toQuadField]
-        have hD4 : (((D : ℤ) % 4 : ℤ) : ℚ) = 0 := by exact_mod_cast (show (D : ℤ) % 4 = 0 by omega)
-        have hxq : (x : ℚ) = z.re := by
-          have : (u : ℚ) = 2 * (x : ℚ) := by exact_mod_cast hx
-          linarith [hu]
-        have hvq : (v : ℚ) / 2 = z.im := by
-          have : (w : ℚ) = 2 * (v : ℚ) := by exact_mod_cast hv
-          linarith [hw]
-        ext
-        · rw [hD4]; linarith [hxq]
-        · exact hvq
-  let e : QuadraticAlgebra ℤ ((D : ℤ) / 4) ((D : ℤ) % 4) ≃+*
-      NumberField.RingOfIntegers (QuadraticAlgebra ℚ (D : ℚ) 0) :=
-    RingEquiv.ofBijective toO ⟨hinj, hsurj⟩
-  exact IsPrincipalIdealRing.of_surjective e.symm.toRingHom e.symm.surjective
-
-private lemma quad_norm_eq_pm_of_pid {D : ℕ} (hD : IsFundamentalDiscriminant D)
-    (hPID : IsPrincipalIdealRing (QuadraticAlgebra ℤ ((D : ℤ) / 4) ((D : ℤ) % 4)))
-    {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hc : ∃ c : ℤ, (r : ℤ) ∣ c ^ 2 - (D : ℤ)) :
-    ∃ x y : ℤ, x ^ 2 - (D : ℤ) * y ^ 2 = 4 * (r : ℤ) ∨
-      x ^ 2 - (D : ℤ) * y ^ 2 = -(4 * (r : ℤ)) := by
-  set a : ℤ := (D : ℤ) / 4
-  set b : ℤ := (D : ℤ) % 4
-  have hba : b ^ 2 + 4 * a = (D : ℤ) := b_sq_add_four_a hD
-  have hnorm_id : ∀ z : QuadraticAlgebra ℤ a b,
-      4 * z.norm = (2 * z.re + b * z.im) ^ 2 - (D : ℤ) * z.im ^ 2 := by
-    intro z
-    rw [QuadraticAlgebra.norm_def]
-    nlinarith [hba]
-  have h_alpha : ∃ α₀ : QuadraticAlgebra ℤ a b,
-      (r : ℤ) ∣ α₀.norm ∧ α₀.im = 1 := by
-    obtain ⟨c₀, hc₀⟩ := hc
-    have hr_odd : (r : ℤ) % 2 = 1 := by
-      have := hr.eq_two_or_odd.resolve_left hr2
-      omega
-    have hcop4 : IsCoprime (r : ℤ) 4 := by
-      have hcop2 : IsCoprime (r : ℤ) 2 := ⟨1, -(((r : ℤ) - 1) / 2), by omega⟩
-      simpa [show (2 : ℤ) ^ 2 = 4 by norm_num] using hcop2.pow_right (n := 2)
-    rcases fundamental_cases' hD with ⟨h1, _, _⟩ | ⟨h4, _, _⟩ | ⟨h8, _, _⟩
-    · have hb1 : b = 1 := by dsimp [b]; omega
-      set c : ℤ := if c₀ % 2 = 1 then c₀ else c₀ + (r : ℤ)
-      have hc_odd : c % 2 = 1 := by
-        dsimp [c]
-        split_ifs with h
-        · exact h
-        · omega
-      have hcdvd : (r : ℤ) ∣ c ^ 2 - (D : ℤ) := by
-        dsimp [c]
-        split_ifs
-        · exact hc₀
-        · obtain ⟨k, hk⟩ := hc₀
-          refine ⟨k + 2 * c₀ + (r : ℤ), ?_⟩
-          nlinarith
-      refine ⟨⟨(c - 1) / 2, 1⟩, ?_, rfl⟩
-      have h4n : 4 * (⟨(c - 1) / 2, 1⟩ : QuadraticAlgebra ℤ a b).norm = c ^ 2 - (D : ℤ) := by
-        rw [hnorm_id]
-        have hc2 : 2 * ((c - 1) / 2) + b * 1 = c := by rw [hb1]; omega
-        rw [hc2]
-        ring
-      exact hcop4.dvd_of_dvd_mul_left (h4n ▸ hcdvd)
-    · have hb0 : b = 0 := by dsimp [b]; omega
-      have ha4 : 4 * a = (D : ℤ) := by omega
-      set c₁ : ℤ := if c₀ % 2 = 0 then c₀ / 2 else (c₀ + (r : ℤ)) / 2
-      have h2c : 2 * c₁ = c₀ ∨ 2 * c₁ = c₀ + (r : ℤ) := by
-        dsimp [c₁]; split_ifs <;> omega
-      have hc1dvd : (r : ℤ) ∣ c₁ ^ 2 - a := by
-        have h4dvd : (r : ℤ) ∣ 4 * (c₁ ^ 2 - a) := by
-          rcases h2c with h | h
-          · rw [show 4 * (c₁ ^ 2 - a) = (2 * c₁) ^ 2 - 4 * a by ring, h, ha4]
-            exact hc₀
-          · rw [show 4 * (c₁ ^ 2 - a) = (2 * c₁) ^ 2 - 4 * a by ring, h, ha4]
-            obtain ⟨k, hk⟩ := hc₀
-            exact ⟨k + 2 * c₀ + (r : ℤ), by nlinarith⟩
-        exact hcop4.dvd_of_dvd_mul_left h4dvd
-      refine ⟨⟨c₁, 1⟩, ?_, rfl⟩
-      simpa [QuadraticAlgebra.norm_def, hb0, ← sq] using hc1dvd
-    · have hb0 : b = 0 := by dsimp [b]; omega
-      have ha4 : 4 * a = (D : ℤ) := by omega
-      set c₁ : ℤ := if c₀ % 2 = 0 then c₀ / 2 else (c₀ + (r : ℤ)) / 2
-      have h2c : 2 * c₁ = c₀ ∨ 2 * c₁ = c₀ + (r : ℤ) := by
-        dsimp [c₁]; split_ifs <;> omega
-      have hc1dvd : (r : ℤ) ∣ c₁ ^ 2 - a := by
-        have h4dvd : (r : ℤ) ∣ 4 * (c₁ ^ 2 - a) := by
-          rcases h2c with h | h
-          · rw [show 4 * (c₁ ^ 2 - a) = (2 * c₁) ^ 2 - 4 * a by ring, h, ha4]
-            exact hc₀
-          · rw [show 4 * (c₁ ^ 2 - a) = (2 * c₁) ^ 2 - 4 * a by ring, h, ha4]
-            obtain ⟨k, hk⟩ := hc₀
-            exact ⟨k + 2 * c₀ + (r : ℤ), by nlinarith⟩
-        exact hcop4.dvd_of_dvd_mul_left h4dvd
-      refine ⟨⟨c₁, 1⟩, ?_, rfl⟩
-      simpa [QuadraticAlgebra.norm_def, hb0, ← sq] using hc1dvd
-  obtain ⟨α₀, hnorm_dvd, him1⟩ := h_alpha
-  let I : Ideal (QuadraticAlgebra ℤ a b) := Ideal.span {(r : QuadraticAlgebra ℤ a b), α₀}
-  let π : QuadraticAlgebra ℤ a b := Submodule.IsPrincipal.generator I
-  have hI : I = Ideal.span {π} := (Submodule.IsPrincipal.span_singleton_generator I).symm
-  have hr_mem : (r : QuadraticAlgebra ℤ a b) ∈ I := Ideal.subset_span (by simp)
-  have hα_mem : α₀ ∈ I := Ideal.subset_span (by simp)
-  rw [hI, Ideal.mem_span_singleton] at hr_mem hα_mem
-  obtain ⟨γ, hγ⟩ := hr_mem
-  obtain ⟨δ, hδ⟩ := hα_mem
-  have hnorm_mul : π.norm * γ.norm = (r : ℤ) ^ 2 := by
-    have := congr_arg QuadraticAlgebra.norm hγ
-    rw [QuadraticAlgebra.norm_natCast, map_mul QuadraticAlgebra.norm] at this
-    exact this.symm
-  have hnat_dvd : π.norm.natAbs ∣ r ^ 2 := by
-    have h := congr_arg Int.natAbs hnorm_mul
-    rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast] at h
-    exact ⟨γ.norm.natAbs, h.symm⟩
-  obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow hr).mp hnat_dvd
-  have hr_ge2 : (2 : ℤ) ≤ (r : ℤ) := by exact_mod_cast hr.two_le
-  have hnot_dvd_α : ¬ ((r : QuadraticAlgebra ℤ a b) ∣ α₀) := by
-    intro hdvd
-    rw [show (r : QuadraticAlgebra ℤ a b) = algebraMap ℤ _ (r : ℤ) by simp,
-      QuadraticAlgebra.algebraMap_dvd_iff, him1] at hdvd
-    have := Int.le_of_dvd (by omega) hdvd.2
-    omega
-  have hnot_dvd_star : ¬ ((r : QuadraticAlgebra ℤ a b) ∣ star α₀) := by
-    intro hdvd
-    rw [show (r : QuadraticAlgebra ℤ a b) = algebraMap ℤ _ (r : ℤ) by simp,
-      QuadraticAlgebra.algebraMap_dvd_iff, QuadraticAlgebra.im_star, him1] at hdvd
-    have := Int.le_of_dvd (by omega) (dvd_neg.mp hdvd.2)
-    omega
-  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2) with rfl | rfl | rfl
+lemma int_fact (a b : ℤ) (r : ℕ) (hr : r.Prime) (hab : a * b = (r : ℤ) ^ 2)
+    (ha : a ≠ 1 ∧ a ≠ -1) (hb : b ≠ 1 ∧ b ≠ -1) : a = r ∨ a = -r := by
+  have h1 : a.natAbs * b.natAbs = r ^ 2 := by
+    rw [← Int.natAbs_mul, hab]; simp
+  have hdvd : a.natAbs ∣ r ^ 2 := ⟨b.natAbs, h1.symm⟩
+  obtain ⟨k, hk, hak⟩ := (Nat.dvd_prime_pow hr).1 hdvd
+  have hr0 : 0 < r := hr.pos
+  interval_cases k
   · exfalso
-    simp only [pow_zero] at hk
-    have hunit_norm : IsUnit π.norm := Int.natAbs_eq_iff.mp hk |>.elim
-      (fun h => h ▸ isUnit_one) (fun h => h ▸ isUnit_one.neg)
-    have hunit_π : IsUnit π := QuadraticAlgebra.isUnit_iff_norm_isUnit.mpr hunit_norm
-    have h1_mem : (1 : QuadraticAlgebra ℤ a b) ∈ I := by
-      rw [hI, Ideal.mem_span_singleton]
-      exact hunit_π.dvd
-    rw [Ideal.mem_span_pair] at h1_mem
-    obtain ⟨u, v, huv⟩ := h1_mem
-    obtain ⟨q, hq⟩ := hnorm_dvd
-    have hmul_star : star α₀ = (r : QuadraticAlgebra ℤ a b) *
-        (u * star α₀ + v * algebraMap ℤ _ q) := by
-      calc star α₀ = 1 * star α₀ := (one_mul _).symm
-        _ = (u * (r : QuadraticAlgebra ℤ a b) + v * α₀) * star α₀ := by rw [← huv]
-        _ = (r : QuadraticAlgebra ℤ a b) * (u * star α₀) +
-              v * (α₀ * star α₀) := by ring
-        _ = (r : QuadraticAlgebra ℤ a b) * (u * star α₀) +
-              v * algebraMap ℤ _ ((r : ℤ) * q) := by
-            rw [← QuadraticAlgebra.algebraMap_norm_eq_mul_star, hq]
-        _ = (r : QuadraticAlgebra ℤ a b) * (u * star α₀ + v * algebraMap ℤ _ q) := by
-            simp only [map_mul, eq_intCast, Int.cast_natCast]; ring
-    exact hnot_dvd_star ⟨_, hmul_star⟩
-  · simp only [pow_one] at hk
-    refine ⟨2 * π.re + b * π.im, π.im, ?_⟩
-    rw [← hnorm_id π]
-    rcases Int.natAbs_eq_iff.mp hk with h | h <;> [left; right] <;> linarith
+    simp at hak
+    rcases Int.natAbs_eq_iff.mp hak with h | h
+    · exact ha.1 (by simpa using h)
+    · exact ha.2 (by simpa using h)
+  · simp at hak
+    rcases Int.natAbs_eq_iff.mp hak with h | h
+    · exact Or.inl h
+    · exact Or.inr h
   · exfalso
-    have hγ_abs : γ.norm.natAbs = 1 := by
-      have h := congr_arg Int.natAbs hnorm_mul
-      rw [Int.natAbs_mul, hk, Int.natAbs_pow, Int.natAbs_natCast] at h
-      have hr0 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr.ne_zero
-      nlinarith
-    have hunit_γ : IsUnit γ := QuadraticAlgebra.isUnit_iff_norm_isUnit.mpr
-      (Int.natAbs_eq_iff.mp hγ_abs |>.elim (fun h => h ▸ isUnit_one) (fun h => h ▸ isUnit_one.neg))
-    have hπ_dvd_r : (r : QuadraticAlgebra ℤ a b) ∣ π := by
-      obtain ⟨w, hw⟩ := hunit_γ.exists_right_inv
-      refine ⟨w, ?_⟩
-      calc π = π * (γ * w) := by rw [hw, mul_one]
-        _ = (π * γ) * w := (mul_assoc _ _ _).symm
-        _ = (r : QuadraticAlgebra ℤ a b) * w := by rw [← hγ]
-    exact hnot_dvd_α (hπ_dvd_r.trans ⟨δ, hδ⟩)
+    rw [hak] at h1
+    have : b.natAbs = 1 := by
+      have hpos : 0 < r ^ 2 := by positivity
+      nlinarith [h1]
+    rcases Int.natAbs_eq_iff.mp this with h | h
+    · exact hb.1 (by simpa using h)
+    · exact hb.2 (by simpa using h)
 
-private lemma legendre_of_quad_norm {D p r : ℕ} [Fact p.Prime] [Fact r.Prime]
-    (hp2 : p ≠ 2) (hpD : p ∣ D) (hpr : ¬ p ∣ r) {x y : ℤ}
-    (hpos : x ^ 2 - (D : ℤ) * y ^ 2 = 4 * (r : ℤ) ∨
-      x ^ 2 - (D : ℤ) * y ^ 2 = -(4 * (r : ℤ))) :
-    (p % 4 = 1 → legendreSym p r = 1) ∧
-    (p % 4 = 3 → (x ^ 2 - (D : ℤ) * y ^ 2 = 4 * (r : ℤ) → legendreSym p r = 1) ∧
-      (x ^ 2 - (D : ℤ) * y ^ 2 = -(4 * (r : ℤ)) → legendreSym p r = -1)) := by
-  have hr0 : ((r : ℤ) : ZMod p) ≠ 0 := by
-    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
-    exact_mod_cast hpr
-  have hpD0 : (D : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff D p).mpr hpD
-  have h2nz : (2 : ZMod p) ≠ 0 := by
+lemma alg (m : ℕ) (hm : Squarefree m) (hDm : D = m ∨ D = 4 * m)
+    [IsPrincipalIdealRing (𝓞 (QuadraticAlgebra ℚ (D : ℚ) 0))]
+    (r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2) (x : ℤ) (hx : (r : ℤ) ∣ x ^ 2 - D) :
+    ∃ A V : ℤ, A ^ 2 - D * V ^ 2 = 16 * r ∨ A ^ 2 - D * V ^ 2 = -(16 * r) := by
+  set K := QuadraticAlgebra ℚ (D : ℚ) 0
+  set φ := algebraMap (𝓞 K) K with hφ
+  have hφinj : Function.Injective φ := FaithfulSMul.algebraMap_injective (𝓞 K) K
+  have hr_two : ∀ n : ℤ, (r : ℤ) * n = 2 ∨ (r : ℤ) * n = -2 ∨ (r : ℤ) * n = 4 ∨
+      (r : ℤ) * n = -4 → False := by
+    intro n hn
+    have h4 : (r : ℤ) ∣ 4 := by
+      rcases hn with h | h | h | h
+      · exact ⟨2 * n, by linear_combination -2 * h⟩
+      · exact ⟨-2 * n, by linear_combination 2 * h⟩
+      · exact ⟨n, by linear_combination -h⟩
+      · exact ⟨-n, by linear_combination h⟩
+    have h4' : r ∣ 2 ^ 2 := by exact_mod_cast h4
+    have := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h4')
+    exact hr2 this
+  have hωω : (ω : K) * ω = (D : K) := by
+    rw [omega_mul_omega_eq_mk]; rfl
+  have hω : IsIntegral ℤ (ω : K) := by
+    apply IsIntegral.of_pow (n := 2) (by norm_num)
+    have hD : (D : K) = algebraMap ℤ K D := by simp
+    rw [sq, hωω, hD]; exact isIntegral_algebraMap
+  let w : 𝓞 K := ⟨ω, hω⟩
+  have hwK : φ w = ω := rfl
+  set ρ : 𝓞 K := (r : 𝓞 K) with hρ
+  have hρK : φ ρ = (r : K) := by simp [hρ]
+  have hreK : ∀ γ : K, ((r : K) * γ).re = r * γ.re := by
+    intro γ; rw [re_mul, re_natCast, im_natCast]; ring
+  have himK : ∀ γ : K, ((r : K) * γ).im = r * γ.im := by
+    intro γ; rw [im_mul, re_natCast, im_natCast]; ring
+  -- ρ is not a unit
+  have hnu : ¬IsUnit ρ := by
+    intro hu
+    obtain ⟨γ, hγ⟩ := hu.exists_right_inv
+    have hK : (r : K) * φ γ = 1 := by
+      have := congrArg φ hγ
+      rwa [map_mul, hρK, map_one] at this
+    obtain ⟨X, V, N, hX, -, -, -⟩ := coords D m hm hDm (RingOfIntegers.isIntegral_coe γ)
+    have hre := congrArg QuadraticAlgebra.re hK
+    rw [hreK] at hre
+    simp only [re_one] at hre
+    apply hr_two X
+    left
+    have : ((r : ℤ) * X : ℚ) = 2 := by push_cast; rw [hX]; linear_combination 2 * hre
+    exact_mod_cast this
+  -- ρ is not prime
+  have hnp : ¬Prime ρ := by
+    intro hp
+    obtain ⟨t, ht⟩ := hx
+    have hprod : ((x : 𝓞 K) - w) * ((x : 𝓞 K) + w) = ρ * (t : 𝓞 K) := by
+      apply hφinj
+      simp only [map_mul, map_sub, map_add, map_intCast, hwK, hρK]
+      have ht' : ((x : K) ^ 2 - (D : K)) = (r : K) * (t : K) := by
+        have := congrArg (Int.cast : ℤ → K) ht
+        rw [Int.cast_mul, Int.cast_natCast] at this
+        push_cast at this
+        exact this
+      linear_combination -hωω + ht'
+    have hdvd : ρ ∣ ((x : 𝓞 K) - w) * ((x : 𝓞 K) + w) := ⟨t, hprod⟩
+    rcases hp.dvd_or_dvd hdvd with ⟨γ, hγ⟩ | ⟨γ, hγ⟩
+    · have hK : (x : K) - ω = (r : K) * φ γ := by
+        have := congrArg φ hγ
+        rwa [map_mul, map_sub, map_intCast, hwK, hρK] at this
+      obtain ⟨X, V, N, -, hV, -, -⟩ := coords D m hm hDm (RingOfIntegers.isIntegral_coe γ)
+      have him := congrArg QuadraticAlgebra.im hK
+      rw [himK] at him
+      rw [im_sub, im_intCast, omega_im] at him
+      apply hr_two V
+      right; right; right
+      have : ((r : ℤ) * V : ℚ) = -4 := by push_cast; rw [hV]; linear_combination -4 * him
+      exact_mod_cast this
+    · have hK : (x : K) + ω = (r : K) * φ γ := by
+        have := congrArg φ hγ
+        rwa [map_mul, map_add, map_intCast, hwK, hρK] at this
+      obtain ⟨X, V, N, -, hV, -, -⟩ := coords D m hm hDm (RingOfIntegers.isIntegral_coe γ)
+      have him := congrArg QuadraticAlgebra.im hK
+      rw [himK] at him
+      rw [im_add, im_intCast, omega_im] at him
+      apply hr_two V
+      right; right; left
+      have : ((r : ℤ) * V : ℚ) = 4 := by push_cast; rw [hV]; linear_combination -4 * him
+      exact_mod_cast this
+  have hni : ¬Irreducible ρ := fun hirr =>
+    hnp (UniqueFactorizationMonoid.irreducible_iff_prime.mp hirr)
+  rw [irreducible_iff] at hni
+  push_neg at hni
+  obtain ⟨a, b, hab, ha, hb⟩ := hni hnu
+  -- units from norms
+  have hunit : ∀ c : 𝓞 K, (QuadraticAlgebra.norm (φ c) = 1 ∨ QuadraticAlgebra.norm (φ c) = -1) →
+      IsUnit c := by
+    intro c hc
+    let s : 𝓞 K := ⟨star (φ c), star_integral D (RingOfIntegers.isIntegral_coe c)⟩
+    have hs : φ s = star (φ c) := rfl
+    have hcs : φ c * star (φ c) = algebraMap ℚ K (QuadraticAlgebra.norm (φ c)) :=
+      (algebraMap_norm_eq_mul_star _).symm
+    rcases hc with h | h
+    · refine isUnit_iff_exists_inv.mpr ⟨s, hφinj ?_⟩
+      rw [map_mul, hs, hcs, h, map_one, map_one]
+    · refine isUnit_iff_exists_inv.mpr ⟨-s, hφinj ?_⟩
+      rw [map_mul, map_neg, hs, mul_neg, hcs, h, map_one, map_neg, map_one, neg_neg]
+  obtain ⟨Xa, Va, Na, -, -, hNa, hrel⟩ := coords D m hm hDm (RingOfIntegers.isIntegral_coe a)
+  obtain ⟨Xb, Vb, Nb, -, -, hNb, -⟩ := coords D m hm hDm (RingOfIntegers.isIntegral_coe b)
+  have habK : (r : K) = φ a * φ b := by
+    rw [← hρK, hab, map_mul]
+  have hNab : Na * Nb = (r : ℤ) ^ 2 := by
+    have : (Na : ℚ) * Nb = (r : ℚ) ^ 2 := by
+      rw [hNa, hNb, ← map_mul, ← habK, QuadraticAlgebra.norm_natCast]
+    exact_mod_cast this
+  have hNa1 : Na ≠ 1 ∧ Na ≠ -1 := by
+    constructor <;> intro h <;> apply ha <;> apply hunit
+    · left; rw [← hNa, h]; simp
+    · right; rw [← hNa, h]; simp
+  have hNb1 : Nb ≠ 1 ∧ Nb ≠ -1 := by
+    constructor <;> intro h <;> apply hb <;> apply hunit
+    · left; rw [← hNb, h]; simp
+    · right; rw [← hNb, h]; simp
+  refine ⟨2 * Xa, Va, ?_⟩
+  rcases int_fact Na Nb r hr hNab hNa1 hNb1 with h | h
+  · left; rw [hrel, h]
+  · right; rw [hrel, h]; ring
+
+end alg
+
+
+
+
+lemma exists_nonsq (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
+    ∃ a : ℕ, a.Coprime p ∧ ¬IsSquare ((a : ℤ) : ZMod p) := by
+  have := Fact.mk hp
+  obtain ⟨b, hb⟩ := FiniteField.exists_nonsquare (F := ZMod p)
+    (by rw [ZMod.ringChar_zmod_n]; exact hp2)
+  refine ⟨b.val, ?_, ?_⟩
+  · have hb0 : b ≠ 0 := by rintro rfl; exact hb ⟨0, by simp⟩
+    rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd hp]
     intro h
-    have : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-    exact hp2 ((Nat.dvd_prime Nat.prime_two).mp this |>.resolve_left (Fact.out : p.Prime).ne_one)
-  have hpos_mod : (x : ZMod p) ^ 2 = 4 * (r : ZMod p) ∨
-      (x : ZMod p) ^ 2 = -1 * (4 * (r : ZMod p)) := by
-    rcases hpos with h | h
-    · left
-      have := congr_arg (Int.cast : ℤ → ZMod p) h
-      push_cast at this
-      rw [hpD0, zero_mul, sub_zero] at this
-      exact this
-    · right
-      have := congr_arg (Int.cast : ℤ → ZMod p) h
-      push_cast at this
-      rw [hpD0, zero_mul, sub_zero] at this
-      linear_combination this
-  have hsq_r_of_4r : IsSquare (4 * (r : ZMod p)) → IsSquare (r : ZMod p) := by
-    rintro ⟨u, hu⟩
-    rw [← sq] at hu
-    refine ⟨u * (2 : ZMod p)⁻¹, ?_⟩
-    rw [← pow_two, mul_pow, inv_pow, ← hu]
-    field_simp [h2nz]
-    ring
-  refine ⟨fun hp1 => ?_, fun hp3 => ⟨fun h_eq => ?_, fun h_eq => ?_⟩⟩
-  · rw [legendreSym.eq_one_iff' p (by exact_mod_cast hr0)]
-    rcases hpos_mod with h | h
-    · exact hsq_r_of_4r ⟨x, by rw [← pow_two, h]⟩
-    · have hneg1 : IsSquare (-1 : ZMod p) :=
-        ZMod.exists_sq_eq_neg_one_iff.mpr (by omega)
-      obtain ⟨i, hi⟩ := hneg1
-      rw [← sq] at hi
-      have hi0 : i ≠ 0 := by
-        rintro rfl
-        simp at hi
-      have h4rsq : IsSquare (4 * (r : ZMod p)) := by
-        refine ⟨(x : ZMod p) * i⁻¹, ?_⟩
-        rw [← pow_two, mul_pow, inv_pow, h, ← hi]
-        field_simp [hi0]
-      exact hsq_r_of_4r h4rsq
-  · rw [legendreSym.eq_one_iff' p (by exact_mod_cast hr0)]
-    have h4r : (x : ZMod p) ^ 2 = 4 * (r : ZMod p) := by
-      have := congr_arg (Int.cast : ℤ → ZMod p) h_eq
-      push_cast at this
-      rw [hpD0, zero_mul, sub_zero] at this
-      exact this
-    exact hsq_r_of_4r ⟨x, by rw [← pow_two, h4r]⟩
-  · rw [legendreSym.eq_neg_one_iff' p]
-    intro hsq_r
-    have h4r : (x : ZMod p) ^ 2 = -(4 * (r : ZMod p)) := by
-      have := congr_arg (Int.cast : ℤ → ZMod p) h_eq
-      push_cast at this
-      rw [hpD0, zero_mul, sub_zero] at this
-      exact this
-    obtain ⟨v, hv⟩ := hsq_r
-    rw [← sq] at hv
-    have h2v0 : (2 * v : ZMod p) ≠ 0 := by
-      intro h0
-      have hv0 : v = 0 := (mul_eq_zero.mp h0).resolve_left h2nz
-      rw [hv0, sq, mul_zero] at hv
-      exact hr0 (by exact_mod_cast hv)
-    have hneg1 : IsSquare (-1 : ZMod p) := by
-      refine ⟨(x : ZMod p) * (2 * v)⁻¹, ?_⟩
-      rw [← pow_two, mul_pow, inv_pow, h4r, mul_pow, ← hv]
-      have hrp0 : (r : ZMod p) ≠ 0 := by exact_mod_cast hr0
-      field_simp [h2v0, hrp0]
-      norm_num
-    exact (ZMod.exists_sq_eq_neg_one_iff.mp hneg1) hp3
+    apply hb0
+    rw [← ZMod.natCast_zmod_val b]
+    exact (ZMod.natCast_eq_zero_iff _ _).2 h
+  · simpa using hb
 
-private lemma exists_odd_nonresidue (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
-    ∃ u : ℕ, 0 < u ∧ u < p ∧ u.Coprime p ∧ legendreSym p u = -1 := by
-  have hrc : ringChar (ZMod p) ≠ 2 := (ZMod.ringChar_zmod_n p).substr hp2
-  obtain ⟨a, ha⟩ := FiniteField.exists_nonsquare hrc
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact ha ⟨0, by simp⟩
-  have hval_pos : 0 < a.val := Nat.pos_of_ne_zero (fun h => ha0 (by
-    rw [← ZMod.natCast_zmod_val a, h]; simp))
-  have hval_lt : a.val < p := ZMod.val_lt a
-  have hcop : a.val.Coprime p := ((Fact.out : p.Prime).coprime_iff_not_dvd.mpr
-    (Nat.not_dvd_of_pos_of_lt hval_pos hval_lt)).symm
-  refine ⟨a.val, hval_pos, hval_lt, hcop, ?_⟩
-  rw [legendreSym.eq_neg_one_iff' p, ZMod.natCast_zmod_val]
-  exact ha
+lemma crt_step (p n k : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p.Coprime n)
+    (hk : k.Coprime n) :
+    ∃ k' : ℕ, k'.Coprime (p * n) ∧ k' ≡ k [MOD n] ∧ ¬IsSquare ((k' : ℤ) : ZMod p) := by
+  obtain ⟨a, ha, hsq⟩ := exists_nonsq p hp hp2
+  obtain ⟨k', hk1, hk2⟩ := Nat.chineseRemainder hpn a k
+  refine ⟨k', ?_, hk2, ?_⟩
+  · apply Nat.Coprime.mul_right
+    · rw [Nat.Coprime, hk1.gcd_eq]; exact ha
+    · rw [Nat.Coprime, hk2.gcd_eq]; exact hk
+  · have : ((k' : ℤ) : ZMod p) = ((a : ℤ) : ZMod p) := by
+      push_cast; exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hk1
+    rwa [this]
 
-private lemma D_primeFactors_decomp {D : ℕ} (hD : IsFundamentalDiscriminant D) :
-    ∃ e : ℕ, ((e = 0 ∧ D % 4 = 1) ∨ (e = 2 ∧ 4 ∣ D ∧ (D / 4) % 4 = 3) ∨
-      (e = 3 ∧ 8 ∣ D ∧ (D / 8) % 2 = 1)) ∧ D = 2 ^ e * ∏ p ∈ D.primeFactors.erase 2, p := by
-  set S : Finset ℕ := D.primeFactors.erase 2
-  have hD0 : D ≠ 0 := by linarith [hD.1]
-  rcases fundamental_cases' hD with ⟨h1, hsq, _⟩ | ⟨h4, h3, hsq⟩ | ⟨h8, hodd, hsq8⟩
-  · refine ⟨0, Or.inl ⟨rfl, h1⟩, ?_⟩
-    simp only [pow_zero, one_mul]
-    have h2n : 2 ∉ D.primeFactors := by
-      simp only [Nat.mem_primeFactors, ne_eq, not_and]
-      intro _ hdvd _; omega
-    rw [show S = D.primeFactors from Finset.erase_eq_of_notMem h2n]
-    exact (Nat.prod_primeFactors_of_squarefree hsq).symm
-  · set d := D / 4
-    have h4d : 4 * d = D := Nat.mul_div_cancel' h4
-    have hd0 : d ≠ 0 := fun h => hD0 (by rw [← h4d, h, mul_zero])
-    have hS_eq : S = d.primeFactors := by
-      ext p
-      simp only [S, Finset.mem_erase, Nat.mem_primeFactors, ne_eq]
-      constructor
-      · rintro ⟨hp2, hp, hpD, _⟩
-        refine ⟨hp, ?_, hd0⟩
-        have hp4 : Nat.Coprime p 4 := (hp.coprime_iff_not_dvd).mpr fun h => by
-          have hdvd2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 2 from h)
-          rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h1 | h2
-          · exact hp.ne_one h1
-          · exact hp2 h2
-        exact hp4.dvd_of_dvd_mul_left (h4d ▸ hpD)
-      · rintro ⟨hp, hpd, _⟩
-        have hp2 : p ≠ 2 := fun h => by subst h; omega
-        exact ⟨hp2, hp, hpd.trans ⟨4, by rw [mul_comm, h4d]⟩, hD0⟩
-    refine ⟨2, Or.inr (Or.inl ⟨rfl, h4, h3⟩), ?_⟩
-    rw [hS_eq, Nat.prod_primeFactors_of_squarefree hsq]
-    exact h4d.symm
-  · set m := D / 8
-    have h8m : 8 * m = D := Nat.mul_div_cancel' h8
-    have hm0 : m ≠ 0 := fun h => hD0 (by rw [← h8m, h, mul_zero])
-    have hS_eq : S = m.primeFactors := by
-      ext p
-      simp only [S, Finset.mem_erase, Nat.mem_primeFactors, ne_eq]
-      constructor
-      · rintro ⟨hp2, hp, hpD, _⟩
-        refine ⟨hp, ?_, hm0⟩
-        have hp8 : Nat.Coprime p 8 := (hp.coprime_iff_not_dvd).mpr fun h => by
-          have hdvd2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 3 from h)
-          rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h1 | h2
-          · exact hp.ne_one h1
-          · exact hp2 h2
-        exact hp8.dvd_of_dvd_mul_left (h8m ▸ hpD)
-      · rintro ⟨hp, hpm, _⟩
-        have hp2 : p ≠ 2 := fun h => by subst h; omega
-        exact ⟨hp2, hp, hpm.trans ⟨8, by rw [mul_comm, h8m]⟩, hD0⟩
-    refine ⟨3, Or.inr (Or.inr ⟨rfl, h8, hodd⟩), ?_⟩
-    rw [hS_eq, Nat.prod_primeFactors_of_squarefree hsq8]
-    exact h8m.symm
+lemma exists_prime_modEq (n k N : ℕ) (hn : 0 < n) (hk : k.Coprime n) :
+    ∃ r, N < r ∧ r.Prime ∧ r ≡ k [MOD n] := by
+  have : NeZero n := ⟨hn.ne'⟩
+  obtain ⟨r, hrN, hr, hrk⟩ :=
+    Nat.forall_exists_prime_gt_and_eq_mod ((ZMod.isUnit_iff_coprime k n).2 hk) N
+  exact ⟨r, hrN, hr, (ZMod.natCast_eq_natCast_iff _ _ _).1 hrk⟩
 
-private lemma exists_splitting_prime {D : ℕ} (hD : IsFundamentalDiscriminant D)
-    (a8 : ℕ) (ha8 : a8 = 1 ∨ a8 = 5)
-    (ap : ℕ → ℕ) (hap : ∀ p ∈ D.primeFactors.erase 2, (ap p).Coprime p)
-    (hprod : (∏ p ∈ D.primeFactors.erase 2,
-        (if IsSquare ((ap p : ZMod p)) then (1 : ℤ) else -1)) =
-      (if 8 ∣ D ∧ a8 = 5 then -1 else 1)) :
-    ∃ (r : ℕ) (_ : Fact r.Prime), r ≠ 2 ∧ D < r ∧
-      (∀ p ∈ D.primeFactors.erase 2, r ≡ ap p [MOD p]) ∧
-      (∃ c : ℤ, (r : ℤ) ∣ c ^ 2 - (D : ℤ)) := by
-  set S : Finset ℕ := D.primeFactors.erase 2
-  set l : List ℕ := 8 :: S.toList
-  have hl_nodup : S.toList.Nodup := Finset.nodup_toList S
-  have hl_mem_prime : ∀ p ∈ S.toList, p.Prime ∧ p ≠ 2 := fun p hp => by
-    have h := Finset.mem_toList.mp hp
-    exact ⟨Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase h), (Finset.mem_erase.mp h).1⟩
-  have hco : l.Pairwise Nat.Coprime := by
-    rw [List.pairwise_cons]
-    refine ⟨fun p hp => ?_, ?_⟩
-    · obtain ⟨hp_prime, hp2⟩ := hl_mem_prime p hp
-      rw [show (8 : ℕ) = 2 ^ 3 by rfl]
-      exact (hp_prime.coprime_iff_not_dvd.mpr fun h => hp2
-        ((Nat.dvd_prime Nat.prime_two).mp h |>.resolve_left hp_prime.ne_one)).symm.pow_left 3
-    · refine hl_nodup.pairwise_of_forall_ne fun p hp q hq hpq => ?_
-      exact ((hl_mem_prime p hp).1.coprime_iff_not_dvd).mpr
-        (fun h => hpq ((Nat.dvd_prime (hl_mem_prime q hq).1).mp h |>.resolve_left
-          (hl_mem_prime p hp).1.ne_one))
-  let target : ℕ → ℕ := fun m => if m = 8 then a8 else ap m
-  have hco_id : l.Pairwise (Nat.Coprime on id) := hco
-  obtain ⟨k, hk⟩ := Nat.chineseRemainderOfList target id l hco_id
-  have hk_cop : k.Coprime l.prod := by
-    rw [Nat.coprime_list_prod_right_iff]
-    intro m hm
-    have hmod := hk m hm
-    rcases List.mem_cons.mp hm with rfl | hmS
-    · have hkm : k ≡ a8 [MOD 8] := by simpa [target] using hmod
-      have hk8 : k % 8 = a8 := by rw [Nat.ModEq] at hkm; rcases ha8 with rfl | rfl <;> omega
-      rw [show (8 : ℕ) = 2 ^ 3 by rfl]
-      refine Nat.Coprime.pow_right 3 ?_
-      rw [Nat.coprime_two_right, Nat.odd_iff]
-      omega
-    · have hm8 : m ≠ 8 := fun h => by
-        have := (hl_mem_prime m hmS).1
-        rw [h] at this; norm_num at this
-      have hmS' : m ∈ S := Finset.mem_toList.mp hmS
-      have hkm : k ≡ ap m [MOD m] := by simpa [target, hm8] using hmod
-      rw [Nat.Coprime, Nat.ModEq.gcd_eq hkm]
-      exact hap m hmS'
-  have hl_pos : l.prod ≠ 0 := by
-    refine List.prod_ne_zero ?_
-    intro h0
-    rcases List.mem_cons.mp h0 with h | h
-    · omega
-    · exact (hl_mem_prime 0 h).1.ne_zero rfl
-  obtain ⟨r, hrD, hr_prime, hr_mod⟩ := Nat.forall_exists_prime_gt_and_modEq D hl_pos hk_cop
-  have : Fact r.Prime := ⟨hr_prime⟩
-  have hr_all : ∀ m ∈ l, r ≡ target m [MOD m] := fun m hm => by
-    have h2 : r ≡ k [MOD m] := hr_mod.of_dvd (List.dvd_prod hm)
-    exact h2.trans (hk m hm)
-  have hr8_mod : r % 8 = a8 := by
-    have h := hr_all 8 List.mem_cons_self
-    simp only [target, ↓reduceIte] at h
-    rw [Nat.ModEq] at h
-    rcases ha8 with rfl | rfl <;> omega
-  have hr2 : r ≠ 2 := by
-    rcases ha8 with rfl | rfl <;> omega
-  have hr_mod4 : r % 4 = 1 := by
-    rcases ha8 with rfl | rfl <;> omega
-  have hr_mod_S : ∀ p ∈ S, r ≡ ap p [MOD p] := fun p hp => by
-    have hp_l : p ∈ l := List.mem_cons_of_mem _ (Finset.mem_toList.mpr hp)
-    have hp8 : p ≠ 8 := fun h => by
-      have := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
-      rw [h] at this; norm_num at this
-    simpa [target, hp8] using hr_all p hp_l
-  obtain ⟨e, he, hDe⟩ := D_primeFactors_decomp hD
-  have hleg_prod : (∏ p ∈ S, legendreSym r p) =
-      ∏ p ∈ S, (if IsSquare ((ap p : ZMod p)) then (1 : ℤ) else -1) := by
-    refine Finset.prod_congr rfl fun p hp => ?_
-    have hp_prime : p.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
-    have hp2 : p ≠ 2 := (Finset.mem_erase.mp hp).1
-    have : Fact p.Prime := ⟨hp_prime⟩
-    rw [← legendreSym.quadratic_reciprocity_one_mod_four hr_mod4 hp2]
-    have hmod_int : ((r : ℤ) : ZMod p) = ((ap p : ℤ) : ZMod p) := by
-      exact_mod_cast (ZMod.natCast_eq_natCast_iff r (ap p) p).mpr (hr_mod_S p hp)
-    have hap0 : ((ap p : ℕ) : ZMod p) ≠ 0 := by
-      rw [Ne, ZMod.natCast_eq_zero_iff]
-      intro h
-      exact hp_prime.ne_one (Nat.eq_one_of_dvd_one ((hap p hp).symm ▸ Nat.dvd_gcd (dvd_refl p) h))
-    have hleg_eq : legendreSym p (r : ℤ) = legendreSym p (ap p : ℤ) := by
-      simp only [legendreSym, hmod_int]
-    rw [hleg_eq]
-    by_cases hsq : IsSquare ((ap p : ZMod p))
-    · rw [if_pos hsq]
-      exact (legendreSym.eq_one_iff' p hap0).mpr hsq
-    · rw [if_neg hsq]
-      exact (legendreSym.eq_neg_one_iff' p).mpr hsq
-  have hleg_2e : legendreSym r ((2 ^ e : ℕ) : ℤ) = (if 8 ∣ D ∧ a8 = 5 then -1 else 1) := by
-    have hr2z : ((2 : ℤ) : ZMod r) ≠ 0 := by
-      rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
-      exact_mod_cast (fun h => hr2 ((Nat.dvd_prime Nat.prime_two).mp h |>.resolve_left hr_prime.ne_one))
-    rcases he with ⟨rfl, h1⟩ | ⟨rfl, h4, h3⟩ | ⟨rfl, h8, hodd⟩
-    · have hnot8 : ¬ (8 ∣ D) := by omega
-      simp [hnot8]
-    · have hnot8 : ¬ (8 ∣ D) := by omega
-      simp only [hnot8, false_and, ↓reduceIte, Nat.cast_pow, Nat.cast_ofNat]
-      rw [show (2 : ℤ) ^ 2 = 2 * 2 by norm_num, legendreSym.mul, ← sq, legendreSym.sq_one r hr2z]
-    · simp only [h8, true_and, Nat.cast_pow, Nat.cast_ofNat]
-      rw [show (2 : ℤ) ^ 3 = 2 * (2 * 2) by norm_num, legendreSym.mul, legendreSym.mul,
-        ← sq, legendreSym.sq_one r hr2z, mul_one, legendreSym.at_two hr2]
-      rcases ha8 with rfl | rfl
-      · simp only [show ¬ ((1 : ℕ) = 5) by decide, ↓reduceIte]
-        rw [← ZMod.natCast_zmod_val (r : ZMod 8), ZMod.val_natCast, hr8_mod]
-        decide
-      · simp only [↓reduceIte]
-        rw [← ZMod.natCast_zmod_val (r : ZMod 8), ZMod.val_natCast, hr8_mod]
-        decide
-  have hleg_D : legendreSym r (D : ℤ) = 1 := by
-    have hD_int : (D : ℤ) = ((2 ^ e : ℕ) : ℤ) * ∏ p ∈ S, (p : ℤ) := by
-      rw [← Nat.cast_prod, ← Nat.cast_mul, hDe]
-    rw [hD_int, legendreSym.mul]
-    have hprod_hom : legendreSym r (∏ p ∈ S, (p : ℤ)) = ∏ p ∈ S, legendreSym r (p : ℤ) := by
-      induction S using Finset.induction with
-      | empty => simp
-      | insert a s ha ih =>
-        rw [Finset.prod_insert ha, Finset.prod_insert ha, legendreSym.mul, ih]
-    rw [hprod_hom, hleg_2e, hleg_prod, hprod]
-    split_ifs <;> norm_num
-  have hDr0 : (D : ZMod r) ≠ 0 := by
-    have hD_pos : 0 < D := by linarith [hD.1]
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt hD_pos hrD
-  have hsqD : IsSquare (D : ZMod r) :=
-    (legendreSym.eq_one_iff' r hDr0).mp hleg_D
-  obtain ⟨u, hu⟩ := hsqD
-  refine ⟨r, inferInstance, hr2, hrD, hr_mod_S, u.val, ?_⟩
-  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  push_cast
-  rw [ZMod.natCast_zmod_val, sq, ← hu, sub_self]
+lemma nonsq_transfer (p a b : ℕ) (h : a ≡ b [MOD p]) (hb : ¬IsSquare ((b : ℤ) : ZMod p)) :
+    ¬IsSquare ((a : ℤ) : ZMod p) := by
+  have : ((a : ℤ) : ZMod p) = ((b : ℤ) : ZMod p) := by
+    push_cast; exact (ZMod.natCast_eq_natCast_iff _ _ _).2 h
+  rwa [this]
 
-private lemma prod_mod_four_of_three {S : Finset ℕ} (hS : ∀ p ∈ S, p % 4 = 3) :
-    (∏ p ∈ S, p) % 4 = if S.card % 2 = 0 then 1 else 3 := by
-  induction S using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    have ha3 : a % 4 = 3 := hS a (Finset.mem_insert_self a s)
-    have hs3 : ∀ p ∈ s, p % 4 = 3 := fun p hp => hS p (Finset.mem_insert_of_mem hp)
-    rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, Nat.mul_mod, ha3, ih hs3]
-    rcases Nat.mod_two_eq_zero_or_one s.card with h | h <;> simp [h, Nat.add_mod]
+lemma jac_eq_neg_one (p r : ℕ) (hp : p.Prime) (h : ¬IsSquare ((r : ℤ) : ZMod p)) :
+    jacobiSym r p = -1 := by
+  have := Fact.mk hp
+  rw [← jacobiSym.legendreSym.to_jacobiSym]
+  exact (legendreSym.eq_neg_one_iff p).2 h
 
-private lemma prime_not_dvd_of_dvd_lt {D p r : ℕ} (hD : 1 < D) (hp : p.Prime)
-    (hr : r.Prime) (hpD : p ∣ D) (hrD : D < r) : ¬ p ∣ r := by
-  intro hpr
-  rcases (Nat.dvd_prime hr).mp hpr with h1 | rfl
-  · exact hp.ne_one h1
-  · have := Nat.le_of_dvd (by omega) hpD
-    omega
+lemma jac_eq_one_of_modEq (B r : ℕ) (h : r ≡ 1 [MOD B]) : jacobiSym r B = 1 := by
+  rw [jacobiSym.mod_left' (a₂ := 1)]
+  · exact jacobiSym.one_left B
+  · have := h
+    unfold Nat.ModEq at this
+    have h2 : ((r % B : ℕ) : ℤ) = ((1 % B : ℕ) : ℤ) := by rw [this]
+    push_cast at h2
+    exact h2
 
-private lemma prod_sign_two (S : Finset ℕ) (f : ℕ → ℤ) {p q : ℕ}
-    (hp : p ∈ S) (hq : q ∈ S) (hpq : p ≠ q)
-    (hf1 : f p = -1) (hf2 : f q = -1) (hrest : ∀ t ∈ S, t ≠ p → t ≠ q → f t = 1) :
-    (∏ t ∈ S, f t) = 1 := by
-  have hp_nmem : p ∉ S.erase p := Finset.notMem_erase p S
-  have hq_mem : q ∈ S.erase p := Finset.mem_erase.mpr ⟨hpq.symm, hq⟩
-  have hq_nmem : q ∉ (S.erase p).erase q := Finset.notMem_erase q (S.erase p)
-  rw [← Finset.insert_erase hp, Finset.prod_insert hp_nmem,
-    ← Finset.insert_erase hq_mem, Finset.prod_insert hq_nmem, hf1, hf2]
-  have h1 : (∏ t ∈ (S.erase p).erase q, f t) = 1 :=
-    Finset.prod_eq_one fun t ht =>
-      hrest t (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase ht))
-        (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase ht)) (Finset.ne_of_mem_erase ht)
-  rw [h1]
+lemma sq_of_jac (D r : ℕ) (hr : r.Prime) (hD : 0 < D) (hDr : D < r) (h : jacobiSym D r = 1) :
+    IsSquare ((D : ℤ) : ZMod r) := by
+  have := Fact.mk hr
+  rw [← jacobiSym.legendreSym.to_jacobiSym] at h
+  refine (legendreSym.eq_one_iff r ?_).1 h
+  intro h0
+  have : (r : ℤ) ∣ (D : ℤ) := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 h0
+  have : r ∣ D := by exact_mod_cast this
+  exact absurd (Nat.le_of_dvd hD this) (by omega)
+
+lemma neg_nonsq_one (p r : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
+    (h : ¬IsSquare ((r : ℤ) : ZMod p)) : ¬IsSquare ((-(r : ℤ) : ℤ) : ZMod p) := by
+  have := Fact.mk hp
+  obtain ⟨i, hi⟩ := ZMod.exists_sq_eq_neg_one_iff.2 (by omega : p % 4 ≠ 3)
+  rintro ⟨y, hy⟩
+  apply h
+  refine ⟨i * y, ?_⟩
+  push_cast at hy ⊢
+  linear_combination (-1 : ZMod p) * hy + y * y * hi
+
+lemma neg_nonsq_three (q r : ℕ) (hq : q.Prime) (hq4 : q % 4 = 3) (h : r ≡ 1 [MOD q]) :
+    ¬IsSquare ((-(r : ℤ) : ℤ) : ZMod q) := by
+  have := Fact.mk hq
+  have : ((r : ℤ) : ZMod q) = 1 := by
+    push_cast; exact_mod_cast (ZMod.natCast_eq_natCast_iff r 1 q).2 h
+  push_cast at this ⊢
+  rw [this]
+  intro hs
+  exact (ZMod.exists_sq_eq_neg_one_iff.1 hs) hq4
+
+lemma odd_of_dvd_odd {p m : ℕ} (hp : p.Prime) (hpm : p ∣ m) (hm : Odd m) : p ≠ 2 := by
+  rintro rfl
+  exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 hpm)
+
+lemma coprime_of_sqfree {p n : ℕ} (hp : p.Prime) (h : Squarefree (p * n)) : p.Coprime n := by
+  rw [Nat.Prime.coprime_iff_not_dvd hp]
+  rintro ⟨c, rfl⟩
+  have := h p ⟨c, by ring⟩
+  exact hp.not_isUnit this
+
+-- Case D = m or D = 4 m with m = p * s * B.
+lemma build_two (D p s B : ℕ) (hp : p.Prime) (hs : s.Prime)
+    (hsq : Squarefree (p * s * B)) (hodd : Odd (p * s * B))
+    (hD : D = p * s * B ∨ D = 4 * (p * s * B)) :
+    ∃ r, r.Prime ∧ r ≠ 2 ∧ IsSquare ((D : ℤ) : ZMod r) ∧ ¬IsSquare ((r : ℤ) : ZMod p) ∧
+      ¬IsSquare ((r : ℤ) : ZMod s) ∧ r ≡ 1 [MOD B] := by
+  have hp2 : p ≠ 2 := odd_of_dvd_odd hp ⟨s * B, by ring⟩ hodd
+  have hs2 : s ≠ 2 := odd_of_dvd_odd hs ⟨p * B, by ring⟩ hodd
+  have hBodd : Odd B := Nat.Odd.of_mul_right hodd
+  have hB0 : 0 < B := hBodd.pos
+  have hpsB : p.Coprime (s * B) := coprime_of_sqfree hp (by rw [← mul_assoc]; exact hsq)
+  have hspB : s.Coprime (p * B) :=
+    coprime_of_sqfree hs (by convert hsq using 1; ring)
+  have hp8 : p.Coprime 8 := by
+    rw [show (8:ℕ) = 2 ^ 3 by norm_num]
+    exact Nat.Coprime.pow_right 3 ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
+  have hs8 : s.Coprime 8 := by
+    rw [show (8:ℕ) = 2 ^ 3 by norm_num]
+    exact Nat.Coprime.pow_right 3 ((Nat.coprime_primes hs Nat.prime_two).2 hs2)
+  have hsp : s.Coprime p := Nat.Coprime.coprime_dvd_right ⟨B, rfl⟩ hspB
+  have hpB : p.Coprime B := Nat.Coprime.coprime_dvd_right ⟨s, by ring⟩ hpsB
+  have hsB : s.Coprime B := Nat.Coprime.coprime_dvd_right ⟨p, by ring⟩ hspB
+  -- step 1: nonresidue at p, 1 mod 8B
+  obtain ⟨k1, hk1c, hk1m, hk1p⟩ := crt_step p (8 * B) 1 hp hp2
+    (Nat.Coprime.mul_right hp8 hpB) (Nat.coprime_one_left _)
+  -- step 2: nonresidue at s
+  obtain ⟨k2, hk2c, hk2m, hk2s⟩ := crt_step s (p * (8 * B)) k1 hs hs2
+    (Nat.Coprime.mul_right hsp (Nat.Coprime.mul_right hs8 hsB)) hk1c
+  obtain ⟨r, hrN, hr, hrk⟩ := exists_prime_modEq (s * (p * (8 * B))) k2 D
+    (by have := hp.pos; have := hs.pos; positivity) hk2c
+  have hr_s : r ≡ k2 [MOD s] := hrk.of_mul_right _
+  have hr_p8B : r ≡ k1 [MOD p * (8 * B)] := (hrk.of_mul_left _).trans hk2m
+  have hr_p : r ≡ k1 [MOD p] := hr_p8B.of_mul_right _
+  have hr_8B : r ≡ 1 [MOD 8 * B] := (hr_p8B.of_mul_left _).trans hk1m
+  have hr8 : r ≡ 1 [MOD 8] := hr_8B.of_mul_right _
+  have hrB : r ≡ 1 [MOD B] := hr_8B.of_mul_left _
+  have hr8' : r % 8 = 1 := hr8
+  have hrnp : ¬IsSquare ((r : ℤ) : ZMod p) := nonsq_transfer p r k1 hr_p hk1p
+  have hrns : ¬IsSquare ((r : ℤ) : ZMod s) := nonsq_transfer s r k2 hr_s hk2s
+  refine ⟨r, hr, by omega, ?_, hrnp, hrns, hrB⟩
+  have hD0 : 0 < D := by
+    have := hodd.pos
+    rcases hD with h | h <;> omega
+  apply sq_of_jac D r hr hD0 hrN
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have : NeZero s := ⟨hs.ne_zero⟩
+  have : NeZero B := ⟨hB0.ne'⟩
+  have hrodd : Odd r := by rw [Nat.odd_iff]; omega
+  have hm : jacobiSym ((p * s * B : ℕ) : ℤ) r = 1 := by
+    rw [← jacobiSym.quadratic_reciprocity_one_mod_four (by omega) hodd]
+    rw [jacobiSym.mul_right, jacobiSym.mul_right, jac_eq_neg_one p r hp hrnp,
+      jac_eq_neg_one s r hs hrns, jac_eq_one_of_modEq B r hrB]
+    norm_num
+  rcases hD with h | h
+  · rw [h]; exact hm
+  · rw [h]; push_cast
+    rw [jacobiSym.mul_left]
+    have h4 : jacobiSym 4 r = 1 := by
+      rw [show (4 : ℤ) = 2 ^ 2 by norm_num]
+      apply jacobiSym.sq_one'
+      have : Int.gcd 2 r = Nat.gcd 2 r := rfl
+      rw [this, Nat.Coprime.gcd_eq_one]
+      rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd hr]
+      intro h2
+      have := Nat.le_of_dvd (by norm_num) h2
+      have := hr.two_le
+      interval_cases r <;> simp_all
+    rw [h4, one_mul]
+    push_cast at hm
+    exact hm
+
+-- Case D = 8 m with m = p * B.
+lemma build_one (D p B : ℕ) (hp : p.Prime) (hsq : Squarefree (p * B)) (hodd : Odd (p * B))
+    (hD : D = 8 * (p * B)) :
+    ∃ r, r.Prime ∧ r ≠ 2 ∧ IsSquare ((D : ℤ) : ZMod r) ∧ ¬IsSquare ((r : ℤ) : ZMod p) ∧
+      r ≡ 1 [MOD B] := by
+  have hp2 : p ≠ 2 := odd_of_dvd_odd hp ⟨B, rfl⟩ hodd
+  have hBodd : Odd B := Nat.Odd.of_mul_right hodd
+  have hB0 : 0 < B := hBodd.pos
+  have hpB : p.Coprime B := coprime_of_sqfree hp hsq
+  have hp8 : p.Coprime 8 := by
+    rw [show (8:ℕ) = 2 ^ 3 by norm_num]
+    exact Nat.Coprime.pow_right 3 ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
+  have h8B : Nat.Coprime 8 B := by
+    rw [show (8:ℕ) = 2 ^ 3 by norm_num]
+    apply Nat.Coprime.pow_left
+    rw [Nat.coprime_two_left]; exact hBodd
+  obtain ⟨k0, hk08, hk0B⟩ := Nat.chineseRemainder h8B 5 1
+  have hk0c : k0.Coprime (8 * B) := by
+    apply Nat.Coprime.mul_right
+    · rw [Nat.Coprime, hk08.gcd_eq]; norm_num
+    · rw [Nat.Coprime, hk0B.gcd_eq]; exact Nat.gcd_one_left _
+  obtain ⟨k1, hk1c, hk1m, hk1p⟩ := crt_step p (8 * B) k0 hp hp2
+    (Nat.Coprime.mul_right hp8 hpB) hk0c
+  obtain ⟨r, hrN, hr, hrk⟩ := exists_prime_modEq (p * (8 * B)) k1 D
+    (by have := hp.pos; positivity) hk1c
+  have hr_p : r ≡ k1 [MOD p] := hrk.of_mul_right _
+  have hr_8B : r ≡ k0 [MOD 8 * B] := (hrk.of_mul_left _).trans hk1m
+  have hr8 : r ≡ 5 [MOD 8] := (hr_8B.of_mul_right _).trans hk08
+  have hrB : r ≡ 1 [MOD B] := (hr_8B.of_mul_left _).trans hk0B
+  have hr8' : r % 8 = 5 := hr8
+  have hrnp : ¬IsSquare ((r : ℤ) : ZMod p) := nonsq_transfer p r k1 hr_p hk1p
+  refine ⟨r, hr, by omega, ?_, hrnp, hrB⟩
+  have hD0 : 0 < D := by
+    rw [hD]; have := hp.pos; positivity
+  apply sq_of_jac D r hr hD0 hrN
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have : NeZero B := ⟨hB0.ne'⟩
+  have hrodd : Odd r := by rw [Nat.odd_iff]; omega
+  have hm : jacobiSym ((p * B : ℕ) : ℤ) r = -1 := by
+    rw [← jacobiSym.quadratic_reciprocity_one_mod_four (by omega) hodd]
+    rw [jacobiSym.mul_right, jac_eq_neg_one p r hp hrnp, jac_eq_one_of_modEq B r hrB]
+    norm_num
+  have h2 : jacobiSym 2 r = -1 := by
+    rw [jacobiSym.at_two hrodd, ZMod.χ₈_nat_eq_if_mod_eight]
+    have : r % 2 = 1 := by omega
+    simp [this, hr8']
+  have h4 : jacobiSym 4 r = 1 := by
+    rw [show (4 : ℤ) = 2 ^ 2 by norm_num]
+    apply jacobiSym.sq_one'
+    have : Int.gcd 2 r = Nat.gcd 2 r := rfl
+    rw [this]
+    exact (Nat.coprime_two_left.2 hrodd)
+  rw [hD]; push_cast
+  rw [show (8 : ℤ) * (p * B) = 2 * 4 * ((p * B : ℕ) : ℤ) by push_cast; ring]
+  rw [jacobiSym.mul_left, jacobiSym.mul_left, h2, h4, hm]
   norm_num
 
-lemma main_proof :
-    ∀ D : ℕ, IsFundamentalDiscriminant D → ¬ IsPrimePow D →
-      ∀ [Fact (∀ r : ℚ, r ^ 2 ≠ (D : ℚ) + 0 * r)],
-      letI : NumberField (QuadraticAlgebra ℚ (D : ℚ) 0) := ⟨⟩
-      IsPrincipalIdealRing (NumberField.RingOfIntegers (QuadraticAlgebra ℚ (D : ℚ) 0)) →
-      ∃ u v : ℕ, D = u * v ∧ IsBrownFactor u ∧ IsBrownFactor v := by
-  intro D hD hnotpp _ hPID_O
-  have hPID := ringOfIntegers_pid_to_quadAlg hD hPID_O
-  set S : Finset ℕ := D.primeFactors.erase 2
-  have hS_prime : ∀ p ∈ S, p.Prime ∧ p ≠ 2 := fun p hp =>
-    ⟨Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp), (Finset.mem_erase.mp hp).1⟩
-  have hS_dvd : ∀ p ∈ S, p ∣ D := fun p hp =>
-    Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
-  have hno1mod4 : ∀ p ∈ S, p % 4 ≠ 1 := by
-    intro p hp hp1
-    obtain ⟨hp_prime, hp2⟩ := hS_prime p hp
-    have : Fact p.Prime := ⟨hp_prime⟩
-    obtain ⟨up, _, _, hup_cop, hup_leg⟩ := exists_odd_nonresidue p hp2
-    by_cases hcard1 : S.card = 1
-    · obtain ⟨e, he, hDe⟩ := D_primeFactors_decomp hD
-      rw [show D.primeFactors.erase 2 = S from rfl] at hDe
-      have h8 : 8 ∣ D := by
-        have hprod_p : ∏ q ∈ S, q = p := by
-          obtain ⟨q, hq⟩ := Finset.card_eq_one.mp hcard1
-          have hqp : p = q := Finset.mem_singleton.mp (hq ▸ hp)
-          subst hqp; rw [hq, Finset.prod_singleton]
-        rcases he with ⟨rfl, h1⟩ | ⟨rfl, h4, h3⟩ | ⟨rfl, h8, hodd⟩
-        · exfalso; apply hnotpp
-          have : D = p := by simpa [hprod_p] using hDe
-          rw [this]; exact hp_prime.isPrimePow
-        · exfalso
-          have : D = 4 * p := by simpa [hprod_p] using hDe
-          omega
-        · exact h8
-      let ap : ℕ → ℕ := fun q => if q = p then up else 1
-      have hap : ∀ q ∈ S, (ap q).Coprime q := fun q hq => by
-        dsimp [ap]; split_ifs with h
-        · exact h ▸ hup_cop
-        · exact Nat.coprime_one_left q
-      have hprod : (∏ q ∈ S, (if IsSquare ((ap q : ZMod q)) then (1 : ℤ) else -1)) =
-          (if 8 ∣ D ∧ 5 = 5 then -1 else 1) := by
-        obtain ⟨q0, hq0⟩ := Finset.card_eq_one.mp hcard1
-        have hpq0 : p = q0 := Finset.mem_singleton.mp (hq0 ▸ hp)
-        rw [← hpq0] at hq0
-        rw [hq0, Finset.prod_singleton]
-        have hnsq : ¬ IsSquare ((up : ZMod p)) := (legendreSym.eq_neg_one_iff' p).mp hup_leg
-        simp [ap, h8, hnsq]
-      obtain ⟨r, hrFact, hr2, hrD, hr_mod, hc⟩ := exists_splitting_prime hD 5 (Or.inr rfl) ap hap hprod
-      obtain ⟨x, y, hxy⟩ := quad_norm_eq_pm_of_pid hD hPID hrFact.out hr2 hc
-      have hpr : ¬ p ∣ r := prime_not_dvd_of_dvd_lt hD.1 hp_prime hrFact.out (hS_dvd p hp) hrD
-      have hleg_eq1 := (legendre_of_quad_norm hp2 (hS_dvd p hp) hpr hxy).1 hp1
-      have hmod_int : ((r : ℤ) : ZMod p) = ((up : ℤ) : ZMod p) := by
-        have hrp : r ≡ up [MOD p] := by simpa [ap] using hr_mod p hp
-        exact_mod_cast (ZMod.natCast_eq_natCast_iff r up p).mpr hrp
-      have hleg_eq_neg1 : legendreSym p r = -1 := by
-        rw [legendreSym, hmod_int]
-        exact hup_leg
-      omega
-    · have hge2 : 2 ≤ S.card := by
-        have hpos : 0 < S.card := Finset.card_pos.mpr ⟨p, hp⟩
-        omega
-      have hne_empty : (S.erase p).Nonempty := Finset.card_pos.mp (by
-        rw [Finset.card_erase_of_mem hp]; omega)
-      obtain ⟨q, hq_erase⟩ := hne_empty
-      have hqp : q ≠ p := (Finset.mem_erase.mp hq_erase).1
-      have hq : q ∈ S := (Finset.mem_erase.mp hq_erase).2
-      obtain ⟨hq_prime, hq2⟩ := hS_prime q hq
-      have : Fact q.Prime := ⟨hq_prime⟩
-      obtain ⟨uq, _, _, huq_cop, huq_leg⟩ := exists_odd_nonresidue q hq2
-      let ap : ℕ → ℕ := fun t => if t = p then up else if t = q then uq else 1
-      have hap : ∀ t ∈ S, (ap t).Coprime t := fun t ht => by
-        dsimp [ap]; split_ifs with h1 h2
-        · exact h1 ▸ hup_cop
-        · exact h2 ▸ huq_cop
-        · exact Nat.coprime_one_left t
-      have hprod : (∏ t ∈ S, (if IsSquare ((ap t : ZMod t)) then (1 : ℤ) else -1)) =
-          (if 8 ∣ D ∧ 1 = 5 then -1 else 1) := by
-        simp only [show ¬ ((1 : ℕ) = 5) by decide, and_false, ↓reduceIte]
-        have hnsq_p : ¬ IsSquare ((up : ZMod p)) := (legendreSym.eq_neg_one_iff' p).mp hup_leg
-        have hnsq_q : ¬ IsSquare ((uq : ZMod q)) := (legendreSym.eq_neg_one_iff' q).mp huq_leg
-        refine prod_sign_two S (fun t => if IsSquare ((ap t : ZMod t)) then (1 : ℤ) else -1)
-          hp hq hqp.symm ?_ ?_ ?_
-        · simp [ap, hnsq_p]
-        · simp [ap, hqp, hnsq_q]
-        · intro t _ htp htq
-          have h1 : ap t = 1 := by simp [ap, htp, htq]
-          simp [h1, IsSquare.one]
-      obtain ⟨r, hrFact, hr2, hrD, hr_mod, hc⟩ := exists_splitting_prime hD 1 (Or.inl rfl) ap hap hprod
-      obtain ⟨x, y, hxy⟩ := quad_norm_eq_pm_of_pid hD hPID hrFact.out hr2 hc
-      have hpr : ¬ p ∣ r := prime_not_dvd_of_dvd_lt hD.1 hp_prime hrFact.out (hS_dvd p hp) hrD
-      have hleg_eq1 := (legendre_of_quad_norm hp2 (hS_dvd p hp) hpr hxy).1 hp1
-      have hmod_int : ((r : ℤ) : ZMod p) = ((up : ℤ) : ZMod p) := by
-        have hrp : r ≡ up [MOD p] := by simpa [ap] using hr_mod p hp
-        exact_mod_cast (ZMod.natCast_eq_natCast_iff r up p).mpr hrp
-      have hleg_eq_neg1 : legendreSym p r = -1 := by
-        rw [legendreSym, hmod_int]
-        exact hup_leg
-      omega
-  have h3mod4 : ∀ p ∈ S, p % 4 = 3 := fun p hp => by
-    obtain ⟨hp_prime, hp2⟩ := hS_prime p hp
-    have := hp_prime.eq_two_or_odd.resolve_left hp2
-    have := hno1mod4 p hp
-    omega
-  have hcard_le2 : S.card ≤ 2 := by
-    by_contra hgt2
-    have hge3 : 3 ≤ S.card := by omega
-    obtain ⟨p1, hp1⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
-    obtain ⟨p2, hp2_erase⟩ := Finset.card_pos.mp (by
-      rw [Finset.card_erase_of_mem hp1]; omega : 0 < (S.erase p1).card)
-    have hp21 : p2 ≠ p1 := (Finset.mem_erase.mp hp2_erase).1
-    have hp2 : p2 ∈ S := (Finset.mem_erase.mp hp2_erase).2
-    have hp12 : p1 ≠ p2 := hp21.symm
-    have hcard_erase : 0 < ((S.erase p1).erase p2).card := by
-      have h1 : (S.erase p1).card = S.card - 1 := Finset.card_erase_of_mem hp1
-      have h2 : ((S.erase p1).erase p2).card = (S.erase p1).card - 1 :=
-        Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hp12.symm, hp2⟩)
-      omega
-    obtain ⟨p3, hp3_mem⟩ := Finset.card_pos.mp hcard_erase
-    have hp32 : p3 ≠ p2 := (Finset.mem_erase.mp hp3_mem).1
-    have hp31 : p3 ≠ p1 := (Finset.mem_erase.mp (Finset.mem_erase.mp hp3_mem).2).1
-    have hp3 : p3 ∈ S := (Finset.mem_erase.mp (Finset.mem_erase.mp hp3_mem).2).2
-    have : Fact p1.Prime := ⟨(hS_prime p1 hp1).1⟩
-    have : Fact p2.Prime := ⟨(hS_prime p2 hp2).1⟩
-    have : Fact p3.Prime := ⟨(hS_prime p3 hp3).1⟩
-    obtain ⟨u1, _, _, hu1_cop, hu1_leg⟩ := exists_odd_nonresidue p1 (hS_prime p1 hp1).2
-    obtain ⟨u2, _, _, hu2_cop, hu2_leg⟩ := exists_odd_nonresidue p2 (hS_prime p2 hp2).2
-    let ap : ℕ → ℕ := fun t => if t = p1 then u1 else if t = p2 then u2 else 1
-    have hap : ∀ t ∈ S, (ap t).Coprime t := fun t ht => by
-      dsimp [ap]; split_ifs with h1 h2
-      · exact h1 ▸ hu1_cop
-      · exact h2 ▸ hu2_cop
-      · exact Nat.coprime_one_left t
-    have hprod : (∏ t ∈ S, (if IsSquare ((ap t : ZMod t)) then (1 : ℤ) else -1)) =
-        (if 8 ∣ D ∧ 1 = 5 then -1 else 1) := by
-      simp only [show ¬ ((1 : ℕ) = 5) by decide, and_false, ↓reduceIte]
-      have hnsq1 : ¬ IsSquare ((u1 : ZMod p1)) := (legendreSym.eq_neg_one_iff' p1).mp hu1_leg
-      have hnsq2 : ¬ IsSquare ((u2 : ZMod p2)) := (legendreSym.eq_neg_one_iff' p2).mp hu2_leg
-      refine prod_sign_two S (fun t => if IsSquare ((ap t : ZMod t)) then (1 : ℤ) else -1)
-        hp1 hp2 hp12 ?_ ?_ ?_
-      · simp [ap, hnsq1]
-      · simp [ap, hp12.symm, hnsq2]
-      · intro t _ h1 h2
-        have hap1 : ap t = 1 := by simp [ap, h1, h2]
-        simp [hap1, IsSquare.one]
-    obtain ⟨r, hrFact, hr2, hrD, hr_mod, hc⟩ := exists_splitting_prime hD 1 (Or.inl rfl) ap hap hprod
-    obtain ⟨x, y, hxy⟩ := quad_norm_eq_pm_of_pid hD hPID hrFact.out hr2 hc
-    have h1r : ¬ p1 ∣ r := prime_not_dvd_of_dvd_lt hD.1 (hS_prime p1 hp1).1 hrFact.out (hS_dvd p1 hp1) hrD
-    have h3r : ¬ p3 ∣ r := prime_not_dvd_of_dvd_lt hD.1 (hS_prime p3 hp3).1 hrFact.out (hS_dvd p3 hp3) hrD
-    have hleg1 := (legendre_of_quad_norm (hS_prime p1 hp1).2 (hS_dvd p1 hp1) h1r hxy).2 (h3mod4 p1 hp1)
-    have hleg3 := (legendre_of_quad_norm (hS_prime p3 hp3).2 (hS_dvd p3 hp3) h3r hxy).2 (h3mod4 p3 hp3)
-    have hmod1 : ((r : ℤ) : ZMod p1) = ((u1 : ℤ) : ZMod p1) := by
-      have hrp1 : r ≡ u1 [MOD p1] := by simpa [ap] using hr_mod p1 hp1
-      exact_mod_cast (ZMod.natCast_eq_natCast_iff r u1 p1).mpr hrp1
-    have hmod3 : ((r : ℤ) : ZMod p3) = ((1 : ℤ) : ZMod p3) := by
-      have hrp3 : r ≡ 1 [MOD p3] := by simpa [ap, hp31, hp32] using hr_mod p3 hp3
-      exact_mod_cast (ZMod.natCast_eq_natCast_iff r 1 p3).mpr hrp3
-    have hl1 : legendreSym p1 r = -1 := by
-      rw [legendreSym, hmod1]
-      exact hu1_leg
-    have hl3 : legendreSym p3 r = 1 := by
-      rw [legendreSym, hmod3]
-      exact legendreSym.at_one p3
-    rcases hxy with h | h
-    · have := hleg1.1 h; omega
-    · have := hleg3.2 h; omega
-  obtain ⟨e, he, hDe⟩ := D_primeFactors_decomp hD
-  rw [show D.primeFactors.erase 2 = S from rfl] at hDe
-  rcases he with ⟨rfl, h1⟩ | ⟨rfl, h4, h3⟩ | ⟨rfl, h8, hodd⟩
-  · have hprod_mod : (∏ p ∈ S, p) % 4 = if S.card % 2 = 0 then 1 else 3 :=
-      prod_mod_four_of_three h3mod4
-    have hD_eq : D = ∏ p ∈ S, p := by simpa using hDe
-    have hcard_even : S.card % 2 = 0 := by
-      rw [← hD_eq, h1] at hprod_mod
-      split_ifs at hprod_mod with h <;> [exact h; omega]
-    have hcard2 : S.card = 2 := by
-      have hD1 := hD.1
-      rcases (by omega : S.card = 0 ∨ S.card = 1 ∨ S.card = 2) with h | h | h
-      · exfalso; rw [Finset.card_eq_zero.mp h, Finset.prod_empty] at hD_eq; omega
-      · exfalso; rw [h] at hcard_even; omega
+
+lemma prime_factor_mod4 {p m : ℕ} (hp : p.Prime) (hpm : p ∣ m) (hm : Odd m) :
+    p % 4 = 1 ∨ p % 4 = 3 := by
+  have h2 := odd_of_dvd_odd hp hpm hm
+  rcases Nat.Prime.eq_two_or_odd hp with h | h
+  · exact absurd h h2
+  · omega
+
+lemma classify (m : ℕ) (hodd : Odd m) :
+    m = 1 ∨ (m.Prime ∧ m % 4 = 3) ∨ (m.Prime ∧ m % 4 = 1) ∨
+    (∃ p q, p.Prime ∧ q.Prime ∧ m = p * q ∧ p % 4 = 3 ∧ q % 4 = 3) ∨
+    (∃ p s B, p.Prime ∧ s.Prime ∧ m = p * s * B ∧ p % 4 = 1) ∨
+    (∃ p s B q, p.Prime ∧ s.Prime ∧ m = p * s * B ∧ q.Prime ∧ q ∣ B ∧ q % 4 = 3) := by
+  by_cases h1 : m = 1
+  · exact Or.inl h1
+  by_cases hex : ∃ p, p.Prime ∧ p ∣ m ∧ p % 4 = 1
+  · obtain ⟨p, hp, ⟨m1, hm1⟩, hp4⟩ := hex
+    by_cases hm1' : m1 = 1
+    · subst hm1'
+      rw [hm1, mul_one]
+      exact Or.inr (Or.inr (Or.inl ⟨hp, hp4⟩))
+    · obtain ⟨s, hs, ⟨B, hB⟩⟩ := Nat.exists_prime_and_dvd hm1'
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+        ⟨p, s, B, hp, hs, by rw [hm1, hB]; ring, hp4⟩))))
+  · push_neg at hex
+    have h3 : ∀ q, q.Prime → q ∣ m → q % 4 = 3 := by
+      intro q hq hqm
+      rcases prime_factor_mod4 hq hqm hodd with h | h
+      · exact absurd h (hex q hq hqm)
       · exact h
-    obtain ⟨u, v, huv, hS_eq⟩ := Finset.card_eq_two.mp hcard2
-    have hu_mem : u ∈ S := hS_eq ▸ Finset.mem_insert_self u {v}
-    have hv_mem : v ∈ S := hS_eq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self v)
-    refine ⟨u, v, ?_, Or.inr (Or.inr ⟨(hS_prime u hu_mem).1, h3mod4 u hu_mem⟩),
-      Or.inr (Or.inr ⟨(hS_prime v hv_mem).1, h3mod4 v hv_mem⟩)⟩
-    rw [hD_eq, hS_eq, Finset.prod_pair huv]
-  · have hprod_mod : (∏ p ∈ S, p) % 4 = if S.card % 2 = 0 then 1 else 3 :=
-      prod_mod_four_of_three h3mod4
-    have hd_eq : D / 4 = ∏ p ∈ S, p := by
-      rw [hDe, show 2 ^ 2 = 4 by rfl, Nat.mul_div_cancel_left _ (by omega : 0 < 4)]
-    have hcard_odd : S.card % 2 = 1 := by
-      rw [← hd_eq, h3] at hprod_mod
-      split_ifs at hprod_mod with h <;> omega
-    have hcard1 : S.card = 1 := by omega
-    obtain ⟨p, hS_eq⟩ := Finset.card_eq_one.mp hcard1
-    have hp_mem : p ∈ S := hS_eq ▸ Finset.mem_singleton_self p
-    refine ⟨4, p, ?_, Or.inl rfl, Or.inr (Or.inr ⟨(hS_prime p hp_mem).1, h3mod4 p hp_mem⟩)⟩
-    rw [hDe, hS_eq, Finset.prod_singleton]
-    norm_num
-  · rcases (by omega : S.card = 0 ∨ S.card = 1 ∨ S.card = 2) with h0 | h1 | h2
-    · exfalso; apply hnotpp
-      rw [Finset.card_eq_zero.mp h0, Finset.prod_empty] at hDe
-      rw [hDe, mul_one]
-      exact Nat.prime_two.isPrimePow.pow (by omega)
-    · obtain ⟨p, hS_eq⟩ := Finset.card_eq_one.mp h1
-      have hp_mem : p ∈ S := hS_eq ▸ Finset.mem_singleton_self p
-      refine ⟨8, p, ?_, Or.inr (Or.inl rfl),
-        Or.inr (Or.inr ⟨(hS_prime p hp_mem).1, h3mod4 p hp_mem⟩)⟩
-      rw [hDe, hS_eq, Finset.prod_singleton]
-      norm_num
+    obtain ⟨p, hp, ⟨m1, hm1⟩⟩ := Nat.exists_prime_and_dvd h1
+    by_cases hm1' : m1 = 1
+    · subst hm1'
+      have hpm : p ∣ m := ⟨1, hm1⟩
+      rw [hm1, mul_one]
+      exact Or.inr (Or.inl ⟨hp, h3 p hp hpm⟩)
+    · obtain ⟨s, hs, ⟨B, hB⟩⟩ := Nat.exists_prime_and_dvd hm1'
+      by_cases hB1 : B = 1
+      · subst hB1
+        refine Or.inr (Or.inr (Or.inr (Or.inl ⟨p, s, hp, hs, by rw [hm1, hB, mul_one],
+          h3 p hp ⟨m1, hm1⟩, h3 s hs ⟨p, by rw [hm1, hB]; ring⟩⟩)))
+      · obtain ⟨q, hq, hqB⟩ := Nat.exists_prime_and_dvd hB1
+        refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+          ⟨p, s, B, q, hp, hs, by rw [hm1, hB]; ring, hq, hqB, h3 q hq ?_⟩))))
+        rw [hm1, hB]
+        exact Dvd.dvd.mul_left (Dvd.dvd.mul_left hqB _) _
+
+lemma fd_form (D : ℕ) (h : IsFundamentalDiscriminant D) :
+    ∃ m, Squarefree m ∧ (D = m ∨ D = 4 * m) := by
+  obtain ⟨-, ⟨-, hsq⟩ | ⟨h4, -, hsq⟩⟩ := h
+  · exact ⟨D, hsq, Or.inl rfl⟩
+  · exact ⟨D / 4, hsq, Or.inr (Nat.mul_div_cancel' h4).symm⟩
+
+-- the two-prime construction, shared by the cases D = m and D = 4 m
+lemma case_two (D m : ℕ) (hsq : Squarefree m) (hodd : Odd m) (hDm : D = m ∨ D = 4 * m)
+    (hc : (∃ p s B, p.Prime ∧ s.Prime ∧ m = p * s * B ∧ p % 4 = 1) ∨
+      (∃ p s B q, p.Prime ∧ s.Prime ∧ m = p * s * B ∧ q.Prime ∧ q ∣ B ∧ q % 4 = 3)) :
+    ∃ r, r.Prime ∧ r ≠ 2 ∧ IsSquare ((D : ℤ) : ZMod r) ∧
+      (∃ p, p.Prime ∧ p ≠ 2 ∧ p ∣ D ∧ ¬IsSquare ((r : ℤ) : ZMod p)) ∧
+      (∃ q, q.Prime ∧ q ≠ 2 ∧ q ∣ D ∧ ¬IsSquare ((-(r : ℤ) : ℤ) : ZMod q)) := by
+  have hmD : m ∣ D := by
+    rcases hDm with h | h
+    · exact ⟨1, by rw [h, mul_one]⟩
+    · exact ⟨4, by rw [h, mul_comm]⟩
+  rcases hc with ⟨p, s, B, hp, hs, h, hp4⟩ | ⟨p, s, B, q, hp, hs, h, hq, hqB, hq4⟩
+  · obtain ⟨r, hr, hr2, hsqD, hrp, -, -⟩ := build_two D p s B hp hs (by rw [← h]; exact hsq)
+      (by rw [← h]; exact hodd) (by rw [← h]; exact hDm)
+    have hpm : p ∣ m := ⟨s * B, by rw [h]; ring⟩
+    have hp2 := odd_of_dvd_odd hp hpm hodd
+    exact ⟨r, hr, hr2, hsqD, ⟨p, hp, hp2, hpm.trans hmD, hrp⟩,
+      ⟨p, hp, hp2, hpm.trans hmD, neg_nonsq_one p r hp hp4 hrp⟩⟩
+  · obtain ⟨r, hr, hr2, hsqD, hrp, -, hrB⟩ := build_two D p s B hp hs (by rw [← h]; exact hsq)
+      (by rw [← h]; exact hodd) (by rw [← h]; exact hDm)
+    have hpm : p ∣ m := ⟨s * B, by rw [h]; ring⟩
+    have hqm : q ∣ m := by rw [h]; exact Dvd.dvd.mul_left hqB _
+    exact ⟨r, hr, hr2, hsqD, ⟨p, hp, odd_of_dvd_odd hp hpm hodd, hpm.trans hmD, hrp⟩,
+      ⟨q, hq, odd_of_dvd_odd hq hqm hodd, hqm.trans hmD,
+        neg_nonsq_three q r hq hq4 (hrB.of_dvd hqB)⟩⟩
+
+lemma choose_r (D : ℕ) (hfd : IsFundamentalDiscriminant D) (hnpp : ¬IsPrimePow D)
+    (hB : ¬∃ u v, D = u * v ∧ IsBrownFactor u ∧ IsBrownFactor v) :
+    ∃ r, r.Prime ∧ r ≠ 2 ∧ IsSquare ((D : ℤ) : ZMod r) ∧
+      (∃ p, p.Prime ∧ p ≠ 2 ∧ p ∣ D ∧ ¬IsSquare ((r : ℤ) : ZMod p)) ∧
+      (∃ q, q.Prime ∧ q ≠ 2 ∧ q ∣ D ∧ ¬IsSquare ((-(r : ℤ) : ℤ) : ZMod q)) := by
+  obtain ⟨hD1, ⟨hD4, hsq⟩ | ⟨h4, hmod, hsq⟩⟩ := hfd
+  · have hodd : Odd D := Nat.odd_iff.2 (by omega)
+    rcases classify D hodd with h | ⟨hp, -⟩ | ⟨hp, -⟩ | ⟨p, q, hp, hq, h, hp4, hq4⟩ | hc | hc
+    · omega
+    · exact absurd hp.isPrimePow hnpp
+    · exact absurd hp.isPrimePow hnpp
+    · exact absurd ⟨p, q, h, Or.inr (Or.inr ⟨hp, hp4⟩), Or.inr (Or.inr ⟨hq, hq4⟩)⟩ hB
+    · exact case_two D D hsq hodd (Or.inl rfl) (Or.inl hc)
+    · exact case_two D D hsq hodd (Or.inl rfl) (Or.inr hc)
+  rcases hmod with hm2 | hm3
+  · -- D = 8 m with m odd
+    obtain ⟨k, hk⟩ : ∃ k, k = D / 4 / 2 := ⟨_, rfl⟩
+    have hDm : D = 8 * k := by omega
+    have hodd : Odd k := Nat.odd_iff.2 (by omega)
+    have hsqm : Squarefree k := Squarefree.squarefree_of_dvd ⟨2, by omega⟩ hsq
+    have hmD : k ∣ D := ⟨8, by rw [hDm, mul_comm]⟩
+    rcases classify k hodd with h | ⟨hp, hp4⟩ | ⟨hp, hp4⟩ |
+        ⟨p, q, hp, hq, h, hp4, hq4⟩ | ⟨p, s, B, hp, hs, h, hp4⟩ |
+        ⟨p, s, B, q, hp, hs, h, hq, hqB, hq4⟩
     · exfalso
-      obtain ⟨p1, p2, hp12, hS_eq⟩ := Finset.card_eq_two.mp h2
-      have hp1 : p1 ∈ S := hS_eq ▸ Finset.mem_insert_self p1 {p2}
-      have hp2 : p2 ∈ S := hS_eq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self p2)
-      have : Fact p1.Prime := ⟨(hS_prime p1 hp1).1⟩
-      have : Fact p2.Prime := ⟨(hS_prime p2 hp2).1⟩
-      obtain ⟨u1, _, _, hu1_cop, hu1_leg⟩ := exists_odd_nonresidue p1 (hS_prime p1 hp1).2
-      let ap : ℕ → ℕ := fun t => if t = p1 then u1 else 1
-      have hap : ∀ t ∈ S, (ap t).Coprime t := fun t ht => by
-        dsimp [ap]; split_ifs with h
-        · exact h ▸ hu1_cop
-        · exact Nat.coprime_one_left t
-      have hprod : (∏ t ∈ S, (if IsSquare ((ap t : ZMod t)) then (1 : ℤ) else -1)) =
-          (if 8 ∣ D ∧ 5 = 5 then -1 else 1) := by
-        rw [hS_eq, Finset.prod_pair hp12]
-        have hnsq1 : ¬ IsSquare ((u1 : ZMod p1)) := (legendreSym.eq_neg_one_iff' p1).mp hu1_leg
-        simp [ap, hp12.symm, h8, hnsq1]
-      obtain ⟨r, hrFact, hr2, hrD, hr_mod, hc⟩ := exists_splitting_prime hD 5 (Or.inr rfl) ap hap hprod
-      obtain ⟨x, y, hxy⟩ := quad_norm_eq_pm_of_pid hD hPID hrFact.out hr2 hc
-      have h1r : ¬ p1 ∣ r := prime_not_dvd_of_dvd_lt hD.1 (hS_prime p1 hp1).1 hrFact.out (hS_dvd p1 hp1) hrD
-      have h2r : ¬ p2 ∣ r := prime_not_dvd_of_dvd_lt hD.1 (hS_prime p2 hp2).1 hrFact.out (hS_dvd p2 hp2) hrD
-      have hleg1 := (legendre_of_quad_norm (hS_prime p1 hp1).2 (hS_dvd p1 hp1) h1r hxy).2 (h3mod4 p1 hp1)
-      have hleg2 := (legendre_of_quad_norm (hS_prime p2 hp2).2 (hS_dvd p2 hp2) h2r hxy).2 (h3mod4 p2 hp2)
-      have hmod1 : ((r : ℤ) : ZMod p1) = ((u1 : ℤ) : ZMod p1) := by
-        have hrp1 : r ≡ u1 [MOD p1] := by simpa [ap] using hr_mod p1 hp1
-        exact_mod_cast (ZMod.natCast_eq_natCast_iff r u1 p1).mpr hrp1
-      have hmod2 : ((r : ℤ) : ZMod p2) = ((1 : ℤ) : ZMod p2) := by
-        have hrp2 : r ≡ 1 [MOD p2] := by simpa [ap, hp12.symm] using hr_mod p2 hp2
-        exact_mod_cast (ZMod.natCast_eq_natCast_iff r 1 p2).mpr hrp2
-      have hl1 : legendreSym p1 r = -1 := by
-        rw [legendreSym, hmod1]
-        exact hu1_leg
-      have hl2 : legendreSym p2 r = 1 := by
-        rw [legendreSym, hmod2]
-        exact legendreSym.at_one p2
-      rcases hxy with h | h
-      · have := hleg1.1 h; omega
-      · have := hleg2.2 h; omega
+      apply hnpp
+      rw [hDm, h]
+      exact ⟨2, 3, Nat.prime_two.prime, by norm_num, by norm_num⟩
+    · exact absurd ⟨8, k, hDm, Or.inr (Or.inl rfl), Or.inr (Or.inr ⟨hp, hp4⟩)⟩ hB
+    · obtain ⟨r, hr, hr2, hsqD, hrp, -⟩ := build_one D k 1 hp (by rw [mul_one]; exact hsqm)
+        (by rw [mul_one]; exact hodd) (by rw [mul_one]; exact hDm)
+      have hp2 := odd_of_dvd_odd hp dvd_rfl hodd
+      exact ⟨r, hr, hr2, hsqD, ⟨k, hp, hp2, hmD, hrp⟩,
+        ⟨k, hp, hp2, hmD, neg_nonsq_one _ r hp hp4 hrp⟩⟩
+    · obtain ⟨r, hr, hr2, hsqD, hrp, hrB⟩ := build_one D p q hp (by rw [← h]; exact hsqm)
+        (by rw [← h]; exact hodd) (by rw [← h]; exact hDm)
+      have hpm : p ∣ k := ⟨q, h⟩
+      have hqm : q ∣ k := ⟨p, by rw [h, mul_comm]⟩
+      exact ⟨r, hr, hr2, hsqD, ⟨p, hp, odd_of_dvd_odd hp hpm hodd, hpm.trans hmD, hrp⟩,
+        ⟨q, hq, odd_of_dvd_odd hq hqm hodd, hqm.trans hmD,
+          neg_nonsq_three q r hq hq4 (hrB.of_dvd dvd_rfl)⟩⟩
+    · obtain ⟨r, hr, hr2, hsqD, hrp, -⟩ := build_one D p (s * B) hp
+        (by rw [← mul_assoc, ← h]; exact hsqm) (by rw [← mul_assoc, ← h]; exact hodd)
+        (by rw [hDm, h]; ring)
+      have hpm : p ∣ k := ⟨s * B, by rw [h]; ring⟩
+      have hp2 := odd_of_dvd_odd hp hpm hodd
+      exact ⟨r, hr, hr2, hsqD, ⟨p, hp, hp2, hpm.trans hmD, hrp⟩,
+        ⟨p, hp, hp2, hpm.trans hmD, neg_nonsq_one p r hp hp4 hrp⟩⟩
+    · obtain ⟨r, hr, hr2, hsqD, hrp, hrB⟩ := build_one D p (s * B) hp
+        (by rw [← mul_assoc, ← h]; exact hsqm) (by rw [← mul_assoc, ← h]; exact hodd)
+        (by rw [hDm, h]; ring)
+      have hpm : p ∣ k := ⟨s * B, by rw [h]; ring⟩
+      have hqsB : q ∣ s * B := Dvd.dvd.mul_left hqB _
+      have hqm : q ∣ k := by rw [h, mul_assoc]; exact Dvd.dvd.mul_left hqsB _
+      exact ⟨r, hr, hr2, hsqD, ⟨p, hp, odd_of_dvd_odd hp hpm hodd, hpm.trans hmD, hrp⟩,
+        ⟨q, hq, odd_of_dvd_odd hq hqm hodd, hqm.trans hmD,
+          neg_nonsq_three q r hq hq4 (hrB.of_dvd hqsB)⟩⟩
+  · -- D = 4 m with m = 3 mod 4
+    have hDm : D = 4 * (D / 4) := (Nat.mul_div_cancel' h4).symm
+    have hodd : Odd (D / 4) := Nat.odd_iff.2 (by omega)
+    rcases classify (D / 4) hodd with h | ⟨hp, hp4⟩ | ⟨hp, hp4⟩ |
+        ⟨p, q, hp, hq, h, hp4, hq4⟩ | hc | hc
+    · omega
+    · exact absurd ⟨4, D / 4, hDm, Or.inl rfl, Or.inr (Or.inr ⟨hp, hp4⟩)⟩ hB
+    · omega
+    · exfalso
+      rw [h, Nat.mul_mod, hp4, hq4] at hm3
+      norm_num at hm3
+    · exact case_two D (D / 4) hsq hodd (Or.inr hDm) (Or.inl hc)
+    · exact case_two D (D / 4) hsq hodd (Or.inr hDm) (Or.inr hc)
 
-end A327297Proof
+lemma sq_of_eq (D r p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpD : p ∣ D) (A V ε : ℤ)
+    (h : A ^ 2 - D * V ^ 2 = 16 * (ε * r)) : IsSquare (((ε * r : ℤ)) : ZMod p) := by
+  have := Fact.mk hp
+  have hD : ((D : ℤ) : ZMod p) = 0 := by
+    push_cast; exact (ZMod.natCast_eq_zero_iff _ _).2 hpD
+  have h' := congrArg (Int.cast : ℤ → ZMod p) h
+  push_cast at h' hD
+  rw [hD] at h'
+  have h4 : (4 : ZMod p) ≠ 0 := by
+    intro h0
+    have : ((4 : ℕ) : ZMod p) = 0 := by exact_mod_cast h0
+    rw [ZMod.natCast_eq_zero_iff] at this
+    have h2 : p ∣ 2 ^ 2 := by simpa using this
+    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2))
+  refine ⟨A / 4, ?_⟩
+  push_cast
+  field_simp
+  linear_combination -h'
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a327297.main := A327297Proof.main_proof
+end OMA.A327297
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a327297.main := by
+  intro D hfd hnpp _ hpid
+  by_contra hB
+  obtain ⟨m, hm, hDm⟩ := OMA.A327297.fd_form D hfd
+  obtain ⟨r, hr, hr2, ⟨y, hy⟩, ⟨p, hp, hp2, hpD, hpr⟩, ⟨q, hq, hq2, hqD, hqr⟩⟩ :=
+    OMA.A327297.choose_r D hfd hnpp hB
+  have := Fact.mk hr
+  have hx : (r : ℤ) ∣ (y.val : ℤ) ^ 2 - D := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast at hy ⊢
+    rw [ZMod.natCast_zmod_val, hy]
+    ring
+  obtain ⟨A, V, h | h⟩ := OMA.A327297.alg D m hm hDm r hr hr2 _ hx
+  · apply hpr
+    have := OMA.A327297.sq_of_eq D r p hp hp2 hpD A V 1 (by rw [h]; ring)
+    simpa using this
+  · apply hqr
+    have := OMA.A327297.sq_of_eq D r q hq hq2 hqD A V (-1) (by rw [h]; ring)
+    simpa using this

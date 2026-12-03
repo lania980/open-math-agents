@@ -1,5 +1,4 @@
 import OMAReductions.R_mo_113959_R1
-import Mathlib
 
 /-! Write `n - 2 = 2^k u` with `u` odd. On an even `m = 2 + 2^(i+1) 3^j u` the least prime factor
 is 2, so `f m = m + m/2 - 1 = 2 + 2^i 3^(j+1) u`; iterating `k` times gives the closed form, the
@@ -26,9 +25,5 @@ theorem OMA.solution : OMA.R_mo_113959_R1.H1 := by
       rw [Function.iterate_succ_apply', ih (by omega),
         show k - j = (k - (j + 1)) + 1 by omega, step]
   refine ⟨k, u, hu, by omega, form, fun j hj => ?_, ?_⟩
-  · rw [form j hj.le]
-    have : k - j ≠ 0 := by omega
-    simp [Nat.even_add, Nat.even_mul, Nat.even_pow, this]
-  · rw [form k le_rfl, Nat.sub_self, pow_zero, one_mul]
-    have h3 : Odd (3 ^ k) := Odd.pow (by decide)
-    exact Even.add_odd even_two (h3.mul hu)
+  · grind
+  · grind

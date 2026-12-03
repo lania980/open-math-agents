@@ -16,8 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a330466.main := by
   have occurs (k : ℕ) : (∃ a, partitionTotal a k = n) ↔ k ∈ D := by
     simp only [D, total, mem_filter, Nat.mem_divisors, Nat.le_sqrt]
     constructor
-    · rintro ⟨a,rfl⟩
-      exact ⟨⟨dvd_mul_right _ _, hn.ne'⟩, Nat.mul_le_mul_left _ (by omega)⟩
+    · aesop
     · rintro ⟨⟨⟨b,rfl⟩, _⟩, h⟩
       have hk : 0 < k := Nat.pos_of_mul_pos_right hn
       exact ⟨b-k, by rw [Nat.sub_add_cancel (Nat.le_of_mul_le_mul_left h hk)]⟩

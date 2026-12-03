@@ -319,20 +319,8 @@ theorem closed1 (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = ((((10 : ℚ) ^ n) - (1
 
 /-- a(n) = 11*a(n-1) - 10*a(n-2) for n>4 -/
 theorem recurrence2 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = (((11 : ℤ) * (a (n - 1) : ℤ)) - ((10 : ℤ) * (a (n - 2) : ℤ))) := by
-  rcases Nat.lt_or_ge n 6 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6] at *
-  · suffices hq : (a n : ℚ) = (((11 : ℚ) * (a (n - 1) : ℚ)) - ((10 : ℚ) * (a (n - 2) : ℚ))) by exact_mod_cast hq
-    obtain ⟨q, rfl⟩ : ∃ q, n = 6 + q := ⟨n - 6, by omega⟩
-    have c0 := cfn0 (6 + q) (by omega) (by omega)
-    rw [show 6 + q - 1 = 5 + q by omega]
-    have c1 := cfn0 (5 + q) (by omega) (by omega)
-    rw [show 6 + q - 2 = 4 + q by omega]
-    have c2 := cfn0 (4 + q) (by omega) (by omega)
-    simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 ⊢
-    push_cast at c0 c1 c2 ⊢
-    linear_combination (1 / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c0 + (-((11 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c1 + (-((-10 : ℚ)) / ((10 : ℚ) ^ 4 * ((10 : ℚ) - 1))) * c2
-
-/-! ## The statement's definitions and the bridge -/
+  qify
+  linarith [gfrec0 n hn]
 
 open PowerSeries
 

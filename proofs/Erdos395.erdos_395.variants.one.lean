@@ -1,17 +1,17 @@
 import FormalConjectures.ErdosProblems.«395»
 
--- Original proof: @ldy985. Squared-inequality simplification follows PR #99638.
--- Credit: @uchiha-asha
+-- Original proof: @ldy985. Previous simplifications: PR #99638 and @uchiha-asha.
+-- For the perpendicular unit vectors 1 and i, each of the four signed sums
+-- has squared norm two.
 theorem OMA.solution : type_of% @Erdos395.erdos_395.variants.one := by
   rintro ⟨c, hc, h⟩
   let z : Fin 2 → ℂ := ![1, Complex.I]
-  have k := h 2 (by decide) z (by intro i; fin_cases i <;> simp [z])
-  have hz : Erdos395.signedSumCount z 1 ≠ 0 := by
-    intro hz
-    norm_num [hz] at k
-    linarith
-  obtain ⟨ε, hs, hle⟩ := Set.nonempty_of_ncard_ne_zero hz
-  have he (i) : (ε i : ℝ) ^ 2 = 1 := by
-    rcases hs i with h | h <;> norm_num [h]
-  have hsq := pow_le_pow_left₀ (norm_nonneg _) hle 2
-  norm_num [z, Fin.sum_univ_two, Complex.sq_norm, Complex.normSq_apply, ← sq, he] at hsq
+  specialize h 2 (by decide) z (by intro i; fin_cases i <;> simp [z])
+  obtain ⟨ε, signs, bound⟩ := Set.nonempty_of_ncard_ne_zero
+    (show Erdos395.signedSumCount z 1 ≠ 0 by
+      intro hz
+      norm_num [hz] at h
+      linarith)
+  rcases signs 0 with h₀ | h₀ <;> rcases signs 1 with h₁ | h₁ <;>
+    norm_num [Fin.sum_univ_two, z, h₀, h₁, Complex.norm_def, Complex.normSq_apply,
+      Real.sqrt_le_iff] at bound

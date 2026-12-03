@@ -681,68 +681,87 @@ lemma two_pow_2300_ge : 10 ^ 13 ≤ 2 ^ 2300 := by
 
 /- Large prime bounds (B = 2000) -/
 
+private lemma modEq_sq_dvd_mul_add_one {p b a₁ a₂ : ℕ} (hp : p.Prime)
+    (h1 : p * p ∣ a₁ * b + 1) (h2 : p * p ∣ a₂ * b + 1) :
+    a₁ % (p * p) = a₂ % (p * p) := by
+  by_cases hpb : p ∣ b
+  · exact absurd h1 (fun h => not_sq_dvd_of_dvd hp hpb h)
+  · rcases prime_sq_dvd_mul_add_one_iff hp hpb with ⟨c, _, hc⟩
+    rw [(hc a₁).mp h1, (hc a₂).mp h2]
+
+private lemma card_biUnion_filter_le (N b : ℕ) (S : Finset ℕ) (P : ℕ → ℕ → Prop)
+    [DecidableRel P] (m : ℕ) (hm : 0 < m) (C D : ℚ)
+    (hPrime : ∀ p ∈ S, p.Prime)
+    (hsub : ∀ p ∈ S, ∀ a, P a p → p * p ∣ a * b + 1)
+    (hinj : ∀ p ∈ S, ∀ a₁ a₂, P a₁ p → P a₂ p →
+      a₁ % (m * (p * p)) = a₂ % (m * (p * p)))
+    (hcast : ∀ p ∈ S, (N : ℚ) / ((m * (p * p) : ℕ) : ℚ) = (N : ℚ) / m * ((1 : ℚ) / (p : ℚ) ^ 2))
+    (hcard : (S.card : ℚ) ≤ C) (hsum : ∑ p ∈ S, (1 : ℚ) / (p : ℚ) ^ 2 ≤ D) :
+    ((S.biUnion (fun p => (Icc 1 N).filter (fun a => P a p))).card : ℚ) ≤
+      (N : ℚ) / m * D + C := by
+  have hbiQ : ((S.biUnion (fun p => (Icc 1 N).filter (fun a => P a p))).card : ℚ) ≤
+      ∑ p ∈ S, (((Icc 1 N).filter (fun a => P a p)).card : ℚ) := by
+    exact_mod_cast Finset.card_biUnion_le
+  have hterm : ∑ p ∈ S, (((Icc 1 N).filter (fun a => P a p)).card : ℚ) ≤
+      ∑ p ∈ S, ((N : ℚ) / m * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) := by
+    apply Finset.sum_le_sum
+    intro p hp
+    have hp_prime := hPrime p hp
+    by_cases hpb : p ∣ b
+    · have hemp : (Icc 1 N).filter (fun a => P a p) = ∅ := by
+        ext a
+        simp only [Finset.mem_filter, Finset.notMem_empty, iff_false]
+        intro ⟨_, hd⟩
+        exact not_sq_dvd_of_dvd hp_prime hpb (hsub p hp a hd)
+      rw [hemp, Finset.card_empty]
+      positivity
+    · have hle := card_filter_mod_le_rat N (m * (p * p))
+        (mul_pos hm (mul_pos hp_prime.pos hp_prime.pos))
+        (fun a => P a p) (hinj p hp)
+      rw [hcast p hp] at hle
+      exact hle
+  have hsum_eq : ∑ p ∈ S, ((N : ℚ) / m * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) =
+      (N : ℚ) / m * (∑ p ∈ S, (1 : ℚ) / (p : ℚ) ^ 2) + (S.card : ℚ) := by
+    rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, ← Finset.mul_sum]
+  have hN0 : (0 : ℚ) ≤ (N : ℚ) / m := div_nonneg (by positivity) (by exact_mod_cast hm.le)
+  calc ((S.biUnion (fun p => (Icc 1 N).filter (fun a => P a p))).card : ℚ)
+      ≤ (N : ℚ) / m * (∑ p ∈ S, (1 : ℚ) / (p : ℚ) ^ 2) + (S.card : ℚ) := by
+        linarith [le_trans hbiQ hterm, hsum_eq]
+    _ ≤ (N : ℚ) / m * D + C := by
+      have := mul_le_mul_of_nonneg_left hsum hN0
+      linarith
+
 lemma largeB_card_le (N b : ℕ) (hN : 2 ^ 2300 ≤ N) :
     ((((Nat.primesLE N).filter (2000 < ·)).biUnion
       (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card : ℚ) ≤
       (N : ℚ) / 2000 + (N : ℚ) / 1100 := by
   let S_B := (Nat.primesLE N).filter (2000 < ·)
-  have hbi : (S_B.biUnion (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card ≤
-      ∑ p ∈ S_B, ((Icc 1 N).filter (fun a => p * p ∣ a * b + 1)).card :=
-    Finset.card_biUnion_le
-  have hbiQ : ((S_B.biUnion (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card : ℚ) ≤
-      ∑ p ∈ S_B, (((Icc 1 N).filter (fun a => p * p ∣ a * b + 1)).card : ℚ) := by
-    exact_mod_cast hbi
-  have hterm : ∑ p ∈ S_B, (((Icc 1 N).filter (fun a => p * p ∣ a * b + 1)).card : ℚ) ≤
-      ∑ p ∈ S_B, ((N : ℚ) / (p : ℚ) ^ 2 + 1) := by
-    apply Finset.sum_le_sum
+  have hPrime : ∀ p ∈ S_B, p.Prime := by
     intro p hp
     simp only [S_B, Finset.mem_filter, Nat.mem_primesLE] at hp
-    have hp_prime : p.Prime := hp.1.2
-    by_cases hpb : p ∣ b
-    · have hemp : (Icc 1 N).filter (fun a => p * p ∣ a * b + 1) = ∅ := by
-        ext a
-        simp only [Finset.mem_filter, Finset.notMem_empty, iff_false]
-        intro ⟨_, hd⟩
-        exact not_sq_dvd_of_dvd hp_prime hpb hd
-      rw [hemp, Finset.card_empty]
-      positivity
-    · rcases prime_sq_dvd_mul_add_one_iff hp_prime hpb with ⟨c, _, hc⟩
-      have huniq : ∀ a₁ a₂, p * p ∣ a₁ * b + 1 → p * p ∣ a₂ * b + 1 →
-          a₁ % (p * p) = a₂ % (p * p) := by
-        intro a₁ a₂ h1 h2
-        rw [(hc a₁).mp h1, (hc a₂).mp h2]
-      have hle := card_filter_mod_le_rat N (p * p) (mul_pos hp_prime.pos hp_prime.pos)
-        (fun a => p * p ∣ a * b + 1) huniq
-      have hcast : ((p * p : ℕ) : ℚ) = (p : ℚ) ^ 2 := by push_cast; ring
-      rw [hcast] at hle
-      exact hle
-  have hsum_eq : ∑ p ∈ S_B, ((N : ℚ) / (p : ℚ) ^ 2 + 1) =
-      (N : ℚ) * (∑ p ∈ S_B, (1 : ℚ) / (p : ℚ) ^ 2) + (S_B.card : ℚ) := by
-    rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
-    simp_rw [div_eq_mul_inv, one_mul, ← Finset.mul_sum]
-  have htail : ∑ p ∈ S_B, (1 : ℚ) / (p : ℚ) ^ 2 ≤ 1 / 2000 := by
-    calc ∑ p ∈ S_B, (1 : ℚ) / (p : ℚ) ^ 2
-        ≤ ∑ p ∈ (range (N + 1)).filter (fun p => 2001 ≤ p), (1 : ℚ) / (p : ℚ) ^ 2 := by
-          apply Finset.sum_le_sum_of_subset_of_nonneg
-          · intro p hp
-            simp only [S_B, Finset.mem_filter, Nat.mem_primesLE, Finset.mem_range] at hp ⊢
-            exact ⟨Nat.lt_succ_of_le hp.1.1, hp.2⟩
-          · intro _ _ _; positivity
-      _ ≤ 1 / ((2001 : ℚ) - 1) := sum_inv_sq_tail 2001 (N + 1) (by norm_num)
-      _ = 1 / 2000 := by norm_num
-  have hcard_SB : (S_B.card : ℚ) ≤ (N : ℚ) / 1100 := by
-    have hsub : S_B.card ≤ (Nat.primesLE N).card := Finset.card_le_card (Finset.filter_subset _ _)
-    have hsp := primes_sparse N hN
-    have hnat : 1100 * S_B.card ≤ N := by omega
-    have hrat : (1100 : ℚ) * (S_B.card : ℚ) ≤ (N : ℚ) := by exact_mod_cast hnat
-    linarith
-  have hN0 : (0 : ℚ) ≤ (N : ℚ) := by positivity
-  calc ((S_B.biUnion (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card : ℚ)
-      ≤ ∑ p ∈ S_B, ((N : ℚ) / (p : ℚ) ^ 2 + 1) := le_trans hbiQ hterm
-    _ = (N : ℚ) * (∑ p ∈ S_B, (1 : ℚ) / (p : ℚ) ^ 2) + (S_B.card : ℚ) := hsum_eq
-    _ ≤ (N : ℚ) * (1 / 2000) + (N : ℚ) / 1100 := by gcongr
-    _ = (N : ℚ) / 2000 + (N : ℚ) / 1100 := by ring
-
+    exact hp.1.2
+  have key := card_biUnion_filter_le N b S_B (fun a p => p * p ∣ a * b + 1)
+    1 (by norm_num) ((N : ℚ) / 1100) (1 / 2000) hPrime
+    (fun p hp a h => h)
+    (fun p hp a₁ a₂ h1 h2 => by simpa using modEq_sq_dvd_mul_add_one (hPrime p hp) h1 h2)
+    (by intro p hp; push_cast; ring)
+    (by
+      have hsub : S_B.card ≤ (Nat.primesLE N).card := Finset.card_le_card (Finset.filter_subset _ _)
+      have hsp := primes_sparse N hN
+      have hnat : 1100 * S_B.card ≤ N := by omega
+      have hrat : (1100 : ℚ) * (S_B.card : ℚ) ≤ (N : ℚ) := by exact_mod_cast hnat
+      linarith)
+    (by
+      calc ∑ p ∈ S_B, (1 : ℚ) / (p : ℚ) ^ 2
+          ≤ ∑ p ∈ (range (N + 1)).filter (fun p => 2001 ≤ p), (1 : ℚ) / (p : ℚ) ^ 2 := by
+            apply Finset.sum_le_sum_of_subset_of_nonneg
+            · intro p hp
+              simp only [S_B, Finset.mem_filter, Nat.mem_primesLE, Finset.mem_range] at hp ⊢
+              exact ⟨Nat.lt_succ_of_le hp.1.1, hp.2⟩
+            · intro _ _ _; positivity
+        _ ≤ 1 / ((2001 : ℚ) - 1) := sum_inv_sq_tail 2001 (N + 1) (by norm_num)
+        _ = 1 / 2000 := by norm_num)
+  simpa [S_B, div_eq_mul_inv, one_mul] using key
 lemma largeA_card_le (N : ℕ) (hN : 2 ^ 2300 ≤ N) :
     ((((Nat.primesLE N).filter (fun p => 2000 < p ∧ p % 4 = 1)).biUnion
       (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * a + 1))).card : ℚ) ≤
@@ -940,122 +959,74 @@ lemma card_S_2_le (B : ℕ) : (S_2 B).card ≤ B := by
     exact ⟨by omega, hp.1.1⟩
   simpa using Finset.card_le_card hsub
 
+private lemma S_no5_sum_bound (B : ℕ) :
+    ∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2 ≤ 171 / 1000 := by
+  rw [S_no5_eq B]; exact sum_prime_odd_no5 B
+
+private lemma S_no5_card_bound (B : ℕ) : ((S_no5 B).card : ℚ) ≤ (B : ℚ) := by
+  exact_mod_cast card_S_no5_le B
+
 lemma smallBad25_card_le (N b r B : ℕ) :
     (((S_no5 B).biUnion (fun p => (Icc 1 N).filter (fun a => a % 25 = r ∧ p * p ∣ a * b + 1))).card : ℚ) ≤
       (N : ℚ) / 25 * (171 / 1000) + (B : ℚ) := by
-  have hbiQ : (((S_no5 B).biUnion (fun p => (Icc 1 N).filter (fun a => a % 25 = r ∧ p * p ∣ a * b + 1))).card : ℚ) ≤
-      ∑ p ∈ (S_no5 B), (((Icc 1 N).filter (fun a => a % 25 = r ∧ p * p ∣ a * b + 1)).card : ℚ) := by
-    exact_mod_cast Finset.card_biUnion_le
-  have hterm : ∑ p ∈ (S_no5 B), (((Icc 1 N).filter (fun a => a % 25 = r ∧ p * p ∣ a * b + 1)).card : ℚ) ≤
-      ∑ p ∈ (S_no5 B), ((N : ℚ) / 25 * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) := by
-    apply Finset.sum_le_sum
-    intro p hp
-    rcases mem_S_no5.mp hp with ⟨_, hp_prime, _, hp5⟩
-    by_cases hpb : p ∣ b
-    · have hemp : (Icc 1 N).filter (fun a => a % 25 = r ∧ p * p ∣ a * b + 1) = ∅ := by
-        ext a
-        simp only [Finset.mem_filter, Finset.notMem_empty, iff_false]
-        intro ⟨_, _, hd⟩
-        exact not_sq_dvd_of_dvd hp_prime hpb hd
-      rw [hemp, Finset.card_empty]
-      positivity
-    · rcases prime_sq_dvd_mul_add_one_iff hp_prime hpb with ⟨c, _, hc⟩
-      have hcop5 : Nat.Coprime 5 p := by
-        refine (hp_prime.coprime_iff_not_dvd.mpr ?_).symm
+  have key := card_biUnion_filter_le N b (S_no5 B) (fun a p => a % 25 = r ∧ p * p ∣ a * b + 1)
+    25 (by norm_num) (B : ℚ) (171 / 1000) (fun p hp => (mem_S_no5.mp hp).2.1)
+    (fun p hp a h => h.2)
+    (fun p hp a₁ a₂ h1 h2 => by
+      have hp' : p.Prime := (mem_S_no5.mp hp).2.1
+      have hp3 : 3 ≤ p := (mem_S_no5.mp hp).2.2.1
+      have hp5 : p ≠ 5 := (mem_S_no5.mp hp).2.2.2
+      have h5 : ¬ p ∣ 5 := by
         intro hd
-        rcases (by decide : Nat.Prime 5).eq_one_or_self_of_dvd p hd with h | h <;> omega
-      have hcop : Nat.Coprime 25 (p * p) :=
+        rcases (by decide : Nat.Prime 5).eq_one_or_self_of_dvd p hd with h | h
+        · omega
+        · exact hp5 h
+      have hcop5 : Nat.Coprime 5 p := (hp'.coprime_iff_not_dvd.mpr h5).symm
+      have hcop25 : Nat.Coprime 25 (p * p) :=
         (hcop5.mul_left hcop5).mul_right (hcop5.mul_left hcop5)
-      have huniq : ∀ a₁ a₂, (a₁ % 25 = r ∧ p * p ∣ a₁ * b + 1) →
-          (a₂ % 25 = r ∧ p * p ∣ a₂ * b + 1) → a₁ % (25 * (p * p)) = a₂ % (25 * (p * p)) := by
-        intro a₁ a₂ h1 h2
-        have hm25 : a₁ ≡ a₂ [MOD 25] := by dsimp [Nat.ModEq]; rw [h1.1, h2.1]
-        have hmp : a₁ ≡ a₂ [MOD p * p] := by
-          dsimp [Nat.ModEq]
-          rw [(hc a₁).mp h1.2, (hc a₂).mp h2.2]
-        exact (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨hm25, hmp⟩
-      have hle := card_filter_mod_le_rat N (25 * (p * p))
-        (mul_pos (by norm_num) (mul_pos hp_prime.pos hp_prime.pos))
-        (fun a => a % 25 = r ∧ p * p ∣ a * b + 1) huniq
-      have hcast : (N : ℚ) / ((25 * (p * p) : ℕ) : ℚ) = (N : ℚ) / 25 * ((1 : ℚ) / (p : ℚ) ^ 2) := by
-        push_cast; ring
-      rw [hcast] at hle
-      exact hle
-  have hsum_eq : ∑ p ∈ (S_no5 B), ((N : ℚ) / 25 * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) =
-      (N : ℚ) / 25 * (∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2) + ((S_no5 B).card : ℚ) := by
-    rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, ← Finset.mul_sum]
-  have hsum : ∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2 ≤ 171 / 1000 := by
-    rw [S_no5_eq B]; exact sum_prime_odd_no5 B
-  have hcard : ((S_no5 B).card : ℚ) ≤ (B : ℚ) := by exact_mod_cast card_S_no5_le B
-  have hN0 : (0 : ℚ) ≤ (N : ℚ) / 25 := by positivity
-  change _ ≤ (N : ℚ) / 25 * (171 / 1000) + (B : ℚ)
-  calc (((S_no5 B).biUnion (fun p => (Icc 1 N).filter (fun a => a % 25 = r ∧ p * p ∣ a * b + 1))).card : ℚ)
-      ≤ (N : ℚ) / 25 * (∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2) + ((S_no5 B).card : ℚ) := by
-        linarith [le_trans hbiQ hterm, hsum_eq]
-    _ ≤ (N : ℚ) / 25 * (171 / 1000) + (B : ℚ) := by gcongr
-
+      have hm25 : a₁ ≡ a₂ [MOD 25] := by dsimp [Nat.ModEq]; rw [h1.1, h2.1]
+      have hmp : a₁ ≡ a₂ [MOD p * p] := by
+        simpa [Nat.ModEq] using modEq_sq_dvd_mul_add_one hp' h1.2 h2.2
+      exact (Nat.modEq_and_modEq_iff_modEq_mul hcop25).mp ⟨hm25, hmp⟩)
+    (by intro p hp; push_cast; ring)
+    (S_no5_card_bound B) (S_no5_sum_bound B)
+  simpa using key
 lemma smallBad100_card_le (N b r25 r4 B : ℕ) :
     (((S_no5 B).biUnion (fun p => (Icc 1 N).filter (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1))).card : ℚ) ≤
       (N : ℚ) / 100 * (171 / 1000) + (B : ℚ) := by
-  have hbiQ : (((S_no5 B).biUnion (fun p => (Icc 1 N).filter (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1))).card : ℚ) ≤
-      ∑ p ∈ (S_no5 B), (((Icc 1 N).filter (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1)).card : ℚ) := by
-    exact_mod_cast Finset.card_biUnion_le
-  have hterm : ∑ p ∈ (S_no5 B), (((Icc 1 N).filter (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1)).card : ℚ) ≤
-      ∑ p ∈ (S_no5 B), ((N : ℚ) / 100 * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) := by
-    apply Finset.sum_le_sum
-    intro p hp
-    rcases mem_S_no5.mp hp with ⟨_, hp_prime, hp3, hp5⟩
-    by_cases hpb : p ∣ b
-    · have hemp : (Icc 1 N).filter (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1) = ∅ := by
-        ext a
-        simp only [Finset.mem_filter, Finset.notMem_empty, iff_false]
-        intro ⟨_, _, _, hd⟩
-        exact not_sq_dvd_of_dvd hp_prime hpb hd
-      rw [hemp, Finset.card_empty]
-      positivity
-    · rcases prime_sq_dvd_mul_add_one_iff hp_prime hpb with ⟨c, _, hc⟩
-      have hcop2 : Nat.Coprime 2 p := by
-        refine (hp_prime.coprime_iff_not_dvd.mpr ?_).symm
+  have key := card_biUnion_filter_le N b (S_no5 B)
+    (fun a p => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1)
+    100 (by norm_num) (B : ℚ) (171 / 1000) (fun p hp => (mem_S_no5.mp hp).2.1)
+    (fun p hp a h => h.2.2)
+    (fun p hp a₁ a₂ h1 h2 => by
+      have hp' : p.Prime := (mem_S_no5.mp hp).2.1
+      have hp3 : 3 ≤ p := (mem_S_no5.mp hp).2.2.1
+      have hp5 : p ≠ 5 := (mem_S_no5.mp hp).2.2.2
+      have hnot2 : ¬ p ∣ 2 := by
         intro hd
-        rcases (by decide : Nat.Prime 2).eq_one_or_self_of_dvd p hd with h | h <;> omega
-      have hcop5 : Nat.Coprime 5 p := by
-        refine (hp_prime.coprime_iff_not_dvd.mpr ?_).symm
+        rcases (by decide : Nat.Prime 2).eq_one_or_self_of_dvd p hd with h | h
+        · omega
+        · omega
+      have hcop2 : Nat.Coprime 2 p := (hp'.coprime_iff_not_dvd.mpr hnot2).symm
+      have h5 : ¬ p ∣ 5 := by
         intro hd
-        rcases (by decide : Nat.Prime 5).eq_one_or_self_of_dvd p hd with h | h <;> omega
+        rcases (by decide : Nat.Prime 5).eq_one_or_self_of_dvd p hd with h | h
+        · omega
+        · exact hp5 h
+      have hcop5 : Nat.Coprime 5 p := (hp'.coprime_iff_not_dvd.mpr h5).symm
       have hcop10 : Nat.Coprime 10 p := hcop2.mul_left hcop5
       have hcop100 : Nat.Coprime 100 (p * p) :=
         (hcop10.mul_left hcop10).mul_right (hcop10.mul_left hcop10)
-      have huniq : ∀ a₁ a₂, (a₁ % 25 = r25 ∧ a₁ % 4 = r4 ∧ p * p ∣ a₁ * b + 1) →
-          (a₂ % 25 = r25 ∧ a₂ % 4 = r4 ∧ p * p ∣ a₂ * b + 1) →
-          a₁ % (100 * (p * p)) = a₂ % (100 * (p * p)) := by
-        intro a₁ a₂ h1 h2
-        have hm25 : a₁ ≡ a₂ [MOD 25] := by dsimp [Nat.ModEq]; rw [h1.1, h2.1]
-        have hm4 : a₁ ≡ a₂ [MOD 4] := by dsimp [Nat.ModEq]; rw [h1.2.1, h2.2.1]
-        have hm100 : a₁ ≡ a₂ [MOD 100] :=
-          (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 25 4)).mp ⟨hm25, hm4⟩
-        have hmp : a₁ ≡ a₂ [MOD p * p] := by
-          dsimp [Nat.ModEq]
-          rw [(hc a₁).mp h1.2.2, (hc a₂).mp h2.2.2]
-        exact (Nat.modEq_and_modEq_iff_modEq_mul hcop100).mp ⟨hm100, hmp⟩
-      have hle := card_filter_mod_le_rat N (100 * (p * p))
-        (mul_pos (by norm_num) (mul_pos hp_prime.pos hp_prime.pos))
-        (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1) huniq
-      have hcast : (N : ℚ) / ((100 * (p * p) : ℕ) : ℚ) = (N : ℚ) / 100 * ((1 : ℚ) / (p : ℚ) ^ 2) := by
-        push_cast; ring
-      rw [hcast] at hle
-      exact hle
-  have hsum_eq : ∑ p ∈ (S_no5 B), ((N : ℚ) / 100 * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) =
-      (N : ℚ) / 100 * (∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2) + ((S_no5 B).card : ℚ) := by
-    rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, ← Finset.mul_sum]
-  have hsum : ∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2 ≤ 171 / 1000 := by
-    rw [S_no5_eq B]; exact sum_prime_odd_no5 B
-  have hcard : ((S_no5 B).card : ℚ) ≤ (B : ℚ) := by exact_mod_cast card_S_no5_le B
-  have hN0 : (0 : ℚ) ≤ (N : ℚ) / 100 := by positivity
-  calc (((S_no5 B).biUnion (fun p => (Icc 1 N).filter (fun a => a % 25 = r25 ∧ a % 4 = r4 ∧ p * p ∣ a * b + 1))).card : ℚ)
-      ≤ (N : ℚ) / 100 * (∑ p ∈ (S_no5 B), (1 : ℚ) / (p : ℚ) ^ 2) + ((S_no5 B).card : ℚ) := by
-        linarith [le_trans hbiQ hterm, hsum_eq]
-    _ ≤ (N : ℚ) / 100 * (171 / 1000) + (B : ℚ) := by gcongr
-
+      have hm25 : a₁ ≡ a₂ [MOD 25] := by dsimp [Nat.ModEq]; rw [h1.1, h2.1]
+      have hm4 : a₁ ≡ a₂ [MOD 4] := by dsimp [Nat.ModEq]; rw [h1.2.1, h2.2.1]
+      have hm100 : a₁ ≡ a₂ [MOD 100] :=
+        (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 25 4)).mp ⟨hm25, hm4⟩
+      have hmp : a₁ ≡ a₂ [MOD p * p] := by
+        simpa [Nat.ModEq] using modEq_sq_dvd_mul_add_one hp' h1.2.2 h2.2.2
+      exact (Nat.modEq_and_modEq_iff_modEq_mul hcop100).mp ⟨hm100, hmp⟩)
+    (by intro p hp; push_cast; ring)
+    (S_no5_card_bound B) (S_no5_sum_bound B)
+  simpa using key
 lemma smallV_odd_card_le (N B : ℕ) :
     (((S_1 B).biUnion (fun p => (Icc 1 N).filter (fun x => x % 2 = 1 ∧ p * p ∣ x * x + 1))).card : ℚ) ≤
       (N : ℚ) * (156 / 10000) + 2 * (B : ℚ) := by
@@ -1116,42 +1087,15 @@ lemma smallV_odd_card_le (N B : ℕ) :
 lemma lemCEq_card_le (N b B : ℕ) :
     (((S_1 B).biUnion (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card : ℚ) ≤
       (N : ℚ) * (156 / 10000) + (B : ℚ) := by
-  have hbiQ : (((S_1 B).biUnion (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card : ℚ) ≤
-      ∑ p ∈ (S_1 B), (((Icc 1 N).filter (fun a => p * p ∣ a * b + 1)).card : ℚ) := by
-    exact_mod_cast Finset.card_biUnion_le
-  have hterm : ∑ p ∈ (S_1 B), (((Icc 1 N).filter (fun a => p * p ∣ a * b + 1)).card : ℚ) ≤
-      ∑ p ∈ (S_1 B), ((N : ℚ) * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) := by
-    apply Finset.sum_le_sum
-    intro p hp
-    rcases mem_S_1.mp hp with ⟨_, hp_prime, _, _⟩
-    by_cases hpb : p ∣ b
-    · have hemp : (Icc 1 N).filter (fun a => p * p ∣ a * b + 1) = ∅ := by
-        ext a
-        simp only [Finset.mem_filter, Finset.notMem_empty, iff_false]
-        intro ⟨_, hd⟩
-        exact not_sq_dvd_of_dvd hp_prime hpb hd
-      rw [hemp, Finset.card_empty]
-      positivity
-    · rcases prime_sq_dvd_mul_add_one_iff hp_prime hpb with ⟨c, _, hc⟩
-      have hle := card_filter_mod_le_rat N (p * p) (mul_pos hp_prime.pos hp_prime.pos)
-        (fun a => p * p ∣ a * b + 1)
-        (fun a₁ a₂ h1 h2 => by rw [(hc a₁).mp h1, (hc a₂).mp h2])
-      have hcast : (N : ℚ) / ((p * p : ℕ) : ℚ) = (N : ℚ) * ((1 : ℚ) / (p : ℚ) ^ 2) := by
-        push_cast; ring
-      rw [hcast] at hle
-      exact hle
-  have hsum_eq : ∑ p ∈ (S_1 B), ((N : ℚ) * ((1 : ℚ) / (p : ℚ) ^ 2) + 1) =
-      (N : ℚ) * (∑ p ∈ (S_1 B), (1 : ℚ) / (p : ℚ) ^ 2) + ((S_1 B).card : ℚ) := by
-    rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, ← Finset.mul_sum]
-  have hsum : ∑ p ∈ (S_1 B), (1 : ℚ) / (p : ℚ) ^ 2 ≤ 156 / 10000 := by
-    rw [S_1_eq B]; exact sum_prime_1mod4 B
-  have hcard : ((S_1 B).card : ℚ) ≤ (B : ℚ) := by exact_mod_cast card_S_1_le B
-  have hN0 : (0 : ℚ) ≤ (N : ℚ) := by positivity
-  calc (((S_1 B).biUnion (fun p => (Icc 1 N).filter (fun a => p * p ∣ a * b + 1))).card : ℚ)
-      ≤ (N : ℚ) * (∑ p ∈ (S_1 B), (1 : ℚ) / (p : ℚ) ^ 2) + ((S_1 B).card : ℚ) := by
-        linarith [le_trans hbiQ hterm, hsum_eq]
-    _ ≤ (N : ℚ) * (156 / 10000) + (B : ℚ) := by gcongr
-
+  have hPrime : ∀ p ∈ S_1 B, p.Prime := fun p hp => (mem_S_1.mp hp).2.1
+  have key := card_biUnion_filter_le N b (S_1 B) (fun a p => p * p ∣ a * b + 1)
+    1 (by norm_num) (B : ℚ) (156 / 10000) hPrime
+    (fun p hp a h => h)
+    (fun p hp a₁ a₂ h1 h2 => by simpa using modEq_sq_dvd_mul_add_one (hPrime p hp) h1 h2)
+    (by intro p hp; push_cast; ring)
+    (by exact_mod_cast card_S_1_le B)
+    (by rw [S_1_eq B]; exact sum_prime_1mod4 B)
+  simpa [div_eq_mul_inv, one_mul] using key
 lemma lemCNeq_card_le (N b B : ℕ) :
     (((((S_1 B) ×ˢ (S_2 B)).filter (fun q => q.1 ≠ q.2)).biUnion
       (fun q => (Icc 1 N).filter (fun a => q.1 * q.1 ∣ a * a + 1 ∧ q.2 * q.2 ∣ a * b + 1))).card : ℚ) ≤

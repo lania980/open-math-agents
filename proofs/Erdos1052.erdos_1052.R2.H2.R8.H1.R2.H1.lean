@@ -9,12 +9,10 @@ theorem notseven : ∀ a p : ℕ, p.Prime → p ∣ 2 ^ a + 1 → p % 8 ≠ 7 :=
   intro a p hp hd
   haveI : Fact p.Prime := ⟨hp⟩
   by_cases hp2 : p = 2
-  · subst hp2
-    norm_num
+  · omega
   have h : (2 : ZMod p) ^ a = -1 := by
     have h0 := (ZMod.natCast_eq_zero_iff (2 ^ a + 1) p).mpr hd
-    push_cast at h0
-    exact eq_neg_of_add_eq_zero_left h0
+    grind
   rcases Nat.even_or_odd a with ⟨k, hk⟩ | ⟨k, hk⟩
   · have hsq : IsSquare (-1 : ZMod p) := ⟨2 ^ k, by rw [← pow_add, ← hk, h]⟩
     have := ZMod.exists_sq_eq_neg_one_iff.mp hsq

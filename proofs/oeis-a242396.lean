@@ -79,16 +79,5 @@ open OMA.A242396Proof OMA.S_oeis_a242396 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a242396.main) := by
   intro h
   have h97 := congrArg (coeff 97) h
-  have e : (X * mk (fun n => (a (n + 1) : ℚ)) * (X ^ 14 - X ^ 13 - X + 1) : PowerSeries ℚ) =
-      mk (fun n => (a (n + 1) : ℚ)) * X ^ 15 - mk (fun n => (a (n + 1) : ℚ)) * X ^ 14
-        - mk (fun n => (a (n + 1) : ℚ)) * X ^ 2 + mk (fun n => (a (n + 1) : ℚ)) * X ^ 1 := by ring
-  have hp : (-2 * X ^ 14 + 4 * X ^ 13 + 2 * X ^ 12 + 2 * X ^ 11 + 2 * X ^ 10 + 2 * X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2 + 4 * X : PowerSeries ℚ) = C (-2:ℚ) * X ^ 14 + C (4:ℚ) * X ^ 13 + C (2:ℚ) * X ^ 12 + C (2:ℚ) * X ^ 11 + C (2:ℚ) * X ^ 10 + C (2:ℚ) * X ^ 9 + C (2:ℚ) * X ^ 8 + C (4:ℚ) * X ^ 7 + C (2:ℚ) * X ^ 6 + C (2:ℚ) * X ^ 5 + C (2:ℚ) * X ^ 4 + C (2:ℚ) * X ^ 3 + C (2:ℚ) * X ^ 2 + C (4:ℚ) * X ^ 1 := by
-    simp only [map_ofNat, map_neg]; ring
-  have hR : coeff 97 (-2 * X ^ 14 + 4 * X ^ 13 + 2 * X ^ 12 + 2 * X ^ 11 + 2 * X ^ 10 + 2 * X ^ 9 + 2 * X ^ 8 + 4 * X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2 + 4 * X : PowerSeries ℚ) = 0 := by
-    rw [hp]
-    simp only [map_add, coeff_C_mul, coeff_X_pow]
-    norm_num
-  rw [e, hR] at h97
-  simp only [map_sub, map_add, coeff_mul_X_pow', coeff_mk] at h97
+  simp [mul_sub, mul_add, coeff_mul_X_pow', mul_comm _ X, coeff_X, ← map_ofNat C] at h97
   norm_num [a83, a84, a96, a97] at h97
-

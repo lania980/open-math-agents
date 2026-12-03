@@ -30,14 +30,10 @@ private theorem stationary_powerSum {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
   rw [Finset.sum_comm]
   simp [hsum]
 
-private theorem main : ∀ (n : ℕ), 0 < n → ∀ (P Q : Matrix (Fin n) (Fin n) ℝ) (p q : Fin n → ℝ),
-    transition P → transition Q → irreducible P → irreducible Q →
-    stationary P p → stationary Q q →
-    (∃ (N : ℕ) (c B : ℝ), 0 < c ∧ 0 < B ∧
-      (∀ i j, c ≤ powerSum Q N i j) ∧ (∀ i j, powerSum P N i j ≤ B)) ∧
-    (∀ (N : ℕ) (c B : ℝ), 0 < c → 0 < B →
-      (∀ i j, c ≤ powerSum Q N i j) → (∀ i j, powerSum P N i j ≤ B) →
-      divergence p q ≤ Real.log (B / c)) := by
+end OMA.MO146444
+
+open OMA.S_mo_146444 OMA.MO146444 in
+theorem OMA.solution : type_of% @OMA.S_mo_146444.main := by
   classical
   intro n hn P Q p q _ hQ _ hreach hp hq
   constructor
@@ -98,7 +94,3 @@ private theorem main : ∀ (n : ℕ), 0 < n → ∀ (P Q : Matrix (Fin n) (Fin n
         rw [Real.log_div hpp.ne' hqp.ne'] at hlog
         exact mul_le_mul_of_nonneg_left hlog hpp.le
       _ = _ := by rw [← Finset.sum_mul, hp.2.1, one_mul]
-
-end OMA.MO146444
-
-theorem OMA.solution : type_of% @OMA.S_mo_146444.main := OMA.MO146444.main

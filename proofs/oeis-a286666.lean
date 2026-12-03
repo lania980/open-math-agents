@@ -19,36 +19,28 @@ lemma len_flatMap_pell (l : List ℕ) :
   induction l with
   | nil => simp
   | cons b t ih =>
-    cases b with
-    | zero => simp [List.flatMap_cons, pellMorph, ih]; ring
-    | succ n => simp [List.flatMap_cons, pellMorph, ih]; ring
+    cases b <;> simp [List.flatMap_cons, pellMorph, ih] <;> ring
 
 lemma count0_flatMap_pell (l : List ℕ) :
     (l.flatMap pellMorph).count 0 = l.length + l.count 0 := by
   induction l with
   | nil => simp
   | cons b t ih =>
-    cases b with
-    | zero => simp [List.flatMap_cons, pellMorph, ih]; ring
-    | succ n => simp [List.flatMap_cons, pellMorph, ih]; ring
+    cases b <;> simp [List.flatMap_cons, pellMorph, ih] <;> ring
 
 lemma len_flatMap_psi (l : List ℕ) :
     (l.flatMap psi).length = l.length + l.count 0 := by
   induction l with
   | nil => simp
   | cons b t ih =>
-    cases b with
-    | zero => simp [List.flatMap_cons, psi, ih]; ring
-    | succ n => simp [List.flatMap_cons, psi, ih]; ring
+    cases b <;> simp [List.flatMap_cons, psi, ih] <;> ring
 
 lemma count1_flatMap_psi (l : List ℕ) :
     (l.flatMap psi).count 1 = l.length := by
   induction l with
   | nil => simp
   | cons b t ih =>
-    cases b with
-    | zero => simp [List.flatMap_cons, psi, ih]
-    | succ n => simp [List.flatMap_cons, psi, ih]
+    cases b <;> simp [List.flatMap_cons, psi, ih]
 
 lemma flatMap_psi_concat (l : List ℕ) (hl : l ≠ []) :
     ∃ X : List ℕ, l.flatMap psi = X ++ [1] := by
@@ -74,20 +66,14 @@ lemma pellIter_prefix {j k : ℕ} (h : j ≤ k) : pellIter j <+: pellIter k := b
   | base => exact List.prefix_refl _
   | succ k _ ih => exact ih.trans (pellIter_prefix_succ k)
 
-lemma count0_pellIter_pos (k : ℕ) : 1 ≤ (pellIter k).count 0 := by
+/-- `S(k)` has at least `k + 1` zeros and at least `k + 1` letters. -/
+lemma pellIter_ge (k : ℕ) : k + 1 ≤ (pellIter k).count 0 ∧ k + 1 ≤ (pellIter k).length := by
   induction k with
   | zero => simp [pellIter]
   | succ k ih =>
-    show 1 ≤ ((pellIter k).flatMap pellMorph).count 0
-    rw [count0_flatMap_pell]; omega
-
-lemma pellIter_length (k : ℕ) : k + 1 ≤ (pellIter k).length := by
-  induction k with
-  | zero => simp [pellIter]
-  | succ k ih =>
-    show k + 1 + 1 ≤ ((pellIter k).flatMap pellMorph).length
-    rw [len_flatMap_pell]
-    have := count0_pellIter_pos k
+    show k + 2 ≤ ((pellIter k).flatMap pellMorph).count 0 ∧
+      k + 2 ≤ ((pellIter k).flatMap pellMorph).length
+    rw [count0_flatMap_pell, len_flatMap_pell]
     omega
 
 lemma wIter_prefix {j k : ℕ} (h : j ≤ k) : wIter j <+: wIter k :=
@@ -96,7 +82,7 @@ lemma wIter_prefix {j k : ℕ} (h : j ≤ k) : wIter j <+: wIter k :=
 lemma wIter_length (k : ℕ) : k + 1 ≤ (wIter k).length := by
   unfold wIter
   rw [len_flatMap_psi]
-  have := pellIter_length k
+  have := (pellIter_ge k).2
   omega
 
 lemma getD_of_prefix {l₁ l₂ : List ℕ} (h : l₁ <+: l₂) {i : ℕ} (hi : i < l₁.length) :
@@ -111,24 +97,13 @@ lemma w_eq (k i : ℕ) (hi : i < (wIter k).length) : w i = (wIter k).getD i 0 :=
   · exact getD_of_prefix (wIter_prefix h) (by have := wIter_length (i + 1); omega)
   · exact (getD_of_prefix (wIter_prefix h) hi).symm
 
-lemma take_pellMorph (b m : ℕ) (hm : m < (pellMorph b).length) :
-    (pellMorph b).take m = List.replicate m 0 := by
-  cases b with
-  | zero =>
-    simp only [pellMorph, List.length_cons, List.length_nil] at hm
-    interval_cases m <;> rfl
-  | succ n =>
-    simp only [pellMorph, List.length_cons, List.length_nil] at hm
-    interval_cases m
-    rfl
-
-lemma pellMorph_length_le (b : ℕ) : (pellMorph b).length ≤ 3 := by
-  cases b <;> simp [pellMorph]
-
-/-- A prefix of the image of `l` is the image of a prefix of `l` followed by at most two zeros. -/
-lemma decomp (l : List ℕ) : ∀ m, m ≤ (l.flatMap pellMorph).length →
-    ∃ j ≤ l.length, ∃ r ≤ 2,
-      (l.flatMap pellMorph).take m = (l.take j).flatMap pellMorph ++ List.replicate r 0 := by
+/-- A prefix of the image of `l` under a morphism `f` whose proper prefixes of letter images are
+runs of at most `R` zeros is the image of a prefix of `l` followed by at most `R` zeros. -/
+lemma decomp (f : ℕ → List ℕ) (R : ℕ)
+    (hf : ∀ b m, m < (f b).length → m ≤ R ∧ (f b).take m = List.replicate m 0)
+    (l : List ℕ) : ∀ m, m ≤ (l.flatMap f).length →
+    ∃ j ≤ l.length, ∃ r ≤ R,
+      (l.flatMap f).take m = (l.take j).flatMap f ++ List.replicate r 0 := by
   induction l with
   | nil =>
     intro m hm
@@ -138,19 +113,25 @@ lemma decomp (l : List ℕ) : ∀ m, m ≤ (l.flatMap pellMorph).length →
   | cons b t ih =>
     intro m hm
     rw [List.flatMap_cons] at hm ⊢
-    by_cases hlt : m < (pellMorph b).length
-    · refine ⟨0, Nat.zero_le _, m, ?_, ?_⟩
-      · have := pellMorph_length_le b
-        omega
-      · rw [List.take_append_of_le_length (le_of_lt hlt), take_pellMorph b m hlt]
-        simp
+    by_cases hlt : m < (f b).length
+    · refine ⟨0, Nat.zero_le _, m, (hf b m hlt).1, ?_⟩
+      rw [List.take_append_of_le_length hlt.le, (hf b m hlt).2]
+      simp
     · rw [not_lt] at hlt
-      obtain ⟨k, rfl⟩ : ∃ k, m = (pellMorph b).length + k := ⟨m - (pellMorph b).length, by omega⟩
+      obtain ⟨k, rfl⟩ : ∃ k, m = (f b).length + k := ⟨m - (f b).length, by omega⟩
       rw [List.length_append] at hm
       obtain ⟨j, hj, r, hr, h⟩ := ih k (by omega)
       refine ⟨j + 1, by simp; omega, r, hr, ?_⟩
       rw [List.take_append, List.take_of_length_le (by omega), Nat.add_sub_cancel_left, h,
         List.take_succ_cons, List.flatMap_cons, List.append_assoc]
+
+lemma pell_take : ∀ b m, m < (pellMorph b).length → m ≤ 2 ∧ (pellMorph b).take m = List.replicate m 0 := by
+  intro b m hm
+  cases b <;> simp only [pellMorph, List.length_cons, List.length_nil] at hm ⊢ <;> interval_cases m <;> decide
+
+lemma psi_take : ∀ b m, m < (psi b).length → m ≤ 1 ∧ (psi b).take m = List.replicate m 0 := by
+  intro b m hm
+  cases b <;> simp only [psi, List.length_cons, List.length_nil] at hm ⊢ <;> interval_cases m <;> decide
 
 /-- Zeros among the first m letters: |m - sqrt 2 * count| ≤ 2 on every prefix of every S(K). -/
 lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
@@ -171,7 +152,7 @@ lemma bound (K : ℕ) : ∀ m, m ≤ (pellIter K).length →
   | succ K ih =>
     intro m hm
     have hm' : m ≤ ((pellIter K).flatMap pellMorph).length := hm
-    obtain ⟨j, hj, r, hr, h⟩ := decomp (pellIter K) m hm'
+    obtain ⟨j, hj, r, hr, h⟩ := decomp pellMorph 2 pell_take (pellIter K) m hm'
     have hcount : ((pellIter (K + 1)).take m).count 0 =
         j + ((pellIter K).take j).count 0 + r := by
       show (((pellIter K).flatMap pellMorph).take m).count 0 = _
@@ -219,18 +200,7 @@ lemma count0_flatMap_psi (l : List ℕ) : (l.flatMap psi).count 0 = l.count 0 :=
   induction l with
   | nil => simp
   | cons b t ih =>
-    cases b with
-    | zero => simp [List.flatMap_cons, psi, ih]
-    | succ n => simp [List.flatMap_cons, psi, ih]
-
-lemma count0_pellIter_ge (k : ℕ) : k + 1 ≤ (pellIter k).count 0 := by
-  induction k with
-  | zero => simp [pellIter]
-  | succ k ih =>
-    show k + 1 + 1 ≤ ((pellIter k).flatMap pellMorph).count 0
-    rw [count0_flatMap_pell]
-    have := pellIter_length k
-    omega
+    cases b <;> simp [List.flatMap_cons, psi, ih]
 
 lemma zeros_infinite : {i | w i = 0}.Infinite := by
   intro hfin
@@ -238,47 +208,7 @@ lemma zeros_infinite : {i | w i = 0}.Infinite := by
   rw [count_eq 0 _ (fun i hi => w_eq _ i hi) _ le_rfl, List.take_length] at hle
   unfold wIter at hle
   rw [count0_flatMap_psi] at hle
-  exact Nat.not_succ_le_self _ (le_trans (count0_pellIter_ge hfin.toFinset.card) hle)
-
-lemma take_psi (b m : ℕ) (hm : m < (psi b).length) : (psi b).take m = List.replicate m 0 := by
-  cases b with
-  | zero =>
-    simp only [psi, List.length_cons, List.length_nil] at hm
-    interval_cases m <;> rfl
-  | succ n =>
-    simp only [psi, List.length_cons, List.length_nil] at hm
-    interval_cases m
-    rfl
-
-lemma psi_length_le (b : ℕ) : (psi b).length ≤ 2 := by
-  cases b <;> simp [psi]
-
-/-- A prefix of the transform of `l` is the transform of a prefix of `l`, then at most one 0. -/
-lemma decomp_psi (l : List ℕ) : ∀ m, m ≤ (l.flatMap psi).length →
-    ∃ j ≤ l.length, ∃ r ≤ 1,
-      (l.flatMap psi).take m = (l.take j).flatMap psi ++ List.replicate r 0 := by
-  induction l with
-  | nil =>
-    intro m hm
-    simp at hm
-    subst hm
-    exact ⟨0, le_refl _, 0, by norm_num, by simp⟩
-  | cons b t ih =>
-    intro m hm
-    rw [List.flatMap_cons] at hm ⊢
-    by_cases hlt : m < (psi b).length
-    · refine ⟨0, Nat.zero_le _, m, ?_, ?_⟩
-      · have := psi_length_le b
-        omega
-      · rw [List.take_append_of_le_length (le_of_lt hlt), take_psi b m hlt]
-        simp
-    · rw [not_lt] at hlt
-      obtain ⟨k, rfl⟩ : ∃ k, m = (psi b).length + k := ⟨m - (psi b).length, by omega⟩
-      rw [List.length_append] at hm
-      obtain ⟨j, hj, r, hr, h⟩ := ih k (by omega)
-      refine ⟨j + 1, by simp; omega, r, hr, ?_⟩
-      rw [List.take_append, List.take_of_length_le (by omega), Nat.add_sub_cancel_left, h,
-        List.take_succ_cons, List.flatMap_cons, List.append_assoc]
+  exact Nat.not_succ_le_self _ (le_trans (pellIter_ge hfin.toFinset.card).1 hle)
 
 /-- The n-th 0 of A286665 is at position j + n, where the Pell prefix of length j has n - 1
 zeros. -/
@@ -291,7 +221,7 @@ lemma a_eq (n : ℕ) (hn : 1 ≤ n) : ∃ j Z : ℕ, a n = j + n ∧ Z + 1 = n �
   have hlenK : p + 1 ≤ (wIter (p + 1)).length := by
     have := wIter_length (p + 1)
     omega
-  obtain ⟨j, hj, r, hr, h⟩ := decomp_psi (pellIter (p + 1)) (p + 1) hlenK
+  obtain ⟨j, hj, r, hr, h⟩ := decomp psi 1 psi_take (pellIter (p + 1)) (p + 1) hlenK
   have hcount : ((wIter (p + 1)).take (p + 1)).count 0 = n := by
     rw [← count_eq 0 _ (fun i hi => w_eq _ i hi) _ hlenK, Nat.count_succ, hcp]
     simp [hwp]

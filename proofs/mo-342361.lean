@@ -33,12 +33,10 @@ private noncomputable def algebra {H : Type*} [NormedAddCommGroup H] [NormedSpac
       smul_smul]
     module
 
-private theorem main : ∀ (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H], ¬ FiniteDimensional ℂ H →
-    ∃ A : Subalgebra ℂ (H →L[ℂ] H), ¬ FiniteDimensional ℂ A ∧
-      ∀ (u : ℕ → A) (T : H →L[ℂ] H),
-        (∀ x : H, Tendsto (fun n ↦ (u n : H →L[ℂ] H) x) atTop (nhds (T x))) →
-        Tendsto (fun n ↦ (u n : H →L[ℂ] H)) atTop (nhds T) := by
+end OMA.P_mo_342361
+
+open OMA.P_mo_342361 in
+theorem OMA.solution : type_of% @OMA.S_mo_342361.main := by
   classical
   intro H _ _ _ hinf
   let _ : Nontrivial H := not_subsingleton_iff_nontrivial.mp fun h ↦ hinf inferInstance
@@ -95,7 +93,3 @@ private theorem main : ∀ (H : Type*) [NormedAddCommGroup H] [InnerProductSpace
       ext x
       exact tendsto_nhds_unique (((apply ℂ H x).continuous.tendsto (R T)).comp hc') (hu x)
     rwa [heq] at hc'
-
-end OMA.P_mo_342361
-
-theorem OMA.solution : type_of% @OMA.S_mo_342361.main := OMA.P_mo_342361.main

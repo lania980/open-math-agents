@@ -102,19 +102,9 @@ theorem part_two (p : ℕ) [Fact p.Prime] (m : ℕ) (a b : Fin m → ℤ) (c : F
       ring
     rw [← hEM, Matrix.det_mul, hdetE, one_mul]
 
-theorem main_proof :
-    (∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ (m : ℤ) (N : ℕ), 4 ≤ N → ∀ a b c d : ℂ,
-      (Matrix.of fun j k : Fin N =>
-        a + b * L p (m + j) + c * L p (m + k) + d * L p ((m + j) * (m + k))).det = 0) ∧
-    (∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ (m : ℕ) (a b : Fin m → ℤ) (c : Fin m → ℂ) (n : ℕ),
-      1 ≤ n → n ≤ p - 1 → ∀ x : ℂ,
-      (Matrix.of fun j k : Fin (n + 1) =>
-        (∑ i, c i * L p (a i * j + b i * k)) + L p ((j : ℤ) * k) * x).det =
-      (Matrix.of fun j k : Fin (n + 1) => ∑ i, c i * L p (a i * j + b i * k)).det) :=
-  ⟨fun p _ _ m N hN a b c d => part_one p m N hN a b c d,
-    fun p _ _ m a b c n _ _ x => part_two p m a b c n x⟩
-
 end OMA.P_arxiv_2405_03626
 
+open OMA.S_arxiv_2405_03626 Matrix OMA.P_arxiv_2405_03626 in
 theorem OMA.solution : type_of% @OMA.S_arxiv_2405_03626.main :=
-  OMA.P_arxiv_2405_03626.main_proof
+  ⟨fun p _ _ m N hN a b c d => part_one p m N hN a b c d,
+    fun p _ _ m a b c n _ _ x => part_two p m a b c n x⟩

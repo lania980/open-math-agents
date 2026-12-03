@@ -1,35 +1,23 @@
 import OMAStatements.S_mo_369461
 import Mathlib
 
+open Filter Topology
+
 theorem OMA.solution : type_of% @OMA.S_mo_369461.main := by
-  intro E n path b hstart cost hnonneg q hmin hfeasible
-  have bound : ∀ e, path ⟨1, zero_le_one, le_rfl⟩ e = b → ∀ L : ℝ, 0 < L →
-      cost (q L) ≤ cost e ∧
-      ‖path ⟨1, zero_le_one, le_rfl⟩ (q L) - b‖ ^ 2 ≤ cost e / L := by
-    intro e he L hL
-    have hc := (hmin L hL) (show e ∈ Set.univ from Set.mem_univ e)
-    change cost (q L) + L * ‖path ⟨1, zero_le_one, le_rfl⟩ (q L) - b‖ ^ 2 ≤
-      cost e + L * ‖path ⟨1, zero_le_one, le_rfl⟩ e - b‖ ^ 2 at hc
-    simp [he] at hc
-    constructor
-    · exact le_trans (le_add_of_nonneg_right (mul_nonneg hL.le (sq_nonneg _))) hc
-    · apply (le_div_iff₀ hL).2
-      rw [mul_comm]
-      exact le_trans (le_add_of_nonneg_left (hnonneg _)) hc
-  refine ⟨bound, ?_⟩
+  intro E n path b _ cost hnonneg q hmin hfeasible
+  let endpoint := path ⟨1, zero_le_one, le_rfl⟩
+  have bound (e) (he : endpoint e = b) (L : ℝ) (hL : 0 < L) :
+      cost (q L) ≤ cost e ∧ ‖endpoint (q L) - b‖ ^ 2 ≤ cost e / L := by
+    have h : cost (q L) + L * ‖endpoint (q L) - b‖ ^ 2 ≤ cost e := by
+      change path ⟨1, zero_le_one, le_rfl⟩ e = b at he
+      simpa [endpoint, he] using hmin L hL (Set.mem_univ e)
+    refine ⟨?_, (le_div_iff₀ hL).mpr ?_⟩
+    · linarith [mul_nonneg hL.le (sq_nonneg ‖endpoint (q L) - b‖)]
+    · linarith [hnonneg (q L)]
+  refine ⟨bound, tendsto_iff_dist_tendsto_zero.mpr ?_⟩
   obtain ⟨e, he⟩ := hfeasible
-  apply Metric.tendsto_atTop.2
-  intro ε hε
-  have hs : 0 < ε ^ 2 := sq_pos_of_pos hε
-  refine ⟨cost e / ε ^ 2 + 1, ?_⟩
-  intro L hL
-  have hp : 0 < L := by
-    have := div_nonneg (hnonneg e) hs.le
-    linarith
-  have hl : cost e / L < ε ^ 2 := by
-    apply (div_lt_iff₀ hp).2
-    have hh : cost e / ε ^ 2 < L := by linarith
-    simpa [mul_comm] using (div_lt_iff₀ hs).1 hh
-  have hb := lt_of_le_of_lt (bound e he L hp).2 hl
-  rw [dist_eq_norm]
-  nlinarith [norm_nonneg (path ⟨1, zero_le_one, le_rfl⟩ (q L) - b)]
+  have hzero : Tendsto (fun L : ℝ => ‖endpoint (q L) - b‖ ^ 2) atTop (𝓝 0) := by
+    refine squeeze_zero' (.of_forall fun _ => sq_nonneg _) ?_ ((tendsto_const_nhds (x := cost e)).div_atTop tendsto_id)
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with L hL using (bound e he L hL).2
+  simpa [dist_eq_norm, Function.comp_def, Real.sqrt_sq, norm_nonneg] using
+    (Real.continuous_sqrt.tendsto 0).comp hzero

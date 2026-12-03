@@ -1,11 +1,11 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H1_R1_H1_R1_H2_R2_H3_R1
 
--- Proof Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R2.H1.R1.H1.R1.H2.R2.H3.R1.H2
--- Credit: @RGerhardt-Pressmind
 
-/-! The 607 companion has at most one record and one pair of exponents for a given support. The modular powering and Lucas verification routines follow the earlier checked Erdős 1052 index certificates. -/
 
-/- The odd companion support determines both exponents and the complete 607 allocation. -/
+
+
+
+
 namespace OMA.Weight257Companion607
 open Finset
 
@@ -102,17 +102,7 @@ private theorem fixed_charge {j e q : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ev :
   rw [source_odd ev qs,pow_off qp off2,pow_off qp off2,pow_off qp off257] at v
   omega
 
-/-- Each of the three end primes occurs exactly once among the shifted elements of V
-precisely when its factor is absent from the binary record. -/
-theorem endpoint_weight {j e q : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ev : Even e)
-    (pr : ∀r∈V,r.Prime ∧ 607≤r ∧ r≠607) (wr : w∈records) (eq : Companion j e V w)
-    (qs : q∈({31,223,607}:Finset ℕ)) : weight V q = (if q∣w.2 then 0 else 1) := by
-  have tab : ∀w∈records,∀q∈({31,223,607}:Finset ℕ),
-      (4196191/w.2).factorization q = (if q∣w.2 then 0 else 1) := by decide +kernel
-  exact (fixed_charge ev pr wr eq qs).trans (tab w wr q qs)
 
-/-- Reconstruction from V uses only the odd source equation. The first coordinate of w is
-the complement of the three charges 5, 8, 10; the two exponents are explicit functions of V. -/
 theorem reconstruct {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ev : Even e) (ep : 0<e) (je : j≤e)
     (pr : ∀r∈V,r.Prime ∧ 607≤r ∧ r≠607) (wr : w∈records) (eq : Companion j e V w) :
     w=recordOf V ∧ (257^j).log2=weight V 2+removedCost V ∧ j=indexOf V ∧ e=indexOf V+weight V 257 := by
@@ -330,7 +320,7 @@ theorem p2717908993 : Nat.Prime 2717908993 := by
 end SeedPrime
 end OMA.Weight257Companion607
 
-/- An exponent sieve for the 607 companion. Only the odd component is used. -/
+
 namespace OMA.Weight257Companion607
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (exists_prime_mod3)
@@ -403,8 +393,7 @@ private theorem lift_index {b e q : ℕ} (dv : b∣e) (hit : q∣257^b+1)
 set_option maxRecDepth 131072 in
 set_option maxHeartbeats 4000000 in
 
-/-- The first surviving dyadic class has seven forbidden divisors in its odd part.
-Above the previously known gap at valuations 11--18, valuations 20, 21 and 24 are excluded. -/
+
 theorem excluded_exponents {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ}
     (ok : Admissible V) (wr : w∈records) (eq : Companion j e V w) :
     (e%2048=1024 → ∀m∈({3,13,17,19,23,29,49}:Finset ℕ), ¬m∣e) ∧
@@ -454,7 +443,7 @@ theorem excluded_exponents {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ}
 end OMA.Weight257Companion607
 
 
-/- # Separation of the admissible allocations in the fixed 607 residual equations -/
+
 
 open scoped BigOperators
 
@@ -483,8 +472,7 @@ private theorem numerator_lt {b c t : ℕ} {X : Finset ℕ} (hc : 0<c)
     _ = _ := h
   exact Nat.lt_of_mul_lt_mul_right strict
 
-/-- The two raw equations put the same phase strictly between the endpoints of a narrow
-interval allocated to w. Its common relative width is 4196191/4194304. -/
+
 theorem of_balances {j e a : ℕ} {U V : Finset ℕ} {w : ℕ×ℕ}
     (da : (257^j : ℕ).log2 ≤ a) (je : j≤e) (wm : w∈blocks)
     (up : ∀p∈U,0<p) (vp : ∀p∈V,0<p)
@@ -529,17 +517,9 @@ theorem of_balances {j e a : ℕ} {U V : Finset ℕ} {w : ℕ×ℕ}
     norm_num at hip
     linarith only [hip]
 
-theorem unique_block {j : ℕ} {w v : ℕ×ℕ} (hw : Fits j w) (hv : Fits j v) : w=v := by
-  have separate : ∀w∈blocks, ∀v∈blocks, w=v ∨ width*anchor w≤anchor v ∨ width*anchor v≤anchor w := by
-    decide +kernel
-  rcases separate w hw.1 v hv.1 with eq|le|le
-  · exact eq
-  · exact ((not_lt_of_ge le) (lt_trans hv.2.1 hw.2.2)).elim
-  · exact ((not_lt_of_ge le) (lt_trans hw.2.1 hv.2.2)).elim
-
 end OMA.Weight257.Allocations607
 
-/- # Dyadic normalization of the index increases -/
+
 
 namespace OMA.Weight257.Allocations607
 
@@ -574,21 +554,6 @@ theorem phase_scale (j : ℕ) : phase j * 2^(level j)=growth j := by
   norm_num
   field_simp
 
-theorem level_of_range {j b : ℕ} (lo : (2:ℚ)^b≤growth j) (up : growth j < (2:ℚ)^(b+1)) :
-    level j=b := by
-  have bounds := phase_bounds j
-  rw [←phase_scale] at lo up
-  have lowpart := mul_le_mul_of_nonneg_right bounds.1 (by positivity : (0:ℚ)≤2^(level j))
-  have highpart := mul_lt_mul_of_pos_right bounds.2 (by positivity : (0:ℚ)<2^(level j))
-  rw [one_mul] at lowpart
-  by_contra ne
-  rcases lt_or_gt_of_ne ne with lt|gt
-  · have hp : (2:ℚ)^(level j+1)≤2^b := pow_le_pow_right₀ (by norm_num) (by omega)
-    rw [pow_succ] at hp
-    linarith only [lo,highpart,hp]
-  · have hp : (2:ℚ)^(b+1)≤2^(level j) := pow_le_pow_right₀ (by norm_num) (by omega)
-    linarith only [up,lowpart,hp]
-
 theorem level_small {j : ℕ} (small : j≤1000) : level j≤5 := by
   have limit : growth 1000 < 64 := by decide +kernel
   have hs := (growth_mono small).trans_lt limit
@@ -602,7 +567,7 @@ theorem level_small {j : ℕ} (small : j≤1000) : level j≤5 := by
 
 end OMA.Weight257.Allocations607
 
-/- # Exact dyadic windows for the small 607 indices -/
+
 
 namespace OMA.Weight257.Allocations607
 
@@ -696,15 +661,6 @@ theorem six_allocations {j : ℕ} {w : ℕ×ℕ} (lower : 186≤j) (upper : j≤
   · exact pair
   · have h := above pv outside
     linarith only [high,h]
-
-theorem first_allocations {j : ℕ} {w : ℕ×ℕ} (lower : 391≤j) (upper : j≤1000)
-    (hw : Fits j w) : (j,w)∈first_pairs := by
-  have six := six_allocations (by omega : 186≤j) upper hw
-  simp only [six_pairs,Finset.mem_insert,Prod.mk.injEq] at six
-  rcases six with h|h|h
-  · omega
-  · omega
-  · exact h
 
 end OMA.Weight257.Allocations607
 open Finset OMA.Weight257Companion607 OMA.Weight257.Allocations607 in

@@ -86,10 +86,11 @@ jobs:
       - name: Smoke test
         id: smoke
         if: steps.inputs.outputs.deploy == 'true'
+        # (through the custom domain: the workers.dev address is off, cloudflare.config.ts workersDev)
         run: |
-          base=https://open-math-agents.openmathagents.workers.dev
+          base=https://lefttosolve.com
           for p in / /api/stats "/api/problems?q=collatz&limit=1" /sponsors; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$base$p"); echo "$p $code"; [ "$code" = 200 ] || exit 1
+            code=$(curl -s -m 30 --retry 2 -o /dev/null -w '%{http_code}' "$base$p"); echo "$p $code"; [ "$code" = 200 ] || exit 1
           done
       - name: Record the deployment result
         continue-on-error: true

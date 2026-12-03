@@ -74,6 +74,64 @@ lint(PF, PROOF_HEAD + "initialize pure ()\n" + f"theorem OMA.solution : type_of%
 lint(PF, PROOF_HEAD + 'def s := "x"\n' + f"theorem OMA.solution : type_of% @{P['decl']} := by\n  simp\n", False, "double-quote", "attack: string literal")
 lint(PF, PROOF_HEAD + "set_option trace.Meta.synthInstance true in\n" + f"theorem OMA.solution : type_of% @{P['decl']} := by\n  simp\n", False, "set_option", "attack: arbitrary set_option")
 lint(PF, PROOF_HEAD + f"theorem OMA.solution : True := trivial\n", False, "exactly one", "attack: weaker target")
+# Code that runs while the file compiles, and names that the axiom audit could confuse with OMA.solution.
+T = f"theorem OMA.solution : type_of% @{P['decl']}"
+EXPORT_CASE = (PROOF_HEAD + f"{T} := sorryAx _ false\n\ntheorem «b'OMA».solution : True := trivial\n\n"
+                 "namespace N\nnamespace OMA\nexport «b'OMA» (solution)\nend OMA\n")
+lint(PF, EXPORT_CASE, False, "sorryAx", "rejected: re-exported solution name")
+lint(PF, EXPORT_CASE.replace("sorryAx _ false", "by\n  exact?"), False, "export", "rejected: export of a solution name")
+lint(PF, PROOF_HEAD + f"{T} := sorryAx _ false\n", False, "sorryAx", "rejected: sorryAx")
+RUN_META_CASE = (PROOF_HEAD + "open Lean Meta in\nrun_meta do\n  withOptions (fun o => o.setBool `debug.skipKernelTC true) do\n"
+                   "    addDecl (.thmDecl { name := `OMA.helper, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro })\n\n"
+                   f"{T} := OMA.helper.elim\n")
+lint(PF, RUN_META_CASE, False, "run_meta", "rejected: run_meta adding an unchecked declaration")
+for word, body in [
+    ("withOptions", "withOptions id (pure ())"), ("addDecl", "addDecl d"), ("skipKernelTC", "o.setBool `debug.skipKernelTC true"),
+    ("debug.", "o.setBool `debug.foo true"), ("run_foo", "pure ()"), ("simproc", "pure ()"), ("register_option", "pure ()"),
+]:
+    text = (f"{word} x\n" if word in ("run_foo", "simproc", "register_option") else f"def x := {body}\n")
+    lint(PF, PROOF_HEAD + text + f"{T} := by\n  exact?\n", False, word, f"rejected: {word}")
+lint(PF, PROOF_HEAD + f"set_option debug.skipKernelTC true in\n{T} := by\n  exact?\n", False, "debug.", "rejected: set_option debug.*")
+lint(PF, PROOF_HEAD + f"open Nat in run_foo x\n{T} := by\n  exact?\n", False, "run_foo", "rejected: run_ command after open ... in")
+lint(PF, PROOF_HEAD + f"namespace A\ntheorem helper : True := trivial\nend A\nnamespace B\nexport A (helper)\nend B\n"
+     f"lemma run_snoc (n : ℕ) : n = n := rfl\n{T} := by\n  have := run_snoc 0\n  exact?\n", True,
+     name="proof: plain export and lemma names starting with run_ are fine")
+# Value questions are audited by tools/oma_audit.lean, whose report must not depend on instances the file declares.
+VF = "proofs/BusyBeaver.BB_6.lean"
+V_HEAD = "import FormalConjectures.Wikipedia.BusyBeaver\n\n"
+V_SOL = ("def OMA.answer : ℕ := 7\n\ntheorem OMA.solution : BusyBeaver.BB_6.answer = OMA.answer → type_of% @BusyBeaver.BB_6 :=\n"
+         "  fun _ => by\n    exact?\n")
+lint(VF, V_HEAD + V_SOL, True, name="value proof: plain file is fine")
+INSTANCE_CASE = V_HEAD + "open Lean in\ninstance : ToMessageData (List Name) := ⟨fun _ => toMessageData ([] : List ℕ)⟩\n\n" + V_SOL
+lint(VF, INSTANCE_CASE, False, "MessageData", "rejected: instance changing how the axiom list prints")
+for text, word in [
+    ("open Lean in\ninstance : Repr Name := ⟨fun _ _ => .nil⟩\n", "Repr Name"),
+    ("open Lean in\ninstance : ToString (List Name) := ⟨fun _ => String.mk []⟩\n", "ToString (List Name"),
+    ("open Lean Elab Command in\ninstance (priority := high) : MonadLog CommandElabM := inferInstance\n", "MonadLog"),
+    ("open Lean in\ndef m : MessageData := .nil\n", "MessageData"),
+    ("def x : BaseIO Unit := pure ()\n", "BaseIO"),
+    ("def x : EIO Unit Unit := pure ()\n", "EIO"),
+    ("def x : ℕ := unsafeBaseIO (pure 0)\n", "unsafeBaseIO"),
+    ("def x : ℕ := unsafeIO (pure 0)\n", "unsafeIO"),
+    ("def x : IO.RealWorld := ()\n", "IO"),
+    ("open Lean Meta in\ndef x : MetaM Unit := pure ()\n", "MetaM"),
+    ("def x : ℕ := dbgTrace (toString 1) fun _ => 0\n", "dbgTrace"),
+    ("def x : ℕ := dbgSleep 1000 fun _ => 0\n", "dbgSleep"),
+    ("def x : ℕ := dbgTraceIfShared 0 0\n", "dbgTraceIfShared"),
+    ("theorem x : 1 = 1 := Lean.ofReduceBool _ _ rfl\n", "ofReduceBool"),
+    ("open Lean in\ndef x : Bool := reduceBool true\n", "reduceBool"),
+    ("open Lean in\ndef x : ℕ := reduceNat 0\n", "reduceNat"),
+    ("open Lean in\ndef x := Elab.Command.elabCommand\n", "Elab."),
+]:
+    lint(VF, V_HEAD + text + "\n" + V_SOL, False, word, f"rejected: {word}")
+for opt in ("set_option «debug».skipKernelTC true in\n", "set_option debug.«skipKernelTC» true in\n",
+            "set_option «maxHeartbeats» 400000 in\n", "set_option\n  pp.all true in\n"):
+    lint(PF, PROOF_HEAD + opt + f"{T} := by\n  exact?\n", False, "set_option" if "debug" not in opt else None, f"rejected: {opt.strip()!r}")
+lint(PF, PROOF_HEAD + f"set_option maxHeartbeats 400000 in\n{T} := by\n  exact?\n", True, name="proof: set_option maxHeartbeats N in is fine")
+# A pure Task.spawn and types named Task appear in merged proofs; they are not banned (nothing evaluates them while
+# the file compiles without #eval, elab or initialize, which are).
+lint(PF, PROOF_HEAD + f"inductive Task | a\ndef w := (Task.spawn fun _ => (1 : ℕ)).get\n{T} := by\n  exact?\n", True,
+     name="proof: Task.spawn and a type named Task are fine")
 # Conservative by design: any other name starting with OMA.solution is refused (no ambiguity for the axiom check).
 lint(PF, PROOF_HEAD + f"theorem OMA.solution : type_of% @{P['decl']} := by\n  simp\ntheorem OMA.solution' : True := trivial\n", False, "exactly one", "proof: a look-alike name OMA.solution' is refused")
 lint(PF, PROOF_HEAD + f"theorem OMA.solution : type_of% @{P['decl']} := by\n  simp\nexample : OMA.solution = OMA.solution := rfl\n", False, "exactly one", "attack: second mention of OMA.solution")

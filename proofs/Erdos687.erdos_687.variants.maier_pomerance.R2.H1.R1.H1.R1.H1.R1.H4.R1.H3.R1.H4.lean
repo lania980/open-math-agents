@@ -1,11 +1,8 @@
 import OMAReductions.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R1_H1_R1_H1_R1_H4_R1_H3_R1
 import Mathlib
 
-
 -- Step Erdos687.erdos_687.variants.maier_pomerance.R2.H1.R1.H1.R1.H1.R1.H4.R1.H3.R1.H4: hypothesis H4 of reduction Erdos687.erdos_687.variants.maier_pomerance.R2.H1.R1.H1.R1.H1.R1.H4.R1.H3.R1
 -- Credit: @carterleffen
-
-/-! # Exponential decay of the continuous boundary anomaly -/
 
 namespace OAI
 
@@ -211,8 +208,6 @@ end Erdos970
 
 end OAI
 
-
-
 namespace OAI
 
 namespace Erdos970
@@ -223,279 +218,7 @@ open scoped BigOperators
 
 namespace ErdosAverageCertificates
 
-def PairwiseCoprime (A : Finset ℕ) : Prop :=
-  (A : Set ℕ).Pairwise Nat.Coprime
-
-def Admissible (n : ℕ) (A : Finset ℕ) : Prop :=
-  A ⊆ Finset.Ico 1 n ∧ PairwiseCoprime A
-
-def shiftedWeightQ (n : ℕ) (A : Finset ℕ) : ℚ :=
-  ∑ a ∈ A, 1 / ((n - a : ℕ) : ℚ)
-
-noncomputable def admissibleSets (n : ℕ) : Finset (Finset ℕ) := by
-  classical
-  exact (Finset.Ico 1 n).powerset.filter (Admissible n)
-
-@[simp]
-theorem mem_admissibleSets {n : ℕ} {A : Finset ℕ} :
-    A ∈ admissibleSets n ↔ Admissible n A := by
-  simp [admissibleSets, Admissible]
-
-@[simp]
-theorem empty_admissible (n : ℕ) : Admissible n ∅ := by
-  simp [Admissible, PairwiseCoprime]
-
-theorem admissibleSets_nonempty (n : ℕ) : (admissibleSets n).Nonempty :=
-  ⟨∅, by simp⟩
-
-noncomputable def attainableWeights (n : ℕ) : Finset ℚ := by
-  classical
-  exact (admissibleSets n).image (shiftedWeightQ n)
-
-theorem attainableWeights_nonempty (n : ℕ) : (attainableWeights n).Nonempty := by
-  refine ⟨0, ?_⟩
-  refine Finset.mem_image.mpr ⟨∅, ?_, ?_⟩
-  · exact mem_admissibleSets.mpr (empty_admissible n)
-  · simp [shiftedWeightQ]
-
-noncomputable def extremalQ (n : ℕ) : ℚ :=
-  (attainableWeights n).max' (attainableWeights_nonempty n)
-
-noncomputable def extremal (n : ℕ) : ℝ :=
-  extremalQ n
-
-theorem exists_extremizer (n : ℕ) :
-    ∃ A : Finset ℕ, Admissible n A ∧ shiftedWeightQ n A = extremalQ n := by
-  have hmax : extremalQ n ∈ attainableWeights n := by
-    exact Finset.max'_mem _ _
-  obtain ⟨A, hA, hw⟩ := Finset.mem_image.mp hmax
-  exact ⟨A, mem_admissibleSets.mp hA, hw⟩
-
-theorem shiftedWeightQ_le_extremalQ {n : ℕ} {A : Finset ℕ}
-    (hA : Admissible n A) : shiftedWeightQ n A ≤ extremalQ n := by
-  apply Finset.le_max'
-  exact Finset.mem_image.mpr ⟨A, mem_admissibleSets.mpr hA, rfl⟩
-
-def IsRough (m y : ℕ) : Prop :=
-  m = 1 ∨ ∀ p : ℕ, p.Prime → p ∣ m → y < p
-
-@[simp]
-theorem one_isRough (y : ℕ) : IsRough 1 y :=
-  Or.inl rfl
-
-theorem isRough_of_minFac_lt {m y : ℕ} (h : y < m.minFac) :
-    IsRough m y := by
-  right
-  intro p hp hpm
-  exact h.trans_le (Nat.minFac_le_of_dvd hp.two_le hpm)
-
-theorem minFac_lt_of_isRough {m y : ℕ} (hm : m ≠ 1) (h : IsRough m y) :
-    y < m.minFac := by
-  rcases h with h_one | h_divisors
-  · exact (hm h_one).elim
-  exact h_divisors m.minFac (Nat.minFac_prime hm) (Nat.minFac_dvd m)
-
-theorem isRough_iff_minFac {m y : ℕ} (hm : m ≠ 1) :
-    IsRough m y ↔ y < m.minFac :=
-  ⟨minFac_lt_of_isRough hm, isRough_of_minFac_lt⟩
-
-noncomputable def roughCount (x y : ℕ) : ℕ := by
-  classical
-  exact ((Finset.Icc 1 x).filter fun m ↦ IsRough m y).card
-
-noncomputable def selfRoughSet (n : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Ico 1 n).filter fun a ↦ IsRough a (n - a)
-
-noncomputable def selfRoughSumQ (n : ℕ) : ℚ :=
-  shiftedWeightQ n (selfRoughSet n)
-
-end ErdosAverageCertificates
-
-end
-
-section
-
-open scoped BigOperators
-
-namespace ErdosAverageCertificates
-
 noncomputable section
-
-noncomputable def roughSet (x y : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Icc 1 x).filter fun m ↦ IsRough m y
-
-@[simp]
-theorem mem_roughSet {x y m : ℕ} :
-    m ∈ roughSet x y ↔ 1 ≤ m ∧ m ≤ x ∧ IsRough m y := by
-  classical
-  simp [roughSet, and_assoc]
-
-theorem roughCount_eq_card (x y : ℕ) :
-    roughCount x y = (roughSet x y).card := by
-  rfl
-
-noncomputable def roughLayer (x y z : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Icc 2 x).filter fun m ↦ y < m.minFac ∧ m.minFac ≤ z
-
-@[simp]
-theorem mem_roughLayer {x y z m : ℕ} :
-    m ∈ roughLayer x y z ↔
-      2 ≤ m ∧ m ≤ x ∧ y < m.minFac ∧ m.minFac ≤ z := by
-  classical
-  simp [roughLayer, and_assoc]
-
-noncomputable def leastPrimeFiber (x p : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Icc 2 x).filter fun m ↦ m.minFac = p
-
-@[simp]
-theorem mem_leastPrimeFiber {x p m : ℕ} :
-    m ∈ leastPrimeFiber x p ↔ 2 ≤ m ∧ m ≤ x ∧ m.minFac = p := by
-  classical
-  simp [leastPrimeFiber, and_assoc]
-
-def layerPrimes (y z : ℕ) : Finset ℕ :=
-  (Finset.Ioc y z).filter Nat.Prime
-
-@[simp]
-theorem mem_layerPrimes {y z p : ℕ} :
-    p ∈ layerPrimes y z ↔ y < p ∧ p ≤ z ∧ p.Prime := by
-  simp [layerPrimes, and_assoc]
-
-theorem minFac_mul_eq_left_of_prime_of_rough {p k : ℕ}
-    (hp : p.Prime) (hk : 1 ≤ k) (hrough : IsRough k (p - 1)) :
-    (p * k).minFac = p := by
-  have hprod : p * k ≠ 1 := by
-    have hpk : 2 * 1 ≤ p * k := Nat.mul_le_mul hp.two_le hk
-    have : 2 ≤ p * k := by simpa using hpk
-    omega
-  apply le_antisymm
-  · exact Nat.minFac_le_of_dvd hp.two_le (dvd_mul_right p k)
-  · have hqprime : (p * k).minFac.Prime := Nat.minFac_prime hprod
-    have hqdiv : (p * k).minFac ∣ p * k := Nat.minFac_dvd (p * k)
-    rcases hqprime.dvd_mul.mp hqdiv with hqp | hqk
-    · exact le_of_eq (Nat.prime_dvd_prime_iff_eq hqprime hp |>.mp hqp).symm
-    · rcases hrough with hk_one | hk_divisors
-      · subst k
-        simpa using (le_of_eq hp.minFac_eq.symm)
-      · have := hk_divisors (p * k).minFac hqprime hqk
-        omega
-
-theorem rough_of_minFac_eq_prime {m p : ℕ}
-    (_hm : 2 ≤ m) (_hp : p.Prime) (hmin : m.minFac = p) :
-    IsRough (m / p) (p - 1) := by
-  right
-  intro q hq hqdiv
-  have hpdiv : p ∣ m := by simpa [hmin] using Nat.minFac_dvd m
-  have hrecover : p * (m / p) = m := Nat.mul_div_cancel' hpdiv
-  have hqdivm : q ∣ m := by
-    rw [← hrecover]
-    exact dvd_mul_of_dvd_right hqdiv p
-  have hle : p ≤ q := by
-    rw [← hmin]
-    exact Nat.minFac_le_of_dvd hq.two_le hqdivm
-  have hq2 : 2 ≤ q := hq.two_le
-  omega
-
-theorem card_leastPrimeFiber_eq_roughCount {x p : ℕ} (hp : p.Prime) :
-    (leastPrimeFiber x p).card = roughCount (x / p) (p - 1) := by
-  rw [roughCount_eq_card]
-  symm
-  apply Finset.card_bij (fun k _ ↦ p * k)
-  · intro k hk
-    rw [mem_leastPrimeFiber]
-    have hk' := mem_roughSet.mp hk
-    refine ⟨?_, ?_, minFac_mul_eq_left_of_prime_of_rough hp hk'.1 hk'.2.2⟩
-    · have hpk : 2 * 1 ≤ p * k := Nat.mul_le_mul hp.two_le hk'.1
-      simpa using hpk
-    · have hmul : k * p ≤ x :=
-        (Nat.le_div_iff_mul_le hp.pos).mp hk'.2.1
-      simpa [mul_comm] using hmul
-  · intro k₁ hk₁ k₂ hk₂ hmul
-    exact Nat.eq_of_mul_eq_mul_left hp.pos hmul
-  · intro m hm
-    have hm' := mem_leastPrimeFiber.mp hm
-    have hpdiv : p ∣ m := by
-      simpa [hm'.2.2] using Nat.minFac_dvd m
-    refine ⟨m / p, ?_, ?_⟩
-    · rw [mem_roughSet]
-      refine ⟨?_, Nat.div_le_div_right hm'.2.1,
-        rough_of_minFac_eq_prime hm'.1 hp hm'.2.2⟩
-      exact Nat.div_pos (by
-        rw [← hm'.2.2]
-        exact Nat.minFac_le (by omega)) hp.pos
-    · exact Nat.mul_div_cancel' hpdiv
-
-theorem roughSet_eq_union_layer {x y z : ℕ} (hyz : y ≤ z) :
-    roughSet x y = roughSet x z ∪ roughLayer x y z := by
-  classical
-  ext m
-  by_cases hm1 : m = 1
-  · subst m
-    simp
-  have hmrough_y : IsRough m y ↔ y < m.minFac := isRough_iff_minFac hm1
-  have hmrough_z : IsRough m z ↔ z < m.minFac := isRough_iff_minFac hm1
-  by_cases hmx : 1 ≤ m ∧ m ≤ x
-  · have hm2 : 2 ≤ m := by omega
-    simp only [mem_roughSet, Finset.mem_union, mem_roughLayer, hmrough_y,
-      hmrough_z, hmx.1, hmx.2, hm2, true_and]
-    omega
-  · simp only [mem_roughSet, Finset.mem_union, mem_roughLayer, hmrough_y,
-      hmrough_z]
-    omega
-
-theorem roughSet_disjoint_layer (x y z : ℕ) :
-    Disjoint (roughSet x z) (roughLayer x y z) := by
-  classical
-  rw [Finset.disjoint_left]
-  intro m hmrough hmlayer
-  have hm1 : m ≠ 1 := by
-    have := (mem_roughLayer.mp hmlayer).1
-    omega
-  have hzlt : z < m.minFac :=
-    (isRough_iff_minFac hm1).mp (mem_roughSet.mp hmrough).2.2
-  exact (not_lt_of_ge (mem_roughLayer.mp hmlayer).2.2.2) hzlt
-
-theorem roughCount_eq_add_layer {x y z : ℕ} (hyz : y ≤ z) :
-    roughCount x y = roughCount x z + (roughLayer x y z).card := by
-  simp only [roughCount_eq_card, roughSet_eq_union_layer hyz,
-    Finset.card_union_of_disjoint (roughSet_disjoint_layer x y z)]
-
-theorem roughLayer_mapsTo_layerPrimes {x y z : ℕ} :
-    (roughLayer x y z : Set ℕ).MapsTo Nat.minFac (layerPrimes y z) := by
-  intro m hm
-  have hm' := mem_roughLayer.mp hm
-  exact mem_layerPrimes.mpr
-    ⟨hm'.2.2.1, hm'.2.2.2, Nat.minFac_prime (by omega)⟩
-
-theorem roughLayer_fiber_eq {x y z p : ℕ} (hp : p ∈ layerPrimes y z) :
-    {m ∈ roughLayer x y z | m.minFac = p} = leastPrimeFiber x p := by
-  classical
-  ext m
-  have hp' := mem_layerPrimes.mp hp
-  simp only [Finset.mem_filter, mem_roughLayer, mem_leastPrimeFiber]
-  constructor
-  · rintro ⟨⟨hm2, hmx, -, -⟩, hmin⟩
-    exact ⟨hm2, hmx, hmin⟩
-  · rintro ⟨hm2, hmx, hmin⟩
-    exact ⟨⟨hm2, hmx, hmin ▸ hp'.1, hmin ▸ hp'.2.1⟩, hmin⟩
-
-theorem card_roughLayer_eq_sum_roughCount (x y z : ℕ) :
-    (roughLayer x y z).card =
-      ∑ p ∈ layerPrimes y z, roughCount (x / p) (p - 1) := by
-  rw [Finset.card_eq_sum_card_fiberwise roughLayer_mapsTo_layerPrimes]
-  apply Finset.sum_congr rfl
-  intro p hp
-  rw [roughLayer_fiber_eq hp, card_leastPrimeFiber_eq_roughCount
-    (mem_layerPrimes.mp hp).2.2]
-
-theorem roughCount_buchstab_recursion {x y z : ℕ} (hyz : y ≤ z) :
-    roughCount x y = roughCount x z +
-      ∑ p ∈ layerPrimes y z, roughCount (x / p) (p - 1) := by
-  rw [roughCount_eq_add_layer hyz, card_roughLayer_eq_sum_roughCount]
 
 end
 
@@ -506,7 +229,6 @@ end
 end Erdos970
 
 end OAI
-
 
 /-
 This file has been adapted from an external source.
@@ -523,7 +245,6 @@ License: Apache License 2.0.
 This code has been modified.
 -/
 
-
 namespace OAI
 
 namespace Erdos970
@@ -532,24 +253,6 @@ section
 
 open Real Set MeasureTheory Filter Topology Finset
 open scoped NNReal ENNReal
-
-lemma integral_exp_div_neg_eq {ε : ℝ} (hε : 0 < ε) :
-    ∫ u in (-1/ε)..(-ε), exp u / u = -(∫ t in ε..(1/ε), exp (-t) / t) := by
-  have _ := hε
-  have h_subst : ∫ u in (-1 / ε)..(-ε), Real.exp u / u = ∫ t in (ε : ℝ)..1 / ε, Real.exp (-t) / (-t) := by
-    have h_sub : ∀ a b : ℝ, ∫ u in a..b, Real.exp u / u = ∫ t in (-b)..(-a), Real.exp (-t) / (-t) := by
-      norm_num [ ← intervalIntegral.integral_comp_neg ]
-    grind;
-  simpa [ div_neg ] using h_subst
-
-lemma integral_exp_div_split {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    ∫ u in a..b, exp u / u = (∫ u in a..b, (exp u - 1) / u) + (log b - log a) := by
-  simp +decide [ sub_div ];
-  rw [ intervalIntegral.integral_sub ];
-  · rw [ integral_inv_of_pos, Real.log_div ] <;> linarith;
-  · exact ContinuousOn.intervalIntegrable ( by exact continuousOn_of_forall_continuousAt fun u hu => ContinuousAt.div ( Real.continuous_exp.continuousAt ) continuousAt_id <| by linarith [ Set.mem_Icc.mp <| by simpa [ hab ] using hu ] ) ..;
-  · apply_rules [ ContinuousOn.intervalIntegrable ];
-    exact continuousOn_of_forall_continuousAt fun x hx => ContinuousAt.inv₀ continuousAt_id ( by cases Set.mem_uIcc.mp hx <;> linarith )
 
 lemma integrableOn_one_sub_exp_neg_div :
     IntegrableOn (fun t => (1 - exp (-t)) / t) (Ioc 0 1) := by
@@ -568,15 +271,6 @@ lemma integrableOn_exp_neg_div_Ioi :
   · exact ContinuousOn.aestronglyMeasurable ( fun t ht => ContinuousAt.continuousWithinAt ( by exact ContinuousAt.div ( ContinuousAt.rexp ( continuousAt_id.neg ) ) continuousAt_id ( by linarith [ ht.out ] ) ) ) measurableSet_Ioi;
   · filter_upwards [ MeasureTheory.ae_restrict_mem measurableSet_Ioi ] with x hx using by rw [ Real.norm_of_nonneg ( div_nonneg ( Real.exp_pos _ |> le_of_lt ) ( by linarith [ hx.out ] ) ) ] ; exact div_le_self ( Real.exp_pos _ |> le_of_lt ) ( by linarith [ hx.out ] ) ;
 
-lemma integrableOn_exp_sub_one_div {y : ℝ} (hy : 0 < y) :
-    IntegrableOn (fun u => (exp u - 1) / u) (Ioc 0 y) := by
-  have _ := hy
-  have h_bounded : ∀ u ∈ Set.Ioc 0 y, |(Real.exp u - 1) / u| ≤ Real.exp y := by
-    norm_num [ abs_div ];
-    intro u hu huy; rw [ abs_of_nonneg ( sub_nonneg_of_le ( Real.one_le_exp hu.le ) ), abs_of_nonneg hu.le ] ; rw [ div_le_iff₀ hu ] ; nlinarith [ Real.exp_pos u, Real.exp_le_exp.2 huy, Real.exp_neg u, mul_inv_cancel₀ ( ne_of_gt ( Real.exp_pos u ) ), Real.add_one_le_exp u, Real.add_one_le_exp ( -u ) ] ;
-  refine' MeasureTheory.Integrable.mono' _ _ _;
-  exacts [ fun u => Real.exp y, by norm_num, by exact Measurable.aestronglyMeasurable ( by exact Measurable.div ( Real.continuous_exp.measurable.sub measurable_const ) measurable_id' ), Filter.eventually_of_mem ( MeasureTheory.ae_restrict_mem measurableSet_Ioc ) fun u hu => h_bounded u hu ]
-
 lemma tendsto_integral_one_sub_exp_neg_div :
     Tendsto (fun ε => ∫ t in ε..1, (1 - exp (-t)) / t)
       (𝓝[>] (0 : ℝ)) (𝓝 (∫ t in (0:ℝ)..1, (1 - exp (-t)) / t)) := by
@@ -592,39 +286,6 @@ lemma tendsto_integral_one_sub_exp_neg_div :
   have := h_cont 0 ( by norm_num );
   convert this.tendsto.mono_left _ using 2 ; norm_num [ Set.Ioi_subset_Ici_self ];
   exact nhdsWithin_mono _ <| Set.Ioi_subset_Ici_self
-
-lemma tendsto_integral_exp_neg_div_Ioi :
-    Tendsto (fun ε => ∫ t in (1:ℝ)..(1/ε), exp (-t) / t)
-      (𝓝[>] (0 : ℝ)) (𝓝 (∫ t in Ioi (1:ℝ), exp (-t) / t)) := by
-
-  simp at * ; have h_integrable : MeasureTheory.IntegrableOn (fun t : ℝ => Real.exp (-t) / t) (Set.Ioi 1) := by
-    exact integrableOn_exp_neg_div_Ioi;
-  apply_rules [ MeasureTheory.intervalIntegral_tendsto_integral_Ioi ];
-  norm_num [ Filter.Tendsto ]
-
-lemma tendsto_integral_exp_sub_one_div {y : ℝ} (hy : 0 < y) :
-    Tendsto (fun ε => ∫ u in ε..y, (exp u - 1) / u)
-      (𝓝[>] (0 : ℝ)) (𝓝 (∫ u in (0:ℝ)..y, (exp u - 1) / u)) := by
-
-  have h_integrable : MeasureTheory.IntegrableOn (fun u => (Real.exp u - 1) / u) (Set.Ioc 0 y) := by
-    exact integrableOn_exp_sub_one_div hy;
-
-  obtain ⟨M, hM⟩ : ∃ M > y, True := by
-    exact ⟨ y + 1, by linarith, trivial ⟩;
-
-  have h_cont : ContinuousOn (fun ε => ∫ u in ε..y, (Real.exp u - 1) / u) (Set.Icc 0 M) := by
-    have h_integrable_M : MeasureTheory.IntegrableOn (fun u => (Real.exp u - 1) / u) (Set.Ioc 0 M) := by
-      have h_integrable_M : MeasureTheory.IntegrableOn (fun u => (Real.exp u - 1) / u) (Set.Ioc y M) := by
-        exact ContinuousOn.integrableOn_Icc ( by exact continuousOn_of_forall_continuousAt fun u hu => ContinuousAt.div ( ContinuousAt.sub ( Real.continuous_exp.continuousAt ) continuousAt_const ) continuousAt_id <| by linarith [ hu.1 ] ) |> fun h => h.mono_set <| Set.Ioc_subset_Icc_self;
-      convert h_integrable.union h_integrable_M using 1 ; rw [ Set.Ioc_union_Ioc_eq_Ioc ] <;> linarith;
-    have h_cont : ContinuousOn (fun ε => ∫ u in (y)..ε, (Real.exp u - 1) / u) (Set.Icc 0 M) := by
-      intro ε hε; apply_rules [ intervalIntegral.continuousWithinAt_primitive ] ; aesop;
-      rw [ min_eq_right hy.le, max_eq_right hM.1.le ] ; rw [ intervalIntegrable_iff_integrableOn_Ioc_of_le ( by linarith ) ] ; aesop;
-    exact ContinuousOn.congr ( h_cont.fun_neg ) fun x hx => by rw [ ← intervalIntegral.integral_symm ] ;
-  have := h_cont 0 ⟨ by norm_num, by linarith ⟩;
-  convert this.tendsto.mono_left _ using 2;
-  norm_num [ nhdsWithin, Filter.mem_inf_principal ];
-  exact Filter.eventually_of_mem ( Iio_mem_nhds <| show 0 < M by linarith ) fun x hx => fun hx' => ⟨ le_of_lt hx', le_of_lt hx ⟩
 
 lemma eulerMascheroni_eq_integral :
     eulerMascheroniConstant =
@@ -839,76 +500,11 @@ lemma eulerMascheroni_eq_integral :
   rw [ intervalIntegral.integral_of_le zero_le_one ] ; rw [ MeasureTheory.setIntegral_congr_fun measurableSet_Ioc fun x hx => by rw [ ← intervalIntegral.integral_of_le hx.1.le ] ] ; norm_num [ intervalIntegral.integral_comp_neg ] ; ring_nf;
   rw [ intervalIntegral.integral_of_le zero_le_one ]
 
-lemma pv_rewrite {y ε : ℝ} (hy : 0 < y) (hε : 0 < ε) (hε1 : ε < 1) (hεy : ε < y) :
-    (∫ u in (-1/ε)..(-ε), exp u / u) + (∫ u in ε..y, exp u / u) =
-    (∫ t in ε..1, (1 - exp (-t)) / t) - (∫ t in (1:ℝ)..(1/ε), exp (-t) / t) +
-    (∫ u in ε..y, (exp u - 1) / u) + log y := by
-  have _ := hy
-  have h1 : ∫ u in (-1 / ε)..(-ε), Real.exp u / u = -(∫ t in ε..1 / ε, Real.exp (-t) / t) := by
-    exact integral_exp_div_neg_eq hε
-  have h2 : ∫ u in ε..y, Real.exp u / u = (∫ v in ε..y, ((Real.exp v) - 1) / v) + Real.log y - Real.log ε := by
-    rw [ intervalIntegral.integral_eq_sub_of_hasDerivAt ];
-    rotate_right;
-    use fun x => ∫ u in ε..x, ( Real.exp u - 1 ) / u + 1 / u;
-    · rw [ intervalIntegral.integral_add ] <;> norm_num [ hε, hεy.le ];
-      · rw [ Real.log_div ] <;> linarith;
-      · apply_rules [ ContinuousOn.intervalIntegrable ];
-        exact continuousOn_of_forall_continuousAt fun u hu => ContinuousAt.div ( ContinuousAt.sub ( Real.continuous_exp.continuousAt ) continuousAt_const ) continuousAt_id ( by cases Set.mem_uIcc.mp hu <;> linarith );
-      · exact ContinuousOn.intervalIntegrable ( by exact continuousOn_of_forall_continuousAt fun x hx => ContinuousAt.div continuousAt_const continuousAt_id <| by linarith [ Set.mem_Icc.mp <| by simpa [ hε.le, hεy.le ] using hx ] ) ..;
-    · intro x hx; convert HasDerivAt.congr_of_eventuallyEq _ ?_ using 1;
-      use fun x => ∫ u in ε..x, Real.exp u / u;
-      · apply_rules [ intervalIntegral.integral_hasDerivAt_right ];
-        · apply_rules [ ContinuousOn.intervalIntegrable ];
-          exact continuousOn_of_forall_continuousAt fun u hu => ContinuousAt.div ( Real.continuous_exp.continuousAt ) continuousAt_id ( by cases Set.mem_uIcc.mp hu <;> cases Set.mem_uIcc.mp hx <;> linarith );
-        · exact Measurable.stronglyMeasurable ( by exact Measurable.mul ( Real.continuous_exp.measurable ) ( measurable_id.inv ) ) |> fun h => h.stronglyMeasurableAtFilter;
-        · exact ContinuousAt.div ( Real.continuous_exp.continuousAt ) continuousAt_id ( by cases Set.mem_uIcc.mp hx <;> linarith );
-      · filter_upwards [ lt_mem_nhds ( show x > 0 by cases Set.mem_uIcc.mp hx <;> linarith ) ] with u hu using by refine' intervalIntegral.integral_congr fun v hv => _ ; rw [ sub_div, sub_add_cancel ] ;
-    · apply_rules [ ContinuousOn.intervalIntegrable ];
-      exact continuousOn_of_forall_continuousAt fun u hu => ContinuousAt.div ( Real.continuous_exp.continuousAt ) continuousAt_id ( by cases Set.mem_uIcc.mp hu <;> linarith );
-  rw [ h1, h2 ] ; ring_nf;
-  rw [ intervalIntegral.integral_add ] <;> norm_num ; ring_nf;
-  · rw [ integral_inv_of_pos, show ( ∫ u in ( ε : ℝ )..ε⁻¹, Real.exp ( -u ) * u⁻¹ ) = ( ∫ u in ( ε : ℝ )..1, Real.exp ( -u ) * u⁻¹ ) + ( ∫ u in ( 1 : ℝ )..ε⁻¹, Real.exp ( -u ) * u⁻¹ ) from ?_ ] <;> norm_num [ hε, hε1, hεy ] ; ring;
-    rw [ intervalIntegral.integral_add_adjacent_intervals ] <;> apply_rules [ ContinuousOn.intervalIntegrable ] <;> exact continuousOn_of_forall_continuousAt fun u hu => ContinuousAt.mul ( ContinuousAt.rexp <| ContinuousAt.neg <| continuousAt_id ) <| ContinuousAt.inv₀ continuousAt_id <| by cases Set.mem_uIcc.mp hu <;> nlinarith [ inv_mul_cancel₀ hε.ne' ] ;
-  · apply_rules [ ContinuousOn.intervalIntegrable ];
-    exact continuousOn_of_forall_continuousAt fun t ht => ContinuousAt.neg ( ContinuousAt.mul ( Real.continuous_exp.continuousAt.comp <| ContinuousAt.neg continuousAt_id ) <| ContinuousAt.inv₀ continuousAt_id <| by cases Set.mem_uIcc.mp ht <;> linarith );
-  · exact Or.inr <| Set.notMem_uIcc_of_lt hε zero_lt_one
-
-theorem pv_exp_div_eq_gamma_add_log_add_integral {y : ℝ} (hy : 0 < y) :
-    lim ((𝓝[>] (0 : ℝ)).map (fun ε =>
-      (∫ u in (-1/ε)..(-ε), exp u / u) + ∫ u in ε..y, exp u / u)) =
-    eulerMascheroniConstant + log y + ∫ u in (0 : ℝ)..y, ((exp u - 1) / u) := by
-
-  apply lim_eq
-
-  rw [show eulerMascheroniConstant + log y + ∫ u in (0 : ℝ)..y, ((exp u - 1) / u) =
-    ((∫ t in (0:ℝ)..1, (1 - exp (-t)) / t) - ∫ t in Ioi (1:ℝ), exp (-t) / t) +
-    (∫ u in (0:ℝ)..y, (exp u - 1) / u) + log y by
-      rw [← eulerMascheroni_eq_integral]; ring]
-
-  have h_rw : Tendsto
-    (fun ε => (∫ t in ε..1, (1 - exp (-t)) / t) - (∫ t in (1:ℝ)..(1/ε), exp (-t) / t) +
-      (∫ u in ε..y, (exp u - 1) / u) + log y)
-    (𝓝[>] (0 : ℝ))
-    (𝓝 (((∫ t in (0:ℝ)..1, (1 - exp (-t)) / t) - ∫ t in Ioi (1:ℝ), exp (-t) / t) +
-      (∫ u in (0:ℝ)..y, (exp u - 1) / u) + log y)) := by
-    exact ((tendsto_integral_one_sub_exp_neg_div.sub tendsto_integral_exp_neg_div_Ioi).add
-      (tendsto_integral_exp_sub_one_div hy)).add tendsto_const_nhds
-
-  apply h_rw.congr'
-  have : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε < min y 1 := by
-    apply nhdsWithin_le_nhds
-    exact Iio_mem_nhds (lt_min hy one_pos)
-  filter_upwards [this, self_mem_nhdsWithin] with ε hε hε_pos
-  exact (pv_rewrite hy hε_pos (lt_of_lt_of_le hε (min_le_right _ _))
-    (lt_of_lt_of_le hε (min_le_left _ _))).symm
-
 end
 
 end Erdos970
 
 end OAI
-
-
 
 namespace OAI
 
@@ -1144,8 +740,6 @@ end Erdos970
 
 end OAI
 
-
-
 namespace OAI
 
 namespace Erdos970
@@ -1219,8 +813,6 @@ end Erdos970
 
 end OAI
 
-
-
 namespace OAI
 
 namespace Erdos970
@@ -1253,9 +845,6 @@ theorem stepApprox_continuous (σ : ℝ) (n : ℕ) : Continuous (stepApprox σ n
       have hInt : Continuous (fun u : ℝ => ∫ t in (1 : ℝ)..u, kernel (stepApprox σ n) t) :=
         (intervalIntegral.differentiable_integral_of_continuous hk).continuous
       exact continuous_const.add (continuous_const.mul (hInt.comp (continuous_const.max continuous_id)))
-
-theorem stepApprox_initial (σ : ℝ) (n : ℕ) {u : ℝ} (hu : u ≤ 1) : stepApprox σ n u = 1 := by
-  cases n <;> simp [stepApprox, max_eq_left hu]
 
 theorem stepApprox_succ_stable (σ : ℝ) (n : ℕ) {u : ℝ} (hu : u ≤ (n : ℝ) + 1) :
     stepApprox σ (n + 1) u = stepApprox σ n u := by
@@ -1409,10 +998,6 @@ theorem rho_initial {u : ℝ} (hu : u ≤ 1) : rho u = 1 := DelayConstruction.de
 theorem rho_hasDerivAt {u : ℝ} (hu : 1 < u) :
     HasDerivAt rho (-rho (u - 1) / u) u := by
   simpa only [rho, neg_one_mul] using DelayConstruction.delay_hasDerivAt (-1) hu
-
-theorem rho_delay_equation {u : ℝ} (hu : 1 < u) : u * deriv rho u = -rho (u - 1) := by
-  rw [(rho_hasDerivAt hu).deriv]
-  field_simp
 
 theorem rho_integral {u : ℝ} (hu : 1 ≤ u) :
     rho u = 1 - ∫ t in (1 : ℝ)..u, rho (t - 1) / t := by
@@ -1612,18 +1197,6 @@ theorem rho_upper_comparison {u : ℝ} (hu : 1 ≤ u) : u * rho u ≤ rho (u - 1
   rw [hconst, ← rho_unit_integral hu] at hInt
   exact hInt
 
-theorem rho_ratio_bounds {u : ℝ} (hu : 2 ≤ u) :
-    1 / (4 * u ^ 2) ≤ rho u / rho (u - 1) ∧ rho u / rho (u - 1) ≤ 1 / u := by
-  have hprev : 0 < rho (u - 1) := rho_pos _
-  have hu0 : 0 < u := by linarith
-  constructor
-  · apply (div_le_div_iff₀ (show 0 < 4 * u ^ 2 by positivity) hprev).mpr
-    have h := rho_lower_comparison hu
-    nlinarith
-  · apply (div_le_div_iff₀ hprev hu0).mpr
-    have h := rho_upper_comparison (u := u) (by linarith)
-    nlinarith
-
 end NumberTheoryLean.Dickman
 
 end
@@ -1779,20 +1352,6 @@ theorem exists_hazard_tail (rate : ℝ) :
   rw [min_eq_left hreach] at h
   exact (le_max_right 1 rate).trans h
 
-theorem negative_logDeriv_tail (rate : ℝ) :
-    ∃ T : ℝ, 2 ≤ T ∧ ∀ u : ℝ, T ≤ u → rate ≤ -deriv rho u / rho u := by
-  obtain ⟨T, hT, htail⟩ := exists_hazard_tail rate
-  refine ⟨T, hT, ?_⟩
-  intro u hu
-  rw [← hazard_eq_neg_deriv (by linarith : 1 < u)]
-  exact htail u hu
-
-theorem hazard_tendsto_atTop : Tendsto hazard atTop atTop := by
-  apply tendsto_atTop.mpr
-  intro rate
-  obtain ⟨T, _, htail⟩ := exists_hazard_tail rate
-  exact eventually_atTop.mpr ⟨T, htail⟩
-
 theorem rho_exponential_majorant (rate : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∃ T : ℝ, 2 ≤ T ∧ ∀ u : ℝ, T ≤ u →
       rho u ≤ C * Real.exp (-rate * u) := by
@@ -1909,8 +1468,6 @@ end Erdos970
 
 end OAI
 
-
-
 namespace OAI
 
 namespace Erdos970
@@ -1933,8 +1490,6 @@ noncomputable def f (A s : ℝ) : ℝ :=
 
 noncomputable def F (A s : ℝ) : ℝ :=
   A * (plus (s - 1) + Dickman.rho (s - 1)) / (2 * s)
-
-noncomputable def startingExtension (A s : ℝ) : ℝ := A * Real.log (s - 1) / s
 
 theorem f_initial (A : ℝ) {s : ℝ} (hs : s ≤ 2) : f A s = 0 := by simp only [f, if_pos hs]
 
@@ -2038,61 +1593,6 @@ theorem F_continuousOn (A : ℝ) : ContinuousOn (F A) (Set.Ioi 0) := by
   intro s hs
   exact (F_continuousAt A (ne_of_gt hs)).continuousWithinAt
 
-theorem mass_F_initial (A : ℝ) {s : ℝ} (hs1 : 1 ≤ s) (hs3 : s ≤ 3) : s * F A s = A := by
-  rw [F_initial A (by linarith) hs3]
-  field_simp
-
-theorem mass_f_integral (A : ℝ) {s : ℝ} (hs : 2 ≤ s) :
-    s * f A s = ∫ t in (2 : ℝ)..s, F A (t - 1) := by
-  have hInt : IntervalIntegrable (fun t : ℝ => F A (t - 1)) volume 2 s := by
-    apply ContinuousOn.intervalIntegrable
-    intro t ht
-    rw [Set.uIcc_of_le hs] at ht
-    have hF := F_continuousAt A (s := t - 1) (by linarith [ht.1])
-    have hshift : ContinuousAt (fun x : ℝ => x - 1) t := (continuous_id.sub continuous_const).continuousAt
-    exact (hF.comp (f := fun x : ℝ => x - 1) (x := t) hshift).continuousWithinAt
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs
-    (continuous_id.mul (f_continuous A)).continuousOn
-    (fun t ht => mass_f_hasDerivAt A ht.1) hInt
-  simpa only [Pi.mul_apply, id_eq, f_initial A (le_refl 2), mul_zero, sub_zero] using hFTC.symm
-
-theorem mass_F_integral (A : ℝ) {s : ℝ} (hs : 3 ≤ s) :
-    s * F A s = A + ∫ t in (3 : ℝ)..s, f A (t - 1) := by
-  have hcont : ContinuousOn (fun t : ℝ => t * F A t) (Set.Icc 3 s) := by
-    intro t ht
-    exact (continuousAt_id.mul (F_continuousAt A (by linarith [ht.1]))).continuousWithinAt
-  have hshift : Continuous (fun x : ℝ => x - 1) := continuous_id.sub continuous_const
-  have hInt : IntervalIntegrable (fun t : ℝ => f A (t - 1)) volume 3 s :=
-    ((f_continuous A).comp hshift).intervalIntegrable 3 s
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs hcont
-    (fun t ht => mass_F_hasDerivAt A (by linarith [ht.1])) hInt
-  rw [mass_F_initial A (s := 3) (by norm_num) (le_refl 3)] at hFTC
-  linarith
-
-theorem f_first_formula (A : ℝ) {s : ℝ} (hs2 : 2 ≤ s) (hs4 : s ≤ 4) :
-    f A s = A * Real.log (s - 1) / s := by
-  have hMass := mass_f_integral A hs2
-  have hInt : (∫ t in (2 : ℝ)..s, F A (t - 1)) = A * Real.log (s - 1) := by
-    calc
-      (∫ t in (2 : ℝ)..s, F A (t - 1)) = ∫ t in (2 : ℝ)..s, A / (t - 1) := by
-        apply intervalIntegral.integral_congr
-        intro t ht
-        rw [Set.uIcc_of_le hs2] at ht
-        change F A (t - 1) = A / (t - 1)
-        exact F_initial A (by linarith [ht.1]) (by linarith [ht.2])
-      _ = ∫ t in (1 : ℝ)..s - 1, A / t := by
-        simpa only [show (2 : ℝ) - 1 = 1 by norm_num] using
-          intervalIntegral.integral_comp_sub_right (fun t : ℝ => A / t) 1 (a := 2) (b := s)
-      _ = A * ∫ t in (1 : ℝ)..s - 1, 1 / t := by
-        simp only [div_eq_mul_inv, one_mul, intervalIntegral.integral_const_mul]
-      _ = _ := by rw [integral_one_div_of_pos (by norm_num) (by linarith), div_one]
-  rw [hInt] at hMass
-  apply (eq_div_iff (show s ≠ 0 by linarith)).mpr
-  nlinarith
-
-theorem startingExtension_eq_f (A : ℝ) {s : ℝ} (hs2 : 2 ≤ s) (hs4 : s ≤ 4) :
-    startingExtension A s = f A s := (f_first_formula A hs2 hs4).symm
-
 theorem gap_pos {A s : ℝ} (hA : 0 < A) (hs : 1 ≤ s) : 0 < F A s - f A s := by
   rw [gap_identity A hs]
   exact div_pos (mul_pos hA (Dickman.rho_pos _)) (by linarith)
@@ -2104,8 +1604,6 @@ end
 end Erdos970
 
 end OAI
-
-
 
 namespace OAI
 
@@ -2128,10 +1626,6 @@ noncomputable def buchstabStage : ℕ → ℝ → ℝ
       else 1 + ∫ t in 1..u - 1, buchstabStage n t / t
 
 @[simp] theorem buchstabStage_zero (u : ℝ) : buchstabStage 0 u = 1 := rfl
-
-theorem buchstabStage_succ_eq_one {n : ℕ} {u : ℝ} (hu : u ≤ 2) :
-    buchstabStage (n + 1) u = 1 := by
-  simp [buchstabStage, hu]
 
 theorem buchstabStage_succ_eq_integral {n : ℕ} {u : ℝ} (hu : 2 < u) :
     buchstabStage (n + 1) u =
@@ -2196,11 +1690,6 @@ theorem buchstabFunction_eq_aux_div {u : ℝ} (hu : 1 ≤ u) :
     buchstabFunction u = buchstabAux u / u := by
   rw [buchstabFunction, if_neg (not_lt_of_ge hu)]
 
-theorem buchstabFunction_eq_stage_div {n : ℕ} {u : ℝ}
-    (hu1 : 1 ≤ u) (hun : u ≤ n + 2) :
-    buchstabFunction u = buchstabStage n u / u := by
-  rw [buchstabFunction_eq_aux_div hu1, buchstabAux_eq_stage hu1 hun]
-
 theorem buchstabAux_eq_one {u : ℝ} (hu1 : 1 ≤ u) (hu2 : u ≤ 2) :
     buchstabAux u = 1 := by
   simpa using buchstabAux_eq_stage (n := 0) hu1 (by simpa using hu2)
@@ -2238,11 +1727,6 @@ theorem buchstabAux_eq_one_add_integral {u : ℝ} (hu : 2 < u) :
   change buchstabStage n t / t = buchstabFunction t
   rw [← buchstabAux_eq_stage ht'.1 htn,
     ← buchstabFunction_eq_aux_div ht'.1]
-
-theorem mul_buchstabFunction_eq_one_add_integral {u : ℝ} (hu : 2 < u) :
-    u * buchstabFunction u =
-      1 + ∫ t in 1..u - 1, buchstabFunction t := by
-  rw [mul_buchstabFunction (by linarith), buchstabAux_eq_one_add_integral hu]
 
 private noncomputable def buchstabStageIntegrand (n : ℕ) (t : ℝ) : ℝ :=
   buchstabStage n (max t 1) / max t 1
@@ -2421,11 +1905,6 @@ theorem buchstabFunction_nonneg {u : ℝ} (hu : 1 ≤ u) :
   rw [buchstabFunction_eq_aux_div hu]
   exact div_nonneg (buchstabAux_one_le hu |>.trans' zero_le_one) (by linarith)
 
-theorem inv_le_buchstabFunction {u : ℝ} (hu : 1 ≤ u) :
-    u⁻¹ ≤ buchstabFunction u := by
-  rw [buchstabFunction_eq_aux_div hu, inv_eq_one_div]
-  exact div_le_div_of_nonneg_right (buchstabAux_one_le hu) (by linarith)
-
 private theorem buchstabFunction_le_one_induction : ∀ n : ℕ,
     ∀ {u : ℝ}, 1 ≤ u → u ≤ n + 2 → buchstabFunction u ≤ 1
   | 0, u, hu1, hu2 => by
@@ -2471,12 +1950,6 @@ theorem abs_buchstabFunction_le_one {u : ℝ} (hu : 1 ≤ u) :
     |buchstabFunction u| ≤ 1 := by
   rw [abs_of_nonneg (buchstabFunction_nonneg hu)]
   exact buchstabFunction_le_one hu
-
-theorem norm_deriv_mul_buchstabFunction_le_one {u : ℝ} (hu : 2 < u) :
-    ‖deriv (fun v ↦ v * buchstabFunction v) u‖ ≤ 1 := by
-  rw [(hasDerivAt_mul_buchstabFunction hu).deriv]
-  simpa only [Real.norm_eq_abs] using
-    abs_buchstabFunction_le_one (show 1 ≤ u - 1 by linarith)
 
 theorem abs_deriv_buchstabFunction_le_two_div {u : ℝ} (hu : 2 < u) :
     |deriv buchstabFunction u| ≤ 2 / u := by
@@ -2582,144 +2055,6 @@ theorem tendsto_buchstabFunction_atTop :
     (fun x hx ↦ ((hasDerivAt_buchstabFunction
       (by linarith [Set.mem_Ioi.mp hx])).differentiableAt).hasDerivAt)
     integrableOn_deriv_buchstabFunction
-
-theorem buchstabLimit_nonneg : 0 ≤ buchstabLimit := by
-  apply ge_of_tendsto tendsto_buchstabFunction_atTop
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with u hu
-  exact buchstabFunction_nonneg hu
-
-theorem buchstabLimit_le_one : buchstabLimit ≤ 1 := by
-  apply le_of_tendsto tendsto_buchstabFunction_atTop
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with u hu
-  exact buchstabFunction_le_one hu
-
-theorem abs_buchstabFunction_sub_le_two_div_sub_one {u v : ℝ}
-    (hu : 3 < u) (huv : u ≤ v) :
-    |buchstabFunction v - buchstabFunction u| ≤ 2 / (u - 1) := by
-  let g : ℝ → ℝ := fun t ↦ 2 / ((t - 1) * (t - 1))
-  let G : ℝ → ℝ := fun t ↦ -2 / (t - 1)
-  have hderivCont : ContinuousOn (deriv buchstabFunction) (Set.Icc u v) :=
-    continuousOn_deriv_buchstabFunction.mono (by
-      intro t ht
-      exact Set.mem_Ioi.mpr (by linarith [ht.1]))
-  have hderivInt : IntervalIntegrable (deriv buchstabFunction) volume u v := by
-    rw [← Set.uIcc_of_le huv] at hderivCont
-    exact hderivCont.intervalIntegrable
-  have hFTC : (∫ t in u..v, deriv buchstabFunction t) =
-      buchstabFunction v - buchstabFunction u := by
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    · intro t ht
-      have ht' : t ∈ Set.Icc u v := by simpa [Set.uIcc_of_le huv] using ht
-      exact ((hasDerivAt_buchstabFunction
-        (by linarith [ht'.1])).differentiableAt).hasDerivAt
-    · exact hderivInt
-  have hgCont : ContinuousOn g (Set.Icc u v) := by
-    unfold g
-    apply continuousOn_const.div
-      ((continuousOn_id.sub continuousOn_const).mul
-        (continuousOn_id.sub continuousOn_const))
-    intro t ht
-    change (t - 1) * (t - 1) ≠ 0
-    exact mul_ne_zero (by linarith [ht.1]) (by linarith [ht.1])
-  have hgInt : IntervalIntegrable g volume u v := by
-    rw [← Set.uIcc_of_le huv] at hgCont
-    exact hgCont.intervalIntegrable
-  have hmono : (∫ t in u..v, |deriv buchstabFunction t|) ≤
-      ∫ t in u..v, g t := by
-    apply intervalIntegral.integral_mono_on huv hderivInt.norm hgInt
-    intro t ht
-    have ht3 : 3 < t := by linarith [ht.1]
-    calc
-      |deriv buchstabFunction t| ≤ 2 / (t * (t - 1)) :=
-        abs_deriv_buchstabFunction_le_two_div_mul_sub_one ht3
-      _ ≤ 2 / ((t - 1) * (t - 1)) := by
-        exact div_le_div_of_nonneg_left (by norm_num)
-          (mul_pos (by linarith) (by linarith))
-          (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
-      _ = g t := rfl
-  have hGderiv : ∀ t ∈ Set.uIcc u v, HasDerivAt G (g t) t := by
-    intro t ht
-    have ht' : t ∈ Set.Icc u v := by simpa [Set.uIcc_of_le huv] using ht
-    have ht0 : t - 1 ≠ 0 := by linarith [ht'.1]
-    dsimp only [G, g]
-    have h := (hasDerivAt_const t (-2 : ℝ)).div
-      ((hasDerivAt_id t).sub_const 1) ht0
-    have hfun : HasDerivAt (fun x : ℝ ↦ -2 / (x - 1))
-        ((0 * (t - 1) - -2 * 1) / (t - 1) ^ 2) t := by
-      apply h.congr_of_eventuallyEq
-      filter_upwards with x
-      rfl
-    apply hfun.congr_deriv
-    norm_num [pow_two]
-  have hgEval : (∫ t in u..v, g t) = G v - G u :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt hGderiv hgInt
-  calc
-    |buchstabFunction v - buchstabFunction u| =
-        |∫ t in u..v, deriv buchstabFunction t| := by rw [hFTC]
-    _ ≤ ∫ t in u..v, |deriv buchstabFunction t| :=
-      intervalIntegral.abs_integral_le_integral_abs huv
-    _ ≤ ∫ t in u..v, g t := hmono
-    _ = G v - G u := hgEval
-    _ ≤ 2 / (u - 1) := by
-      dsimp [G]
-      have hv : 0 ≤ 2 / (v - 1) := div_nonneg (by norm_num) (by linarith)
-      calc
-        -2 / (v - 1) - -2 / (u - 1) =
-            2 / (u - 1) - 2 / (v - 1) := by ring
-        _ ≤ 2 / (u - 1) := sub_le_self _ hv
-
-theorem abs_buchstabFunction_sub_limit_le_two_div_sub_one {u : ℝ}
-    (hu : 3 < u) :
-    |buchstabFunction u - buchstabLimit| ≤ 2 / (u - 1) := by
-  have ht : Tendsto (fun v : ℝ ↦
-      |buchstabFunction v - buchstabFunction u|) atTop
-      (nhds |buchstabLimit - buchstabFunction u|) :=
-    (tendsto_buchstabFunction_atTop.sub tendsto_const_nhds).abs
-  have hle : |buchstabLimit - buchstabFunction u| ≤ 2 / (u - 1) := by
-    apply le_of_tendsto ht
-    filter_upwards [eventually_ge_atTop u] with v hv
-    exact abs_buchstabFunction_sub_le_two_div_sub_one hu hv
-  simpa only [abs_sub_comm] using hle
-
-theorem integrableOn_buchstabFunction_sub_limit_div :
-    IntegrableOn (fun u : ℝ ↦
-      (buchstabFunction u - buchstabLimit) / u) (Set.Ioi 3) := by
-  have hmodel : IntegrableOn
-      (fun x : ℝ ↦ 2 * (x + (-1)) ^ (-2 : ℝ)) (Set.Ioi 3) :=
-    (integrableOn_add_rpow_Ioi_of_lt (a := (-2 : ℝ)) (c := (3 : ℝ))
-      (m := (-1 : ℝ)) (by norm_num) (by norm_num)).const_mul 2
-  apply hmodel.mono'
-  · have hω : ContinuousOn buchstabFunction (Set.Ioi (3 : ℝ)) :=
-      continuousOn_buchstabFunction.mono (by
-        intro u hu
-        exact Set.mem_Ici.mpr (by linarith [Set.mem_Ioi.mp hu]))
-    have hcont : ContinuousOn (fun u : ℝ ↦
-        (buchstabFunction u - buchstabLimit) / u) (Set.Ioi 3) := by
-      apply (hω.sub continuousOn_const).div continuousOn_id
-      intro u hu
-      change u ≠ 0
-      exact ne_of_gt (by linarith [Set.mem_Ioi.mp hu])
-    exact hcont.aestronglyMeasurable measurableSet_Ioi
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    have hx3 : 3 < x := Set.mem_Ioi.mp hx
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by linarith : 0 < x)]
-    calc
-      |buchstabFunction x - buchstabLimit| / x ≤
-          (2 / (x - 1)) / x :=
-        div_le_div_of_nonneg_right
-          (abs_buchstabFunction_sub_limit_le_two_div_sub_one hx3)
-          (by linarith)
-      _ ≤ 2 / ((x - 1) * (x - 1)) := by
-        rw [div_div]
-        exact div_le_div_of_nonneg_left (by norm_num)
-          (mul_pos (by linarith) (by linarith))
-          (mul_le_mul_of_nonneg_left (by linarith) (by linarith))
-      _ = 2 * (x + (-1)) ^ (-2 : ℝ) := by
-        rw [show x + (-1) = x - 1 by ring,
-          show (-2 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num,
-          Real.rpow_intCast]
-        norm_num [div_eq_mul_inv, zpow_neg]
-        field_simp [show x - 1 ≠ 0 by linarith]
 
 noncomputable def buchstabLaplace (s : ℝ) : ℝ :=
   ∫ u in Set.Ioi (1 : ℝ), buchstabFunction u * Real.exp (-s * u)
@@ -3173,28 +2508,6 @@ theorem buchstabLimit_eq_exp_neg_eulerMascheroniConstant :
     rw [one_add_buchstabLaplace_eq_exponentialIntegral hs]
   exact tendsto_nhds_unique hleft hright
 
-theorem abs_buchstabFunction_sub_exp_neg_eulerMascheroni_le {u : ℝ}
-    (hu : 3 < u) :
-    |buchstabFunction u - Real.exp (-Real.eulerMascheroniConstant)| ≤
-      2 / (u - 1) := by
-  rw [← buchstabLimit_eq_exp_neg_eulerMascheroniConstant]
-  exact abs_buchstabFunction_sub_limit_le_two_div_sub_one hu
-
-theorem integrableOn_buchstabFunction_sub_exp_neg_eulerMascheroni_div :
-    IntegrableOn (fun u : ℝ ↦
-      (buchstabFunction u - Real.exp (-Real.eulerMascheroniConstant)) / u)
-      (Set.Ioi 3) := by
-  rw [← buchstabLimit_eq_exp_neg_eulerMascheroniConstant]
-  exact integrableOn_buchstabFunction_sub_limit_div
-
-theorem tendsto_mul_buchstabLaplace_zero_right :
-    Tendsto (fun s : ℝ ↦ s * buchstabLaplace s)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds buchstabLimit) := by
-  exact laplace_final_value_of_tendsto buchstabFunction buchstabLimit 1
-    measurable_buchstabFunction (by norm_num)
-    (fun u hu ↦ abs_buchstabFunction_le_one hu)
-    tendsto_buchstabFunction_atTop
-
 end
 
 end ErdosAverageCertificates
@@ -3302,8 +2615,6 @@ end Erdos970
 
 end OAI
 
-
-
 namespace OAI
 
 namespace Erdos970
@@ -3333,12 +2644,6 @@ theorem lowerDeficit_continuous : Continuous lowerDeficit :=
 theorem upperDeficit_continuousOn : ContinuousOn upperDeficit (Ici 1) :=
   ((F_continuousOn sieveA).mono (by intro s hs; change 0 < s; exact lt_of_lt_of_le zero_lt_one hs)).sub continuousOn_const
 
-theorem gap_continuousOn : ContinuousOn gap (Ici 1) := by
-  have h := lowerDeficit_continuous.continuousOn.add upperDeficit_continuousOn
-  have heq : gap = fun s => lowerDeficit s + upperDeficit s := funext (fun s => (deficit_sum s).symm)
-  rw [heq]
-  exact h
-
 theorem gap_pos {s : ℝ} (hs : 1 ≤ s) : 0 < gap s :=
   LinearSieveFunctions.gap_pos sieveA_pos hs
 
@@ -3360,15 +2665,6 @@ theorem upperDeficit_mass_deriv {s : ℝ} (hs : 2 < s) :
   · simp only [lowerDeficit]
     ring
 
-theorem gap_mass_deriv {s : ℝ} (hs : 2 < s) :
-    HasDerivAt (fun t => t * gap t) (-gap (s - 1)) s := by
-  convert! (mass_F_hasDerivAt sieveA hs).sub (mass_f_hasDerivAt sieveA hs) using 1
-  · ext t
-    change t * (F sieveA t - f sieveA t) = t * F sieveA t - t * f sieveA t
-    ring
-  · simp only [gap]
-    ring
-
 theorem lowerDeficit_tendsto_zero : Tendsto lowerDeficit atTop (𝓝 0) := by
   convert! normalized_f_tendsto_one.const_sub 1 using 1
   simp
@@ -3376,8 +2672,6 @@ theorem lowerDeficit_tendsto_zero : Tendsto lowerDeficit atTop (𝓝 0) := by
 theorem upperDeficit_tendsto_zero : Tendsto upperDeficit atTop (𝓝 0) := by
   convert! normalized_F_tendsto_one.sub_const 1 using 1
   simp
-
-theorem gap_tendsto_zero : Tendsto gap atTop (𝓝 0) := pair_gap_tendsto_zero sieveA
 
 theorem deficits_pos {s : ℝ} (hs : 1 ≤ s) : 0 < lowerDeficit s ∧ 0 < upperDeficit s := by
   apply PairedDeficitPositivity.paired_pos lowerDeficit_continuous.continuousOn
@@ -3410,7 +2704,6 @@ private theorem delay_rec_form (c : ℝ) (n : ℕ) :
     change (fun v => 1 + c * ∫ t in (1 : ℝ)..max 1 v, _ / max 1 t) = _
     rw [ih]
     rfl
-
 
 namespace OAI.Erdos970.NumberTheoryLean.DeepBoundaryExp
 open LinearSieveFunctions BuchstabBridge NormalizedDeficits Dickman DickmanFiniteDecay
@@ -3494,7 +2787,6 @@ theorem boundary_benchmark_decay : ∃ C : ℝ,0 < C ∧
         le_mul_of_one_le_right sieveA_pos.le he
       _ = _ := by dsimp only [C]; rw [Real.exp_add]; ring
 
-
 end OAI.Erdos970.NumberTheoryLean.DeepBoundaryExp
 namespace ErdosOmissionH3
 
@@ -3551,46 +2843,9 @@ theorem upperCutoff_continuous (i : Bool) :
     Continuous (fun p : ℝ × ℝ => upperCutoff i p.1 p.2) := by
   cases i <;> simp only [upperCutoff, Bool.false_eq_true, ↓reduceIte] <;> fun_prop
 
-theorem baseCutoff_continuous : Continuous baseCutoff := by
-  unfold baseCutoff
-  fun_prop
-
 theorem upperCutoff_odd_small {r b : ℝ} (hr : r ≤ 4) : upperCutoff true r b = 1 := by
   change max 1 (min (min 2 b) ((r - 2) / 2)) = 1
   exact max_eq_left ((min_le_right _ _).trans (by linarith))
-
-theorem le_clipped_upper {x t : ℝ} (hx : 1 < x) : x ≤ max 1 t ↔ x ≤ t := by
-  rw [le_max_iff]
-  exact or_iff_right (not_le_of_gt hx)
-
-theorem mem_upperCutoff_true (r b x : ℝ) :
-    x ∈ Ioc 1 (upperCutoff true r b) ↔ 1 < x ∧ x ≤ 2 ∧ x ≤ b ∧ x ≤ (r - 2) / 2 := by
-  constructor
-  · intro hx
-    have h : x ≤ min (min 2 b) ((r - 2) / 2) := (le_clipped_upper hx.1).mp hx.2
-    obtain ⟨hb, hgate⟩ := le_min_iff.mp h
-    obtain ⟨hx2, hxb⟩ := le_min_iff.mp hb
-    exact ⟨hx.1, hx2, hxb, hgate⟩
-  · rintro ⟨hx, hx2, hxb, hgate⟩
-    exact ⟨hx, (le_clipped_upper hx).mpr (le_min (le_min hx2 hxb) hgate)⟩
-
-theorem mem_omission_window (r b x : ℝ) :
-    x ∈ Ioc (upperCutoff true r b) (baseCutoff b) ↔
-      1 < x ∧ x ≤ 2 ∧ x ≤ b ∧ (r - 2) / 2 < x := by
-  constructor
-  · intro hx
-    have hx1 : 1 < x := (upperCutoff_bounds true r b).1.trans_lt hx.1
-    have hbase : x ≤ min 2 b := (le_clipped_upper hx1).mp hx.2
-    obtain ⟨hx2, hxb⟩ := le_min_iff.mp hbase
-    refine ⟨hx1, hx2, hxb, ?_⟩
-    by_contra hle
-    have hgate : x ≤ (r - 2) / 2 := not_lt.mp hle
-    have hm := (mem_upperCutoff_true r b x).mpr ⟨hx1, hx2, hxb, hgate⟩
-    exact (not_lt_of_ge hm.2) hx.1
-  · rintro ⟨hx1, hx2, hxb, hbad⟩
-    refine ⟨?_, (le_clipped_upper hx1).mpr (le_min hx2 hxb)⟩
-    change max 1 (min (min 2 b) ((r - 2) / 2)) < x
-    exact max_lt hx1 ((min_le_right _ _).trans_lt hbad)
 
 theorem omissionForce_continuous : JointContinuous omissionForce := by
   intro i
@@ -3665,10 +2920,6 @@ theorem gate_nonnegative {H : Profile} (hH : ∀ i r b, 0 ≤ H i r b) (i : Bool
   intro x
   exact div_nonneg (hH (!i) (r - x) x) (zero_le_one.trans (le_max_left 1 x))
 
-theorem gate_zero_of_side (H : Profile) (i : Bool)
-    (hH : ∀ r b, H (!i) r b = 0) (r b : ℝ) : gate H i r b = 0 := by
-  simp only [gate, hH, zero_div, intervalIntegral.integral_zero]
-
 theorem gateIterate_continuous {H : Profile} (hH : JointContinuous H) (n : ℕ) :
     JointContinuous (gateIterate n H) := by
   induction n with
@@ -3681,75 +2932,9 @@ theorem gateIterate_nonnegative {H : Profile} (hH : ∀ i r b, 0 ≤ H i r b) (n
   | zero => exact hH
   | succ n ih => exact gate_nonnegative ih
 
-theorem omission_wrong_parity_zero (n : ℕ) :
-    (∀ r b, gateIterate (2 * n) omissionForce false r b = 0) ∧
-      (∀ r b, gateIterate (2 * n + 1) omissionForce true r b = 0) := by
-  induction n with
-  | zero =>
-    constructor
-    · intro r b; simp only [gateIterate, omissionForce, Bool.false_eq_true, ↓reduceIte]
-    · intro r b
-      exact gate_zero_of_side omissionForce true (fun _ _ => by simp [omissionForce]) r b
-  | succ n ih =>
-    have hE : ∀ r b, gateIterate (2 * (n + 1)) omissionForce false r b = 0 := by
-      intro r b
-      rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, gateIterate]
-      exact gate_zero_of_side (gateIterate (2 * n + 1) omissionForce) false ih.2 r b
-    refine ⟨hE, ?_⟩
-    intro r b
-    rw [gateIterate]
-    exact gate_zero_of_side (gateIterate (2 * (n + 1)) omissionForce) true hE r b
-
 end CutoffsAndGates
 
 section OmissionDensityAndSupport
-
-noncomputable def sourceWeight (i : Bool) (y : ℝ) : ℝ :=
-  if i then y ^ 2 else y ^ 2 - 1
-
-def sourceDomain (i : Bool) : Set ℝ :=
-  if i then Ioi 0 else Ioi 1
-
-noncomputable def omissionDensity (n : ℕ) (i : Bool) (y : ℝ) : ℝ :=
-  2 * sourceWeight i y * gateIterate n omissionForce i (2 * y + 2) 2
-
-noncomputable def omissionLossTerm (n : ℕ) : ℝ :=
-  (∫ y in sourceDomain false, omissionDensity n false y) +
-    ∫ y in sourceDomain true, omissionDensity n true y
-
-theorem sourceWeight_nonnegative (i : Bool) {y : ℝ} (hy : y ∈ sourceDomain i) :
-    0 ≤ sourceWeight i y := by
-  cases i
-  · simp only [sourceDomain, Bool.false_eq_true, ↓reduceIte, mem_Ioi] at hy
-    simp only [sourceWeight, Bool.false_eq_true, ↓reduceIte]
-    nlinarith
-  · simp only [sourceWeight, ↓reduceIte]
-    exact sq_nonneg y
-
-theorem omissionDensity_continuous (n : ℕ) (i : Bool) : Continuous (omissionDensity n i) := by
-  have hw : Continuous (sourceWeight i) := by
-    cases i
-    · change Continuous (fun y : ℝ => y ^ 2 - 1); fun_prop
-    · change Continuous (fun y : ℝ => y ^ 2); fun_prop
-  have hc : Continuous (fun y : ℝ => gateIterate n omissionForce i (2 * y + 2) 2) :=
-    (gateIterate_continuous omissionForce_continuous n i).comp
-      (((continuous_const.mul continuous_id).add continuous_const).prodMk continuous_const)
-  exact (continuous_const.mul hw).mul hc
-
-theorem omissionDensity_nonnegative (n : ℕ) (i : Bool) {y : ℝ} (hy : y ∈ sourceDomain i) :
-    0 ≤ omissionDensity n i y :=
-  mul_nonneg (mul_nonneg (by norm_num) (sourceWeight_nonnegative i hy))
-    (gateIterate_nonnegative omissionForce_nonnegative n i (2 * y + 2) 2)
-
-theorem omissionLossTerm_nonnegative (n : ℕ) : 0 ≤ omissionLossTerm n := by
-  unfold omissionLossTerm
-  apply add_nonneg
-  · apply integral_nonneg_of_ae
-    filter_upwards [ae_restrict_mem (show MeasurableSet (sourceDomain false) from measurableSet_Ioi)] with y hy
-    exact omissionDensity_nonnegative n false hy
-  · apply integral_nonneg_of_ae
-    filter_upwards [ae_restrict_mem (show MeasurableSet (sourceDomain true) from measurableSet_Ioi)] with y hy
-    exact omissionDensity_nonnegative n true hy
 
 theorem force_high_zero (i : Bool) {r b : ℝ} (hr : 6 ≤ r) : omissionForce i r b = 0 := by
   cases i
@@ -3775,32 +2960,7 @@ theorem iterated_force_high_zero (n : ℕ) (i : Bool) {r b : ℝ}
         rw [ih (!i) (by push_cast at hr; linarith : 2 * (n : ℝ) + 6 ≤ r - x), zero_div]
       _ = 0 := by simp
 
-theorem omissionDensity_high_zero (n : ℕ) (i : Bool) {y : ℝ} (hy : (n : ℝ) + 2 ≤ y) :
-    omissionDensity n i y = 0 := by
-  rw [omissionDensity, iterated_force_high_zero n i (by linarith : 2 * (n : ℝ) + 6 ≤ 2 * y + 2), mul_zero]
-
-theorem omissionDensity_integrable (n : ℕ) (i : Bool) :
-    IntegrableOn (omissionDensity n i) (sourceDomain i) := by
-  let a : ℝ := if i then 0 else 1
-  let Y : ℝ := (n : ℝ) + 2
-  have haY : a ≤ Y := by
-    cases i <;> dsimp [a, Y] <;> linarith [Nat.cast_nonneg (α := ℝ) n]
-  have hdom : sourceDomain i = Ioi a := by
-    cases i <;> simp [sourceDomain, a]
-  rw [hdom]
-  have hc : IntegrableOn (omissionDensity n i) (Icc a Y) :=
-    (omissionDensity_continuous n i).integrableOn_Icc
-  have hz : IntegrableOn (omissionDensity n i) (Ioi Y) := by
-    have hzero : IntegrableOn (fun _ : ℝ => (0 : ℝ)) (Ioi Y) := integrable_zero ℝ ℝ _
-    apply hzero.congr_fun _ measurableSet_Ioi
-    intro y hy
-    exact (omissionDensity_high_zero n i (le_of_lt hy)).symm
-  have hu := hc.union hz
-  rw [Icc_union_Ioi_eq_Ici haY] at hu
-  exact hu.mono_set Ioi_subset_Ici_self
-
 end OmissionDensityAndSupport
-
 
 end ErdosOmissionH3
 namespace ErdosOmissionH3
@@ -3894,7 +3054,6 @@ theorem finite_forcing_expansion {H F : Profile} (hH : JointContinuous H) (hF : 
   | succ n ih =>
     rw [Finset.sum_range_succ,add_assoc,← hs n]
     exact ih
-
 
 noncomputable def boundaryTerm (n : ℕ) : Profile := gateIterate n (fun _ _ _ => 1)
 theorem boundaryTerm_continuous (n : ℕ) : JointContinuous (boundaryTerm n) :=
@@ -4099,7 +3258,6 @@ theorem actual_omission_hasSum (i : Bool) (r b : ℝ) :
   intro n hn
   apply omission_terms_vanish i r b n
   exact le_of_not_gt (by simpa only [Finset.mem_range] using hn)
-
 
 end ErdosOmissionH3
 

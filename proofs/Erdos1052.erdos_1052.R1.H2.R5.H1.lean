@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R5
-import Mathlib
 
 -- Step Erdos1052.erdos_1052.R1.H2.R5.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R5
 -- Credit: @Hankyone
@@ -22,14 +21,11 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R5.H1 := by
     rw [← hbal]
     have h := Finset.dvd_prod_of_mem (fun q => 1 + q ^ n.factorization q) hp
     simp only [he, pow_one] at h
-    rw [add_comm]
-    exact h
+    grind
   rcases Nat.eq_two_pow_or_exists_odd_prime_and_dvd (p + 1) with ⟨c, hc⟩ | ⟨r, hr, hrd, hrodd⟩
   · exact ⟨c, hc⟩
   · exfalso
-    have hr2 : r ≠ 2 := by
-      rintro rfl
-      exact (by decide : ¬ Odd 2) hrodd
+    have hr2 : r ≠ 2 := by grind
     have hrn : r ∣ n := (hr.dvd_mul.mp (hrd.trans hdvd)).resolve_left
       (fun h => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h))
     have hle : p ≤ r := hmin r (Nat.mem_primeFactors.mpr ⟨hr, hrn, hpos.ne'⟩) hr2
@@ -40,6 +36,5 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R5.H1 := by
     rcases k with _ | _ | k
     · omega
     · omega
-    · have h2r : r * 2 ≤ r * (k + 1 + 1) := Nat.mul_le_mul_left r (by omega)
-      omega
+    · grind
 

@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a025251
-import Mathlib
 
 open PowerSeries Finset
 theorem OMA.solution : type_of% @OMA.S_oeis_a025251.main := by
@@ -11,8 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a025251.main := by
   have H := congrArg (d⁄dX ℚ) W
   simp [-nsmul_eq_mul] at H
   set D := d⁄dX ℚ A
-  have E : X * (X * (X * (X * D - 8 • D - 2 • A) + 12 • A - 2 • D) + 2 • A) + D = 2 • X + 6 • X ^ 2 - 2 • X ^ 3 - 2 • X ^ 4 := by
-    linear_combination (2 * A - 1 - X ^ 2) * H - (4 * D - 4 * X) * W
+  have E : X * (X * (X * (X * D - 8 • D - 2 • A) + 12 • A - 2 • D) + 2 • A) + D = 2 • X + 6 • X ^ 2 - 2 • X ^ 3 - 2 • X ^ 4 := by grind
   have F := congrArg (coeff (m + 5)) E
   apply_fun coeff (m + 6) at E
   simp [D, A, coeff_derivative, coeff_X, -nsmul_eq_mul] at E F

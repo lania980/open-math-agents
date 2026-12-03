@@ -3,15 +3,8 @@ import OMAStatements.S_mo_301715
 open OMA.S_mo_301715 Polynomial
 
 private theorem zeros (z : ℂ) : B z = 0 ↔ z = -1 ∨ z = 0 ∨ z = 1 := by
-  have e : B z = z * (z-1) * (z+1) := by unfold B; ring
-  rw [e,mul_eq_zero,mul_eq_zero]
-  constructor
-  · rintro ((h|h)|h)
-    · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-    · left
-      linear_combination h
-  · rintro (rfl|rfl|rfl) <;> norm_num
+  rw [show B z = (z+1)*(z*(z-1)) by unfold B; ring]
+  simp [sub_eq_zero, add_eq_zero_iff_eq_neg]
 
 private theorem obstruction (c : ℝ) (hc : c^2 = Real.sqrt 2 - 1)
     (K : IntermediateField ℚ ℝ) [IsGalois ℚ K] (hK : c ∈ K) : False := by
@@ -23,13 +16,8 @@ private theorem obstruction (c : ℝ) (hc : c^2 = Real.sqrt 2 - 1)
     change (v:ℝ)^2 = 2
     rw [hv,Real.sq_sqrt (by norm_num)]
   let p : ℚ[X] := X^2 - C 2
-  have irr : Irreducible p := by
-    apply X_pow_sub_C_irreducible_of_prime (by decide : Nat.Prime 2)
-    intro b hb
-    have ns : ¬ IsSquare (2:ℚ) := by
-      rw [Rat.isSquare_ofNat_iff]
-      exact ((Nat.irreducible_iff_nat_prime 2).mpr Nat.prime_two).not_isSquare
-    exact ns ((isSquare_iff_exists_sq _).mpr ⟨b,hb.symm⟩)
+  have irr : Irreducible p := X_pow_sub_C_irreducible_of_prime Nat.prime_two fun b hb =>
+    Irreducible.not_isSquare Nat.prime_two (Rat.isSquare_ofNat_iff.1 ⟨b, by rw [← hb]; ring⟩)
   have val : aeval v p = 0 := by simp [p,hv2]
   have mp := minpoly.eq_of_irreducible_of_monic irr val (monic_X_pow_sub_C _ (by decide))
   have alg : IsAlgebraic ℚ v := ⟨p,irr.ne_zero,val⟩

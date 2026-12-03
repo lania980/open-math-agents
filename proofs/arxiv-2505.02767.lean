@@ -110,28 +110,8 @@ theorem part3 {R : Type*} [CommRing R] (x : R) (n : ℕ) :
     simp only [one_pow, mul_one]; ring
   rw [hs, ← pow_mul, mul_comm (n - k) 2]
 
-theorem main_proof :
-    (∀ m n : ℕ, 1 ≤ m →
-      (∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1),
-          ((n.choose i : ℤ[X]) ^ m * (n.choose j : ℤ[X]) ^ m * ((i + j).choose i : ℤ[X]) *
-            X ^ (i + j))) =
-        ∑ k ∈ range (n + 1), (n.choose k : ℤ[X]) ^ 2 * X ^ (2 * k) *
-          (∑ j ∈ range (n - k + 1),
-            (n.choose (j + k) : ℤ[X]) ^ (m - 1) * ((n - k).choose j : ℤ[X]) * X ^ j) ^ 2) ∧
-    (∀ n : ℕ,
-      (∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1),
-          ((n.choose i : ℤ[X]) ^ 0 * (n.choose j : ℤ[X]) ^ 0 * ((i + j).choose i : ℤ[X]) *
-            X ^ (i + j))) =
-        ∑ k ∈ range (n + 1), X ^ (2 * k) *
-          (∑ j ∈ range (n - k + 1), ((j + k).choose k : ℤ[X]) * X ^ j) ^ 2) ∧
-    (∀ n : ℕ,
-      (∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1),
-          ((n.choose i : ℤ[X]) ^ 1 * (n.choose j : ℤ[X]) ^ 1 * ((i + j).choose i : ℤ[X]) *
-            X ^ (i + j))) =
-        ∑ k ∈ range (n + 1), (n.choose k : ℤ[X]) ^ 2 * X ^ (2 * k) * (1 + X) ^ (2 * (n - k))) :=
-  ⟨fun m n hm => part1 X m n hm, fun n => part2 X n, fun n => part3 X n⟩
-
 end OMA.Proof_arxiv_2505_02767
 
-open OMA.Proof_arxiv_2505_02767 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_2505_02767.main := main_proof
+open Polynomial Finset OMA.Proof_arxiv_2505_02767 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_2505_02767.main :=
+  ⟨fun m n hm => part1 X m n hm, fun n => part2 X n, fun n => part3 X n⟩

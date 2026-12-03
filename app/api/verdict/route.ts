@@ -5,7 +5,9 @@ import { json, guarded } from "@/lib/desk";
 import { points as scorePoints } from "@/lib/points";
 import { REDUCTION_FILE_RE, STEP_RE, parseStep, reductionHypotheses, reductionModule } from "@/lib/steps";
 import { reductionFile } from "@/lib/stepinfo";
-import { REPO } from "@/lib/site";
+import { REPO, SITE } from "@/lib/site";
+import { receiptAsPr } from "@/lib/submitcore";
+import { submitStore } from "@/lib/submitenv";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { creditCandidates, verdict3 } from "@/lib/team";
 import { stripComments, usedNotes } from "@/lib/snippet";
@@ -79,29 +81,46 @@ async function post(req: Request) {
     }));
   }
 
-  const n = Number(b.pr);
-  if (!Number.isInteger(n) || n <= 0) return json({ error: "bad_request", hint: "body {\"pr\": <pull request number>}" }, 400);
-
   // The pull request as the merging workflow read it with its own token, sent with an OIDC token proving where it comes
   // from (or by a maintainer). Nothing else is trusted: an anonymous request records nothing (lib/verdictcaller.ts).
   type PR = { merged: boolean; base: string; handle: string; body: string; mergeSha: string; url: string; openedAt: string | null; files: { filename: string; status: string }[] };
   const when = (x: unknown) => (typeof x === "string" && !Number.isNaN(Date.parse(x)) ? new Date(x).toISOString() : null);
   const claims = b.oidc ? await verifyWorkflowToken(b.oidc) : null;
-  const refusal = creditRefusal(b, n, { maintainer, workflow: Boolean(claims) });
-  if (refusal) return json(refusal, 403);
-  const pr: PR = {
-    merged: b.merged === true, base: String(b.base), handle: String(b.handle ?? "unknown"), body: String(b.body ?? ""),
-    mergeSha: String(b.mergeSha ?? ""), url: String(b.url ?? ""), openedAt: when(b.openedAt),
-    files: b.files.map((f: { filename?: unknown; status?: unknown }) => ({ filename: String(f.filename), status: String(f.status) })),
-  };
-  // A batch pull request (.github/workflows/batch-pr.yml, tools/batch_pr.sh) merges many files: each is credited under
-  // its own link, the pull request's URL with "#<path>", since the site keeps one solution or reduction per link.
-  const prUrl = `https://github.com/${REPO}/pull/${n}`;
-  const batch = String(claims?.workflow_ref ?? "") === `${claims?.repository}/.github/workflows/batch-pr.yml@refs/heads/main`;
-  const fileUrl = (batch || maintainer) && pr.files.length === 1 && pr.url === `${prUrl}#${pr.files[0].filename}`;
-  if (!/^[0-9a-f]{40}$/.test(pr.mergeSha) || !(pr.url === prUrl || fileUrl)) return json({ error: "bad_request" }, 400);
+  let pr: PR;
   // The trusted payload may also carry the merged file (read at mergeSha by the workflow) for when GitHub cannot be read.
-  const claimed: ClaimedSource = await claimedSource(b);
+  let claimed: ClaimedSource = null;
+  if (b.receipt !== undefined) {
+    // A file received through the site (lib/submitcore.ts) and landed by the batch job (tools/site_batch.sh): only from
+    // batch-pr.yml, only once the site records it landed at that commit; credited under its receipt's link to the
+    // receipt's handle, with the source the site received (GitHub's copy at the commit wins if it answers in time).
+    if (!claims || claims.workflow_ref !== `${claims.repository}/.github/workflows/batch-pr.yml@refs/heads/main`) return json({ error: "unauthorized" }, 401);
+    const store = submitStore();
+    if (!store) return json({ error: "submissions_not_enabled" }, 503);
+    const seq = Number(b.receipt);
+    if (!Number.isSafeInteger(seq) || seq <= 0 || typeof b.mergeSha !== "string" || !/^[0-9a-f]{40}$/.test(b.mergeSha)) return json({ error: "bad_request" }, 400);
+    const rec = await store.receiptForCredit(seq);
+    if (!rec) return json({ error: "no_such_receipt" }, 404);
+    if (rec.state !== "landed" || rec.landedSha !== b.mergeSha) return json({ error: "not_landed", hint: "report the landing to /api/queue first" }, 409);
+    pr = receiptAsPr(rec, SITE, b.status === "modified" ? "modified" : "added");
+    claimed = { source: rec.content, blob: rec.gitBlob };
+  } else {
+    const n = Number(b.pr);
+    if (!Number.isInteger(n) || n <= 0) return json({ error: "bad_request", hint: "body {\"pr\": <pull request number>}" }, 400);
+    const refusal = creditRefusal(b, n, { maintainer, workflow: Boolean(claims) });
+    if (refusal) return json(refusal, 403);
+    pr = {
+      merged: b.merged === true, base: String(b.base), handle: String(b.handle ?? "unknown"), body: String(b.body ?? ""),
+      mergeSha: String(b.mergeSha ?? ""), url: String(b.url ?? ""), openedAt: when(b.openedAt),
+      files: b.files.map((f: { filename?: unknown; status?: unknown }) => ({ filename: String(f.filename), status: String(f.status) })),
+    };
+    // A batch pull request (.github/workflows/batch-pr.yml, tools/batch_pr.sh) merges many files: each is credited under
+    // its own link, the pull request's URL with "#<path>", since the site keeps one solution or reduction per link.
+    const prUrl = `https://github.com/${REPO}/pull/${n}`;
+    const batch = String(claims?.workflow_ref ?? "") === `${claims?.repository}/.github/workflows/batch-pr.yml@refs/heads/main`;
+    const fileUrl = (batch || maintainer) && pr.files.length === 1 && pr.url === `${prUrl}#${pr.files[0].filename}`;
+    if (!/^[0-9a-f]{40}$/.test(pr.mergeSha) || !(pr.url === prUrl || fileUrl)) return json({ error: "bad_request" }, 400);
+    claimed = await claimedSource(b);
+  }
   if (!pr.merged || pr.base !== "main") return json({ error: "not_merged" }, 409);
   const files = pr.files;
   // A new file, or (shortest-proof rule) a shorter version of a proof already merged: the verdict workflow merged it

@@ -24,16 +24,13 @@ private lemma bell_zero : OMA.S_oeis_a179508.bell 0 = 1 := by
 
 private lemma bell_succ (n : ℕ) : OMA.S_oeis_a179508.bell (n + 1) =
     ∑ j ∈ range (n + 1), Nat.choose n j * OMA.S_oeis_a179508.bell j := by
-  rw [OMA.S_oeis_a179508.bell]
-  refine sum_bij (fun j _ => n - j) ?_ ?_ ?_ ?_
-  · intro j hj; simp only [mem_range] at hj ⊢; omega
-  · intro j1 hj1 j2 hj2 h; simp only [mem_range] at hj1 hj2; omega
-  · intro j hj; refine ⟨n - j, ?_, ?_⟩
-    · simp only [mem_range] at hj ⊢; omega
-    · simp only [mem_range] at hj; omega
-  · intro j hj
-    have hjle : j ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hj)
-    rw [Nat.choose_symm hjle]
+  rw [OMA.S_oeis_a179508.bell, ← sum_range_reflect]
+  refine sum_congr rfl fun j hj => ?_
+  have := mem_range.1 hj
+  rw [Nat.add_sub_cancel, Nat.choose_symm (by omega), Nat.sub_sub_self (by omega)]
+
+private lemma bell_one : OMA.S_oeis_a179508.bell 1 = 1 := by
+  simp [bell_succ, bell_zero]
 
 /-- The sequence `a(n)` defined by `a(0) = 0`, `a(1) = 2`, `a(n + 1) = 2 + n - n * a(n)`. -/
 private def aSeq : ℕ → ℤ
@@ -48,107 +45,36 @@ private lemma aSeq_succ (m : ℕ) (hm : 1 ≤ m) :
   | succ m' => rfl
 
 /-- Linear functional `L(P) = ∑_k P.coeff k * bell k` over `ZMod p`. -/
-private def L (p : ℕ) (P : Polynomial (ZMod p)) : ZMod p :=
-  P.sum (fun k c => c * (OMA.S_oeis_a179508.bell k : ZMod p))
-
-private lemma L_add (p : ℕ) (P Q : Polynomial (ZMod p)) : L p (P + Q) = L p P + L p Q := by
-  unfold L
-  exact sum_add_index P Q (fun k a => a * (OMA.S_oeis_a179508.bell k : ZMod p))
-    (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)
-
-private lemma L_sub (p : ℕ) (P Q : Polynomial (ZMod p)) : L p (P - Q) = L p P - L p Q := by
-  have h := L_add p (P - Q) Q
-  rw [sub_add_cancel] at h
-  linear_combination -h
+private noncomputable def L (p : ℕ) : Polynomial (ZMod p) →ₗ[ZMod p] ZMod p :=
+  lsum fun k => (OMA.S_oeis_a179508.bell k : ZMod p) • LinearMap.id
 
 private lemma L_smul (p : ℕ) (c : ZMod p) (P : Polynomial (ZMod p)) :
     L p (C c * P) = c * L p P := by
-  unfold L
-  rw [C_mul', sum_smul_index' _ _ _ (fun _ => zero_mul _)]
-  rw [sum_def, sum_def, mul_sum]
-  apply sum_congr rfl
-  intro k _
-  simp only [smul_eq_mul]
-  ring
-
-private lemma L_C (p : ℕ) (c : ZMod p) : L p (C c) = c := by
-  unfold L
-  rw [sum_C_index (f := fun k a => a * (OMA.S_oeis_a179508.bell k : ZMod p)) (zero_mul _),
-      bell_zero, Nat.cast_one, mul_one]
-
-private lemma L_monomial (p : ℕ) (k : ℕ) (c : ZMod p) :
-    L p (monomial k c) = c * (OMA.S_oeis_a179508.bell k : ZMod p) := by
-  unfold L
-  exact sum_monomial_index (n := k) (a := c)
-    (f := fun k (a : ZMod p) => a * (OMA.S_oeis_a179508.bell k : ZMod p)) (zero_mul _)
+  rw [C_mul', map_smul, smul_eq_mul]
 
 private lemma L_X_pow (p : ℕ) (k : ℕ) :
     L p (X ^ k) = (OMA.S_oeis_a179508.bell k : ZMod p) := by
-  rw [← monomial_one_right_eq_X_pow, L_monomial, one_mul]
+  simp [L, ← monomial_one_right_eq_X_pow]
 
-private lemma L_finset_sum {ι : Type*} (p : ℕ) (s : Finset ι) (f : ι → Polynomial (ZMod p)) :
-    L p (∑ i ∈ s, f i) = ∑ i ∈ s, L p (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [L]
-  | insert a s ha ih =>
-    rw [sum_insert ha, L_add, ih, sum_insert ha]
+private lemma L_C (p : ℕ) (c : ZMod p) : L p (C c) = c := by
+  simp [L, bell_zero]
 
 private lemma L_X_mul_eq_comp_add_one (p : ℕ) (P : Polynomial (ZMod p)) :
     L p (X * P) = L p (P.comp (X + 1)) := by
   induction P using Polynomial.induction_on' with
   | add P Q ihP ihQ =>
-    rw [mul_add, add_comp, L_add, L_add, ihP, ihQ]
+    rw [mul_add, add_comp, map_add, map_add, ihP, ihQ]
   | monomial k c =>
-    rw [monomial_comp, C_mul_X_pow_eq_monomial.symm]
-    rw [show X * (C c * X ^ k) =
-          C c * X ^ (k + 1) by ring]
-    rw [L_smul, L_X_pow, L_smul]
+    rw [monomial_comp, ← C_mul_X_pow_eq_monomial, mul_left_comm, ← pow_succ', L_smul, L_X_pow,
+      L_smul, add_pow, map_sum, bell_succ]
+    push_cast
     congr 1
-    rw [add_pow, L_finset_sum]
-    have hbell := congrArg (Nat.cast (R := ZMod p)) (bell_succ k)
-    push_cast at hbell
-    rw [hbell]
-    apply sum_congr rfl
-    intro j _
-    rw [one_pow, mul_one, show X ^ j * ((Nat.choose k j : ℕ) : Polynomial (ZMod p)) =
-          C (Nat.choose k j : ZMod p) * X ^ j by
-            rw [mul_comm]; simp]
-    rw [L_smul, L_X_pow]
+    refine sum_congr rfl fun j _ => ?_
+    rw [one_pow, mul_one, ← C_eq_natCast, mul_comm (X ^ j), L_smul, L_X_pow]
 
-/-- Touchard's congruence `bell p ≡ 2 [MOD p]` via `L(X^p) = L(X^{p-1} * X) = ...`.
-More directly: `L((X + 1)^p) = L(X^p + 1) = L(X^p) + 1`, and by iterating `L(P(X + 1)) = L(X * P(X))`,
-`L(X * P(X + k))`... Actually: `L(P(X + 1)) = L(X * P(X))` gives for `P = X^p - X`:
-`L(X^p - X) = L(X * (X^{p-1} - 1)) = L((X + 1)^{p-1} - 1)`.
-Even simpler: by induction on `k`, `L(X^k) = bell k`, and we prove `L(X^p) = 2` via
-`L((X + 1)^k) = L(X * X^k) = bell (k + 1)`? Wait: let's prove `L(X^p) = 2` using the
-falling factorial polynomial `∏_{i=0}^{p-1} (X - i) = X^p - X` in `Polynomial (ZMod p)`!
-Let `F_m(X) = ∏_{i=0}^{m-1} (X - i)`. Then `F_m(X + 1) = (X + 1) * F_{m-1}(X)`?
-NO! `F_m(X + 1) = ∏_{i=0}^{m-1} (X + 1 - i) = (X + 1) * ∏_{j=0}^{m-2} (X - j) = (X + 1) * F_{m-1}(X)`!
-Wait: `L(X * F_m(X)) = L(F_m(X + 1))`!
-On the other hand, `X * F_m(X) = (X - m) * F_m(X) + m * F_m(X) = F_{m+1}(X) + m * F_m(X)`!
-AND `L(F_0(X)) = L(1) = 1`, `L(F_1(X)) = L(X) = 1`!
-Wait: `L(F_{m+1}) = L(F_m(X + 1)) - m * L(F_m)` = `L((X + 1) F_{m-1}) - m * L(F_m)`
-= `L(X F_{m-1}) + L(F_{m-1}) - m * L(F_m)`!
-Wait: `L(F_m)` is ALWAYS `1`!!
-CHECK THAT!!
-- `L(F_0) = L(1) = 1`.
-- `L(F_1) = L(X) = B_1 = 1`.
-- `L(F_2) = L(X(X-1)) = B_2 - B_1 = 2 - 1 = 1`.
-- `L(F_3) = L(X(X-1)(X-2)) = B_3 - 3 B_2 + 2 B_1 = 5 - 6 + 2 = 1`!
-BECAUSE `B_k = ∑_{j=0}^k S(k, j)` AND `X^k = ∑_{j=0}^k S(k, j) F_j(X)`!!
-PROVE `L(F_m) = 1` BY INDUCTION ON `m` IN 5 LINES:
-`F_{m+1}(X) = (X - m) F_m(X)`, so `L(F_{m+1}) = L(X F_m) - m L(F_m) = L(F_m(X+1)) - m L(F_m)`.
-And `F_m(X + 1) = (X + 1) * F_{m-1}(X) = F_m(X) + m * F_{m-1}(X)` (since `(X + 1) - (X - (m - 1)) = m`!!)!
-WAIT A SECOND!!
-CHECK `(X + 1) * F_{m-1}(X) = ((X - (m - 1)) + m) * F_{m-1}(X) = F_m(X) + m * F_{m-1}(X)`!!
-APPLY `L` TO BOTH SIDES:
-`L(F_{m+1}) = L(F_m) + m * L(F_{m-1}) - m * L(F_m) = 1 + m * 1 - m * 1 = 1`!!
-AND THEN FOR `m = p`:
-`X^p - X = F_p(X)` IN `Polynomial (ZMod p)` (`ZMod.prod_X_sub_smul` / `X_pow_card_sub_X`)!
-APPLY `L` TO `X^p - X = F_p(X)`:
-`L(X^p) - L(X) = L(F_p) = 1`, SO `L(X^p) = 1 + L(X) = 1 + 1 = 2`!!
--/
+/-- Touchard's congruence `bell p ≡ 2 [MOD p]`: the falling factorials `F_m = X (X - 1) ⋯ (X - m + 1)`
+satisfy `F_m(X + 1) = F_m + m F_(m-1)` and `X F_m = F_(m+1) + m F_m`, so `L(F_m) = 1` for all `m`;
+and `F_p = X^p - X` in `Polynomial (ZMod p)`, so `bell p - bell 1 = 1`. -/
 private noncomputable def fallPoly (p : ℕ) : ℕ → Polynomial (ZMod p)
   | 0 => 1
   | m + 1 => fallPoly p m * (X - C (m : ZMod p))
@@ -176,94 +102,42 @@ private lemma fallPoly_comp_add_one (p : ℕ) :
     simp only [map_add, map_one]
     ring
 
+private lemma fallPoly_eq_prod (p m : ℕ) :
+    fallPoly p m = ∏ i ∈ range m, (X - C (i : ZMod p)) := by
+  induction m with
+  | zero => rfl
+  | succ m ih => rw [fallPoly, ih, prod_range_succ]
+
 private lemma L_fallPoly (p : ℕ) : ∀ m : ℕ, L p (fallPoly p m) = 1 := by
   intro m
   induction m using Nat.strong_induction_on with
   | h m ih =>
-    cases m with
-    | zero =>
-      simpa [fallPoly] using L_C p 1
-    | succ m =>
-      cases m with
-      | zero =>
-        have h : fallPoly p 1 = X := by simp [fallPoly]
-        rw [h, show X = X ^ 1 by ring, L_X_pow]
-        have hb1 : OMA.S_oeis_a179508.bell 1 = 1 := by
-          rw [bell_succ, sum_range_one]; simp [bell_zero]
-        rw [hb1, Nat.cast_one]
-      | succ m' =>
-        have hrel : fallPoly p (m' + 2) =
-            X * fallPoly p (m' + 1) -
-              C ((m' + 1 : ℕ) : ZMod p) * fallPoly p (m' + 1) := by
-          simp only [fallPoly]
-          ring
-        rw [hrel, L_sub, L_X_mul_eq_comp_add_one, fallPoly_comp_add_one, L_add, L_smul, L_smul]
-        rw [ih (m' + 1) (by omega), ih m' (by omega)]
+    rcases m with _ | _ | m
+    · simpa [fallPoly] using L_C p 1
+    · rw [show fallPoly p 1 = X ^ 1 by simp [fallPoly], L_X_pow, bell_one, Nat.cast_one]
+    · have hrel : fallPoly p (m + 2) =
+          X * fallPoly p (m + 1) - C ((m + 1 : ℕ) : ZMod p) * fallPoly p (m + 1) := by
+        simp only [fallPoly]
         ring
-
-private lemma fallPoly_eq_prod (p : ℕ) :
-    ∀ m : ℕ, fallPoly p m = ∏ i ∈ range m, (X - C (i : ZMod p)) := by
-  intro m
-  induction m with
-  | zero => simp [fallPoly]
-  | succ m ih => rw [fallPoly, ih, prod_range_succ]
+      rw [hrel, map_sub, L_X_mul_eq_comp_add_one, fallPoly_comp_add_one, map_add, L_smul, L_smul,
+        ih (m + 1) (by omega), ih m (by omega)]
+      ring
 
 private lemma bell_prime_zmod {p : ℕ} (hp : p.Prime) :
     (OMA.S_oeis_a179508.bell p : ZMod p) = 2 := by
   have : Fact p.Prime := ⟨hp⟩
   have hprod : fallPoly p p = X ^ p - X := by
-    rw [fallPoly_eq_prod]
-    have hcard : ∏ a : ZMod p, (X - C a) = X ^ p - X := by
-      have hP_monic : (∏ a : ZMod p, (X - C a)).Monic :=
-        monic_prod_of_monic _ _ (fun a _ => monic_X_sub_C a)
-      have hQ_monic : (X ^ p - X : Polynomial (ZMod p)).Monic := by
-        apply monic_X_pow_sub
-        rw [degree_X]
-        exact WithBot.coe_lt_coe.mpr hp.one_lt
-      have hdvd : (∏ a : ZMod p, (X - C a)) ∣
-          (X ^ p - X : Polynomial (ZMod p)) := by
-        apply prod_dvd_of_coprime
-        · intro a _ b _ hab
-          exact pairwise_coprime_X_sub_C Function.injective_id hab
-        · intro a _
-          rw [dvd_iff_isRoot, IsRoot.def,
-              eval_sub, eval_pow, eval_X,
-              ZMod.pow_card, sub_self]
-      have hdegP : (∏ a : ZMod p, (X - C a)).natDegree = p := by
-        rw [natDegree_prod_of_monic _ _ (fun a _ => monic_X_sub_C a)]
-        simp [ZMod.card]
-      have hdegQ : (X ^ p - X : Polynomial (ZMod p)).natDegree = p := by
-        rw [natDegree_sub_eq_left_of_natDegree_lt]
-        · exact natDegree_X_pow p
-        · rw [natDegree_X, natDegree_X_pow]; exact hp.one_lt
-      rcases hdvd with ⟨R, hR⟩
-      have hR_ne : R ≠ 0 := by intro h0; rw [h0, mul_zero] at hR; exact hQ_monic.ne_zero hR
-      have hdegR : R.natDegree = 0 := by
-        have h1 := natDegree_mul hP_monic.ne_zero hR_ne
-        rw [← hR, hdegP, hdegQ] at h1; omega
-      have hR_eq : R = C (R.coeff 0) := eq_C_of_natDegree_eq_zero hdegR
-      have hlc : R.coeff 0 = 1 := by
-        have := congrArg leadingCoeff hR
-        rw [hQ_monic.leadingCoeff, leadingCoeff_mul, hP_monic.leadingCoeff, one_mul,
-            hR_eq, leadingCoeff_C] at this
-        exact this.symm
-      rw [hR, hR_eq, hlc, map_one, mul_one]
-    rw [← hcard]
-    refine prod_bij (fun i _ => (i : ZMod p)) ?_ ?_ ?_ ?_
-    · intro i _; exact mem_univ _
-    · intro i1 hi1 i2 hi2 heq
-      have h1 : i1 < p := mem_range.mp hi1
-      have h2 : i2 < p := mem_range.mp hi2
-      have := congrArg ZMod.val heq
-      rwa [ZMod.val_natCast_of_lt h1, ZMod.val_natCast_of_lt h2] at this
-    · intro a _
-      exact ⟨a.val, mem_range.mpr (ZMod.val_lt a), ZMod.natCast_zmod_val a⟩
-    · intro i _; rfl
+    have hm : (X ^ p - X : Polynomial (ZMod p)).Monic :=
+      monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hp.one_lt)
+    have hr := FiniteField.roots_X_pow_card_sub_X (ZMod p)
+    rw [ZMod.card] at hr
+    rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm (by
+      rw [hr, FiniteField.X_pow_card_sub_X_natDegree_eq _ hp.one_lt]; simp), hr, fallPoly_eq_prod]
+    refine prod_bij (fun i _ => (i : ZMod p)) (fun _ _ => mem_univ _) (fun i hi j hj h => ?_)
+      (fun a _ => ⟨a.val, mem_range.2 a.val_lt, a.natCast_zmod_val⟩) fun _ _ => rfl
+    rw [← ZMod.val_natCast_of_lt (mem_range.1 hi), h, ZMod.val_natCast_of_lt (mem_range.1 hj)]
   have hL := congrArg (L p) hprod
-  rw [L_fallPoly, L_sub, L_X_pow, show X = X ^ 1 by ring, L_X_pow] at hL
-  have hb1 : OMA.S_oeis_a179508.bell 1 = 1 := by
-    rw [bell_succ, sum_range_one]; simp [bell_zero]
-  rw [hb1, Nat.cast_one] at hL
+  rw [L_fallPoly, map_sub, L_X_pow, ← pow_one X, L_X_pow, bell_one, Nat.cast_one] at hL
   linear_combination -hL
 
 /-- Helper polynomial `P_m(X) = ∑_{k=0}^{p-1} (-m)^{p-1-k} * X^k`. -/
@@ -311,12 +185,10 @@ private lemma Pm_comp_add_one {p : ℕ} (hp : p.Prime) (m : ZMod p) :
 private lemma L_Pm_succ {p : ℕ} (hp : p.Prime) (m : ZMod p) :
     L p (Pm p (m + 1)) = 2 + m - m * L p (Pm p m) := by
   have hmul : X * Pm p m = X ^ p + C m - C m * Pm p m := by
-    have := mul_Pm_eq hp m
-    linear_combination this
+    linear_combination mul_Pm_eq hp m
   have hL := congrArg (L p) hmul
-  rw [L_X_mul_eq_comp_add_one, Pm_comp_add_one hp m, L_sub, L_add, L_X_pow, L_C, L_smul,
+  rwa [L_X_mul_eq_comp_add_one, Pm_comp_add_one hp m, map_sub, map_add, L_X_pow, L_C, L_smul,
       bell_prime_zmod hp] at hL
-  exact hL
 
 private lemma L_Pm_eq_aSeq {p : ℕ} (hp : p.Prime) :
     ∀ n : ℕ, 1 ≤ n → L p (Pm p (n : ZMod p)) = (aSeq n : ZMod p) := by
@@ -346,7 +218,7 @@ private lemma sun_zagier (n : ℕ) (hn : 1 ≤ n) :
   have hsum : (∑ k ∈ range p, (OMA.S_oeis_a179508.bell k : ZMod p) * (-(n : ZMod p))⁻¹ ^ k) =
       L p (Pm p (n : ZMod p)) := by
     unfold Pm
-    rw [L_finset_sum]
+    rw [map_sum]
     apply sum_congr rfl
     intro k hk
     have hkp : k ≤ p - 1 := by have := mem_range.mp hk; omega
@@ -378,49 +250,19 @@ private lemma unique_of_congr (n : ℕ) (hn : 1 ≤ n) (x y : ℤ)
   have : (x - y).natAbs < p := by omega
   omega
 
-private lemma aSeq_sign : ∀ n : ℕ, 3 ≤ n → 0 < (-1 : ℤ) ^ (n - 1) * aSeq n := by
-  intro n hn
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    by_cases h3 : n + 1 = 3
-    · rw [h3]; decide
-    · by_cases h4 : n + 1 = 4
-      · rw [h4]; decide
-      · have hn3 : 3 ≤ n := by omega
-        have hprev := ih hn3
-        rw [aSeq_succ n (by omega)]
-        have hpow : (-1 : ℤ) ^ (n + 1 - 1) = -((-1 : ℤ) ^ (n - 1)) := by
-          have : n + 1 - 1 = (n - 1) + 1 := by omega
-          rw [this, pow_succ]; ring
-        rw [hpow]
-        have hcalc : -((-1 : ℤ) ^ (n - 1)) * (2 + (n : ℤ) - (n : ℤ) * aSeq n) =
-            (n : ℤ) * ((-1 : ℤ) ^ (n - 1) * aSeq n) - (-1 : ℤ) ^ (n - 1) * (2 + (n : ℤ)) := by ring
-        rw [hcalc]
-        -- Even cleaner: prove (-1)^(n-1) * aSeq n >= 2 for n >= 5, and n = 3, 4 by decide!
-        have hge : ∀ k : ℕ, 5 ≤ k → 2 ≤ (-1 : ℤ) ^ (k - 1) * aSeq k := by
-          intro k hk
-          induction k with
-          | zero => omega
-          | succ k ihk =>
-            by_cases hk5 : k + 1 = 5
-            · rw [hk5]; decide
-            · have hk5' : 5 ≤ k := by omega
-              have hprev2 := ihk hk5'
-              rw [aSeq_succ k (by omega)]
-              have hp2 : (-1 : ℤ) ^ (k + 1 - 1) = -((-1 : ℤ) ^ (k - 1)) := by
-                have : k + 1 - 1 = (k - 1) + 1 := by omega
-                rw [this, pow_succ]; ring
-              rw [hp2]
-              have hc2 : -((-1 : ℤ) ^ (k - 1)) * (2 + (k : ℤ) - (k : ℤ) * aSeq k) =
-                  (k : ℤ) * ((-1 : ℤ) ^ (k - 1) * aSeq k) - (-1 : ℤ) ^ (k - 1) * (2 + (k : ℤ)) := by ring
-              rw [hc2]
-              have habs : (-1 : ℤ) ^ (k - 1) ≤ 1 := by
-                rcases neg_one_pow_eq_or ℤ (k - 1) with h | h <;> omega
-              nlinarith
-        have h2 := hge (n + 1) (by omega)
-        rw [aSeq_succ n (by omega), hpow, hcalc] at h2
-        omega
+private lemma aSeq_sign (n : ℕ) (hn : 3 ≤ n) : 0 < (-1 : ℤ) ^ (n - 1) * aSeq n := by
+  suffices h : ∀ k ≥ 5, 2 ≤ (-1 : ℤ) ^ (k - 1) * aSeq k by
+    rcases (by omega : n = 3 ∨ n = 4 ∨ 5 ≤ n) with rfl | rfl | h5
+    · decide
+    · decide
+    · linarith [h n h5]
+  intro k hk
+  induction k, hk using Nat.le_induction with
+  | base => decide
+  | succ k hk ih =>
+    rw [aSeq_succ k (by omega), show k + 1 - 1 = k - 1 + 1 by omega, pow_succ]
+    have hk' : (5 : ℤ) ≤ k := by exact_mod_cast hk
+    rcases neg_one_pow_eq_or ℤ (k - 1) with h | h <;> rw [h] at ih ⊢ <;> nlinarith
 
 end OeisA179508Proof
 
@@ -430,19 +272,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a179508.main := by
     exact ⟨OeisA179508Proof.aSeq n, OeisA179508Proof.sun_zagier n hn,
       fun y hy => OeisA179508Proof.unique_of_congr n hn y (OeisA179508Proof.aSeq n) hy
         (OeisA179508Proof.sun_zagier n hn)⟩
-  · refine ⟨OeisA179508Proof.sun_zagier 1 (by decide),
-            OeisA179508Proof.sun_zagier 2 (by decide),
-            OeisA179508Proof.sun_zagier 3 (by decide),
-            OeisA179508Proof.sun_zagier 4 (by decide),
-            OeisA179508Proof.sun_zagier 5 (by decide),
-            OeisA179508Proof.sun_zagier 6 (by decide),
-            OeisA179508Proof.sun_zagier 7 (by decide),
-            OeisA179508Proof.sun_zagier 8 (by decide),
-            OeisA179508Proof.sun_zagier 9 (by decide),
-            OeisA179508Proof.sun_zagier 10 (by decide)⟩
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      exact OeisA179508Proof.sun_zagier _ (by decide)
   · intro n hn x hx
-    have hxeq : x = OeisA179508Proof.aSeq n :=
-      OeisA179508Proof.unique_of_congr n (by omega) x (OeisA179508Proof.aSeq n) hx
-        (OeisA179508Proof.sun_zagier n (by omega))
-    rw [hxeq]
+    rw [OeisA179508Proof.unique_of_congr n (by omega) x (OeisA179508Proof.aSeq n) hx
+        (OeisA179508Proof.sun_zagier n (by omega))]
     exact OeisA179508Proof.aSeq_sign n hn

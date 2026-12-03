@@ -12,6 +12,11 @@ name: batch-pr
 on:
   schedule:
     - cron: "23 */2 * * *"
+  # A push that changes .github/batch-restart starts the loop (2 Dec: GitHub refused the loop's own restart dispatch
+  # and nothing landed for an hour). Same concurrency group: it waits behind a running loop.
+  push:
+    branches: [main]
+    paths: [".github/batch-restart"]
   workflow_dispatch:
     inputs:
       pr: { description: "Pull request number of a [batch] pull request (empty: every open batch, then held credit)", required: false }
@@ -31,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix:   # the loop: 4 jobs, each its share of the open batches; a maintainer's pull request, dry run or credit: 1
-        shard: ${{ fromJSON((inputs.pr || inputs.dry_run || inputs.credit_only) && '[0]' || '[0, 1, 2, 3]') }}
+      matrix:   # the loop: 6 jobs, each its share of the open batches; a maintainer's pull request, dry run or credit: 1
+        shard: ${{ fromJSON((inputs.pr || inputs.dry_run || inputs.credit_only) && '[0]' || '[0, 1, 2, 3, 4, 5]') }}
     timeout-minutes: 300
     env:
       ELAN_HOME: /mnt/oma/elan
@@ -109,7 +114,7 @@ jobs:
           elif [[ $CREDIT_ONLY == 1 ]]; then
             bash tools/batch_pr.sh --sweep 2>&1 | tee batch-report.txt    # held credit that became due, once
           else
-            BATCH_LOOP_MINUTES=200 BATCH_SHARDS=4 BATCH_SHARD=${{ matrix.shard }} \
+            BATCH_LOOP_MINUTES=200 BATCH_SHARDS=6 BATCH_SHARD=${{ matrix.shard }} \
               bash tools/batch_pr.sh --loop 2>&1 | tee batch-report.txt   # shard 0 also sweeps
           fi
       - name: Start the next loop

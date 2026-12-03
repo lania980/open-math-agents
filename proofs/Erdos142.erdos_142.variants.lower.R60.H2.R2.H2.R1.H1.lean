@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R60_H2_R2_H2_R1
-import Mathlib
 
 /-!
 # Pigeonhole for a colouring of [1, N]
@@ -25,6 +24,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R60_H2_R2_H2_R1.H
     Finset.sum_lt_sum_of_nonempty (Finset.univ_nonempty_iff.mpr ⟨⟨0, hq⟩⟩) (fun c _ => hcon c)
   rw [← Finset.mul_sum, ← hcard, Nat.card_Icc, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, smul_eq_mul] at hlt
-  have e : N + 1 - 1 = N := by omega
-  rw [e] at hlt
-  exact lt_irrefl _ hlt
+  grind

@@ -25,20 +25,9 @@ lemma window (M a b u t r i j : ℤ) (ha0 : 0 ≤ a) (hb0 : 0 ≤ b) (haM : a < 
     ¬ (i * (2 * M - a) + j * (2 * M + b) ≤ (2 * (u + t) + 1) * M + r ∧
       (2 * (u + t) + 1) * M + r < i * (2 * M - a) + j * (2 * M + b) + M) := by
   rintro ⟨h1, h2⟩
-  have hP : 0 ≤ 2 * M - a := by linarith
   rcases le_or_gt (u + t + 1) (i + j) with hs | hs
-  · have e1 : (u + t + 1) * (2 * M - a) ≤ (i + j) * (2 * M - a) :=
-      mul_le_mul_of_nonneg_right hs hP
-    have e2 : j * (2 * M - a) ≤ j * (2 * M + b) :=
-      mul_le_mul_of_nonneg_left (by linarith) hj
-    nlinarith
-  · have hs' : i + j ≤ u + t := by linarith
-    have e1 : j * b ≤ (u + t) * b :=
-      mul_le_mul_of_nonneg_right (by linarith) hb0
-    have e2 : 0 ≤ i * a := mul_nonneg hi ha0
-    have e3 : 2 * M * (i + j) ≤ 2 * M * (u + t) :=
-      mul_le_mul_of_nonneg_left hs' (by linarith)
-    nlinarith
+  · nlinarith
+  · nlinarith
 
 end OMAProof.Erdos470Gap
 
@@ -47,32 +36,21 @@ theorem OMA.solution : OMA.R_Erdos470_erdos_470_parts_ii_R3_H2_R1.H1 := by
   intro M a b u t r h
   obtain ⟨hM, haM, hab, hrt, hbr, hr⟩ := h
   dsimp only
-  have ha1 : 1 ≤ a := by omega
   have ha2 : a ≤ 2 * M := by omega
   have hid : (M - 1) * (2 * M - a + 1) * (2 * M + b + 1) =
       M * (2 * M - a) * (2 * M + b) + ((2 * (u + t) + 1) * M + r) := by
-    have hrtZ : ((a : ℤ) - 1) * (b + 1) = 2 * M * t + r := by
-      have := congrArg (fun n : ℕ => (n : ℤ)) hrt
-      push_cast [Nat.cast_sub ha1] at this
-      linarith
+    have hrtZ : ((a : ℤ) - 1) * (b + 1) = 2 * M * t + r := by grind
     have habZ : (a : ℤ) = b + 4 + 2 * u := by exact_mod_cast hab
     zify [ha2, (show 1 ≤ M by omega)]
     linear_combination (M : ℤ) * habZ + hrtZ
   refine ⟨by omega, by omega, by omega, ?_, ?_⟩
-  · rw [hid]
-    have : 0 < (2 * (u + t) + 1) * M := Nat.mul_pos (by omega) hM
-    omega
+  · grind
   · intro i j hwin
     rw [hid, Nat.add_sub_cancel_left] at hwin
     apply window (M : ℤ) a b u t r i j (by positivity) (by positivity) (by exact_mod_cast haM)
       (by positivity) (by positivity) (by positivity) (by positivity)
       (by exact_mod_cast hbr) (by exact_mod_cast hr)
     obtain ⟨h1, h2⟩ := hwin
-    have hP : ((2 * M - a : ℕ) : ℤ) = 2 * (M : ℤ) - a := by push_cast [ha2]; ring
     constructor
-    · have := (Nat.cast_le (α := ℤ)).2 h1
-      push_cast [ha2] at this
-      linarith
-    · have := (Nat.cast_lt (α := ℤ)).2 h2
-      push_cast [ha2] at this
-      linarith
+    · grind
+    · grind
