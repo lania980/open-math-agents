@@ -2058,6 +2058,7 @@ section
 
 Copyright (c) 2026 Charlie Dorsey (Raccoon Labs).
 Released under the Apache License 2.0. The complete license is reproduced below.
+This memory-profile variant represents helper proofs by ordinary definitions of the same propositions.
 Original package: Weil Bounds Toolkit, version 0.1.0, revision 7adcd23667b063ae54cc0e8707c89ce259e8fd31.
 Source: https://github.com/charliedorsey/weil-bounds-toolkit/tree/7adcd23667b063ae54cc0e8707c89ce259e8fd31
 
@@ -2074,7 +2075,7 @@ namespace RML.ExpSum.Stepanov
 
 open Polynomial
 
-theorem hasseRootMultiplicityCriterion {F : Type*} [Field F]
+def hasseRootMultiplicityCriterion {F : Type*} [Field F]
     (h : F[X]) (x : F) (l : ℕ) :
     (X - C x) ^ l ∣ h ↔
       ∀ k < l, (hasseDeriv k h).eval x = 0 := by
@@ -2086,7 +2087,7 @@ theorem hasseRootMultiplicityCriterion {F : Type*} [Field F]
   · intro hd k hk
     simpa only [← taylor_apply, taylor_coeff] using hd k hk
 
-theorem card_mul_le_natDegree_of_uniform_rootMultiplicity
+def card_mul_le_natDegree_of_uniform_rootMultiplicity
     {F : Type*} [Field F] (h : F[X]) (hh : h ≠ 0)
     (S : Finset F) {l : ℕ} (hl : 0 < l)
     (hS : ∀ x ∈ S, (X - C x) ^ l ∣ h) :
@@ -2110,7 +2111,7 @@ theorem card_mul_le_natDegree_of_uniform_rootMultiplicity
     _ = h.roots.card := Multiset.toFinset_sum_count_eq h.roots
     _ ≤ h.natDegree := card_roots' h
 
-theorem pow_sub_dvd_hasseDeriv_mul_pow {F : Type*} [Field F]
+def pow_sub_dvd_hasseDeriv_mul_pow {F : Type*} [Field F]
     (f g : F[X]) {n k : ℕ} (hk : k ≤ n) :
     f ^ (n - k) ∣ hasseDeriv k (g * f ^ n) := by
   induction n generalizing k g with
@@ -2144,7 +2145,7 @@ theorem pow_sub_dvd_hasseDeriv_mul_pow {F : Type*} [Field F]
         have hk' : k = n + 1 := by omega
         simp [hk']
 
-theorem hasseDeriv_mul_pow_factor_degree {F : Type*} [Field F]
+def hasseDeriv_mul_pow_factor_degree {F : Type*} [Field F]
     (f g : F[X]) (hf : f ≠ 0) (hfdeg : 0 < f.natDegree)
     {n k : ℕ} (hk : k ≤ n) :
     ∃ u : F[X],
@@ -2187,7 +2188,7 @@ noncomputable def hassePowerQuotient {F : Type*} [Field F]
     (f : F[X]) {n k : ℕ} (hk : k ≤ n) (g : F[X]) : F[X] :=
   Classical.choose (pow_sub_dvd_hasseDeriv_mul_pow f g hk)
 
-theorem hassePowerQuotient_spec {F : Type*} [Field F]
+def hassePowerQuotient_spec {F : Type*} [Field F]
     (f : F[X]) {n k : ℕ} (hk : k ≤ n) (g : F[X]) :
     hasseDeriv k (g * f ^ n) =
       f ^ (n - k) * hassePowerQuotient f hk g :=
@@ -2217,7 +2218,7 @@ noncomputable def hassePowerQuotientLinearMap {F : Type*} [Field F]
     rw [RingHom.id_apply]
     ring
 
-theorem hassePowerQuotient_natDegree {F : Type*} [Field F]
+def hassePowerQuotient_natDegree {F : Type*} [Field F]
     (f g : F[X]) (hf : f ≠ 0) (hfdeg : 0 < f.natDegree)
     {n k : ℕ} (hk : k ≤ n) :
     (hassePowerQuotient f hk g).natDegree + k ≤
@@ -2228,7 +2229,7 @@ theorem hassePowerQuotient_natDegree {F : Type*} [Field F]
     rw [← hassePowerQuotient_spec f hk, ← hu]
   simpa only [heq] using hdeg
 
-theorem prime_dvd_choose_mul_prime_pow
+def prime_dvd_choose_mul_prime_pow
     {p : ℕ} (hp : p.Prime) (n j k : ℕ)
     (hk0 : 0 < k) (hk : k < p ^ n) :
     p ∣ (j * p ^ n).choose k := by
@@ -2268,7 +2269,7 @@ theorem prime_dvd_choose_mul_prime_pow
         rw [hchoose, zero_mul] at hmod
         exact Nat.modEq_zero_iff_dvd.mp hmod
 
-theorem hasseDeriv_X_mul_prime_pow_eq_zero
+def hasseDeriv_X_mul_prime_pow_eq_zero
     {F : Type*} [Field F] {p n j k : ℕ}
     [Fact p.Prime] [CharP F p] (hk0 : 0 < k) (hk : k < p ^ n) :
     hasseDeriv k (X ^ (j * p ^ n) : F[X]) = 0 := by
@@ -2279,7 +2280,7 @@ theorem hasseDeriv_X_mul_prime_pow_eq_zero
     (CharP.cast_eq_zero_iff F p _).2 hdvd
   rw [hcast, zero_mul, monomial_zero_right]
 
-theorem hasseDeriv_mul_X_mul_prime_pow
+def hasseDeriv_mul_X_mul_prime_pow
     {F : Type*} [Field F] {p n j k : ℕ}
     [Fact p.Prime] [CharP F p] (hk : k < p ^ n) (g : F[X]) :
     hasseDeriv k (g * X ^ (j * p ^ n)) =
@@ -2313,7 +2314,7 @@ open Module Polynomial
 def IsScalarSquare {F : Type*} [Field F] (f : F[X]) : Prop :=
   ∃ c : F, c ≠ 0 ∧ ∃ g : F[X], f = C c * g ^ 2
 
-theorem isScalarSquare_of_sq_mul_eq_sq_mul_C
+def isScalarSquare_of_sq_mul_eq_sq_mul_C
     {F : Type*} [Field F] {f r s : F[X]} {c : F}
     (hc : c ≠ 0) (hr : r ≠ 0)
     (heq : r ^ 2 * f = s ^ 2 * C c) :
@@ -2337,7 +2338,7 @@ abbrev StepanovCoefficientSpace (F : Type*) [Field F]
   (Fin J → Polynomial.degreeLT F d) ×
     (Fin J → Polynomial.degreeLT F d)
 
-theorem finrank_stepanovCoefficientSpace {F : Type*} [Field F]
+def finrank_stepanovCoefficientSpace {F : Type*} [Field F]
     (J d : ℕ) :
     finrank F (StepanovCoefficientSpace F J d) = 2 * J * d := by
   rw [Module.finrank_prod]
@@ -2347,7 +2348,7 @@ theorem finrank_stepanovCoefficientSpace {F : Type*} [Field F]
   simp
   ring
 
-theorem exists_ne_zero_solution_of_finrank_lt
+def exists_ne_zero_solution_of_finrank_lt
     {F : Type*} [Field F]
     {V W : Type*} [AddCommGroup V] [Module F V]
     [AddCommGroup W] [Module F W]
@@ -2359,7 +2360,7 @@ theorem exists_ne_zero_solution_of_finrank_lt
   obtain ⟨v, hv, hv0⟩ := hk
   exact ⟨v, hv0, hv⟩
 
-theorem X_card_pow_dvd_pow_card_sub_C_coeff_zero
+def X_card_pow_dvd_pow_card_sub_C_coeff_zero
     {F : Type*} [Field F] [Fintype F] (f : F[X]) :
     X ^ Fintype.card F ∣ f ^ Fintype.card F - C (f.coeff 0) := by
   rw [← FiniteField.expand_card f]
@@ -2375,7 +2376,7 @@ theorem X_card_pow_dvd_pow_card_sub_C_coeff_zero
     rw [if_neg hndvd, zero_sub, coeff_C]
     simp [hn0]
 
-theorem X_card_pow_dvd_sq_mul_sub_sq_mul_C
+def X_card_pow_dvd_sq_mul_sub_sq_mul_C
     {F : Type*} [Field F] [Fintype F]
     {f r s : F[X]} (hqodd : Odd (Fintype.card F))
     (hd : X ^ Fintype.card F ∣
@@ -2400,7 +2401,7 @@ theorem X_card_pow_dvd_sq_mul_sub_sq_mul_C
   convert htotal using 1
   ring
 
-theorem eq_zero_of_X_pow_dvd_of_natDegree_lt
+def eq_zero_of_X_pow_dvd_of_natDegree_lt
     {F : Type*} [Field F] {P : F[X]} {q : ℕ}
     (hd : X ^ q ∣ P) (hdeg : P.natDegree < q) : P = 0 := by
   obtain ⟨u, rfl⟩ := hd
@@ -2410,7 +2411,7 @@ theorem eq_zero_of_X_pow_dvd_of_natDegree_lt
   rw [natDegree_mul hx hu, natDegree_X_pow] at hdeg
   omega
 
-theorem sq_mul_eq_sq_mul_C_of_X_card_pow_dvd
+def sq_mul_eq_sq_mul_C_of_X_card_pow_dvd
     {F : Type*} [Field F] [Fintype F]
     {f : F[X]} {d : ℕ} (hd : 0 < d)
     (hsize : 2 * (d - 1) + f.natDegree < Fintype.card F)
@@ -2454,7 +2455,7 @@ theorem sq_mul_eq_sq_mul_C_of_X_card_pow_dvd
     eq_zero_of_X_pow_dvd_of_natDegree_lt hdiv hdeg
   exact sub_eq_zero.mp hz
 
-theorem stepanovCoefficientPair_eq_zero_of_X_card_pow_dvd
+def stepanovCoefficientPair_eq_zero_of_X_card_pow_dvd
     {F : Type*} [Field F] [Fintype F]
     {f : F[X]} {d : ℕ} (hd : 0 < d)
     (hqodd : Odd (Fintype.card F))
@@ -2477,7 +2478,7 @@ theorem stepanovCoefficientPair_eq_zero_of_X_card_pow_dvd
       (mul_eq_zero.mp heq.symm |>.resolve_right hc)
   exact ⟨Subtype.ext hr, Subtype.ext hs⟩
 
-theorem X_pow_dvd_first_fin_polynomial_block
+def X_pow_dvd_first_fin_polynomial_block
     {F : Type*} [Field F]
     {J q : ℕ} (P : Fin J → F[X]) (i : Fin J)
     (hprev : ∀ j : Fin J, (j : ℕ) < i → P j = 0)
@@ -2519,7 +2520,7 @@ noncomputable def stepanovAuxiliary
     (q l J d : ℕ) (v : StepanovCoefficientSpace F J d) : F[X] :=
   f ^ l * stepanovAuxiliaryCore f q J d v
 
-theorem stepanovAuxiliary_equation18
+def stepanovAuxiliary_equation18
     {F : Type*} [Field F] (f : F[X])
     (q l J d : ℕ) (v : StepanovCoefficientSpace F J d) :
     stepanovAuxiliary f q l J d v =
@@ -2527,7 +2528,7 @@ theorem stepanovAuxiliary_equation18
         ((v.1 j : F[X]) + (v.2 j : F[X]) * f ^ ((q - 1) / 2)) *
           X ^ ((j : ℕ) * q) := rfl
 
-theorem stepanovAuxiliary_ne_zero
+def stepanovAuxiliary_ne_zero
     {F : Type*} [Field F] [Fintype F]
     {f : F[X]} {l J d : ℕ} (hf : f ≠ 0) (hd : 0 < d)
     (hqodd : Odd (Fintype.card F))
@@ -2569,7 +2570,7 @@ theorem stepanovAuxiliary_ne_zero
   · funext i
     exact (hall i i.isLt).2
 
-theorem stepanovAuxiliary_equation20
+def stepanovAuxiliary_equation20
     {F : Type*} [Field F] {p n l J d k : ℕ}
     [Fact p.Prime] [CharP F p]
     (f : F[X]) (v : StepanovCoefficientSpace F J d)
@@ -2606,7 +2607,7 @@ theorem stepanovAuxiliary_equation20
   dsimp [e]
   ring
 
-theorem stepanovQuotient_equation21
+def stepanovQuotient_equation21
     {F : Type*} [Field F] (f : F[X])
     (hf : f ≠ 0) (hfdeg : 0 < f.natDegree)
     {d N k : ℕ} (hd : 0 < d) (hk : k ≤ N)
@@ -2632,7 +2633,7 @@ noncomputable def stepanovConstraintPolynomial
         (show k ≤ l + ((q - 1) / 2) by omega) (v.2 j)) *
       X ^ (j : ℕ)
 
-theorem stepanovConstraintPolynomial_natDegree
+def stepanovConstraintPolynomial_natDegree
     {F : Type*} [Field F] (f : F[X]) (a : F)
     (hf : f ≠ 0) (hm : 0 < f.natDegree)
     {q l J d k : ℕ} (hd : 0 < d) (hk : k ≤ l)
@@ -2749,7 +2750,7 @@ noncomputable def stepanovConstraintLinearMap
     simp only [smul_eq_C_mul]
     ring
 
-theorem finrank_stepanovConstraintSystem
+def finrank_stepanovConstraintSystem
     {F : Type*} [Field F] (m l J d : ℕ) :
     finrank F ((k : Fin l) → Polynomial.degreeLT F
         (d + (k : ℕ) * (m - 1) + J)) =
@@ -2760,7 +2761,7 @@ theorem finrank_stepanovConstraintSystem
   simpa using Module.finrank_eq_card_basis
     (Polynomial.degreeLT.basis F (d + (k : ℕ) * (m - 1) + J))
 
-theorem exists_stepanovCoefficient_constraints_eq_zero
+def exists_stepanovCoefficient_constraints_eq_zero
     {F : Type*} [Field F] (f : F[X]) (a : F)
     (hf : f ≠ 0) (hm : 0 < f.natDegree)
     (q l J d : ℕ) (hd : 0 < d)
@@ -2773,7 +2774,7 @@ theorem exists_stepanovCoefficient_constraints_eq_zero
     finrank_stepanovCoefficientSpace]
   exact hdim
 
-theorem stepanovConstraint_implies_hasse_eval_zero
+def stepanovConstraint_implies_hasse_eval_zero
     {F : Type*} [Field F] [Fintype F]
     {p n l J d k : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -2803,7 +2804,7 @@ theorem stepanovConstraint_implies_hasse_eval_zero
   simp_rw [hjq, pow_mul, hxq]
   simpa [mul_comm] using hc
 
-theorem stepanovAuxiliary_uniform_rootMultiplicity
+def stepanovAuxiliary_uniform_rootMultiplicity
     {F : Type*} [Field F] [Fintype F]
     {p n l J d : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -2828,7 +2829,7 @@ theorem stepanovAuxiliary_uniform_rootMultiplicity
     have hkzero := congrFun hconstraints ⟨k, hk⟩
     exact congrArg Subtype.val hkzero
 
-theorem stepanovAuxiliary_natDegree_lt
+def stepanovAuxiliary_natDegree_lt
     {F : Type*} [Field F] (f : F[X])
     {q l J d : ℕ} (hq : 0 < q) (hd : 0 < d)
     (v : StepanovCoefficientSpace F J d) :
@@ -2887,7 +2888,7 @@ theorem stepanovAuxiliary_natDegree_lt
       dsimp [e]
       ring
 
-theorem stepanov_point_set_cardinality_bound
+def stepanov_point_set_cardinality_bound
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n l J d : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -2937,7 +2938,7 @@ namespace RML.ExpSum.Stepanov
 
 open Polynomial
 
-theorem stepanov_constraint_sum_eq (l d m J : ℕ) :
+def stepanov_constraint_sum_eq (l d m J : ℕ) :
     (∑ k : Fin l, (d + (k : ℕ) * (m - 1) + J)) =
       l * (d + J) + (m - 1) * (l * (l - 1) / 2) := by
   have hconv : (∑ k : Fin l, (d + (k : ℕ) * (m - 1) + J)) =
@@ -2955,7 +2956,7 @@ theorem stepanov_constraint_sum_eq (l d m J : ℕ) :
 
 set_option maxHeartbeats 1000000 in
 
-theorem stepanov_constraint_dimension_bound
+def stepanov_constraint_dimension_bound
     {q m l : ℕ} (hm : 3 < m) (hl : 0 < l)
     (hlsq : l * l ≤ q + 2 * l + 1)
     (hq : 100 * (m + 1) * l < q) :
@@ -3054,7 +3055,7 @@ theorem stepanov_constraint_dimension_bound
     nlinarith only [hdterm, hJterm, hmterm, hpoly, hprodLower]
   nlinarith only [hdouble]
 
-theorem stepanov_sqrt_parameters
+def stepanov_sqrt_parameters
     {q m : ℕ} (hm : 3 < m)
     (hq : 100 * (m + 1) * (Nat.sqrt q + 1) < q) :
     let l := Nat.sqrt q + 1
@@ -3086,7 +3087,7 @@ theorem stepanov_sqrt_parameters
   · omega
   · exact stepanov_constraint_dimension_bound hm hspos hlsq hq
 
-theorem stepanov_point_set_sqrt_bound
+def stepanov_point_set_sqrt_bound
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -3107,7 +3108,7 @@ theorem stepanov_point_set_sqrt_bound
   exact stepanov_point_set_cardinality_bound hcard f a hf (by omega)
     hd hl hlq hqodd hsize hf0 hnsq hdim
 
-theorem stepanov_raw_bound_to_sqrt
+def stepanov_raw_bound_to_sqrt
     {q m S : ℕ}
     (hm : 3 < m)
     (hlarge : 100 * (m + 1) * (Nat.sqrt q + 1) < q)
@@ -3201,7 +3202,7 @@ noncomputable def hyperellipticAffinePointFinset {F : Type*}
     [Field F] [Fintype F] (f : F[X]) : Finset (F × F) :=
   Finset.univ.filter fun z => z.2 ^ 2 = f.eval z.1
 
-theorem hyperellipticAffinePointFinset_card_fiber {F : Type*}
+def hyperellipticAffinePointFinset_card_fiber {F : Type*}
     [Field F] [Fintype F] (f : F[X]) :
     (hyperellipticAffinePointFinset f).card =
       ∑ x : F, (Finset.univ.filter fun y : F => y ^ 2 = f.eval x).card := by
@@ -3209,7 +3210,7 @@ theorem hyperellipticAffinePointFinset_card_fiber {F : Type*}
   simp only [hyperellipticAffinePointFinset, Finset.card_filter,
     Fintype.sum_prod_type]
 
-theorem hyperellipticAffinePoints_card {F : Type*}
+def hyperellipticAffinePoints_card {F : Type*}
     [Field F] [Fintype F] (hF : ringChar F ≠ 2) (f : F[X]) :
     ((hyperellipticAffinePointFinset f).card : ℤ) =
       (Fintype.card F : ℤ) + ∑ x : F, quadraticChar F (f.eval x) := by
@@ -3227,7 +3228,7 @@ noncomputable def quadraticValueFinset {F : Type*}
     [Field F] [Fintype F] (f : F[X]) (a : ℤ) : Finset F :=
   Finset.univ.filter fun x => quadraticChar F (f.eval x) = a
 
-theorem sum_quadraticChar_eq_card_one_sub_card_neg_one
+def sum_quadraticChar_eq_card_one_sub_card_neg_one
     {F : Type*} [Field F] [Fintype F] (f : F[X]) :
     ∑ x : F, quadraticChar F (f.eval x) =
       (quadraticValueFinset f 1).card -
@@ -3255,7 +3256,7 @@ theorem sum_quadraticChar_eq_card_one_sub_card_neg_one
             (fun x : F => quadraticChar F (f.eval x) = a) Finset.univ)
       rw [Finset.sum_sub_distrib, hind 1, hind (-1)]
 
-theorem hyperellipticAffinePoint_defect_eq
+def hyperellipticAffinePoint_defect_eq
     {F : Type*} [Field F] [Fintype F]
     (hF : ringChar F ≠ 2) (f : F[X]) :
     ((hyperellipticAffinePointFinset f).card : ℤ) - Fintype.card F =
@@ -3265,7 +3266,7 @@ theorem hyperellipticAffinePoint_defect_eq
     sum_quadraticChar_eq_card_one_sub_card_neg_one f]
   ring
 
-theorem quadraticChar_eq_one_iff_pow_half
+def quadraticChar_eq_one_iff_pow_half
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (hF : ringChar F ≠ 2) (hqodd : Odd (Fintype.card F)) (z : F) :
     quadraticChar F z = 1 ↔
@@ -3286,7 +3287,7 @@ theorem quadraticChar_eq_one_iff_pow_half
     · simp [hp]
     · simp [hp]
 
-theorem quadraticChar_eq_neg_one_iff_pow_half
+def quadraticChar_eq_neg_one_iff_pow_half
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (hF : ringChar F ≠ 2) (hqodd : Odd (Fintype.card F)) (z : F) :
     quadraticChar F z = -1 ↔
@@ -3322,7 +3323,7 @@ noncomputable def stepanovValueFinset {F : Type*}
   exact Finset.univ.filter fun x =>
     f.eval x = 0 ∨ (f.eval x) ^ ((Fintype.card F - 1) / 2) = a
 
-theorem quadraticZeroOrValueFinset_card
+def quadraticZeroOrValueFinset_card
     {F : Type*} [Field F] [Fintype F]
     (f : F[X]) {a : ℤ} (ha : a ≠ 0) :
     (quadraticZeroOrValueFinset f a).card =
@@ -3341,7 +3342,7 @@ theorem quadraticZeroOrValueFinset_card
       true_and] at hx0 hxa
     exact ha (hxa.symm.trans hx0)
 
-theorem quadraticZeroOrOne_eq_stepanovValueFinset
+def quadraticZeroOrOne_eq_stepanovValueFinset
     {F : Type*} [Field F] [Fintype F]
     (hF : ringChar F ≠ 2) (hqodd : Odd (Fintype.card F)) (f : F[X]) :
     quadraticZeroOrValueFinset f 1 = stepanovValueFinset f 1 := by
@@ -3352,7 +3353,7 @@ theorem quadraticZeroOrOne_eq_stepanovValueFinset
   rw [quadraticChar_eq_zero_iff]
   exact or_congr Iff.rfl (quadraticChar_eq_one_iff_pow_half hF hqodd _)
 
-theorem quadraticZeroOrNegOne_eq_stepanovValueFinset
+def quadraticZeroOrNegOne_eq_stepanovValueFinset
     {F : Type*} [Field F] [Fintype F]
     (hF : ringChar F ≠ 2) (hqodd : Odd (Fintype.card F)) (f : F[X]) :
     quadraticZeroOrValueFinset f (-1) = stepanovValueFinset f (-1) := by
@@ -3364,7 +3365,7 @@ theorem quadraticZeroOrNegOne_eq_stepanovValueFinset
   exact or_congr Iff.rfl
     (quadraticChar_eq_neg_one_iff_pow_half hF hqodd _)
 
-theorem quadraticValueFinset_card_partition
+def quadraticValueFinset_card_partition
     {F : Type*} [Field F] [Fintype F] (f : F[X]) :
     (quadraticValueFinset f 0).card +
       (quadraticValueFinset f 1).card +
@@ -3412,7 +3413,7 @@ open Polynomial
 
 namespace RML.ExpSum.Stepanov
 
-theorem separable_sq_sub_C_of_derivative_eq_neg_one
+def separable_sq_sub_C_of_derivative_eq_neg_one
     {F : Type*} [Field F] (h : F[X]) (k : F)
     (hh : derivative h = -1) (hk : k ≠ 0)
     (h2 : (2 : F) ≠ 0) : (h ^ 2 - C k).Separable := by
@@ -3443,7 +3444,7 @@ theorem separable_sq_sub_C_of_derivative_eq_neg_one
     _ = 1 := by
       simp [C_neg]
 
-theorem not_isScalarSquare_of_separable
+def not_isScalarSquare_of_separable
     {F : Type*} [Field F] (f : F[X])
     (hsep : f.Separable) (hdeg : 0 < f.natDegree) :
     ¬ IsScalarSquare f := by
@@ -3459,7 +3460,7 @@ theorem not_isScalarSquare_of_separable
   have hndeg := natDegree_eq_zero_of_isUnit hfun
   omega
 
-theorem stepanov_zero_or_one_raw_bound
+def stepanov_zero_or_one_raw_bound
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -3487,7 +3488,7 @@ theorem stepanov_zero_or_one_raw_bound
     stepanov_point_set_sqrt_bound hcard f (1 : F) hf hm hqodd
       hlarge hf0 hnsq
 
-theorem stepanov_zero_or_neg_one_raw_bound
+def stepanov_zero_or_neg_one_raw_bound
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -3515,7 +3516,7 @@ theorem stepanov_zero_or_neg_one_raw_bound
     stepanov_point_set_sqrt_bound hcard f (-1 : F) hf hm hqodd
       hlarge hf0 hnsq
 
-theorem stepanov_zero_or_one_sqrt_bound
+def stepanov_zero_or_one_sqrt_bound
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -3531,7 +3532,7 @@ theorem stepanov_zero_or_one_sqrt_bound
   exact stepanov_zero_or_one_raw_bound hcard hpodd f hf hm
     hlarge hf0 hnsq
 
-theorem stepanov_zero_or_neg_one_sqrt_bound
+def stepanov_zero_or_neg_one_sqrt_bound
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -3547,7 +3548,7 @@ theorem stepanov_zero_or_neg_one_sqrt_bound
   exact stepanov_zero_or_neg_one_raw_bound hcard hpodd f hf hm
     hlarge hf0 hnsq
 
-theorem abs_character_fiber_defect_lt
+def abs_character_fiber_defect_lt
     {q A B N0 N1 Nm E : ℕ}
     (hqodd : Odd q)
     (hpart : N0 + N1 + Nm = q)
@@ -3566,7 +3567,7 @@ theorem abs_character_fiber_defect_lt
       omega
     · exact sub_pos.mpr (by exact_mod_cast (Nat.lt_of_not_ge hle))
 
-theorem stepanov_hyperelliptic_defect_high_field
+def stepanov_hyperelliptic_defect_high_field
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {p n : ℕ} [Fact p.Prime] [CharP F p]
     (hcard : Fintype.card F = p ^ n)
@@ -3619,7 +3620,7 @@ noncomputable def kloostermanCurvePolynomial (p n : ℕ) [Fact p.Prime]
   (kloostermanArtinSchreier p n) ^ 2 -
     C (algebraMap (ZMod p) (GaloisField p n) (4 * c))
 
-theorem derivative_kloostermanArtinSchreier (p n : ℕ) [Fact p.Prime] :
+def derivative_kloostermanArtinSchreier (p n : ℕ) [Fact p.Prime] :
     derivative (kloostermanArtinSchreier p n) = -1 := by
   unfold kloostermanArtinSchreier
   rw [derivative_sub, derivative_X_pow, derivative_X]
@@ -3627,7 +3628,7 @@ theorem derivative_kloostermanArtinSchreier (p n : ℕ) [Fact p.Prime] :
   rw [hpzero]
   simp
 
-theorem natDegree_kloostermanArtinSchreier (p n : ℕ) [Fact p.Prime] :
+def natDegree_kloostermanArtinSchreier (p n : ℕ) [Fact p.Prime] :
     (kloostermanArtinSchreier p n).natDegree = p := by
   unfold kloostermanArtinSchreier
   rw [natDegree_sub_eq_left_of_natDegree_lt]
@@ -3635,14 +3636,14 @@ theorem natDegree_kloostermanArtinSchreier (p n : ℕ) [Fact p.Prime] :
   · rw [natDegree_X_pow, natDegree_X]
     exact (show p.Prime from Fact.out).one_lt
 
-theorem natDegree_kloostermanCurvePolynomial
+def natDegree_kloostermanCurvePolynomial
     (p n : ℕ) [Fact p.Prime] (c : ZMod p) :
     (kloostermanCurvePolynomial p n c).natDegree = 2 * p := by
   unfold kloostermanCurvePolynomial
   rw [natDegree_sub_C, natDegree_pow,
     natDegree_kloostermanArtinSchreier]
 
-theorem map_four_mul_ne_zero
+def map_four_mul_ne_zero
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) :
     algebraMap (ZMod p) (GaloisField p n) (4 * c) ≠ 0 := by
@@ -3666,7 +3667,7 @@ theorem map_four_mul_ne_zero
   apply FaithfulSMul.algebraMap_injective (ZMod p) (GaloisField p n)
   simpa using hz
 
-theorem coeff_zero_kloostermanCurvePolynomial_ne_zero
+def coeff_zero_kloostermanCurvePolynomial_ne_zero
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) :
     (kloostermanCurvePolynomial p n c).coeff 0 ≠ 0 := by
@@ -3675,7 +3676,7 @@ theorem coeff_zero_kloostermanCurvePolynomial_ne_zero
   simpa [kloostermanCurvePolynomial, kloostermanArtinSchreier,
     coeff_zero_eq_eval_zero, hp0] using neg_ne_zero.mpr hmap
 
-theorem separable_kloostermanCurvePolynomial
+def separable_kloostermanCurvePolynomial
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) :
     (kloostermanCurvePolynomial p n c).Separable := by
@@ -3692,7 +3693,7 @@ theorem separable_kloostermanCurvePolynomial
       (Nat.dvd_prime Nat.prime_two).mp hpdiv |>.resolve_left hp.ne_one
     exact hpne2 hpeq
 
-theorem not_isScalarSquare_kloostermanCurvePolynomial
+def not_isScalarSquare_kloostermanCurvePolynomial
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) :
     ¬ IsScalarSquare (kloostermanCurvePolynomial p n c) := by
@@ -3702,7 +3703,7 @@ theorem not_isScalarSquare_kloostermanCurvePolynomial
   have hp : 0 < p := (show p.Prime from Fact.out).pos
   omega
 
-theorem kloostermanCurve_defect_high_extension
+def kloostermanCurve_defect_high_extension
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) (hn : n ≠ 0)
     (hlarge : 100 * (2 * p + 1) * (Nat.sqrt (p ^ n) + 1) < p ^ n) :
@@ -3758,7 +3759,7 @@ noncomputable def etaPoly
   else ZMod.stdAddChar
     (-f.nextCoeff - t * (f.coeff 1 / f.coeff 0))
 
-lemma etaPoly_one
+def etaPoly_one
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     etaPoly p t 1 = 1 := by
   have h0 : (1 : FpPoly p).coeff 0 = 1 := by
@@ -3773,7 +3774,7 @@ lemma etaPoly_one
   rw [hn, h1, h0]
   simp
 
-lemma etaPoly_mul_of_monic
+def etaPoly_mul_of_monic
     (p : ℕ) [Fact p.Prime] (t : Fp p)
     {f g : FpPoly p} (hf : f.Monic) (hg : g.Monic) :
     etaPoly p t (f * g) = etaPoly p t f * etaPoly p t g := by
@@ -3805,7 +3806,7 @@ noncomputable def monicFromCoeffs
     (p n : ℕ) [Fact p.Prime] (a : Fin n → Fp p) : FpPoly p :=
   X ^ n + ∑ i : Fin n, C (a i) * X ^ (i : ℕ)
 
-lemma monicFromCoeffs_monic
+def monicFromCoeffs_monic
     (p n : ℕ) [Fact p.Prime] (a : Fin n → Fp p) :
     (monicFromCoeffs p n a).Monic := by
   unfold monicFromCoeffs
@@ -3817,7 +3818,7 @@ noncomputable def A
     (p : ℕ) [Fact p.Prime] (t : Fp p) (n : ℕ) : ℂ :=
   ∑ a : Fin n → Fp p, etaPoly p t (monicFromCoeffs p n a)
 
-theorem A_one_eq_K
+def A_one_eq_K
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     A p t 1 = baseKloosterman p t := by
   unfold A baseKloosterman monicFromCoeffs
@@ -3847,7 +3848,7 @@ namespace RML.ExpSum.Dickson
 
 open Polynomial
 
-theorem A_zero_eq_one
+def A_zero_eq_one
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     A p t 0 = 1 := by
   unfold A monicFromCoeffs
@@ -3857,17 +3858,17 @@ noncomputable def monicQuadratic
     {p : ℕ} [Fact p.Prime] (b c : Fp p) : FpPoly p :=
   X ^ 2 + C b * X + C c
 
-lemma monicQuadratic_coeff_zero
+def monicQuadratic_coeff_zero
     {p : ℕ} [Fact p.Prime] (b c : Fp p) :
     (monicQuadratic b c).coeff 0 = c := by
   simp [monicQuadratic]
 
-lemma monicQuadratic_coeff_one
+def monicQuadratic_coeff_one
     {p : ℕ} [Fact p.Prime] (b c : Fp p) :
     (monicQuadratic b c).coeff 1 = b := by
   simp [monicQuadratic]
 
-lemma monicQuadratic_nextCoeff
+def monicQuadratic_nextCoeff
     {p : ℕ} [Fact p.Prime] (b c : Fp p) :
     (monicQuadratic b c).nextCoeff = b := by
   have hdegD : (monicQuadratic b c).degree = (2 : WithBot ℕ) := by
@@ -3882,7 +3883,7 @@ lemma monicQuadratic_nextCoeff
     natDegree_eq_of_degree_eq_some hdegD
   simp [Polynomial.nextCoeff, hdeg, monicQuadratic_coeff_one]
 
-lemma etaPoly_monicQuadratic
+def etaPoly_monicQuadratic
     (p : ℕ) [Fact p.Prime] (t b c : Fp p) :
     etaPoly p t (monicQuadratic b c) =
       if c = 0 then 0
@@ -3897,7 +3898,7 @@ lemma etaPoly_monicQuadratic
     field_simp [hc]
     ring
 
-lemma sum_etaPoly_monicQuadratic
+def sum_etaPoly_monicQuadratic
     (p : ℕ) [Fact p.Prime] {t c : Fp p} (ht : t ≠ 0) :
     (∑ b : Fp p, etaPoly p t (monicQuadratic b c)) =
       if c = -t then (p : ℂ) else 0 := by
@@ -3949,12 +3950,12 @@ noncomputable def finTwoCoeffEquiv
   (Fin.consEquiv (fun _ : Fin 2 => Fp p)).symm |>.trans
     (Equiv.prodCongr (Equiv.refl (Fp p)) (Equiv.funUnique (Fin 1) (Fp p)))
 
-lemma finTwoCoeffEquiv_apply
+def finTwoCoeffEquiv_apply
     (p : ℕ) [Fact p.Prime] (a : Fin 2 → Fp p) :
     finTwoCoeffEquiv p a = (a 0, a 1) := by
   rfl
 
-lemma monicFromCoeffs_two
+def monicFromCoeffs_two
     (p : ℕ) [Fact p.Prime] (a : Fin 2 → Fp p) :
     monicFromCoeffs p 2 a = monicQuadratic (a 1) (a 0) := by
   unfold monicFromCoeffs monicQuadratic
@@ -3962,7 +3963,7 @@ lemma monicFromCoeffs_two
   norm_num
   ring
 
-theorem A_two_eq_card
+def A_two_eq_card
     (p : ℕ) [Fact p.Prime] {t : Fp p} (ht : t ≠ 0) :
     A p t 2 = (p : ℂ) := by
   unfold A
@@ -3989,7 +3990,7 @@ namespace RML.ExpSum.Dickson
 
 open Polynomial
 
-lemma coeff_fintype_sum
+def coeff_fintype_sum
     {R ι : Type*} [Semiring R] [Fintype ι]
     (f : ι → Polynomial R) (j : ℕ) :
     (∑ i : ι, f i).coeff j = ∑ i : ι, (f i).coeff j := by
@@ -3999,7 +4000,7 @@ lemma coeff_fintype_sum
   | @insert a s ha ih =>
       rw [Finset.sum_insert ha, Finset.sum_insert ha, coeff_add, ih]
 
-lemma monicFromCoeffs_degree
+def monicFromCoeffs_degree
     (p n : ℕ) [Fact p.Prime] (a : Fin n → Fp p) :
     (monicFromCoeffs p n a).degree = n := by
   unfold monicFromCoeffs
@@ -4008,7 +4009,7 @@ lemma monicFromCoeffs_degree
   · rw [degree_X_pow]
     exact degree_sum_fin_lt a
 
-lemma monicFromCoeffs_coeff_lt
+def monicFromCoeffs_coeff_lt
     (p n j : ℕ) [Fact p.Prime] (hj : j < n)
     (a : Fin n → Fp p) :
     (monicFromCoeffs p n a).coeff j = a ⟨j, hj⟩ := by
@@ -4038,7 +4039,7 @@ lemma monicFromCoeffs_coeff_lt
 noncomputable def lastIndex (n : ℕ) (hn : 0 < n) : Fin n :=
   ⟨n - 1, Nat.sub_lt hn (by norm_num)⟩
 
-lemma monicFromCoeffs_nextCoeff
+def monicFromCoeffs_nextCoeff
     (p n : ℕ) [Fact p.Prime] (hn : 0 < n)
     (a : Fin n → Fp p) :
     (monicFromCoeffs p n a).nextCoeff = a (lastIndex n hn) := by
@@ -4070,14 +4071,14 @@ noncomputable def shiftLastEquiv
     · simp [hi]
     · simp [hi]
 
-lemma shiftLastEquiv_at_last
+def shiftLastEquiv_at_last
     (p n : ℕ) [Fact p.Prime] (hn : 0 < n) (u : Fp p)
     (a : Fin n → Fp p) :
     shiftLastEquiv p n hn u a (lastIndex n hn) =
       a (lastIndex n hn) + u := by
   simp [shiftLastEquiv]
 
-lemma shiftLastEquiv_at_zero
+def shiftLastEquiv_at_zero
     (p n : ℕ) [Fact p.Prime] (hn2 : 2 ≤ n) (u : Fp p)
     (a : Fin n → Fp p) :
     shiftLastEquiv p n (lt_of_lt_of_le (by norm_num) hn2) u a
@@ -4092,7 +4093,7 @@ lemma shiftLastEquiv_at_zero
     omega
   simp [shiftLastEquiv, hn, hne]
 
-lemma shiftLastEquiv_at_one
+def shiftLastEquiv_at_one
     (p n : ℕ) [Fact p.Prime] (hn3 : 3 ≤ n) (u : Fp p)
     (a : Fin n → Fp p) :
     shiftLastEquiv p n (lt_of_lt_of_le (by norm_num) hn3) u a
@@ -4107,7 +4108,7 @@ lemma shiftLastEquiv_at_one
     omega
   simp [shiftLastEquiv, hn, hne]
 
-lemma etaPoly_shiftLast
+def etaPoly_shiftLast
     (p n : ℕ) [Fact p.Prime] (hn3 : 3 ≤ n)
     (t u : Fp p) (a : Fin n → Fp p) :
     etaPoly p t
@@ -4164,7 +4165,7 @@ lemma etaPoly_shiftLast
       ring
     rw [harg, AddChar.map_add_eq_mul]
 
-theorem A_eq_zero_of_three_le
+def A_eq_zero_of_three_le
     (p n : ℕ) [Fact p.Prime] (hn3 : 3 ≤ n) (t : Fp p) :
     A p t n = 0 := by
   let hn : 0 < n := lt_of_lt_of_le (by norm_num) hn3
@@ -4212,7 +4213,7 @@ namespace RML.ExpSum.Dickson
 
 open Polynomial
 
-theorem dickson_one_eval_add_of_mul
+def dickson_one_eval_add_of_mul
     {R : Type*} [CommRing R] (x y a : R) (hxy : x * y = a) :
     ∀ n : ℕ, (Polynomial.dickson 1 a n).eval (x + y) = x ^ n + y ^ n
   | 0 => by norm_num [Polynomial.dickson_zero]
@@ -4285,7 +4286,7 @@ noncomputable def monicDegOfFactorData
   · rw [natDegree_multiset_prod_of_monic s.1 hmonic]
     exact s.2.2
 
-theorem factorData_left_inv
+def factorData_left_inv
     (p n : ℕ) [Fact p.Prime] (f : MonicDeg p n) :
     monicDegOfFactorData p n (factorDataOf p n f) = f := by
   apply Subtype.ext
@@ -4293,7 +4294,7 @@ theorem factorData_left_inv
   rw [prod_normalizedFactors_eq f.2.1.ne_zero,
     f.2.1.normalize_eq_self]
 
-theorem factorData_right_inv
+def factorData_right_inv
     (p n : ℕ) [Fact p.Prime] (s : FactorData p n) :
     factorDataOf p n (monicDegOfFactorData p n s) = s := by
   apply Subtype.ext
@@ -4338,13 +4339,13 @@ noncomputable def monicToCoeffVector
     MonicDeg p n → (Fin n → ZMod p) :=
   fun f i => f.1.coeff i
 
-theorem coeffVector_left_inv
+def coeffVector_left_inv
     (p n : ℕ) [Fact p.Prime] (a : Fin n → ZMod p) :
     monicToCoeffVector p n (coeffVectorToMonic p n a) = a := by
   funext i
   exact monicFromCoeffs_coeff_lt p n i.1 i.2 a
 
-theorem coeffVector_right_inv
+def coeffVector_right_inv
     (p n : ℕ) [Fact p.Prime] (f : MonicDeg p n) :
     coeffVectorToMonic p n (monicToCoeffVector p n f) = f := by
   apply Subtype.ext
@@ -4400,7 +4401,7 @@ namespace RML.ExpSum.Carlitz
 open Polynomial
 open RML.ExpSum.Dickson
 
-theorem etaPoly_multiset_prod_of_monic
+def etaPoly_multiset_prod_of_monic
     (p : ℕ) [Fact p.Prime] (t : ZMod p)
     (s : Multiset (Polynomial (ZMod p)))
     (hs : ∀ f ∈ s, f.Monic) :
@@ -4424,7 +4425,7 @@ noncomputable def factorWeight
     (s : FactorData p n) : ℂ :=
   (s.1.map (etaPoly p t)).prod
 
-theorem etaPoly_eq_factorWeight
+def etaPoly_eq_factorWeight
     (p n : ℕ) [Fact p.Prime] (t : ZMod p)
     (f : MonicDeg p n) :
     etaPoly p t f.1 =
@@ -4462,7 +4463,7 @@ noncomputable def coeffFactorEquiv
     (Fin n → ZMod p) ≃ FactorData p n :=
   (coeffVectorEquivMonicDeg p n).trans (monicFactorEquiv p n)
 
-theorem A_eq_factorData_sum
+def A_eq_factorData_sum
     (p : ℕ) [Fact p.Prime] (t : ZMod p) (n : ℕ) :
     A p t n =
       letI : Fintype (FactorData p n) :=
@@ -4509,7 +4510,7 @@ noncomputable def weilKloostermanPrime
   ∑ x : ZMod p,
     if x = 0 then 0 else ZMod.stdAddChar (m * x + n * x⁻¹)
 
-theorem kloostermanSumPrime_eq_weilKloostermanPrime
+def kloostermanSumPrime_eq_weilKloostermanPrime
     (p : ℕ) [Fact p.Prime] (a b : ZMod p) :
     kloostermanSumPrime p a b = weilKloostermanPrime p b a := by
   rfl
@@ -4519,7 +4520,7 @@ def Weil1948PrimeKloostermanBound : Prop :=
     m ≠ 0 → n ≠ 0 →
       ‖weilKloostermanPrime p m n‖ ≤ 2 * Real.sqrt p
 
-theorem primeNondegenerateWeil_iff_weil1948 :
+def primeNondegenerateWeil_iff_weil1948 :
     PrimeNondegenerateWeil ↔ Weil1948PrimeKloostermanBound := by
   constructor
   · intro h p _ m n hm hn
@@ -4529,7 +4530,7 @@ theorem primeNondegenerateWeil_iff_weil1948 :
     rw [kloostermanSumPrime_eq_weilKloostermanPrime]
     exact h p b a hb ha
 
-theorem weilKloostermanPrime_scaling
+def weilKloostermanPrime_scaling
     (p : ℕ) [Fact p.Prime] (m n : ZMod p)
     (hm : m ≠ 0) :
     weilKloostermanPrime p m n =
@@ -4555,7 +4556,7 @@ theorem weilKloostermanPrime_scaling
       _ = (n * x⁻¹) * (m * m⁻¹) := by rw [hminv]
       _ = m * n * (x⁻¹ * m⁻¹) := by ac_rfl
 
-theorem kloostermanSumPrime_scaling
+def kloostermanSumPrime_scaling
     (p : ℕ) [Fact p.Prime] (a b : ZMod p)
     (hb : b ≠ 0) :
     kloostermanSumPrime p a b =
@@ -4569,7 +4570,7 @@ def OneParameterPrimeWeil : Prop :=
     a ≠ 0 →
       ‖kloostermanSumPrime p a 1‖ ≤ 2 * Real.sqrt p
 
-theorem primeNondegenerateWeil_iff_oneParameter :
+def primeNondegenerateWeil_iff_oneParameter :
     PrimeNondegenerateWeil ↔ OneParameterPrimeWeil := by
   constructor
   · intro h p _ a ha
@@ -4611,18 +4612,18 @@ noncomputable def degreeOneEquiv
     Fp p ≃ₐ[Fp p] Ext p 1 :=
   (GaloisField.equivZmodP p).symm
 
-lemma trace_degreeOneEquiv
+def trace_degreeOneEquiv
     (p : ℕ) [Fact p.Prime] (x : Fp p) :
     Algebra.trace (Fp p) (Ext p 1) (degreeOneEquiv p x) = x := by
   rw [Algebra.trace_eq_of_algEquiv (degreeOneEquiv p) x]
   exact Algebra.trace_self_apply x
 
-lemma psiExt_degreeOneEquiv
+def psiExt_degreeOneEquiv
     (p : ℕ) [Fact p.Prime] (x : Fp p) :
     psiExt p 1 (degreeOneEquiv p x) = ZMod.stdAddChar x := by
   simp [psiExt, trace_degreeOneEquiv]
 
-theorem Kext_one_eq_kloostermanSumPrime
+def Kext_one_eq_kloostermanSumPrime
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     Kext p 1 t = RML.ExpSum.Weil.kloostermanSumPrime p t 1 := by
   classical
@@ -4667,7 +4668,7 @@ namespace RML.ExpSum.Carlitz
 
 open Polynomial
 
-lemma minpoly_coeff_zero_ne_zero_of_ne_zero
+def minpoly_coeff_zero_ne_zero_of_ne_zero
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     (minpoly K x).coeff 0 ≠ 0 := by
@@ -4683,7 +4684,7 @@ lemma minpoly_coeff_zero_ne_zero_of_ne_zero
   simp at heval
   exact hx heval
 
-lemma adjoin_inv_eq_adjoin
+def adjoin_inv_eq_adjoin
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     {x : L} (hx : x ≠ 0) :
     IntermediateField.adjoin K ({x⁻¹} : Set L) =
@@ -4706,7 +4707,7 @@ lemma adjoin_inv_eq_adjoin
       (IntermediateField.adjoin K ({x⁻¹} : Set L)).inv_mem hxin
     simpa [hx] using hinv
 
-lemma minpoly_inv_natDegree_eq
+def minpoly_inv_natDegree_eq
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     (minpoly K x⁻¹).natDegree = (minpoly K x).natDegree := by
@@ -4730,7 +4731,7 @@ noncomputable def invMinpolyCandidate
     (x : L) : Polynomial K :=
   C ((minpoly K x).coeff 0)⁻¹ * (minpoly K x).reverse
 
-lemma invMinpolyCandidate_monic
+def invMinpolyCandidate_monic
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     (invMinpolyCandidate K L x).Monic := by
@@ -4744,7 +4745,7 @@ lemma invMinpolyCandidate_monic
     Polynomial.leadingCoeff_C, Polynomial.reverse_leadingCoeff, htrail]
   exact inv_mul_cancel₀ hc
 
-lemma invMinpolyCandidate_aeval_inv
+def invMinpolyCandidate_aeval_inv
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     Polynomial.aeval x⁻¹ (invMinpolyCandidate K L x) = 0 := by
@@ -4759,7 +4760,7 @@ lemma invMinpolyCandidate_aeval_inv
       (by simpa [Polynomial.aeval_def] using minpoly.aeval K x)
   simpa using h
 
-lemma invMinpolyCandidate_natDegree
+def invMinpolyCandidate_natDegree
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     (invMinpolyCandidate K L x).natDegree =
@@ -4775,7 +4776,7 @@ lemma invMinpolyCandidate_natDegree
   rw [Polynomial.natDegree_C_mul (inv_ne_zero hc)]
   exact hrevdeg
 
-theorem minpoly_inv_eq_normalized_reverse
+def minpoly_inv_eq_normalized_reverse
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     minpoly K x⁻¹ =
@@ -4791,7 +4792,7 @@ theorem minpoly_inv_eq_normalized_reverse
         (minpoly.monic (IsIntegral.of_finite K x⁻¹)).ne_zero,
       minpoly_inv_natDegree_eq hx]
 
-lemma reverse_nextCoeff_eq_coeff_one
+def reverse_nextCoeff_eq_coeff_one
     {K : Type*} [Field K] {P : Polynomial K}
     (hdeg : 0 < P.natDegree) (hc : P.coeff 0 ≠ 0) :
     P.reverse.nextCoeff = P.coeff 1 := by
@@ -4806,7 +4807,7 @@ lemma reverse_nextCoeff_eq_coeff_one
   have hcalc : P.natDegree - (P.natDegree - 1) = 1 := by omega
   rw [hcalc]
 
-theorem minpoly_inv_nextCoeff_eq_coeff_one_div_coeff_zero
+def minpoly_inv_nextCoeff_eq_coeff_one_div_coeff_zero
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] {x : L} (hx : x ≠ 0) :
     (minpoly K x⁻¹).nextCoeff =
@@ -4832,7 +4833,7 @@ namespace RML.ExpSum.Carlitz
 
 open Polynomial
 
-lemma trace_carlitz_arg
+def trace_carlitz_arg
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L]
     (t : K) {x : L} (hx : x ≠ 0) :
@@ -4860,7 +4861,7 @@ lemma trace_carlitz_arg
   push_cast
   ring
 
-theorem psiExt_carlitz_arg_eq_etaPoly_pow
+def psiExt_carlitz_arg_eq_etaPoly_pow
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (t : Fp p) {x : Ext p n} (hx : x ≠ 0) :
     psiExt p n
@@ -4913,7 +4914,7 @@ noncomputable def conjSigmaEquiv
     rfl
   right_inv x := rfl
 
-theorem sum_eq_sum_conjRootClass
+def sum_eq_sum_conjRootClass
     {F L M : Type*} [Field F] [Field L] [Algebra F L]
     [Fintype L] [Fintype (ConjRootClass F L)]
     [∀ c : ConjRootClass F L, Fintype c.carrier]
@@ -4936,7 +4937,7 @@ namespace RML.ExpSum.Carlitz
 
 open Polynomial
 
-lemma conjCarrier_card_eq_minpoly_natDegree
+def conjCarrier_card_eq_minpoly_natDegree
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (c : ConjRootClass (Fp p) (Ext p n))
     [Fintype c.carrier] :
@@ -4959,7 +4960,7 @@ lemma conjCarrier_card_eq_minpoly_natDegree
       Polynomial.card_rootSet_eq_natDegree
         c.separable_minpoly c.splits_minpoly
 
-lemma minpoly_eq_class_minpoly
+def minpoly_eq_class_minpoly
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     {c : ConjRootClass (Fp p) (Ext p n)}
     (y : c.carrier) :
@@ -4973,7 +4974,7 @@ lemma minpoly_eq_class_minpoly
       exact ConjRootClass.minpoly_mk (K := Fp p) (y : Ext p n)
     _ = c.minpoly := congrArg ConjRootClass.minpoly hy
 
-lemma relative_finrank_eq_total_div_classDegree
+def relative_finrank_eq_total_div_classDegree
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     {c : ConjRootClass (Fp p) (Ext p n)}
     (y : c.carrier) :
@@ -5025,7 +5026,7 @@ noncomputable def classGhost
       RML.ExpSum.Dickson.etaPoly p t c.minpoly ^
         (n / c.minpoly.natDegree)
 
-theorem Kext_eq_classGhost
+def Kext_eq_classGhost
     (p n : ℕ) [Fact p.Prime] [NeZero n] (t : Fp p) :
     Kext p n t = classGhost p n t := by
   classical
@@ -5107,14 +5108,14 @@ noncomputable def classToRelevant
   rw [GaloisField.finrank p (NeZero.ne n)] at hd
   exact hd
 
-lemma classToRelevant_injective
+def classToRelevant_injective
     (p n : ℕ) [Fact p.Prime] [NeZero n] :
     Function.Injective (classToRelevant p n) := by
   intro c d h
   apply ConjRootClass.minpoly_injective
   exact congrArg Subtype.val h
 
-lemma classToRelevant_surjective
+def classToRelevant_surjective
     (p n : ℕ) [Fact p.Prime] [NeZero n] :
     Function.Surjective (classToRelevant p n) := by
   intro P
@@ -5188,7 +5189,7 @@ noncomputable def irredGhost
       RML.ExpSum.Dickson.etaPoly p t P.1 ^
         (n / P.1.natDegree)
 
-lemma minpoly_zero_class_eq_X
+def minpoly_zero_class_eq_X
     (p n : ℕ) [Fact p.Prime] [NeZero n] :
     (0 : ConjRootClass (Fp p) (Ext p n)).minpoly =
       (X : Polynomial (Fp p)) := by
@@ -5196,7 +5197,7 @@ lemma minpoly_zero_class_eq_X
   simpa using
     (minpoly.eq_X_sub_C (Ext p n) (0 : Fp p))
 
-theorem classGhost_eq_irredGhost
+def classGhost_eq_irredGhost
     (p n : ℕ) [Fact p.Prime] [NeZero n] (t : Fp p) :
     classGhost p n t = irredGhost p n t := by
   classical
@@ -5235,7 +5236,7 @@ theorem classGhost_eq_irredGhost
     rw [zero_pow (NeZero.ne n)]
   · rw [if_neg hc]
 
-theorem Kext_eq_irredGhost
+def Kext_eq_irredGhost
     (p n : ℕ) [Fact p.Prime] [NeZero n] (t : Fp p) :
     Kext p n t = irredGhost p n t := by
   rw [Kext_eq_classGhost, classGhost_eq_irredGhost]
@@ -5251,7 +5252,7 @@ namespace RML.ExpSum.Carlitz
 open Polynomial
 open RML.ExpSum.Dickson
 
-theorem prod_heq_of_heq
+def prod_heq_of_heq
     {α α' β β' : Type}
     {a : α} {a' : α'} {b : β} {b' : β'}
     (ha : a ≍ a') (hb : b ≍ b') :
@@ -5260,7 +5261,7 @@ theorem prod_heq_of_heq
   cases hb
   rfl
 
-theorem nested_sigma_heq
+def nested_sigma_heq
     {α : Type}
     {γ : α → Type}
     {δ : (a : α) → γ a → Type}
@@ -5414,7 +5415,7 @@ noncomputable def pointedToPrimePower
     ⟨um, hufac, hudeg⟩
   exact ⟨j, P, u⟩
 
-theorem pointed_primePower_left
+def pointed_primePower_left
     (p n : ℕ) [Fact p.Prime]
     (z : PrimePowerDecomp p n) :
     pointedToPrimePower p n (primePowerToPointed p n z) = z := by
@@ -5495,7 +5496,7 @@ theorem pointed_primePower_left
     prod_heq_of_heq hP hU
   exact Sigma.ext hj hsnd
 
-theorem primePower_pointed_left
+def primePower_pointed_left
     (p n : ℕ) [Fact p.Prime]
     (z : PointedFactorData p n) :
     primePowerToPointed p n (pointedToPrimePower p n z) = z := by
@@ -5616,7 +5617,7 @@ noncomputable def pointedWeight
     (z : PointedFactorData p n) : ℂ :=
   (z.2.1.1.natDegree : ℂ) * factorWeight p t z.1
 
-theorem pointedWeight_primePowerToPointed
+def pointedWeight_primePowerToPointed
     (p n : ℕ) [Fact p.Prime] (t : ZMod p)
     (z : PrimePowerDecomp p n) :
     pointedWeight p n t (primePowerToPointed p n z) =
@@ -5631,7 +5632,7 @@ theorem pointedWeight_primePowerToPointed
 open Polynomial
 open RML.ExpSum.Dickson
 
-theorem sum_count_natDegree
+def sum_count_natDegree
     {p : ℕ} (s : Multiset (Polynomial (ZMod p))) :
     ∑ q ∈ s.toFinset, s.count q * q.natDegree =
       (s.map Polynomial.natDegree).sum := by
@@ -5679,7 +5680,7 @@ theorem sum_count_natDegree
           simp [ha, add_comm]
         · simpa using ha
 
-theorem pointedFiber_sum
+def pointedFiber_sum
     (p n : ℕ) [Fact p.Prime] (t : ZMod p)
     (s : FactorData p n) :
     (∑ z :
@@ -5739,7 +5740,7 @@ theorem pointedFiber_sum
 open Polynomial
 open RML.ExpSum.Dickson
 
-theorem sum_primePowerWeight_eq_sum_pointedWeight
+def sum_primePowerWeight_eq_sum_pointedWeight
     (p n : ℕ) [Fact p.Prime] (t : ZMod p) :
     (∑ z : PrimePowerDecomp p n, primePowerWeight p n t z) =
       ∑ z : PointedFactorData p n, pointedWeight p n t z := by
@@ -5750,7 +5751,7 @@ theorem sum_primePowerWeight_eq_sum_pointedWeight
     (pointedWeight p n t)
     (fun z => (pointedWeight_primePowerToPointed p n t z).symm)
 
-theorem sum_pointedWeight_eq_n_mul_A
+def sum_pointedWeight_eq_n_mul_A
     (p n : ℕ) [Fact p.Prime] (t : ZMod p) :
     (∑ z : PointedFactorData p n, pointedWeight p n t z) =
       (n : ℂ) * A p t n := by
@@ -5787,7 +5788,7 @@ theorem sum_pointedWeight_eq_n_mul_A
     _ = (n : ℂ) * A p t n := by
           rw [A_eq_factorData_sum]
 
-theorem sum_primePowerWeight_eq_ghost_convolution
+def sum_primePowerWeight_eq_ghost_convolution
     (p n : ℕ) [Fact p.Prime] (t : ZMod p) :
     (∑ z : PrimePowerDecomp p n, primePowerWeight p n t z) =
       ∑ j : Fin n,
@@ -5848,7 +5849,7 @@ theorem sum_primePowerWeight_eq_ghost_convolution
 open Polynomial
 open RML.ExpSum.Dickson
 
-theorem newton_irredGhost
+def newton_irredGhost
     (p n : ℕ) [Fact p.Prime] (t : ZMod p) :
     (n : ℂ) * A p t n =
       ∑ j : Fin n,
@@ -5865,7 +5866,7 @@ theorem newton_irredGhost
           A p t (n - (j.1 + 1)) :=
       sum_primePowerWeight_eq_ghost_convolution p n t
 
-theorem newton_Kext
+def newton_Kext
     (p n : ℕ) [Fact p.Prime] (t : ZMod p) :
     (n : ℂ) * A p t n =
       ∑ j : Fin n,
@@ -5893,11 +5894,11 @@ noncomputable def KSeries (K : ℕ → ℂ) : ℂ⟦X⟧ :=
 noncomputable def quadraticL (K1 q : ℂ) : ℂ⟦X⟧ :=
   1 + C K1 * X + C q * X ^ 2
 
-@[simp] theorem constantCoeff_quadraticL (K1 q : ℂ) :
+@[simp] def constantCoeff_quadraticL (K1 q : ℂ) :
     constantCoeff (quadraticL K1 q) = 1 := by
   simp [quadraticL]
 
-private theorem logDerivative_mul_one_add_X :
+private def logDerivative_mul_one_add_X :
     d⁄dX ℂ (log ℂ) * (1 + X) = 1 := by
   rw [deriv_log, mul_add, mul_one]
   ext n
@@ -5905,7 +5906,7 @@ private theorem logDerivative_mul_one_add_X :
   | zero => rw [map_add, coeff_zero_mul_X, coeff_mk]; simp
   | succ n => rw [map_add, coeff_succ_mul_X]; simp [coeff_mk, pow_succ]
 
-theorem derivative_logOf_mul_self
+def derivative_logOf_mul_self
     {f : ℂ⟦X⟧} (hf : constantCoeff f = 1) :
     d⁄dX ℂ (logOf f) * f = d⁄dX ℂ f := by
   have hg0 : constantCoeff (f - 1) = 0 := by
@@ -5927,11 +5928,11 @@ theorem derivative_logOf_mul_self
           ring
     _ = d⁄dX ℂ f := by rw [hlog', mul_one]
 
-@[simp] theorem coeff_KSeries_succ (K : ℕ → ℂ) (n : ℕ) :
+@[simp] def coeff_KSeries_succ (K : ℕ → ℂ) (n : ℕ) :
     coeff (n + 1) (KSeries K) = K (n + 1) / ((n + 1 : ℕ) : ℂ) := by
   simp [KSeries]
 
-theorem coeff_derivative_KSeries (K : ℕ → ℂ) (n : ℕ) :
+def coeff_derivative_KSeries (K : ℕ → ℂ) (n : ℕ) :
     coeff n (d⁄dX ℂ (KSeries K)) = K (n + 1) := by
   rw [coeff_derivative, coeff_KSeries_succ]
   have hcast : (((n + 1 : ℕ) : ℂ)) = (n : ℂ) + 1 := by
@@ -5939,7 +5940,7 @@ theorem coeff_derivative_KSeries (K : ℕ → ℂ) (n : ℕ) :
   rw [hcast]
   field_simp
 
-theorem coeff_quadraticL_of_three_le
+def coeff_quadraticL_of_three_le
     (K1 q : ℂ) {n : ℕ} (hn : 3 ≤ n) :
     coeff n (quadraticL K1 q) = 0 := by
   have hn0 : n ≠ 0 := by omega
@@ -5947,7 +5948,7 @@ theorem coeff_quadraticL_of_three_le
   have hn2 : n ≠ 2 := by omega
   simp [quadraticL, coeff_X, coeff_X_pow, hn0, hn1, hn2]
 
-theorem coeff_mul_quadraticL
+def coeff_mul_quadraticL
     (D : ℂ⟦X⟧) (K1 q : ℂ) (r : ℕ) :
     coeff (r + 2) (D * quadraticL K1 q) =
       coeff (r + 2) D +
@@ -5972,7 +5973,7 @@ theorem coeff_mul_quadraticL
   simp
   ring
 
-theorem recurrence_shifted_of_generating_identity
+def recurrence_shifted_of_generating_identity
     (K : ℕ → ℂ) (q : ℂ)
     (hgen :
       KSeries K = logOf (quadraticL (K 1) q)) :
@@ -5994,7 +5995,7 @@ theorem recurrence_shifted_of_generating_identity
   simpa [mul_comm, mul_left_comm, mul_assoc,
     Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hc
 
-theorem recurrence_of_generating_identity
+def recurrence_of_generating_identity
     (K : ℕ → ℂ) (q : ℂ)
     (hgen :
       KSeries K = logOf (quadraticL (K 1) q)) :
@@ -6007,7 +6008,7 @@ theorem recurrence_of_generating_identity
 
 open PowerSeries
 
-theorem coeff_one_mul_quadraticL
+def coeff_one_mul_quadraticL
     (D : ℂ⟦X⟧) (K1 q : ℂ) :
     coeff 1 (D * quadraticL K1 q) =
       coeff 1 D + K1 * coeff 0 D := by
@@ -6028,7 +6029,7 @@ theorem coeff_one_mul_quadraticL
   simp
   ring
 
-theorem K_two_eq_of_generating_identity
+def K_two_eq_of_generating_identity
     (K : ℕ → ℂ) (q : ℂ)
     (hgen :
       KSeries K = logOf (quadraticL (K 1) q)) :
@@ -6056,7 +6057,7 @@ noncomputable def spectralPoly (K1 q : ℂ) : ℂ[X] :=
     (Polynomial.C K1 * Polynomial.X +
       Polynomial.C q)
 
-theorem spectralPoly_degree (K1 q : ℂ) :
+def spectralPoly_degree (K1 q : ℂ) :
     (spectralPoly K1 q).degree = 2 := by
   unfold spectralPoly
   rw [degree_add_eq_left_of_degree_lt]
@@ -6066,7 +6067,7 @@ theorem spectralPoly_degree (K1 q : ℂ) :
     · exact (degree_C_mul_X_le K1).trans_lt (by norm_num)
     · exact degree_C_le.trans_lt (by norm_num)
 
-theorem exists_spectral_roots_of_generating_identity
+def exists_spectral_roots_of_generating_identity
     (K : ℕ → ℂ) (q : ℂ)
     (hgen :
       KSeries K = logOf (quadraticL (K 1) q)) :
@@ -6155,11 +6156,11 @@ noncomputable def Kseq
       letI : NeZero (n + 1) := ⟨Nat.succ_ne_zero n⟩
       Kext p (n + 1) t
 
-@[simp] theorem Kseq_zero
+@[simp] def Kseq_zero
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     Kseq p t 0 = 0 := rfl
 
-@[simp] theorem Kseq_succ
+@[simp] def Kseq_succ
     (p : ℕ) [Fact p.Prime] (t : Fp p) (n : ℕ) :
     Kseq p t (n + 1) = Kext p (n + 1) t := by
   rfl
@@ -6168,25 +6169,25 @@ noncomputable def LSeriesA
     (p : ℕ) [Fact p.Prime] (t : Fp p) : ℂ⟦X⟧ :=
   PowerSeries.mk fun n => A p t n
 
-@[simp] theorem coeff_LSeriesA
+@[simp] def coeff_LSeriesA
     (p : ℕ) [Fact p.Prime] (t : Fp p) (n : ℕ) :
     coeff n (LSeriesA p t) = A p t n := by
   simp [LSeriesA]
 
-@[simp] theorem constantCoeff_LSeriesA
+@[simp] def constantCoeff_LSeriesA
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     constantCoeff (LSeriesA p t) = 1 := by
   change A p t 0 = 1
   exact A_zero_eq_one p t
 
-theorem Kseq_one_eq_baseKloosterman
+def Kseq_one_eq_baseKloosterman
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     Kseq p t 1 = baseKloosterman p t := by
   rw [Kseq_succ]
   rw [Kext_one_eq_kloostermanSumPrime]
   simp [baseKloosterman, RML.ExpSum.Weil.kloostermanSumPrime]
 
-theorem LSeriesA_eq_quadratic
+def LSeriesA_eq_quadratic
     (p : ℕ) [Fact p.Prime] {t : Fp p} (ht : t ≠ 0) :
     LSeriesA p t =
       quadraticL (Kseq p t 1) (p : ℂ) := by
@@ -6207,7 +6208,7 @@ theorem LSeriesA_eq_quadratic
       simp only [quadraticL, map_add, coeff_one, coeff_C_mul, coeff_X, coeff_X_pow]
       simp
 
-theorem derivative_KSeries_mul_LSeriesA
+def derivative_KSeries_mul_LSeriesA
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     d⁄dX ℂ (KSeries (Kseq p t)) * LSeriesA p t =
       d⁄dX ℂ (LSeriesA p t) := by
@@ -6232,7 +6233,7 @@ theorem derivative_KSeries_mul_LSeriesA
       simpa [Kseq_succ, Nat.succ_eq_add_one, Nat.add_assoc,
         Nat.add_comm, Nat.add_left_comm, mul_comm] using hnewton.symm
 
-theorem generating_identity_with_LSeriesA
+def generating_identity_with_LSeriesA
     (p : ℕ) [Fact p.Prime] (t : Fp p) :
     KSeries (Kseq p t) = logOf (LSeriesA p t) := by
   have hK :=
@@ -6258,7 +6259,7 @@ theorem generating_identity_with_LSeriesA
       simpa using hn0
     exact mul_right_cancel₀ hn hc
 
-theorem carlitz_generating_identity
+def carlitz_generating_identity
     (p : ℕ) [Fact p.Prime] {t : Fp p} (ht : t ≠ 0) :
     KSeries (Kseq p t) =
       logOf (quadraticL (Kseq p t 1) (p : ℂ)) := by
@@ -6276,7 +6277,7 @@ namespace RML.ExpSum.Carlitz
 open PowerSeries
 open RML.ExpSum.Dickson
 
-theorem carlitz_spectral_roots
+def carlitz_spectral_roots
     (p : ℕ) [Fact p.Prime] {t : Fp p} (ht : t ≠ 0) :
     ∃ α β : ℂ,
       α + β = -Kseq p t 1 ∧
@@ -6286,7 +6287,7 @@ theorem carlitz_spectral_roots
   exact exists_spectral_roots_of_generating_identity
     (Kseq p t) (p : ℂ) (carlitz_generating_identity p ht)
 
-theorem carlitz_spectral_roots_Kext
+def carlitz_spectral_roots_Kext
     (p : ℕ) [Fact p.Prime] {t : Fp p} (ht : t ≠ 0) :
     ∃ α β : ℂ,
       α + β = -Kext p 1 t ∧
@@ -6333,11 +6334,11 @@ noncomputable def artinSchreierLinear (p n : ℕ) [Fact p.Prime] :
   (FiniteField.frobeniusAlgHom (ZMod p) (GaloisField p n)).toLinearMap -
     LinearMap.id
 
-theorem artinSchreierLinear_apply (p n : ℕ) [Fact p.Prime]
+def artinSchreierLinear_apply (p n : ℕ) [Fact p.Prime]
     (x : GaloisField p n) : artinSchreierLinear p n x = x ^ p - x := by
   simp [artinSchreierLinear]
 
-theorem artin_trace_zero (p n : ℕ) [Fact p.Prime] (hn : n ≠ 0)
+def artin_trace_zero (p n : ℕ) [Fact p.Prime] (hn : n ≠ 0)
     (x : GaloisField p n) :
     Algebra.trace (ZMod p) (GaloisField p n) (x ^ p - x) = 0 := by
   apply (FaithfulSMul.algebraMap_injective (ZMod p) (GaloisField p n))
@@ -6379,7 +6380,7 @@ noncomputable def artinKernelMap (p n : ℕ) [Fact p.Prime] :
         ← (algebraMap (ZMod p) (GaloisField p n)).map_pow]
       simp)
 
-theorem artinKernelMap_bijective (p n : ℕ) [Fact p.Prime] :
+def artinKernelMap_bijective (p n : ℕ) [Fact p.Prime] :
     Function.Bijective (artinKernelMap p n) := by
   constructor
   · intro a b hab
@@ -6403,12 +6404,12 @@ noncomputable def artinKernelEquiv (p n : ℕ) [Fact p.Prime] :
   LinearEquiv.ofBijective (artinKernelMap p n)
     (artinKernelMap_bijective p n)
 
-theorem finrank_artin_ker (p n : ℕ) [Fact p.Prime] :
+def finrank_artin_ker (p n : ℕ) [Fact p.Prime] :
     Module.finrank (ZMod p) (artinSchreierLinear p n).ker = 1 := by
   rw [← (artinKernelEquiv p n).finrank_eq]
   exact Module.finrank_self (ZMod p)
 
-theorem artin_range_eq_trace_ker (p n : ℕ) [Fact p.Prime]
+def artin_range_eq_trace_ker (p n : ℕ) [Fact p.Prime]
     (hn : n ≠ 0) :
     (artinSchreierLinear p n).range =
       (Algebra.trace (ZMod p) (GaloisField p n)).ker := by
@@ -6444,7 +6445,7 @@ noncomputable def artinFiberEquivKernel (p n : ℕ) [Fact p.Prime]
   left_inv k := by apply Subtype.ext; simp
   right_inv y := by apply Subtype.ext; simp
 
-theorem card_artinSchreierFiber_of_trace_eq_zero
+def card_artinSchreierFiber_of_trace_eq_zero
     (p n : ℕ) [Fact p.Prime] (hn : n ≠ 0)
     (b : GaloisField p n)
     (hb : Algebra.trace (ZMod p) (GaloisField p n) b = 0) :
@@ -6560,7 +6561,7 @@ noncomputable def artinUnitEquivSigmaFiber
   left_inv z := by rfl
   right_inv z := by rfl
 
-theorem card_artinSchreierFiber
+def card_artinSchreierFiber
     (p n : ℕ) [Fact p.Prime] (hn : n ≠ 0)
     (b : GaloisField p n) :
     Nat.card (ArtinSchreierFiber p n b) =
@@ -6574,7 +6575,7 @@ theorem card_artinSchreierFiber
       exact hb hmem⟩
     exact Nat.card_eq_zero.mpr (Or.inl inferInstance)
 
-theorem sum_stdAddChar_mul (p : ℕ) [NeZero p] [Fact p.Prime]
+def sum_stdAddChar_mul (p : ℕ) [NeZero p] [Fact p.Prime]
     (A : ZMod p) :
     (∑ m : ZMod p, ZMod.stdAddChar (m * A)) =
       if A = 0 then (p : ℂ) else 0 := by
@@ -6594,7 +6595,7 @@ noncomputable def extensionKloostermanScalarSum
         (m * Algebra.trace (ZMod p) (GaloisField p n)
           ((t : GaloisField p n) + c / (t : GaloisField p n)))
 
-theorem card_quadraticArtinCurve_eq_scalarSums
+def card_quadraticArtinCurve_eq_scalarSums
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p) (hn : n ≠ 0)
     (c : GaloisField p n) (hc : c ≠ 0) :
     (Nat.card (QuadraticArtinCurvePoints p c) : ℂ) =
@@ -6620,7 +6621,7 @@ theorem card_quadraticArtinCurve_eq_scalarSums
   rw [Finset.sum_comm]
   simp [extensionKloostermanScalarSum]
 
-theorem eval_kloostermanCurvePolynomial
+def eval_kloostermanCurvePolynomial
     (p n : ℕ) [Fact p.Prime] (c : ZMod p) (x : GaloisField p n) :
     (kloostermanCurvePolynomial p n c).eval x =
       (x ^ p - x) ^ 2 - 4 * algebraMap (ZMod p) (GaloisField p n) c := by
@@ -6629,7 +6630,7 @@ theorem eval_kloostermanCurvePolynomial
   rw [map_mul]
   rw [map_ofNat]
 
-theorem card_quadraticArtinCurve_eq_hyperelliptic
+def card_quadraticArtinCurve_eq_hyperelliptic
     (p n : ℕ) [Fact p.Prime] (c : ZMod p) :
     letI := Fintype.ofFinite (GaloisField p n)
     Nat.card (QuadraticArtinCurvePoints p
@@ -6677,7 +6678,7 @@ noncomputable def extensionKloostermanAB
     psiExt p n
       (A * (u : GaloisField p n) + B * (u : GaloisField p n)⁻¹)
 
-theorem scalarTraceSum_eq_extensionKloostermanAB
+def scalarTraceSum_eq_extensionKloostermanAB
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (c : GaloisField p n) (m : ZMod p) :
     extensionKloostermanScalarSum p n c m =
@@ -6697,7 +6698,7 @@ theorem scalarTraceSum_eq_extensionKloostermanAB
   simp only [Algebra.smul_def]
   field_simp
 
-theorem scale_arg
+def scale_arg
     {F : Type*} [Field F] (M C U : F) (hM : M ≠ 0) :
     M * U + (M * C) * U⁻¹ =
       M * U + (M ^ 2 * C) * (M * U)⁻¹ := by
@@ -6722,7 +6723,7 @@ noncomputable def extensionKloostermanAB0
     if x = 0 then 0
     else psiExt p n (A * x + B * x⁻¹)
 
-theorem extensionKloostermanAB_eq_AB0
+def extensionKloostermanAB_eq_AB0
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (A B : GaloisField p n) :
     extensionKloostermanAB p n A B =
@@ -6752,7 +6753,7 @@ theorem extensionKloostermanAB_eq_AB0
       psiExt p n (A * x.1 + B * x.1⁻¹))
     (fun _ => rfl)
 
-theorem Kext_eq_AB0_one
+def Kext_eq_AB0_one
     (p n : ℕ) [Fact p.Prime] [NeZero n] (t : ZMod p) :
     Kext p n t =
       extensionKloostermanAB0 p n
@@ -6766,7 +6767,7 @@ theorem Kext_eq_AB0_one
   · simp [h0]
   · simp [h0]
 
-theorem extensionKloostermanAB0_scaling
+def extensionKloostermanAB0_scaling
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (c m : ZMod p) (hm : m ≠ 0) :
     extensionKloostermanAB0 p n
@@ -6818,7 +6819,7 @@ theorem extensionKloostermanAB0_scaling
     exact scale_arg M0
       (algebraMap (ZMod p) (GaloisField p n) c) x hM0
 
-theorem extensionKloostermanAB_scaling
+def extensionKloostermanAB_scaling
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (c m : ZMod p) (hm : m ≠ 0) :
     extensionKloostermanAB p n
@@ -6830,7 +6831,7 @@ theorem extensionKloostermanAB_scaling
   rw [Kext_eq_AB0_one]
   exact extensionKloostermanAB0_scaling p n c m hm
 
-theorem scalarTraceSum_eq_Kext_sq
+def scalarTraceSum_eq_Kext_sq
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (c m : ZMod p) (hm : m ≠ 0) :
     extensionKloostermanScalarSum p n
@@ -6850,7 +6851,7 @@ namespace RML.ExpSum.Stepanov
 open scoped BigOperators
 open RML.ExpSum.Carlitz
 
-theorem Kseq_eq_Kext_of_ne_zero
+def Kseq_eq_Kext_of_ne_zero
     (p n : ℕ) [Fact p.Prime] (t : ZMod p) (hn : n ≠ 0) :
     Kseq p t n = by
       letI : NeZero n := ⟨hn⟩
@@ -6858,7 +6859,7 @@ theorem Kseq_eq_Kext_of_ne_zero
   obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
   rfl
 
-theorem scalarTraceSum_zero
+def scalarTraceSum_zero
     (p n : ℕ) [Fact p.Prime] [NeZero n]
     (c : GaloisField p n) :
     extensionKloostermanScalarSum p n c 0 =
@@ -6873,7 +6874,7 @@ theorem scalarTraceSum_zero
     exact GaloisField.card p n (NeZero.ne n)
   rw [hcard]
 
-theorem errorAggregate_eq_Kext_sum
+def errorAggregate_eq_Kext_sum
     (p n : ℕ) [Fact p.Prime] (c : ZMod p) (hn : n ≠ 0) :
     errorAggregate p n c =
       -1 +
@@ -6887,7 +6888,7 @@ theorem errorAggregate_eq_Kext_sum
   intro m hm
   exact Kseq_eq_Kext_of_ne_zero p n (m.1 ^ 2 * c) hn
 
-theorem pointCountError_eq_errorAggregate
+def pointCountError_eq_errorAggregate
     (p n : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) (hn : n ≠ 0) :
     letI : NeZero n := ⟨hn⟩
@@ -6975,21 +6976,21 @@ noncomputable def carlitzBeta
   else Classical.choose (Classical.choose_spec
     (carlitz_spectral_roots_Kext p ht))
 
-theorem carlitzAlpha_add_beta
+def carlitzAlpha_add_beta
     (p : ℕ) [Fact p.Prime] {t : ZMod p} (ht : t ≠ 0) :
     carlitzAlpha p t + carlitzBeta p t = -Kext p 1 t := by
   simp only [carlitzAlpha, carlitzBeta, dif_neg ht]
   exact (Classical.choose_spec (Classical.choose_spec
     (carlitz_spectral_roots_Kext p ht))).1
 
-theorem carlitzAlpha_mul_beta
+def carlitzAlpha_mul_beta
     (p : ℕ) [Fact p.Prime] {t : ZMod p} (ht : t ≠ 0) :
     carlitzAlpha p t * carlitzBeta p t = (p : ℂ) := by
   simp only [carlitzAlpha, carlitzBeta, dif_neg ht]
   exact (Classical.choose_spec (Classical.choose_spec
     (carlitz_spectral_roots_Kext p ht))).2.1
 
-theorem Kext_eq_neg_root_power_sum
+def Kext_eq_neg_root_power_sum
     (p : ℕ) [Fact p.Prime] {t : ZMod p} (ht : t ≠ 0)
     (r : ℕ) :
     Kext p (r + 1) t =
@@ -6999,7 +7000,7 @@ theorem Kext_eq_neg_root_power_sum
   exact (Classical.choose_spec (Classical.choose_spec
     (carlitz_spectral_roots_Kext p ht))).2.2 r
 
-theorem Kext_eq_neg_root_power_sum_pos
+def Kext_eq_neg_root_power_sum_pos
     (p n : ℕ) [Fact p.Prime] {t : ZMod p}
     (ht : t ≠ 0) (hn : n ≠ 0) :
     letI : NeZero n := ⟨hn⟩
@@ -7023,7 +7024,7 @@ open Finset
 
 noncomputable section
 
-theorem evaluated_newton_identity {ι : Type*} [Fintype ι]
+def evaluated_newton_identity {ι : Type*} [Fintype ι]
     (z : ι → ℂ) (k : ℕ) :
     (k : ℂ) * (Finset.univ.val.map z).esymm k =
       (-1 : ℂ) ^ (k + 1) *
@@ -7035,7 +7036,7 @@ theorem evaluated_newton_identity {ι : Type*} [Fintype ι]
   simpa [MvPolynomial.esymm, MvPolynomial.psum,
     Finset.esymm_map_val] using h
 
-theorem card_newton_antidiagonal (k : ℕ) :
+def card_newton_antidiagonal (k : ℕ) :
     #{a ∈ Finset.HasAntidiagonal.antidiagonal k | a.1 < k} = k := by
   have heq : {a ∈ Finset.HasAntidiagonal.antidiagonal k | a.1 < k} =
       (Finset.HasAntidiagonal.antidiagonal k).erase (k, 0) := by
@@ -7061,7 +7062,7 @@ theorem card_newton_antidiagonal (k : ℕ) :
   · simp
   · exact Finset.HasAntidiagonal.mem_antidiagonal.mpr (by simp)
 
-theorem norm_esymm_power_le {ι : Type*} [Fintype ι]
+def norm_esymm_power_le {ι : Type*} [Fintype ι]
     (z : ι → ℂ) (C : ℝ) (hC : 1 ≤ C)
     (hpower : ∀ n : ℕ, 0 < n → ‖∑ i, z i ^ n‖ ≤ C)
     (N k : ℕ) (hN : 0 < N) :
@@ -7136,7 +7137,7 @@ theorem norm_esymm_power_le {ι : Type*} [Fintype ι]
       have hkreal : (0 : ℝ) < k := Nat.cast_pos.mpr hkpos
       nlinarith
 
-theorem norm_le_one_of_power_sums_bounded {ι : Type*} [Fintype ι]
+def norm_le_one_of_power_sums_bounded {ι : Type*} [Fintype ι]
     (z : ι → ℂ) (C : ℝ) (hC : 1 ≤ C)
     (hpower : ∀ n : ℕ, 0 < n → ‖∑ i, z i ^ n‖ ≤ C)
     (i : ι) : ‖z i‖ ≤ 1 := by
@@ -7207,7 +7208,7 @@ theorem norm_le_one_of_power_sums_bounded {ι : Type*} [Fintype ι]
     nlinarith [pow_nonneg hCnonneg d]
   exact (hpowered N hNpos).asymm hN
 
-theorem norm_le_one_of_power_sums_eventually {ι : Type*} [Fintype ι]
+def norm_le_one_of_power_sums_eventually {ι : Type*} [Fintype ι]
     (z : ι → ℂ) (C : ℝ) (hC : 1 ≤ C) (n₀ : ℕ)
     (hpower : ∀ n : ℕ, n₀ ≤ n → ‖∑ i, z i ^ n‖ ≤ C)
     (i : ι) : ‖z i‖ ≤ 1 := by
@@ -7251,7 +7252,7 @@ noncomputable def normalizedCarlitzSquaredRoot
   let root := if x.2 then carlitzAlpha p t else carlitzBeta p t
   root ^ 2 / (p : ℂ)
 
-theorem natSqrt_even_primePower (p n : ℕ) :
+def natSqrt_even_primePower (p n : ℕ) :
     Nat.sqrt (p ^ (2 * n)) = p ^ n := by
   rw [show p ^ (2 * n) = (p ^ n) ^ 2 by
     rw [← pow_mul]
@@ -7259,7 +7260,7 @@ theorem natSqrt_even_primePower (p n : ℕ) :
     omega]
   exact Nat.sqrt_eq' _
 
-theorem eventually_kloostermanCurve_large
+def eventually_kloostermanCurve_large
     (p : ℕ) [Fact p.Prime] :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
       100 * (2 * p + 1) * (Nat.sqrt (p ^ (2 * n)) + 1) <
@@ -7280,7 +7281,7 @@ theorem eventually_kloostermanCurve_large
     _ < p ^ n * p ^ n := Nat.mul_lt_mul_of_pos_right hconst hpownz
     _ = p ^ (2 * n) := by rw [← pow_add]; congr 1; omega
 
-theorem sum_normalizedCarlitzSquaredRoot_pow
+def sum_normalizedCarlitzSquaredRoot_pow
     (p n : ℕ) [Fact p.Prime] (c : ZMod p) :
     ∑ x : CarlitzRootIndex p,
         normalizedCarlitzSquaredRoot p c x ^ n =
@@ -7296,7 +7297,7 @@ theorem sum_normalizedCarlitzSquaredRoot_pow
   intro m hm
   rw [add_div]
 
-theorem rootPowerSum_eq_neg_errorAggregate_sub_one
+def rootPowerSum_eq_neg_errorAggregate_sub_one
     (p n : ℕ) [Fact p.Prime] (c : ZMod p) (hc : c ≠ 0)
     (hn : n ≠ 0) :
     (∑ m : {m : ZMod p // m ≠ 0},
@@ -7320,13 +7321,13 @@ theorem rootPowerSum_eq_neg_errorAggregate_sub_one
   rw [Finset.sum_neg_distrib]
   ring
 
-theorem norm_natCast_sub_natCast_eq_intAbs (a b : ℕ) :
+def norm_natCast_sub_natCast_eq_intAbs (a b : ℕ) :
     ‖(a : ℂ) - (b : ℂ)‖ =
       ((|(a : ℤ) - (b : ℤ)| : ℤ) : ℝ) := by
   change ‖((a : ℤ) : ℂ) - ((b : ℤ) : ℂ)‖ = _
   rw [← Int.cast_sub, Complex.norm_intCast, ← Int.cast_abs]
 
-theorem normalizedCarlitzSquaredRoot_powerSum_eventually
+def normalizedCarlitzSquaredRoot_powerSum_eventually
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
@@ -7392,7 +7393,7 @@ theorem normalizedCarlitzSquaredRoot_powerSum_eventually
       (show 0 < p from (show p.Prime from Fact.out).pos)) n
   exact (div_le_iff₀ hpownpos).2 hSnorm
 
-theorem normalizedCarlitzSquaredRoot_norm_le_one
+def normalizedCarlitzSquaredRoot_norm_le_one
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0) (x : CarlitzRootIndex p) :
     ‖normalizedCarlitzSquaredRoot p c x‖ ≤ 1 := by
@@ -7406,7 +7407,7 @@ theorem normalizedCarlitzSquaredRoot_norm_le_one
       nlinarith)
     n₀ hpower x
 
-theorem carlitzAlpha_norm_sq_le_prime
+def carlitzAlpha_norm_sq_le_prime
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0)
     (m : {m : ZMod p // m ≠ 0}) :
@@ -7418,7 +7419,7 @@ theorem carlitzAlpha_norm_sq_le_prime
   exact (div_le_one (by exact_mod_cast
     (show 0 < p from (show p.Prime from Fact.out).pos))).mp h
 
-theorem carlitzBeta_norm_sq_le_prime
+def carlitzBeta_norm_sq_le_prime
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0)
     (m : {m : ZMod p // m ≠ 0}) :
@@ -7441,7 +7442,7 @@ namespace RML.ExpSum.Stepanov
 open RML.ExpSum.Carlitz
 open RML.ExpSum.Weil
 
-theorem carlitzAlpha_norm_eq_sqrt_prime
+def carlitzAlpha_norm_eq_sqrt_prime
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0)
     (m : {m : ZMod p // m ≠ 0}) :
@@ -7485,7 +7486,7 @@ theorem carlitzAlpha_norm_eq_sqrt_prime
     exact le_of_mul_le_mul_right hmul (Real.sqrt_pos.2 hpR)
   exact le_antisymm hA hsqrt_le
 
-theorem carlitzBeta_norm_eq_sqrt_prime
+def carlitzBeta_norm_eq_sqrt_prime
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (c : ZMod p) (hc : c ≠ 0)
     (m : {m : ZMod p // m ≠ 0}) :
@@ -7509,7 +7510,7 @@ theorem carlitzBeta_norm_eq_sqrt_prime
   apply (mul_left_cancel₀ hsqrtpos.ne')
   rw [hAB, hsqrtSq]
 
-theorem oneParameterPrimeWeil_odd
+def oneParameterPrimeWeil_odd
     (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
     (a : ZMod p) (ha : a ≠ 0) :
     ‖kloostermanSumPrime p a 1‖ ≤ 2 * Real.sqrt p := by
@@ -7535,7 +7536,7 @@ theorem oneParameterPrimeWeil_odd
       rw [hsum]
       ring
 
-theorem oneParameterPrimeWeil_two
+def oneParameterPrimeWeil_two
     (a : ZMod 2) :
     ‖kloostermanSumPrime 2 a 1‖ ≤ 2 * Real.sqrt 2 := by
   unfold kloostermanSumPrime
@@ -7557,7 +7558,7 @@ theorem oneParameterPrimeWeil_two
       nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
         Real.sqrt_nonneg (2 : ℝ)]
 
-theorem oneParameterPrimeWeil_proved :
+def oneParameterPrimeWeil_proved :
     OneParameterPrimeWeil := by
   intro p hp a ha
   rcases (show p.Prime from Fact.out).eq_two_or_odd' with rfl | hpodd
@@ -7574,7 +7575,7 @@ namespace RML.ExpSum.Stepanov
 
 open RML.ExpSum.Weil
 
-theorem primeNondegenerateWeil_proved :
+def primeNondegenerateWeil_proved :
     PrimeNondegenerateWeil :=
   (primeNondegenerateWeil_iff_oneParameter).2
     oneParameterPrimeWeil_proved
@@ -8859,174 +8860,13 @@ end
 section
 namespace CubicBlock
 
-private def row : ℕ → ℕ × ℕ × ℕ
-  | 5 => (10,2,2)
-  | 7 => (11,1,2)
-  | 11 => (14,2,2)
-  | 13 => (12,6,1)
-  | 17 => (11,5,1)
-  | 19 => (10,2,1)
-  | 23 => (10,1,1)
-  | 29 => (10,5,1)
-  | 31 => (10,8,1)
-  | 37 => (13,18,1)
-  | 41 => (10,14,1)
-  | 43 => (10,9,1)
-  | 47 => (10,12,1)
-  | 53 => (10,11,1)
-  | 59 => (10,26,1)
-  | 61 => (16,8,1)
-  | 67 => (11,31,1)
-  | 71 => (12,3,1)
-  | 73 => (10,36,1)
-  | 79 => (10,15,1)
-  | 83 => (10,18,1)
-  | 89 => (10,40,1)
-  | 97 => (10,43,1)
-  | 101 => (13,34,1)
-  | 103 => (13,7,1)
-  | 107 => (10,4,1)
-  | 109 => (13,37,1)
-  | 113 => (10,19,1)
-  | 127 => (10,6,0)
-  | 131 => (11,46,1)
-  | 137 => (12,2,1)
-  | 139 => (11,58,0)
-  | 149 => (12,4,0)
-  | 151 => (11,74,0)
-  | 157 => (11,49,0)
-  | 163 => (13,13,0)
-  | 167 => (10,57,0)
-  | 173 => (12,46,0)
-  | 179 => (10,25,0)
-  | 181 => (11,34,0)
-  | 191 => (10,10,0)
-  | 193 => (13,6,0)
-  | 197 => (12,8,0)
-  | 199 => (12,71,0)
-  | 211 => (10,72,0)
-  | 223 => (10,32,0)
-  | 227 => (10,96,0)
-  | 229 => (10,67,0)
-  | 233 => (10,29,0)
-  | 239 => (11,75,0)
-  | 241 => (10,106,0)
-  | 251 => (11,89,0)
-  | 257 => (11,114,0)
-  | 263 => (10,31,0)
-  | 269 => (12,58,0)
-  | 271 => (10,73,0)
-  | 277 => (10,98,0)
-  | 281 => (11,125,0)
-  | 283 => (12,85,0)
-  | 293 => (10,74,0)
-  | 307 => (10,38,0)
-  | 311 => (11,38,0)
-  | 313 => (13,65,0)
-  | 317 => (13,124,0)
-  | 331 => (12,23,0)
-  | 337 => (10,120,0)
-  | 347 => (10,16,0)
-  | 349 => (10,83,0)
-  | 353 => (10,144,0)
-  | 359 => (13,90,0)
-  | 367 => (11,16,0)
-  | 373 => (10,185,0)
-  | 379 => (11,166,0)
-  | 383 => (10,87,0)
-  | 389 => (10,192,0)
-  | 397 => (10,105,0)
-  | 401 => (11,118,0)
-  | 409 => (10,184,0)
-  | 419 => (12,185,0)
-  | 421 => (16,63,0)
-  | 431 => (11,155,0)
-  | 433 => (11,170,0)
-  | 439 => (13,54,0)
-  | 443 => (10,41,0)
-  | 449 => (11,59,0)
-  | 457 => (12,18,0)
-  | 461 => (10,56,0)
-  | 463 => (13,109,0)
-  | 467 => (11,193,0)
-  | 479 => (10,48,0)
-  | 487 => (12,29,0)
-  | 491 => (10,20,0)
-  | 499 => (13,29,0)
-  | 503 => (11,186,0)
-  | 509 => (10,119,0)
-  | 521 => (12,221,0)
-  | 523 => (15,151,0)
-  | 541 => (12,269,0)
-  | 547 => (10,170,0)
-  | 557 => (11,231,0)
-  | 563 => (11,52,0)
-  | 569 => (10,114,0)
-  | 571 => (10,229,0)
-  | 577 => (10,107,0)
-  | 587 => (10,211,0)
-  | 593 => (10,271,0)
-  | 599 => (10,122,0)
-  | 601 => (11,64,0)
-  | 607 => (13,125,0)
-  | 613 => (11,300,0)
-  | 617 => (12,22,0)
-  | 619 => (10,278,0)
-  | 631 => (15,202,0)
-  | 641 => (10,253,0)
-  | 643 => (10,113,0)
-  | 647 => (11,249,0)
-  | 653 => (10,318,0)
-  | 659 => (10,128,0)
-  | 661 => (10,176,0)
-  | 673 => (10,51,0)
-  | 677 => (12,256,0)
-  | 683 => (11,292,0)
-  | 691 => (10,58,0)
-  | 701 => (10,285,0)
-  | 709 => (12,24,0)
-  | 719 => (12,70,0)
-  | 727 => (12,137,0)
-  | 733 => (10,195,0)
-  | 739 => (11,190,0)
-  | 743 => (12,242,0)
-  | 751 => (10,295,0)
-  | 757 => (10,268,0)
-  | 761 => (10,123,0)
-  | 769 => (10,355,0)
-  | 773 => (10,298,0)
-  | 787 => (10,62,0)
-  | 797 => (11,211,0)
-  | 809 => (10,168,0)
-  | 811 => (10,127,0)
-  | 821 => (12,402,0)
-  | 823 => (10,275,0)
-  | 827 => (11,257,0)
-  | 829 => (12,184,0)
-  | 839 => (10,104,0)
-  | 853 => (10,200,0)
-  | 857 => (11,140,0)
-  | 859 => (12,149,0)
-  | 863 => (12,280,0)
-  | 877 => (11,187,0)
-  | 881 => (15,389,0)
-  | 883 => (10,297,0)
-  | 887 => (13,302,0)
-  | 907 => (10,320,0)
-  | 911 => (10,357,0)
-  | 919 => (10,303,0)
-  | 929 => (10,161,0)
-  | 937 => (11,376,0)
-  | 941 => (10,221,0)
-  | 947 => (11,68,0)
-  | 953 => (10,61,0)
-  | 967 => (14,28,0)
-  | 971 => (13,316,0)
-  | 977 => (11,405,0)
-  | 983 => (10,349,0)
-  | 991 => (10,30,0)
-  | 997 => (18,344,0)
-  | _ => (0,0,0)
+/-- Seventeen bits per odd argument store the slope, a simple square root, and the excess depth. -/
+private def slopeTable : ℕ := 0x158480000000003c500000000000002ba5000000000654b0000000009e1a00000387000000000000000000000000000f4a0000000002216000000000dd2800005e0b0000000000000284a0000000000000000025e500000000000002ca500000a0140000000000000000000000000000000000000025c6800009494614f00000bb2c00000000000000000000000002306000004a98230b00000c82800000000000000000000000000d05000000000000000000b83080960000226519230000000000000000003f942a0a0000000000000000000000d32c000000000000000001f14000000000000000000000000012a28000058ca00000000000001eca000010c280000000024e500000000000001e46000005f16000000000c328000000001126000000000000008c6000000000000000000183000000000000011d28000000000000000001d1400000000000009216000000001003000000cca0000000000000000000000b02840140000000013e28000000001f258000038943f4a00000000000000000194780000000000000000000008b14058c000012c2c000000000fa6800000000100b0f4500000000043ca0000000006994000000000000000001aca00000000072941c8a0000000001a16000000000e72c0000000000000000055140000000010d3000000000000000000000000000000000004b9e374c00000000000000000000007728000000001745800000e9a00000000000000a14000003a6000000000000006050000000000000000000000609600000da6838280000048c00000000000000ecb0000000001494000006c68000000002a8b13658000000000000000003f405c98000000000000000002e0a00000000000001d8b0000069280000000000000c028000000000ae5000005316000000000b92800000000020580000000000000b46800000000240a0000053280814000000000000000001e0a0000000000b98000000000000000000000000007c340000104d04c5800001314000000000000000000000000004a28000000000000000002a981f4b00000622800000000092503a300000000003e50000000001c8b0000000002c96000000000000000001a8a0965800000000074a0000043283014000004050000000000000000000000241400000000000000000000008e6008300000018d0145000000000000000000222c0c940000000002e3000000000072500000069a000000000312c00000000094580430000000000000000001d16808c0000000011716000000c50000000000000000000000000084ca0000225350214000040e6a223400008aca00000000000008a0a0000000010914000041e5000000000890a4066000010f9600000000208410d140000000020b28000000004185000010494838a00002123400000000410520528000000004025000010114814b000020632011c00008025c022800000000
+
+private def row (p : ℕ) : ℕ × ℕ × ℕ :=
+  if p%2=0 then (0,0,0) else
+  let entry := slopeTable >>> (17*(p/2))
+  (entry%64,(entry >>> 6)%512,(entry >>> 15)%4)
 
 /-- Number of last base-p digits used in the final block. -/
 def blockExponent (p : ℕ) : ℕ := (row p).2.2 + 1
@@ -9039,10 +8879,101 @@ private def OK (p : ℕ) : Prop :=
 
 private instance (p : ℕ) : Decidable (OK p) := by unfold OK; infer_instance
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
-private theorem checked_slopes : ∀ i : Fin 1000, 5 ≤ i.val → Nat.Prime i.val → OK i.val := by
-  decide +kernel
+private def SlopeRange (lo hi : ℕ) : Prop := ∀ p, lo ≤ p → p < hi → 5 ≤ p → p.Prime → OK p
+
+private theorem range_of_check {lo width : ℕ}
+    (h : ∀ j : Fin width, 5 ≤ lo+j.val → (lo+j.val).Prime → OK (lo+j.val)) :
+    SlopeRange lo (lo+width) := by
+  intro p hl hh hp prime
+  have eq : lo+(p-lo)=p := by omega
+  have H := h ⟨p-lo,by omega⟩
+  simpa only [eq] using H (by simpa only [eq] using hp) (by simpa only [eq] using prime)
+
+private theorem combine_ranges {lo mid hi : ℕ} (a : SlopeRange lo mid) (b : SlopeRange mid hi) :
+    SlopeRange lo hi := by
+  intro p hl hh hp prime
+  by_cases h : p < mid
+  · exact a p hl h hp prime
+  · exact b p (by omega) hh hp prime
+
+set_option maxRecDepth 6000 in
+private def slopes0 : SlopeRange 0 40 :=
+  range_of_check (lo:=0) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes40 : SlopeRange 40 80 :=
+  range_of_check (lo:=40) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes80 : SlopeRange 80 120 :=
+  range_of_check (lo:=80) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes120 : SlopeRange 120 160 :=
+  range_of_check (lo:=120) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes160 : SlopeRange 160 200 :=
+  range_of_check (lo:=160) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes200 : SlopeRange 200 240 :=
+  range_of_check (lo:=200) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes240 : SlopeRange 240 280 :=
+  range_of_check (lo:=240) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes280 : SlopeRange 280 320 :=
+  range_of_check (lo:=280) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes320 : SlopeRange 320 360 :=
+  range_of_check (lo:=320) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes360 : SlopeRange 360 400 :=
+  range_of_check (lo:=360) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes400 : SlopeRange 400 440 :=
+  range_of_check (lo:=400) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes440 : SlopeRange 440 480 :=
+  range_of_check (lo:=440) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes480 : SlopeRange 480 520 :=
+  range_of_check (lo:=480) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes520 : SlopeRange 520 560 :=
+  range_of_check (lo:=520) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes560 : SlopeRange 560 600 :=
+  range_of_check (lo:=560) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes600 : SlopeRange 600 640 :=
+  range_of_check (lo:=600) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes640 : SlopeRange 640 680 :=
+  range_of_check (lo:=640) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes680 : SlopeRange 680 720 :=
+  range_of_check (lo:=680) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes720 : SlopeRange 720 760 :=
+  range_of_check (lo:=720) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes760 : SlopeRange 760 800 :=
+  range_of_check (lo:=760) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes800 : SlopeRange 800 840 :=
+  range_of_check (lo:=800) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes840 : SlopeRange 840 880 :=
+  range_of_check (lo:=840) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes880 : SlopeRange 880 920 :=
+  range_of_check (lo:=880) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes920 : SlopeRange 920 960 :=
+  range_of_check (lo:=920) (width:=40) (by decide +kernel)
+set_option maxRecDepth 6000 in
+private def slopes960 : SlopeRange 960 1000 :=
+  range_of_check (lo:=960) (width:=40) (by decide +kernel)
+
+private theorem checked_slopes (i : Fin 1000) (hp : 5 ≤ i.val) (prime : i.val.Prime) : OK i.val :=
+  (combine_ranges (combine_ranges (combine_ranges (combine_ranges (combine_ranges slopes0 slopes40) (combine_ranges slopes80 slopes120)) (combine_ranges (combine_ranges slopes160 slopes200) (combine_ranges slopes240 slopes280))) (combine_ranges (combine_ranges (combine_ranges slopes320 slopes360) (combine_ranges slopes400 slopes440)) (combine_ranges (combine_ranges slopes480 slopes520) (combine_ranges slopes560 slopes600)))) (combine_ranges (combine_ranges (combine_ranges (combine_ranges slopes640 slopes680) (combine_ranges slopes720 slopes760)) (combine_ranges (combine_ranges slopes800 slopes840) (combine_ranges slopes880 slopes920))) slopes960)) i.val (Nat.zero_le _) i.isLt hp prime
 
 /-- Short positive integer representatives for all sufficiently high powers
 of any prime from 5 through 997, for every unit cofactor c. -/
@@ -9912,11 +9843,11 @@ private instance (p e c : ℕ) : Decidable (good p e c) := by unfold good; infer
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 2000000 in
-private theorem depth_bound : ∀ i : Fin 1000, depth i.val ≤ 8 := by decide +kernel
+private def depth_bound : ∀ i : Fin 1000, depth i.val ≤ 8 := by decide +kernel
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 2000000 in
-private theorem shallow : ∀ i : Fin 1000, 137 < i.val → depth i.val ≤ 1 := by decide +kernel
+private def shallow : ∀ i : Fin 1000, 137 < i.val → depth i.val ≤ 1 := by decide +kernel
 
 private def test (p : ℕ) : Prop :=
   p.Prime → p ≠ 3 →
@@ -9927,75 +9858,75 @@ private instance (p : ℕ) : Decidable (test p) := by unfold test; infer_instanc
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group0 : ∀ i : Fin 8, test (0+i.val) := by decide +kernel
+private def group0 : ∀ i : Fin 8, test (0+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group1 : ∀ i : Fin 8, test (8+i.val) := by decide +kernel
+private def group1 : ∀ i : Fin 8, test (8+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group2 : ∀ i : Fin 8, test (16+i.val) := by decide +kernel
+private def group2 : ∀ i : Fin 8, test (16+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group3 : ∀ i : Fin 8, test (24+i.val) := by decide +kernel
+private def group3 : ∀ i : Fin 8, test (24+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group4 : ∀ i : Fin 8, test (32+i.val) := by decide +kernel
+private def group4 : ∀ i : Fin 8, test (32+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group5 : ∀ i : Fin 8, test (40+i.val) := by decide +kernel
+private def group5 : ∀ i : Fin 8, test (40+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group6 : ∀ i : Fin 8, test (48+i.val) := by decide +kernel
+private def group6 : ∀ i : Fin 8, test (48+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group7 : ∀ i : Fin 8, test (56+i.val) := by decide +kernel
+private def group7 : ∀ i : Fin 8, test (56+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group8 : ∀ i : Fin 8, test (64+i.val) := by decide +kernel
+private def group8 : ∀ i : Fin 8, test (64+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group9 : ∀ i : Fin 8, test (72+i.val) := by decide +kernel
+private def group9 : ∀ i : Fin 8, test (72+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group10 : ∀ i : Fin 8, test (80+i.val) := by decide +kernel
+private def group10 : ∀ i : Fin 8, test (80+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group11 : ∀ i : Fin 8, test (88+i.val) := by decide +kernel
+private def group11 : ∀ i : Fin 8, test (88+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group12 : ∀ i : Fin 8, test (96+i.val) := by decide +kernel
+private def group12 : ∀ i : Fin 8, test (96+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group13 : ∀ i : Fin 8, test (104+i.val) := by decide +kernel
+private def group13 : ∀ i : Fin 8, test (104+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group14 : ∀ i : Fin 8, test (112+i.val) := by decide +kernel
+private def group14 : ∀ i : Fin 8, test (112+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group15 : ∀ i : Fin 8, test (120+i.val) := by decide +kernel
+private def group15 : ∀ i : Fin 8, test (120+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group16 : ∀ i : Fin 8, test (128+i.val) := by decide +kernel
+private def group16 : ∀ i : Fin 8, test (128+i.val) := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1500000 in
-private theorem group17 : ∀ i : Fin 8, test (136+i.val) := by decide +kernel
+private def group17 : ∀ i : Fin 8, test (136+i.val) := by decide +kernel
 
 private theorem supplied (p : ℕ) (ht : p < 138) : test p := by
   let g : Fin 18 := ⟨p/8,by omega⟩
