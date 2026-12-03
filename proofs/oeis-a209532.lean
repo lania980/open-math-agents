@@ -40,6 +40,24 @@ private instance (n : ℕ) (A : Fin (n + 1) × Fin 7 → Fin 3) : Decidable (isE
 private instance (n : ℕ) (A : Fin (n + 1) × Fin 7 → Fin 3) : Decidable (isOddOne n A) := by
   unfold isOddOne; infer_instance
 
+private lemma even_succ {a b : ℕ} (h : Even (a + b)) : ¬ Even (a + (b + 1)) := by
+  rw [Nat.even_iff] at h ⊢; omega
+
+private lemma odd_succ {a b : ℕ} (h : ¬ Even (a + b)) : Even (a + (b + 1)) := by
+  rw [Nat.even_iff] at h ⊢; omega
+
+private lemma even_succ_left {a b : ℕ} (h : Even (a + b)) : ¬ Even (a + 1 + b) := by
+  rw [Nat.even_iff] at h ⊢; omega
+
+private lemma odd_succ_left {a b : ℕ} (h : ¬ Even (a + b)) : Even (a + 1 + b) := by
+  rw [Nat.even_iff] at h ⊢; omega
+
+private lemma even_succ_both {a b : ℕ} (h : Even (a + b)) : Even (a + 1 + (b + 1)) := by
+  rw [Nat.even_iff] at h ⊢; omega
+
+private lemma odd_succ_both {a b : ℕ} (h : ¬ Even (a + b)) : ¬ Even (a + 1 + (b + 1)) := by
+  rw [Nat.even_iff] at h ⊢; omega
+
 private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 → Fin 3) :
     isValid n A ↔ isChecker02 n A ∨ isEvenOne n A ∨ isOddOne n A := by
   constructor
@@ -63,7 +81,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             have hprev := ih (by omega)
             have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨0, by omega⟩ ⟨j + 1, hj⟩)
             by_cases hev : Even (0 + j)
-            · have ho : ¬ Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have ho := even_succ hev
               simp only [if_pos hev] at hprev
               simp only [if_neg ho]
               rcases hprev with ⟨_, h1, _, h2⟩
@@ -72,7 +90,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
               · exact ⟨c1, c2, c3, c4⟩
               · rw [h1] at c1; exact absurd c1 (by decide)
               · rw [h2] at c3; exact absurd c3 (by decide)
-            · have he : Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have he := odd_succ hev
               simp only [if_neg hev] at hprev
               simp only [if_pos he]
               rcases hprev with ⟨_, h1, _, h2⟩
@@ -85,7 +103,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           have hprev := ih (by omega)
           have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨i + 1, hi⟩ ⟨j, hj⟩)
           by_cases hev : Even (i + j)
-          · have ho : ¬ Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ_left hev
             simp only [if_pos hev] at hprev
             simp only [if_neg ho]
             rcases hprev with ⟨_, _, h1, h2⟩
@@ -94,7 +112,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             · exact ⟨c1, c2, c3, c4⟩
             · rw [h1] at c1; exact absurd c1 (by decide)
             · rw [h2] at c2; exact absurd c2 (by decide)
-          · have he : Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ_left hev
             simp only [if_neg hev] at hprev
             simp only [if_pos he]
             rcases hprev with ⟨_, _, h1, h2⟩
@@ -111,9 +129,9 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           rw [hy4]
           have h := (hblock ⟨x.1, hx⟩ ⟨5, by omega⟩).2.1
           by_cases hev : Even (x.1 + 5)
-          · have ho : ¬ Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ hev
             simpa [hev, ho] using h
-          · have he : Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ hev
             simpa [hev, he] using h
       · have hxn : x = ⟨n, by omega⟩ := Fin.ext (by have := x.isLt; dsimp; omega)
         rw [hxn]
@@ -151,7 +169,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             have hprev := ih (by omega)
             have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨0, by omega⟩ ⟨j + 1, hj⟩)
             by_cases hev : Even (0 + j)
-            · have ho : ¬ Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have ho := even_succ hev
               simp only [if_pos hev] at hprev
               simp only [if_neg ho]
               rcases hprev with ⟨_, h1, _, h2⟩
@@ -160,7 +178,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
               · rw [h1] at c1; exact absurd c1 (by decide)
               · rw [h1] at c1; exact absurd c1 (by decide)
               · rw [h2] at c3; exact absurd c3 (by decide)
-            · have he : Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have he := odd_succ hev
               simp only [if_neg hev] at hprev
               simp only [if_pos he]
               rcases hprev with ⟨_, h1, _, h2⟩
@@ -173,7 +191,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           have hprev := ih (by omega)
           have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨i + 1, hi⟩ ⟨j, hj⟩)
           by_cases hev : Even (i + j)
-          · have ho : ¬ Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ_left hev
             simp only [if_pos hev] at hprev
             simp only [if_neg ho]
             rcases hprev with ⟨_, _, h1, h2⟩
@@ -182,7 +200,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             · rw [h1] at c1; exact absurd c1 (by decide)
             · rw [h1] at c1; exact absurd c1 (by decide)
             · rw [h2] at c2; exact absurd c2 (by decide)
-          · have he : Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ_left hev
             simp only [if_neg hev] at hprev
             simp only [if_pos he]
             rcases hprev with ⟨_, _, h1, h2⟩
@@ -199,9 +217,9 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           rw [hy4]
           have h := (hblock ⟨x.1, hx⟩ ⟨5, by omega⟩).2.1
           by_cases hev : Even (x.1 + 5)
-          · have ho : ¬ Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ hev
             simpa [hev, ho] using h
-          · have he : Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ hev
             simpa [hev, he] using h
       · have hxn : x = ⟨n, by omega⟩ := Fin.ext (by have := x.isLt; dsimp; omega)
         rw [hxn]
@@ -245,7 +263,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             have hprev := ih (by omega)
             have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨0, by omega⟩ ⟨j + 1, hj⟩)
             by_cases hev : Even (0 + j)
-            · have ho : ¬ Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have ho := even_succ hev
               simp only [if_pos hev] at hprev; simp only [if_neg ho]
               rcases hprev with ⟨_, h1, h2, _⟩
               rcases hcur with ⟨_, _, c3, _⟩ | ⟨_, _, c3, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩
@@ -253,7 +271,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
               · rw [h1] at c3; exact absurd c3 (by decide)
               · exact (h2 c1).elim
               · exact ⟨c1, c2, c3, c4⟩
-            · have he : Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have he := odd_succ hev
               simp only [if_neg hev] at hprev; simp only [if_pos he]
               rcases hprev with ⟨h1, _, _, h2⟩
               rcases hcur with ⟨c1, _, _, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩ | ⟨_, c2, _, _⟩
@@ -265,7 +283,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           have hprev := ih (by omega)
           have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨i + 1, hi⟩ ⟨j, hj⟩)
           by_cases hev : Even (i + j)
-          · have ho : ¬ Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ_left hev
             simp only [if_pos hev] at hprev; simp only [if_neg ho]
             rcases hprev with ⟨_, h1, _, h2⟩
             rcases hcur with ⟨_, c2, _, _⟩ | ⟨_, c2, _, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩
@@ -273,7 +291,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             · rw [h1] at c2; exact absurd c2 (by decide)
             · exact (h2 c1).elim
             · exact ⟨c1, c2, c3, c4⟩
-          · have he : Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ_left hev
             simp only [if_neg hev] at hprev; simp only [if_pos he]
             rcases hprev with ⟨_, h1, _, h2⟩
             rcases hcur with ⟨c1, _, _, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩ | ⟨c1, _, _, _⟩
@@ -292,9 +310,9 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           rw [hy4]
           have h := hblock ⟨x.1, hx⟩ ⟨5, by omega⟩
           by_cases hev : Even (x.1 + 5)
-          · have ho : ¬ Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ hev
             simp only [if_pos hev] at h; simp only [if_neg ho]; exact h.2.2.1
-          · have he : Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ hev
             simp only [if_neg hev] at h; simp only [if_pos he]; exact h.1
       · have hxn : x = ⟨n, by omega⟩ := Fin.ext (by have := x.isLt; dsimp; omega)
         rw [hxn]
@@ -336,7 +354,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             have hprev := ih (by omega)
             have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨0, by omega⟩ ⟨j + 1, hj⟩)
             by_cases hev : Even (0 + j)
-            · have ho : ¬ Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have ho := even_succ hev
               simp only [if_pos hev] at hprev; simp only [if_neg ho]
               rcases hprev with ⟨h1, _, _, h2⟩
               rcases hcur with ⟨c1, _, _, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩ | ⟨_, c2, _, _⟩
@@ -344,7 +362,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
               · rw [h1] at c1; exact absurd c1 (by decide)
               · exact ⟨c1, c2, c3, c4⟩
               · exact (h2 c2).elim
-            · have he : Even (0 + (j + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+            · have he := odd_succ hev
               simp only [if_neg hev] at hprev; simp only [if_pos he]
               rcases hprev with ⟨_, h1, h2, _⟩
               rcases hcur with ⟨_, _, c3, _⟩ | ⟨_, _, c3, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩
@@ -356,7 +374,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           have hprev := ih (by omega)
           have hcur := (validBlock_iff _ _ _ _).mp (hA ⟨i + 1, hi⟩ ⟨j, hj⟩)
           by_cases hev : Even (i + j)
-          · have ho : ¬ Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ_left hev
             simp only [if_pos hev] at hprev; simp only [if_neg ho]
             rcases hprev with ⟨_, h1, _, h2⟩
             rcases hcur with ⟨c1, _, _, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩ | ⟨c1, _, _, _⟩
@@ -364,7 +382,7 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
             · rw [h1] at c1; exact absurd c1 (by decide)
             · exact ⟨c1, c2, c3, c4⟩
             · exact (h2 c1).elim
-          · have he : Even (i + 1 + j) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ_left hev
             simp only [if_neg hev] at hprev; simp only [if_pos he]
             rcases hprev with ⟨_, h1, _, h2⟩
             rcases hcur with ⟨_, c2, _, _⟩ | ⟨_, c2, _, _⟩ | ⟨c1, _, _, _⟩ | ⟨c1, c2, c3, c4⟩
@@ -383,9 +401,9 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
           rw [hy4]
           have h := hblock ⟨x.1, hx⟩ ⟨5, by omega⟩
           by_cases hev : Even (x.1 + 5)
-          · have ho : ¬ Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have ho := even_succ hev
             simp only [if_pos hev] at h; simp only [if_neg ho]; exact h.1
-          · have he : Even (x.1 + 6) := by rw [Nat.even_iff] at hev ⊢; omega
+          · have he := odd_succ hev
             simp only [if_neg hev] at h; simp only [if_pos he]; exact h.2.2.1
       · have hxn : x = ⟨n, by omega⟩ := Fin.ext (by have := x.isLt; dsimp; omega)
         rw [hxn]
@@ -412,14 +430,14 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
       have hc := h0 (⟨i.1 + 1, by omega⟩, ⟨j.1, by omega⟩)
       have hd := h0 (⟨i.1 + 1, by omega⟩, ⟨j.1 + 1, by omega⟩)
       by_cases hev : Even (i.1 + j.1)
-      · have h1 : ¬ Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : ¬ Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := even_succ hev
+        have h2 := even_succ_left hev
+        have h3 := even_succ_both hev
         simp only [if_pos hev, if_neg h1, if_neg h2, if_pos h3] at ha hb hc hd
         exact Or.inl ⟨ha, hb, hc, hd⟩
-      · have h1 : Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : ¬ Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := odd_succ hev
+        have h2 := odd_succ_left hev
+        have h3 := odd_succ_both hev
         simp only [if_neg hev, if_pos h1, if_pos h2, if_neg h3] at ha hb hc hd
         exact Or.inr (Or.inl ⟨ha, hb, hc, hd⟩)
     · rw [validBlock_iff]
@@ -428,14 +446,14 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
       have hc := h2 (⟨i.1 + 1, by omega⟩, ⟨j.1, by omega⟩)
       have hd := h2 (⟨i.1 + 1, by omega⟩, ⟨j.1 + 1, by omega⟩)
       by_cases hev : Even (i.1 + j.1)
-      · have h1 : ¬ Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : ¬ Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := even_succ hev
+        have h2 := even_succ_left hev
+        have h3 := even_succ_both hev
         simp only [if_pos hev, if_neg h1, if_neg h2, if_pos h3] at ha hb hc hd
         exact Or.inr (Or.inl ⟨ha, hb, hc, hd⟩)
-      · have h1 : Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : ¬ Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := odd_succ hev
+        have h2 := odd_succ_left hev
+        have h3 := odd_succ_both hev
         simp only [if_neg hev, if_pos h1, if_pos h2, if_neg h3] at ha hb hc hd
         exact Or.inl ⟨ha, hb, hc, hd⟩
     · rw [validBlock_iff]
@@ -444,14 +462,14 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
       have hc := he (⟨i.1 + 1, by omega⟩, ⟨j.1, by omega⟩)
       have hd := he (⟨i.1 + 1, by omega⟩, ⟨j.1 + 1, by omega⟩)
       by_cases hev : Even (i.1 + j.1)
-      · have h1 : ¬ Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : ¬ Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := even_succ hev
+        have h2 := even_succ_left hev
+        have h3 := even_succ_both hev
         simp only [if_pos hev, if_neg h1, if_neg h2, if_pos h3] at ha hb hc hd
         exact Or.inr (Or.inr (Or.inl ⟨ha, hd, hb, hc⟩))
-      · have h1 : Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : ¬ Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := odd_succ hev
+        have h2 := odd_succ_left hev
+        have h3 := odd_succ_both hev
         simp only [if_neg hev, if_pos h1, if_pos h2, if_neg h3] at ha hb hc hd
         exact Or.inr (Or.inr (Or.inr ⟨hb, hc, ha, hd⟩))
     · rw [validBlock_iff]
@@ -460,14 +478,14 @@ private lemma isValid_iff (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) × Fin 7 →
       have hc := ho (⟨i.1 + 1, by omega⟩, ⟨j.1, by omega⟩)
       have hd := ho (⟨i.1 + 1, by omega⟩, ⟨j.1 + 1, by omega⟩)
       by_cases hev : Even (i.1 + j.1)
-      · have h1 : ¬ Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : ¬ Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := even_succ hev
+        have h2 := even_succ_left hev
+        have h3 := even_succ_both hev
         simp only [if_pos hev, if_neg h1, if_neg h2, if_pos h3] at ha hb hc hd
         exact Or.inr (Or.inr (Or.inr ⟨hb, hc, ha, hd⟩))
-      · have h1 : Even (i.1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h2 : Even (i.1 + 1 + j.1) := by rw [Nat.even_iff] at hev ⊢; omega
-        have h3 : ¬ Even (i.1 + 1 + (j.1 + 1)) := by rw [Nat.even_iff] at hev ⊢; omega
+      · have h1 := odd_succ hev
+        have h2 := odd_succ_left hev
+        have h3 := odd_succ_both hev
         simp only [if_neg hev, if_pos h1, if_pos h2, if_neg h3] at ha hb hc hd
         exact Or.inr (Or.inr (Or.inl ⟨ha, hd, hb, hc⟩))
 
@@ -537,79 +555,67 @@ private lemma card_odd_cells (n : ℕ) :
   · rw [if_pos hev] at htot ⊢; rw [Nat.even_iff] at hev; omega
   · rw [if_neg hev] at htot ⊢; rw [Nat.even_iff] at hev; omega
 
-private lemma card_isEvenOne (n : ℕ) :
-    (Finset.univ.filter (isEvenOne n)).card =
-      2 ^ (Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => ¬ Even (p.1.1 + p.2.1))).card := by
-  set Sodd := Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => ¬ Even (p.1.1 + p.2.1))
-  have hcard : 2 ^ Sodd.card = Fintype.card ({p // p ∈ Sodd} → Bool) := by
+private lemma card_oneOn (n : ℕ) (P : Fin (n + 1) × Fin 7 → Prop) [DecidablePred P] :
+    (Finset.univ.filter (fun A : Fin (n + 1) × Fin 7 → Fin 3 =>
+      ∀ p, if P p then A p = 1 else A p ≠ 1)).card =
+      2 ^ (Finset.univ.filter (fun p => ¬ P p)).card := by
+  classical
+  set S := Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => ¬ P p) with hS
+  have hcard : 2 ^ S.card = Fintype.card ({p // p ∈ S} → Bool) := by
     simp [Fintype.card_bool]
   rw [hcard, ← Finset.card_univ]
-  refine Finset.card_bij (fun A _ => fun p : {p // p ∈ Sodd} => decide (A p.1 = 2)) ?_ ?_ ?_
+  refine Finset.card_bij (fun A _ => fun p : {p // p ∈ S} => decide (A p.1 = 2)) ?_ ?_ ?_
   · intro _ _; exact Finset.mem_univ _
   · intro A1 h1 A2 h2 heq
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
     funext p
     have h1p := h1 p; have h2p := h2 p
-    by_cases hev : Even (p.1.1 + p.2.1)
-    · simp only [if_pos hev] at h1p h2p; rw [h1p, h2p]
-    · simp only [if_neg hev] at h1p h2p
-      have hp : p ∈ Sodd := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hev⟩
-      have hval := congrFun heq ⟨p, hp⟩
+    by_cases hp : P p
+    · simp only [if_pos hp] at h1p h2p; rw [h1p, h2p]
+    · have hpS : p ∈ S := by simp [hS, hp]
+      simp only [if_neg hp] at h1p h2p
+      have hval := congrFun heq ⟨p, hpS⟩
       generalize hx1 : A1 p = x1 at h1p hval ⊢
       generalize hx2 : A2 p = x2 at h2p hval ⊢
       fin_cases x1 <;> fin_cases x2 <;> simp_all
   · intro f _
     let A : Fin (n + 1) × Fin 7 → Fin 3 := fun p =>
-      if h : p ∈ Sodd then (if f ⟨p, h⟩ then 2 else 0) else 1
+      if h : p ∈ S then (if f ⟨p, h⟩ then 2 else 0) else 1
     refine ⟨A, ?_, ?_⟩
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       intro p
-      by_cases hev : Even (p.1.1 + p.2.1)
-      · have hnot : p ∉ Sodd := by simp [Sodd]; exact hev
-        simp [A, hev, hnot]
-      · have hmem : p ∈ Sodd := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hev⟩
-        simp only [if_neg hev, A, dif_pos hmem]
+      by_cases hp : P p
+      · have hnot : p ∉ S := by simp [hS, hp]
+        simp [A, hp, hnot]
+      · have hmem : p ∈ S := by simp [hS, hp]
+        simp only [if_neg hp, A, dif_pos hmem]
         cases f ⟨p, hmem⟩ <;> decide
     · funext ⟨p, hp⟩
       simp only [A, dif_pos hp]
       cases f ⟨p, hp⟩ <;> decide
 
+private lemma card_isEvenOne (n : ℕ) :
+    (Finset.univ.filter (isEvenOne n)).card =
+      2 ^ (Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => ¬ Even (p.1.1 + p.2.1))).card :=
+  card_oneOn n (fun p : Fin (n + 1) × Fin 7 => Even (p.1.1 + p.2.1))
+
 private lemma card_isOddOne (n : ℕ) :
     (Finset.univ.filter (isOddOne n)).card =
       2 ^ (Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => Even (p.1.1 + p.2.1))).card := by
-  set Seven := Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => Even (p.1.1 + p.2.1))
-  have hcard : 2 ^ Seven.card = Fintype.card ({p // p ∈ Seven} → Bool) := by
-    simp [Fintype.card_bool]
-  rw [hcard, ← Finset.card_univ]
-  refine Finset.card_bij (fun A _ => fun p : {p // p ∈ Seven} => decide (A p.1 = 2)) ?_ ?_ ?_
-  · intro _ _; exact Finset.mem_univ _
-  · intro A1 h1 A2 h2 heq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
-    funext p
-    have h1p := h1 p; have h2p := h2 p
-    by_cases hev : Even (p.1.1 + p.2.1)
-    · simp only [if_pos hev] at h1p h2p
-      have hp : p ∈ Seven := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hev⟩
-      have hval := congrFun heq ⟨p, hp⟩
-      generalize hx1 : A1 p = x1 at h1p hval ⊢
-      generalize hx2 : A2 p = x2 at h2p hval ⊢
-      fin_cases x1 <;> fin_cases x2 <;> simp_all
-    · simp only [if_neg hev] at h1p h2p; rw [h1p, h2p]
-  · intro f _
-    let A : Fin (n + 1) × Fin 7 → Fin 3 := fun p =>
-      if h : p ∈ Seven then (if f ⟨p, h⟩ then 2 else 0) else 1
-    refine ⟨A, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      intro p
-      by_cases hev : Even (p.1.1 + p.2.1)
-      · have hmem : p ∈ Seven := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hev⟩
-        simp only [if_pos hev, A, dif_pos hmem]
-        cases f ⟨p, hmem⟩ <;> decide
-      · have hnot : p ∉ Seven := fun h => hev (Finset.mem_filter.mp h).2
-        simp [A, hev, hnot]
-    · funext ⟨p, hp⟩
-      simp only [A, dif_pos hp]
-      cases f ⟨p, hp⟩ <;> decide
+  have h := card_oneOn n (fun p : Fin (n + 1) × Fin 7 => ¬ Even (p.1.1 + p.2.1))
+  have h1 : (Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => ¬ ¬ Even (p.1.1 + p.2.1))) =
+      Finset.univ.filter (fun p : Fin (n + 1) × Fin 7 => Even (p.1.1 + p.2.1)) := by
+    ext p; simp
+  have h2 : (Finset.univ.filter (fun A : Fin (n + 1) × Fin 7 → Fin 3 =>
+      ∀ p, if ¬ Even (p.1.1 + p.2.1) then A p = 1 else A p ≠ 1)) =
+      Finset.univ.filter (isOddOne n) := by
+    ext A
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    unfold isOddOne
+    exact forall_congr' fun p => by
+      by_cases hev : Even (p.1.1 + p.2.1) <;> simp [hev]
+  rw [h1, h2] at h
+  exact h
 
 private lemma A209532_closed (n : ℕ) (hn : 1 ≤ n) :
     if Even n then A209532 n = 3 * 2 ^ ((7 * n) / 2 + 2) + 1

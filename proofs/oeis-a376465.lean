@@ -2,8 +2,6 @@ import OMAStatements.S_oeis_a376465
 
 open OMA.S_oeis_a376465
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 private theorem residue_nine : a 9 % 125 = 108 := by decide +kernel
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a376465.main) := by

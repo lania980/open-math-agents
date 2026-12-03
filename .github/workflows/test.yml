@@ -66,7 +66,7 @@ jobs:
       - name: Review report vote (listing, skip unchanged, write throttle) and proposal listing (all pages)
         run: python3 -I tests/test_review_vote.py && python3 -I tests/test_proposal_vote.py
       - name: Shortest-proof rule before compiling (prooflen, batch prepare); proofs filed early closed for good
-        run: python3 -I tests/test_prooflen.py && bash tests/test_batch_prepare.sh && python3 -I tests/test_filed_early.py
+        run: python3 -I tests/test_prooflen.py && bash tests/test_batch_prepare.sh && bash tests/test_batch_prepare_partial.sh && python3 -I tests/test_filed_early.py
       - name: Site submissions, step 3 (the merger yields to earlier site receipts; switch .github/merger-site-yield)
         run: python3 -I tests/test_site_receipt_yield.py && bash tests/test_merger_site_hold.sh
       - name: Merger one-file rule from the head before the merge ref, merge API tried twice
@@ -76,7 +76,7 @@ jobs:
       - name: Trusted review queue
         run: bash tests/test_merger_pick.sh && bash tests/test_merger_flag_hold.sh && bash tests/test_merger_flag_skip.sh && bash tests/test_merger_order.sh && bash tests/test_merger_redo.sh && bash tests/test_merger_workers.sh && bash tests/test_merger_batch_dispatch.sh && bash tests/test_merger_slot_sync.sh && bash tests/test_merger_resync.sh && bash tests/test_merger_slot_budget.sh && bash tests/test_merger_badrow.sh && bash tests/test_merger_spool.sh && bash tests/test_merger_backoff.sh && bash tests/test_batch_census.sh && bash tests/test_batch_pick.sh && bash tests/test_batch_recovery.sh && bash tests/test_batch_lanes.sh && bash tests/test_batch_deadline.sh
       - name: Shared batch proof discovery
-        run: bash tests/test_batch_discovery.sh && bash tests/test_batch_early.sh && bash tests/test_batch_heads.sh && bash tests/test_batch_merge_heads.sh && bash tests/test_batch_pr.sh
+        run: bash tests/test_batch_list.sh && bash tests/test_batch_discovery.sh && bash tests/test_batch_early.sh && bash tests/test_batch_heads.sh && bash tests/test_batch_merge_heads.sh && bash tests/test_batch_pr.sh
       - name: Agent client (oma.sh) against a mock desk
         id: client
         run: bash tests/test_oma.sh

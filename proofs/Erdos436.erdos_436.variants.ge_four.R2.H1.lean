@@ -9,13 +9,13 @@ For an odd prime `q` and natural `M`, let `K` be the splitting field over `ℚ` 
 `(X^q - 1) (X^q - 2) ∏_{r odd prime ≤ M} (X^q - r)`.
 Using Galois inertia groups we prove that `2` is unramified in `K` (hence `[K : ℚ] < [L : ℚ]`)
 and only finitely many primes ramify in `K` and `L`. Using Mathlib's Dirichlet class number
-formula for `NumberField.dedekindZeta` and the real Euler product, we show that infinitely
+formula for `dedekindZeta` and the real Euler product, we show that infinitely
 many primes `p` split completely in `K` but not in `L`; every sufficiently large such prime
 makes all odd primes `r ≤ M` `q`-th power residues while `2` is a `q`-th power nonresidue.
 -/
 
 open scoped BigOperators nonZeroDivisors
-open Filter Topology Polynomial Ideal NumberField
+open Filter Topology Polynomial Ideal NumberField IsDedekindDomain Finset
 
 namespace Erdos436H1
 
@@ -23,7 +23,7 @@ noncomputable section
 
 /- Section 1: Elementary real log inequality and fiberwise tsum for nonnegative reals -/
 
-private lemma log_one_sub_bounds {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
+lemma log_one_sub_bounds {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
     x ≤ -Real.log (1 - x) ∧ -Real.log (1 - x) ≤ x + x ^ 2 := by
   have h1x : 0 < 1 - x := by linarith
   constructor
@@ -66,7 +66,7 @@ private lemma log_one_sub_bounds {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
     simp only [f, sub_zero, Real.log_one, add_zero, zero_pow (by norm_num : 2 ≠ 0)] at h0x
     linarith
 
-private lemma tsum_fiberwise_nonneg {β γ : Type*} {f : β → ℝ} (hf : Summable f)
+lemma tsum_fiberwise_nonneg {β γ : Type*} {f : β → ℝ} (hf : Summable f)
     (hnn : ∀ b, 0 ≤ f b) (g : β → γ) :
     ∑' c : γ, ∑' b : {b : β // g b = c}, f b.1 = ∑' b : β, f b := by
   have hfib_sum : ∀ c : γ, Summable (fun b : {b : β // g b = c} => f b.1) :=
@@ -87,7 +87,7 @@ private lemma tsum_fiberwise_nonneg {β γ : Type*} {f : β → ℝ} (hf : Summa
     exact tsum_congr (fun c => ENNReal.toReal_ofReal (hfib_nn c))
   rw [← htoReal, ← h1, ENNReal.toReal_ofReal (tsum_nonneg hnn)]
 
-private lemma natCard_le_of_inj {α β : Type*} [Finite β] {f : α → β} (hf : Function.Injective f) :
+lemma natCard_le_of_inj {α β : Type*} [Finite β] {f : α → β} (hf : Function.Injective f) :
     Nat.card α ≤ Nat.card β := by
   have : Finite α := Finite.of_injective f hf
   classical
@@ -98,46 +98,46 @@ private lemma natCard_le_of_inj {α β : Type*} [Finite β] {f : α → β} (hf 
 
 /- Section 2: Real Dedekind zeta function and Euler product for a Galois number field -/
 
-private def realDedekindZeta (F : Type*) [Field F] [NumberField F] (s : ℝ) : ℝ :=
-  ∑' I : (Ideal (𝓞 F))⁰, ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹
+def realDedekindZeta (F : Type*) [Field F] [NumberField F] (s : ℝ) : ℝ :=
+  ∑' I : (Ideal (𝓞 F))⁰, ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹
 
-private lemma exists_card_absNorm_le_bound (F : Type*) [Field F] [NumberField F] :
+lemma exists_card_absNorm_le_bound (F : Type*) [Field F] [NumberField F] :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
-      (Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ n} : ℝ) ≤ C * n := by
+      (Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ n} : ℝ) ≤ C * n := by
   have ht := NumberField.Ideal.tendsto_norm_le_div_atTop₀ F
   set L := (2 ^ NumberField.InfinitePlace.nrRealPlaces F *
     (2 * Real.pi) ^ NumberField.InfinitePlace.nrComplexPlaces F *
-    NumberField.Units.regulator F * NumberField.classNumber F) /
-    (NumberField.Units.torsionOrder F * Real.sqrt |NumberField.discr F|)
+    NumberField.Units.regulator F * classNumber F) /
+    (NumberField.Units.torsionOrder F * Real.sqrt |discr F|)
   have hev : ∀ᶠ s : ℝ in atTop,
-      (Nat.card {I : (Ideal (𝓞 F))⁰ // (Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ≤ s} : ℝ) / s ≤
+      (Nat.card {I : (Ideal (𝓞 F))⁰ // (absNorm (I : Ideal (𝓞 F)) : ℝ) ≤ s} : ℝ) / s ≤
         L + 1 :=
     ((tendsto_order.mp ht).2 (L + 1) (by linarith)).mono fun _ h => h.le
   rw [Filter.eventually_atTop] at hev
   obtain ⟨M₀, hM₀⟩ := hev
   obtain ⟨N₀, hN₀⟩ := exists_nat_ge (max M₀ 1)
   let C : ℝ := max (max (L + 1) 1)
-    (Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ N₀} : ℝ)
+    (Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ N₀} : ℝ)
   refine ⟨C, lt_of_lt_of_le (by positivity : (0 : ℝ) < 1)
     (le_trans (le_max_right _ _) (le_max_left _ _)), fun n => ?_⟩
   rcases eq_or_ne n 0 with rfl | hn0
-  · have : IsEmpty {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = 0} :=
-      ⟨fun ⟨I, hI⟩ => Ideal.absNorm_ne_zero_of_nonZeroDivisors I hI⟩
+  · have : IsEmpty {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = 0} :=
+      ⟨fun ⟨I, hI⟩ => absNorm_ne_zero_of_nonZeroDivisors I hI⟩
     simp
   · by_cases hle : n ≤ N₀
-    · have : Finite {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ N₀} :=
-        Ideal.finite_setOfPred_absNorm_le₀ N₀
+    · have : Finite {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ N₀} :=
+        finite_setOfPred_absNorm_le₀ N₀
       have hcard_le :
-          Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ n} ≤
-          Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ N₀} := by
-        apply natCard_le_of_inj (f := fun x : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ n} =>
-          (⟨x.1, le_trans x.2 hle⟩ : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ N₀}))
+          Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ n} ≤
+          Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ N₀} := by
+        apply natCard_le_of_inj (f := fun x : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ n} =>
+          (⟨x.1, le_trans x.2 hle⟩ : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ N₀}))
         intro x y hxy
         exact Subtype.ext (Subtype.mk.inj hxy)
       have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hn0)
       have hC0 : 0 ≤ C := le_trans (by norm_num) (le_trans (le_max_right _ _) (le_max_left _ _))
-      calc (Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ n} : ℝ)
-          ≤ (Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ N₀} : ℝ) := by
+      calc (Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ n} : ℝ)
+          ≤ (Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ N₀} : ℝ) := by
             exact_mod_cast hcard_le
         _ ≤ C := le_max_right _ _
         _ = C * 1 := (mul_one C).symm
@@ -148,75 +148,75 @@ private lemma exists_card_absNorm_le_bound (F : Type*) [Field F] [NumberField F]
       have hn_pos : (0 : ℝ) < n := by exact_mod_cast (Nat.pos_of_ne_zero hn0)
       rw [div_le_iff₀ hn_pos] at hbd
       have hcast :
-          Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ n} =
-          Nat.card {I : (Ideal (𝓞 F))⁰ // (Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ≤ (n : ℝ)} :=
+          Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ n} =
+          Nat.card {I : (Ideal (𝓞 F))⁰ // (absNorm (I : Ideal (𝓞 F)) : ℝ) ≤ (n : ℝ)} :=
         Nat.card_congr (Equiv.subtypeEquivRight fun _ => by exact_mod_cast Iff.rfl)
       rw [hcast]
       exact hbd.trans (mul_le_mul_of_nonneg_right
         (le_trans (le_max_left _ _) (le_max_left _ _)) hn_pos.le)
 
-private lemma summable_realDedekindZeta (F : Type*) [Field F] [NumberField F]
+lemma summable_realDedekindZeta (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) :
-    Summable (fun I : (Ideal (𝓞 F))⁰ => ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹) := by
+    Summable (fun I : (Ideal (𝓞 F))⁰ => ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹) := by
   classical
   obtain ⟨C, hCpos, hC⟩ := exists_card_absNorm_le_bound F
   apply summable_of_sum_le (fun I => by positivity) (c := (2 * C) / (1 - (2 : ℝ) ^ (1 - s)))
   intro u
-  let M := u.sup (fun I => Ideal.absNorm (I : Ideal (𝓞 F)))
-  have hbound : ∑ I ∈ u, ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ ≤
-      ∑ k ∈ Finset.range (Nat.log 2 M + 1),
+  let M := u.sup (fun I => absNorm (I : Ideal (𝓞 F)))
+  have hbound : ∑ I ∈ u, ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ ≤
+      ∑ k ∈ range (Nat.log 2 M + 1),
         (2 * C) * ((2 : ℝ) ^ (1 - s)) ^ k := by
     let blk : ℕ → Finset (Ideal (𝓞 F))⁰ := fun k =>
-      u.filter (fun I => Nat.log 2 (Ideal.absNorm (I : Ideal (𝓞 F))) = k)
-    have hpart : u = (Finset.range (Nat.log 2 M + 1)).biUnion blk := by
+      u.filter (fun I => Nat.log 2 (absNorm (I : Ideal (𝓞 F))) = k)
+    have hpart : u = (range (Nat.log 2 M + 1)).biUnion blk := by
       ext I
-      simp only [Finset.mem_biUnion, Finset.mem_range, blk, Finset.mem_filter]
+      simp only [mem_biUnion, mem_range, blk, mem_filter]
       constructor
       · intro hI
-        refine ⟨Nat.log 2 (Ideal.absNorm (I : Ideal (𝓞 F))), ?_, hI, rfl⟩
-        have hle : Ideal.absNorm (I : Ideal (𝓞 F)) ≤ M :=
-          Finset.le_sup (f := fun J : (Ideal (𝓞 F))⁰ => Ideal.absNorm (J : Ideal (𝓞 F))) hI
+        refine ⟨Nat.log 2 (absNorm (I : Ideal (𝓞 F))), ?_, hI, rfl⟩
+        have hle : absNorm (I : Ideal (𝓞 F)) ≤ M :=
+          le_sup (f := fun J : (Ideal (𝓞 F))⁰ => absNorm (J : Ideal (𝓞 F))) hI
         exact Nat.lt_succ_of_le (Nat.log_mono_right hle)
       · rintro ⟨_, _, hI, _⟩; exact hI
-    have hdisj : Set.PairwiseDisjoint (Finset.range (Nat.log 2 M + 1) : Set ℕ) blk := by
+    have hdisj : Set.PairwiseDisjoint (range (Nat.log 2 M + 1) : Set ℕ) blk := by
       intro i _ j _ hij
       change Disjoint (blk i) (blk j)
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro I hi hj
-      simp only [blk, Finset.mem_filter] at hi hj
+      simp only [blk, mem_filter] at hi hj
       exact hij (hi.2.symm.trans hj.2)
-    rw [hpart, Finset.sum_biUnion hdisj]
-    apply Finset.sum_le_sum
+    rw [hpart, sum_biUnion hdisj]
+    apply sum_le_sum
     intro k _
     have hcard : ((blk k).card : ℝ) ≤ C * ((2 ^ (k + 1) : ℕ) : ℝ) := by
-      have : Finite {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ 2 ^ (k + 1)} :=
-        Ideal.finite_setOfPred_absNorm_le₀ (2 ^ (k + 1))
+      have : Finite {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ 2 ^ (k + 1)} :=
+        finite_setOfPred_absNorm_le₀ (2 ^ (k + 1))
       have hle_card : (blk k).card ≤
-          Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ 2 ^ (k + 1)} := by
+          Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ 2 ^ (k + 1)} := by
         rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
         apply natCard_le_of_inj
           (f := fun x : ↥(blk k) =>
             (⟨x.1, by
-              have hx := (Finset.mem_filter.mp x.2).2
+              have hx := (mem_filter.mp x.2).2
               have hlt := Nat.lt_pow_succ_log_self (by norm_num : 1 < 2)
-                (Ideal.absNorm (x.1 : Ideal (𝓞 F)))
+                (absNorm (x.1 : Ideal (𝓞 F)))
               rw [hx] at hlt
-              exact hlt.le⟩ : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) ≤ 2 ^ (k + 1)}))
+              exact hlt.le⟩ : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) ≤ 2 ^ (k + 1)}))
         intro x y hxy
         exact Subtype.ext (Subtype.mk.inj hxy)
       exact (Nat.cast_le.mpr hle_card).trans (hC (2 ^ (k + 1)))
     have hterm : ∀ I ∈ blk k,
-        ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ ≤ ((2 ^ k : ℝ) ^ s)⁻¹ := by
+        ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ ≤ ((2 ^ k : ℝ) ^ s)⁻¹ := by
       intro I hI
-      have hlog : Nat.log 2 (Ideal.absNorm (I : Ideal (𝓞 F))) = k := (Finset.mem_filter.mp hI).2
-      have hpow : 2 ^ k ≤ Ideal.absNorm (I : Ideal (𝓞 F)) := by
+      have hlog : Nat.log 2 (absNorm (I : Ideal (𝓞 F))) = k := (mem_filter.mp hI).2
+      have hpow : 2 ^ k ≤ absNorm (I : Ideal (𝓞 F)) := by
         rw [← hlog]
-        exact Nat.pow_log_le_self 2 (Ideal.absNorm_ne_zero_of_nonZeroDivisors I)
-      have hpowR : (2 : ℝ) ^ k ≤ (Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) := by exact_mod_cast hpow
+        exact Nat.pow_log_le_self 2 (absNorm_ne_zero_of_nonZeroDivisors I)
+      have hpowR : (2 : ℝ) ^ k ≤ (absNorm (I : Ideal (𝓞 F)) : ℝ) := by exact_mod_cast hpow
       apply inv_anti₀ (by positivity)
       exact Real.rpow_le_rpow (by positivity) hpowR (by linarith)
-    calc ∑ I ∈ blk k, ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹
-        ≤ ∑ _I ∈ blk k, ((2 ^ k : ℝ) ^ s)⁻¹ := Finset.sum_le_sum hterm
+    calc ∑ I ∈ blk k, ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹
+        ≤ ∑ _I ∈ blk k, ((2 ^ k : ℝ) ^ s)⁻¹ := sum_le_sum hterm
       _ = ((blk k).card : ℝ) * ((2 ^ k : ℝ) ^ s)⁻¹ := by simp
       _ ≤ (C * ((2 ^ (k + 1) : ℕ) : ℝ)) * ((2 ^ k : ℝ) ^ s)⁻¹ :=
           mul_le_mul_of_nonneg_right hcard (by positivity)
@@ -233,90 +233,90 @@ private lemma summable_realDedekindZeta (F : Type*) [Field F] [NumberField F]
               = 2 * C * ((2 : ℝ) ^ (k : ℝ) * (2 : ℝ) ^ (-((k : ℝ) * s))) := by ring
             _ = 2 * C * (2 : ℝ) ^ ((1 - s) * (k : ℝ)) := by rw [h1]
   refine hbound.trans ?_
-  rw [← Finset.mul_sum]
+  rw [← mul_sum]
   have hr_nonneg : (0 : ℝ) ≤ (2 : ℝ) ^ (1 - s) := by positivity
   have hr_lt_one : (2 : ℝ) ^ (1 - s) < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
   have hgeo := (summable_geometric_of_lt_one hr_nonneg hr_lt_one).sum_le_tsum
-    (Finset.range (Nat.log 2 M + 1)) (fun k _ => pow_nonneg hr_nonneg k)
+    (range (Nat.log 2 M + 1)) (fun k _ => pow_nonneg hr_nonneg k)
   rw [tsum_geometric_of_lt_one hr_nonneg hr_lt_one] at hgeo
-  calc (2 * C) * ∑ k ∈ Finset.range (Nat.log 2 M + 1), ((2 : ℝ) ^ (1 - s)) ^ k
+  calc (2 * C) * ∑ k ∈ range (Nat.log 2 M + 1), ((2 : ℝ) ^ (1 - s)) ^ k
       ≤ (2 * C) * (1 - (2 : ℝ) ^ (1 - s))⁻¹ := mul_le_mul_of_nonneg_left hgeo (by positivity)
     _ = (2 * C) / (1 - (2 : ℝ) ^ (1 - s)) := by rw [div_eq_mul_inv]
 
-private lemma dedekindZeta_eq_realDedekindZeta (F : Type*) [Field F] [NumberField F]
+lemma dedekindZeta_eq_realDedekindZeta (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) :
-    NumberField.dedekindZeta F (s : ℂ) = (realDedekindZeta F s : ℂ) := by
-  have hsum : Summable (fun I : (Ideal (𝓞 F))⁰ => ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹) :=
+    dedekindZeta F (s : ℂ) = (realDedekindZeta F s : ℂ) := by
+  have hsum : Summable (fun I : (Ideal (𝓞 F))⁰ => ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹) :=
     summable_realDedekindZeta F hs
   have hfiber :
-      ∑' n : ℕ, ∑' I : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n},
-        ((Ideal.absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ = realDedekindZeta F s :=
+      ∑' n : ℕ, ∑' I : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n},
+        ((absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ = realDedekindZeta F s :=
     tsum_fiberwise_nonneg hsum (fun _ => by positivity)
-      (fun I : (Ideal (𝓞 F))⁰ => Ideal.absNorm (I : Ideal (𝓞 F)))
+      (fun I : (Ideal (𝓞 F))⁰ => absNorm (I : Ideal (𝓞 F)))
   have hterm_eq : ∀ n : ℕ,
-      ((∑' I : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n},
-        ((Ideal.absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ : ℝ) : ℂ) =
-      LSeries.term (fun k : ℕ => (Nat.card {I : Ideal (𝓞 F) // Ideal.absNorm I = k} : ℂ)) (s : ℂ) n := by
+      ((∑' I : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n},
+        ((absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ : ℝ) : ℂ) =
+      LSeries.term (fun k : ℕ => (Nat.card {I : Ideal (𝓞 F) // absNorm I = k} : ℂ)) (s : ℂ) n := by
     intro n
     rcases eq_or_ne n 0 with rfl | hn0
-    · have : IsEmpty {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = 0} := by
-        refine ⟨fun ⟨I, hI⟩ => Ideal.absNorm_ne_zero_of_nonZeroDivisors I hI⟩
+    · have : IsEmpty {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = 0} := by
+        refine ⟨fun ⟨I, hI⟩ => absNorm_ne_zero_of_nonZeroDivisors I hI⟩
       simp [LSeries.term]
-    · have : Finite {I : Ideal (𝓞 F) // Ideal.absNorm I = n} :=
-        Ideal.finite_setOfPred_absNorm_eq (S := 𝓞 F) n
-      have : Finite {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n} :=
+    · have : Finite {I : Ideal (𝓞 F) // absNorm I = n} :=
+        finite_setOfPred_absNorm_eq (S := 𝓞 F) n
+      have : Finite {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n} :=
         Finite.of_injective
-          (fun x : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n} =>
-            (⟨x.1.1, x.2⟩ : {I : Ideal (𝓞 F) // Ideal.absNorm I = n}))
+          (fun x : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n} =>
+            (⟨x.1.1, x.2⟩ : {I : Ideal (𝓞 F) // absNorm I = n}))
           (fun x y h => Subtype.ext (Subtype.ext (Subtype.mk.inj h)))
       have heq_card :
-          Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n} =
-          Nat.card {I : Ideal (𝓞 F) // Ideal.absNorm I = n} := by
+          Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n} =
+          Nat.card {I : Ideal (𝓞 F) // absNorm I = n} := by
         apply Nat.card_congr
         refine
           { toFun := fun x => ⟨x.1.1, x.2⟩
-            invFun := fun x => ⟨⟨x.1, Ideal.absNorm_ne_zero_iff_mem_nonZeroDivisors.mp (by omega)⟩, x.2⟩
+            invFun := fun x => ⟨⟨x.1, absNorm_ne_zero_iff_mem_nonZeroDivisors.mp (by omega)⟩, x.2⟩
             left_inv := fun x => by ext; rfl
             right_inv := fun x => by ext; rfl }
       rw [LSeries.term_of_ne_zero hn0]
-      have hts : ∑' I : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n},
-          ((Ideal.absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
-          (Nat.card {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n} : ℝ) / (n : ℝ) ^ s := by
-        have : ∀ I : {I : (Ideal (𝓞 F))⁰ // Ideal.absNorm (I : Ideal (𝓞 F)) = n},
-            ((Ideal.absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ = ((n : ℝ) ^ s)⁻¹ := by
+      have hts : ∑' I : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n},
+          ((absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
+          (Nat.card {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n} : ℝ) / (n : ℝ) ^ s := by
+        have : ∀ I : {I : (Ideal (𝓞 F))⁰ // absNorm (I : Ideal (𝓞 F)) = n},
+            ((absNorm (I.1 : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ = ((n : ℝ) ^ s)⁻¹ := by
           intro I; rw [I.2]
         simp_rw [this, tsum_const, nsmul_eq_mul, div_eq_mul_inv]
       rw [hts, heq_card]
       push_cast
       rw [Complex.ofReal_cpow (Nat.cast_nonneg n), Complex.ofReal_natCast]
-  rw [NumberField.dedekindZeta, LSeries, ← hfiber, Complex.ofReal_tsum]
+  rw [dedekindZeta, LSeries, ← hfiber, Complex.ofReal_tsum]
   apply tsum_congr
   intro n
   exact (hterm_eq n).symm
 
-private lemma realDedekindZeta_pos (F : Type*) [Field F] [NumberField F]
+lemma realDedekindZeta_pos (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) : 0 < realDedekindZeta F s := by
   have hsum := summable_realDedekindZeta F hs
   let top0 : (Ideal (𝓞 F))⁰ := ⟨⊤, by rw [mem_nonZeroDivisors_iff_ne_zero]; exact top_ne_bot⟩
   have h1 : (1 : ℝ) ≤ realDedekindZeta F s := by
     have hle := hsum.le_tsum top0 (fun _ _ => by positivity)
     unfold realDedekindZeta
-    simpa [top0, Ideal.absNorm_top] using hle
+    simpa [top0, absNorm_top] using hle
   linarith
 
 /- Section 3: Prime ideal factorization and real Euler product -/
 
-private lemma absNorm_prime_ge_two {F : Type*} [Field F] [NumberField F]
+lemma absNorm_prime_ge_two {F : Type*} [Field F] [NumberField F]
     (P : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) :
-    2 ≤ Ideal.absNorm P.asIdeal := by
+    2 ≤ absNorm P.asIdeal := by
   have : P.asIdeal.IsMaximal := P.isMaximal
-  obtain ⟨p, n, hn, _, hp, hnorm⟩ := Ideal.exists_prime_and_absNorm_eq_pow P.asIdeal
+  obtain ⟨p, n, hn, _, hp, hnorm⟩ := exists_prime_and_absNorm_eq_pow P.asIdeal
   rw [hnorm]
   calc 2 ≤ p := hp.two_le
     _ = p ^ 1 := (pow_one p).symm
     _ ≤ p ^ n := Nat.pow_le_pow_right hp.pos hn
 
-private lemma multiset_prod_eq_prod_toFinset_count {α : Type*} [CommMonoid α] [DecidableEq α]
+lemma multiset_prod_eq_prod_toFinset_count {α : Type*} [CommMonoid α] [DecidableEq α]
     (m : Multiset α) : m.prod = ∏ x ∈ m.toFinset, x ^ m.count x := by
   induction m using Multiset.induction_on with
   | empty => simp
@@ -326,25 +326,25 @@ private lemma multiset_prod_eq_prod_toFinset_count {α : Type*} [CommMonoid α] 
     · have hto : (a ::ₘ s).toFinset = s.toFinset := by
         ext x; simp only [Multiset.mem_toFinset, Multiset.mem_cons]
         exact ⟨fun h => h.elim (fun hx => hx ▸ Multiset.mem_toFinset.mp ha) id, Or.inr⟩
-      rw [hto, ← Finset.mul_prod_erase _ _ ha, ← Finset.mul_prod_erase s.toFinset _ ha]
+      rw [hto, ← mul_prod_erase _ _ ha, ← mul_prod_erase s.toFinset _ ha]
       rw [Multiset.count_cons_self, pow_succ', mul_assoc]
       congr 1; congr 1
-      apply Finset.prod_congr rfl
+      apply prod_congr rfl
       intro x hx
-      have hxa : x ≠ a := (Finset.mem_erase.mp hx).1
+      have hxa : x ≠ a := (mem_erase.mp hx).1
       rw [Multiset.count_cons_of_ne hxa]
     · have hto : (a ::ₘ s).toFinset = insert a s.toFinset := by
         ext x; simp [Multiset.mem_toFinset]
-      rw [hto, Finset.prod_insert ha, Multiset.count_cons_self]
+      rw [hto, prod_insert ha, Multiset.count_cons_self]
       have h0 : s.count a = 0 := Multiset.count_eq_zero.mpr (by simpa [Multiset.mem_toFinset] using ha)
       rw [h0, zero_add, pow_one]
       congr 1
-      apply Finset.prod_congr rfl
+      apply prod_congr rfl
       intro x hx
       have hxa : x ≠ a := fun h => ha (h ▸ hx)
       rw [Multiset.count_cons_of_ne hxa]
 
-private lemma normalizedFactors_finset_prod_pow {F : Type*} [Field F] [NumberField F]
+lemma normalizedFactors_finset_prod_pow {F : Type*} [Field F] [NumberField F]
     [DecidableEq (IsDedekindDomain.HeightOneSpectrum (𝓞 F))]
     (T : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F)))
     (g : IsDedekindDomain.HeightOneSpectrum (𝓞 F) → ℕ)
@@ -353,20 +353,20 @@ private lemma normalizedFactors_finset_prod_pow {F : Type*} [Field F] [NumberFie
       (∏ Q ∈ T, Q.asIdeal ^ g Q)).count P.asIdeal = if P ∈ T then g P else 0 := by
   induction T using Finset.induction_on with
   | empty =>
-    rw [Finset.prod_empty, UniqueFactorizationMonoid.normalizedFactors_one]
+    rw [prod_empty, UniqueFactorizationMonoid.normalizedFactors_one]
     simp
   | @insert a S ha ih =>
-    rw [Finset.prod_insert ha]
+    rw [prod_insert ha]
     have ha_ne : a.asIdeal ^ g a ≠ ⊥ := pow_ne_zero _ a.ne_bot
     have hS_ne : (∏ Q ∈ S, Q.asIdeal ^ g Q) ≠ ⊥ :=
-      Finset.prod_ne_zero_iff.mpr (fun Q _ => pow_ne_zero _ Q.ne_bot)
+      prod_ne_zero_iff.mpr (fun Q _ => pow_ne_zero _ Q.ne_bot)
     have hmul : UniqueFactorizationMonoid.normalizedFactors (a.asIdeal ^ g a * ∏ Q ∈ S, Q.asIdeal ^ g Q) =
         UniqueFactorizationMonoid.normalizedFactors (a.asIdeal ^ g a) +
         UniqueFactorizationMonoid.normalizedFactors (∏ Q ∈ S, Q.asIdeal ^ g Q) :=
       UniqueFactorizationMonoid.normalizedFactors_mul ha_ne hS_ne
     rw [hmul, Multiset.count_add, ih, UniqueFactorizationMonoid.normalizedFactors_pow,
       Multiset.count_nsmul]
-    have haprime : Prime a.asIdeal := Ideal.prime_of_isPrime a.ne_bot a.isPrime
+    have haprime : Prime a.asIdeal := prime_of_isPrime a.ne_bot a.isPrime
     have hnf : UniqueFactorizationMonoid.normalizedFactors a.asIdeal = {a.asIdeal} := by
       simpa using UniqueFactorizationMonoid.normalizedFactors_irreducible haprime.irreducible
     rw [hnf, Multiset.count_singleton]
@@ -376,11 +376,11 @@ private lemma normalizedFactors_finset_prod_pow {F : Type*} [Field F] [NumberFie
     · have hne : P.asIdeal ≠ a.asIdeal := fun h => hPa (by cases P; cases a; simp_all)
       simp [hne, hPa]
 
-private lemma ideal_unique_factorization_equiv (F : Type*) [Field F] [NumberField F] :
+lemma ideal_unique_factorization_equiv (F : Type*) [Field F] [NumberField F] :
     ∃ e : (Ideal (𝓞 F))⁰ ≃ (IsDedekindDomain.HeightOneSpectrum (𝓞 F) →₀ ℕ),
       ∀ I : (Ideal (𝓞 F))⁰,
-        Ideal.absNorm (I : Ideal (𝓞 F)) =
-          (e I).prod (fun P k => (Ideal.absNorm P.asIdeal) ^ k) := by
+        absNorm (I : Ideal (𝓞 F)) =
+          (e I).prod (fun P k => (absNorm P.asIdeal) ^ k) := by
   classical
   let toF : (Ideal (𝓞 F))⁰ → (IsDedekindDomain.HeightOneSpectrum (𝓞 F) →₀ ℕ) := fun I =>
     Finsupp.onFinset
@@ -389,14 +389,14 @@ private lemma ideal_unique_factorization_equiv (F : Type*) [Field F] [NumberFiel
           let hP : Prime x.1 := UniqueFactorizationMonoid.prime_of_normalized_factor x.1
             (Multiset.mem_toFinset.mp x.2)
           ({ asIdeal := x.1
-             isPrime := Ideal.isPrime_of_prime hP
+             isPrime := isPrime_of_prime hP
              ne_bot := hP.ne_zero } : IsDedekindDomain.HeightOneSpectrum (𝓞 F))))
       (fun P => (UniqueFactorizationMonoid.normalizedFactors I.1).count P.asIdeal)
       (fun P hP => by
         have hmem : P.asIdeal ∈ UniqueFactorizationMonoid.normalizedFactors I.1 :=
           Multiset.count_pos.mp (Nat.pos_of_ne_zero hP)
-        rw [Finset.mem_image]
-        refine ⟨⟨P.asIdeal, Multiset.mem_toFinset.mpr hmem⟩, Finset.mem_attach _ _, ?_⟩
+        rw [mem_image]
+        refine ⟨⟨P.asIdeal, Multiset.mem_toFinset.mpr hmem⟩, mem_attach _ _, ?_⟩
         cases P; rfl)
   let invF : (IsDedekindDomain.HeightOneSpectrum (𝓞 F) →₀ ℕ) → (Ideal (𝓞 F))⁰ := fun f =>
     ⟨f.prod (fun P k => P.asIdeal ^ k), by
@@ -404,7 +404,7 @@ private lemma ideal_unique_factorization_equiv (F : Type*) [Field F] [NumberFiel
       change f.prod (fun P k => P.asIdeal ^ k) ≠ ⊥
       rw [Finsupp.prod]
       intro hbot
-      obtain ⟨P, _, hP⟩ := Finset.prod_eq_zero_iff.mp hbot
+      obtain ⟨P, _, hP⟩ := prod_eq_zero_iff.mp hbot
       exact pow_ne_zero _ P.ne_bot hP⟩
   have hto_apply : ∀ I P, toF I P = (UniqueFactorizationMonoid.normalizedFactors I.1).count P.asIdeal :=
     fun _ _ => rfl
@@ -417,9 +417,9 @@ private lemma ideal_unique_factorization_equiv (F : Type*) [Field F] [NumberFiel
     rw [← Ideal.prod_normalizedFactors_eq_self hI0]
     rw [Finsupp.prod, multiset_prod_eq_prod_toFinset_count]
     symm
-    apply Finset.prod_bij (fun (J : Ideal (𝓞 F)) (hJ : J ∈ (UniqueFactorizationMonoid.normalizedFactors I.1).toFinset) =>
+    apply prod_bij (fun (J : Ideal (𝓞 F)) (hJ : J ∈ (UniqueFactorizationMonoid.normalizedFactors I.1).toFinset) =>
       let hP := UniqueFactorizationMonoid.prime_of_normalized_factor J (Multiset.mem_toFinset.mp hJ)
-      ({ asIdeal := J, isPrime := Ideal.isPrime_of_prime hP, ne_bot := hP.ne_zero } :
+      ({ asIdeal := J, isPrime := isPrime_of_prime hP, ne_bot := hP.ne_zero } :
         IsDedekindDomain.HeightOneSpectrum (𝓞 F)))
     · intro J hJ
       rw [Finsupp.mem_support_iff, hto_apply]
@@ -444,19 +444,19 @@ private lemma ideal_unique_factorization_equiv (F : Type*) [Field F] [NumberFiel
   refine ⟨⟨toF, invF, hleft, hright⟩, fun I => ?_⟩
   have hEq : (invF (toF I)).1 = I.1 := congrArg Subtype.val (hleft I)
   rw [← hEq]
-  change Ideal.absNorm ((toF I).prod (fun P k => P.asIdeal ^ k)) = _
+  change absNorm ((toF I).prod (fun P k => P.asIdeal ^ k)) = _
   rw [Finsupp.prod, Finsupp.prod, map_prod]
-  apply Finset.prod_congr rfl
+  apply prod_congr rfl
   intro P _
   rw [map_pow]
   rfl
 
-private def insertEquivOption {α : Type*} [DecidableEq α] {a : α} {S : Finset α} (ha : a ∉ S) :
+def insertEquivOption {α : Type*} [DecidableEq α] {a : α} {S : Finset α} (ha : a ∉ S) :
     ↥(insert a S) ≃ Option ↥S where
-  toFun x := if h : x.1 = a then none else some ⟨x.1, (Finset.mem_insert.mp x.2).resolve_left h⟩
+  toFun x := if h : x.1 = a then none else some ⟨x.1, (mem_insert.mp x.2).resolve_left h⟩
   invFun
-    | none => ⟨a, Finset.mem_insert_self a S⟩
-    | some y => ⟨y.1, Finset.mem_insert_of_mem y.2⟩
+    | none => ⟨a, mem_insert_self a S⟩
+    | some y => ⟨y.1, mem_insert_of_mem y.2⟩
   left_inv x := by
     dsimp; split_ifs with h
     · exact Subtype.ext h.symm
@@ -467,79 +467,79 @@ private def insertEquivOption {α : Type*} [DecidableEq α] {a : α} {S : Finset
       have hne : y.1 ≠ a := fun h => ha (h ▸ y.2)
       simp [hne]
 
-private lemma prod_insert_subtype {α M : Type*} [DecidableEq α] [CommMonoid M]
+lemma prod_insert_subtype {α M : Type*} [DecidableEq α] [CommMonoid M]
     {a : α} {S : Finset α} (ha : a ∉ S) (f : ↥(insert a S) → M) :
     (∏ P : ↥(insert a S), f P) =
-      f ⟨a, Finset.mem_insert_self a S⟩ *
-        ∏ P : ↥S, f ⟨P.1, Finset.mem_insert_of_mem P.2⟩ := by
+      f ⟨a, mem_insert_self a S⟩ *
+        ∏ P : ↥S, f ⟨P.1, mem_insert_of_mem P.2⟩ := by
   rw [Fintype.prod_equiv (insertEquivOption ha) f
     (fun o => match o with
-      | none => f ⟨a, Finset.mem_insert_self a S⟩
-      | some y => f ⟨y.1, Finset.mem_insert_of_mem y.2⟩)
+      | none => f ⟨a, mem_insert_self a S⟩
+      | some y => f ⟨y.1, mem_insert_of_mem y.2⟩)
     (fun x => by
       dsimp [insertEquivOption]
       split_ifs with h
-      · have hx : (⟨a, Finset.mem_insert_self a S⟩ : ↥(insert a S)) = x := Subtype.ext h.symm
+      · have hx : (⟨a, mem_insert_self a S⟩ : ↥(insert a S)) = x := Subtype.ext h.symm
         rw [hx]
       · rfl)]
   exact Fintype.prod_option _
 
-private lemma summable_prod_of_nonneg {α β : Type*} {f : α → ℝ} {g : β → ℝ}
+lemma summable_prod_of_nonneg {α β : Type*} {f : α → ℝ} {g : β → ℝ}
     (hf : Summable f) (hg : Summable g) (hf0 : ∀ a, 0 ≤ f a) (hg0 : ∀ b, 0 ≤ g b) :
     Summable (fun p : α × β => f p.1 * g p.2) := by
   classical
   refine summable_of_sum_le (f := fun p : α × β => f p.1 * g p.2)
     (fun p => mul_nonneg (hf0 p.1) (hg0 p.2)) (c := (∑' a, f a) * (∑' b, g b)) fun u => ?_
   have hsub : u ⊆ (u.image Prod.fst) ×ˢ (u.image Prod.snd) := fun p hp =>
-    Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+    mem_product.mpr ⟨mem_image_of_mem _ hp, mem_image_of_mem _ hp⟩
   calc ∑ p ∈ u, f p.1 * g p.2
       ≤ ∑ p ∈ (u.image Prod.fst) ×ˢ (u.image Prod.snd), f p.1 * g p.2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => mul_nonneg (hf0 p.1) (hg0 p.2))
+        sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => mul_nonneg (hf0 p.1) (hg0 p.2))
     _ = (∑ a ∈ u.image Prod.fst, f a) * (∑ b ∈ u.image Prod.snd, g b) := by
-        rw [Finset.sum_product, Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro a _; rw [Finset.mul_sum]
+        rw [sum_product, sum_mul]
+        apply sum_congr rfl
+        intro a _; rw [mul_sum]
     _ ≤ (∑' a, f a) * (∑' b, g b) :=
         mul_le_mul (hf.sum_le_tsum _ (fun a _ => hf0 a)) (hg.sum_le_tsum _ (fun b _ => hg0 b))
-          (Finset.sum_nonneg (fun b _ => hg0 b)) (tsum_nonneg hf0)
+          (sum_nonneg (fun b _ => hg0 b)) (tsum_nonneg hf0)
 
-private lemma tsum_comp_le_of_inj {α β : Type*} {f : β → ℝ} (hf : Summable f)
+lemma tsum_comp_le_of_inj {α β : Type*} {f : β → ℝ} (hf : Summable f)
     (hf0 : ∀ b, 0 ≤ f b) {i : α → β} (hi : Function.Injective i) :
     ∑' a : α, f (i a) ≤ ∑' b : β, f b := by
   classical
   have hcomp : Summable (fun a : α => f (i a)) := hf.comp_injective hi
   apply hcomp.tsum_le_of_sum_le
   intro u
-  rw [← Finset.sum_image (fun a _ b _ h => hi h)]
+  rw [← sum_image (fun a _ b _ h => hi h)]
   exact hf.sum_le_tsum (u.image i) (fun b _ => hf0 b)
 
-private lemma summable_finite_euler_prod (F : Type*) [Field F] [NumberField F]
+lemma summable_finite_euler_prod (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) (T : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F))) :
-    Summable (fun g : ↥T → ℕ => ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P)) := by
+    Summable (fun g : ↥T → ℕ => ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P)) := by
   classical
   induction T using Finset.induction_on with
   | empty =>
     exact Summable.of_finite
   | @insert a T ha ih =>
-    have ha_ge : (2 : ℝ) ≤ Ideal.absNorm a.asIdeal := by exact_mod_cast absNorm_prime_ge_two a
-    have hr0 : (0 : ℝ) ≤ ((Ideal.absNorm a.asIdeal : ℝ) ^ s)⁻¹ := by positivity
-    have hr1 : ((Ideal.absNorm a.asIdeal : ℝ) ^ s)⁻¹ < 1 :=
+    have ha_ge : (2 : ℝ) ≤ absNorm a.asIdeal := by exact_mod_cast absNorm_prime_ge_two a
+    have hr0 : (0 : ℝ) ≤ ((absNorm a.asIdeal : ℝ) ^ s)⁻¹ := by positivity
+    have hr1 : ((absNorm a.asIdeal : ℝ) ^ s)⁻¹ < 1 :=
       inv_lt_one_of_one_lt₀ (Real.one_lt_rpow (by linarith) (by linarith))
-    have hsum1 : Summable (fun n : ℕ => ‖(((Ideal.absNorm a.asIdeal : ℝ) ^ s)⁻¹) ^ n‖) := by
+    have hsum1 : Summable (fun n : ℕ => ‖(((absNorm a.asIdeal : ℝ) ^ s)⁻¹) ^ n‖) := by
       simpa only [Real.norm_of_nonneg (pow_nonneg hr0 _)] using summable_geometric_of_lt_one hr0 hr1
     have hsum2 : Summable (fun g : ↥T → ℕ =>
-        ‖∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P)‖) := by
+        ‖∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P)‖) := by
       refine ih.congr (fun g => ?_)
-      exact (Real.norm_of_nonneg (Finset.prod_nonneg (fun _ _ => by positivity))).symm
+      exact (Real.norm_of_nonneg (prod_nonneg (fun _ _ => by positivity))).symm
     have hprod := summable_mul_of_summable_norm hsum1 hsum2
     let e : (↥(insert a T) → ℕ) ≃ (ℕ × (↥T → ℕ)) :=
-      { toFun := fun g => (g ⟨a, Finset.mem_insert_self a T⟩,
-          fun P => g ⟨P.1, Finset.mem_insert_of_mem P.2⟩)
+      { toFun := fun g => (g ⟨a, mem_insert_self a T⟩,
+          fun P => g ⟨P.1, mem_insert_of_mem P.2⟩)
         invFun := fun ⟨n, g'⟩ P =>
-          if h : P.1 = a then n else g' ⟨P.1, (Finset.mem_insert.mp P.2).resolve_left h⟩
+          if h : P.1 = a then n else g' ⟨P.1, (mem_insert.mp P.2).resolve_left h⟩
         left_inv := fun g => by
           funext P; dsimp; split_ifs with h
-          · have hP : (⟨a, Finset.mem_insert_self a T⟩ : ↥(insert a T)) = P := Subtype.ext h.symm
+          · have hP : (⟨a, mem_insert_self a T⟩ : ↥(insert a T)) = P := Subtype.ext h.symm
             rw [hP]
           · rfl
         right_inv := fun ⟨n, g'⟩ => by
@@ -550,35 +550,35 @@ private lemma summable_finite_euler_prod (F : Type*) [Field F] [NumberField F]
             simp [this] }
     refine (hprod.comp_injective e.injective).congr fun g => ?_
     exact (prod_insert_subtype ha
-      (fun P : ↥(insert a T) => (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P))).symm
+      (fun P : ↥(insert a T) => (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P))).symm
 
-private lemma finite_euler_prod_eq_tsum (F : Type*) [Field F] [NumberField F]
+lemma finite_euler_prod_eq_tsum (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) (T : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F))) :
-    ∏ P ∈ T, (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ =
-      ∑' g : ↥T → ℕ, ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) := by
+    ∏ P ∈ T, (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ =
+      ∑' g : ↥T → ℕ, ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) := by
   classical
   induction T using Finset.induction_on with
   | empty =>
     simp
   | @insert a T ha ih =>
-    rw [Finset.prod_insert ha, ih]
-    have ha_ge : (2 : ℝ) ≤ Ideal.absNorm a.asIdeal := by exact_mod_cast absNorm_prime_ge_two a
-    have hr0 : (0 : ℝ) ≤ ((Ideal.absNorm a.asIdeal : ℝ) ^ s)⁻¹ := by positivity
-    have hr1 : ((Ideal.absNorm a.asIdeal : ℝ) ^ s)⁻¹ < 1 :=
+    rw [prod_insert ha, ih]
+    have ha_ge : (2 : ℝ) ≤ absNorm a.asIdeal := by exact_mod_cast absNorm_prime_ge_two a
+    have hr0 : (0 : ℝ) ≤ ((absNorm a.asIdeal : ℝ) ^ s)⁻¹ := by positivity
+    have hr1 : ((absNorm a.asIdeal : ℝ) ^ s)⁻¹ < 1 :=
       inv_lt_one_of_one_lt₀ (Real.one_lt_rpow (by linarith) (by linarith))
     rw [← tsum_geometric_of_lt_one hr0 hr1]
-    have hsum1 : Summable (fun n : ℕ => ‖(((Ideal.absNorm a.asIdeal : ℝ) ^ s)⁻¹) ^ n‖) := by
+    have hsum1 : Summable (fun n : ℕ => ‖(((absNorm a.asIdeal : ℝ) ^ s)⁻¹) ^ n‖) := by
       simpa only [Real.norm_of_nonneg (pow_nonneg hr0 _)] using summable_geometric_of_lt_one hr0 hr1
     have hsum2 : Summable (fun g : ↥T → ℕ =>
-        ‖∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P)‖) := by
+        ‖∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P)‖) := by
       refine (summable_finite_euler_prod F hs T).congr (fun g => ?_)
-      exact (Real.norm_of_nonneg (Finset.prod_nonneg (fun _ _ => by positivity))).symm
+      exact (Real.norm_of_nonneg (prod_nonneg (fun _ _ => by positivity))).symm
     rw [tsum_mul_tsum_of_summable_norm hsum1 hsum2]
     let e : (ℕ × (↥T → ℕ)) ≃ (↥(insert a T) → ℕ) :=
       { toFun := fun ⟨n, g'⟩ P =>
-          if h : P.1 = a then n else g' ⟨P.1, (Finset.mem_insert.mp P.2).resolve_left h⟩
-        invFun := fun g => (g ⟨a, Finset.mem_insert_self a T⟩,
-          fun P => g ⟨P.1, Finset.mem_insert_of_mem P.2⟩)
+          if h : P.1 = a then n else g' ⟨P.1, (mem_insert.mp P.2).resolve_left h⟩
+        invFun := fun g => (g ⟨a, mem_insert_self a T⟩,
+          fun P => g ⟨P.1, mem_insert_of_mem P.2⟩)
         left_inv := fun ⟨n, g'⟩ => by
           apply Prod.ext
           · simp
@@ -587,49 +587,49 @@ private lemma finite_euler_prod_eq_tsum (F : Type*) [Field F] [NumberField F]
             simp [this]
         right_inv := fun g => by
           funext P; dsimp; split_ifs with h
-          · have hP : (⟨a, Finset.mem_insert_self a T⟩ : ↥(insert a T)) = P := Subtype.ext h.symm
+          · have hP : (⟨a, mem_insert_self a T⟩ : ↥(insert a T)) = P := Subtype.ext h.symm
             rw [hP]
           · rfl }
     rw [← e.tsum_eq]
     apply tsum_congr
     rintro ⟨n, g'⟩
     rw [prod_insert_subtype ha
-      (fun P : ↥(insert a T) => (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (e (n, g') P))]
+      (fun P : ↥(insert a T) => (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (e (n, g') P))]
     congr 1
     · simp [e]
-    · apply Finset.prod_congr rfl
+    · apply prod_congr rfl
       intro P _
       have hne : P.1 ≠ a := fun h => ha (h ▸ P.2)
       simp [e, hne]
 
-private lemma log_realDedekindZeta_eq_tsum (F : Type*) [Field F] [NumberField F]
+lemma log_realDedekindZeta_eq_tsum (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) :
     Summable (fun P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) =>
-      -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)) ∧
+      -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)) ∧
     Real.log (realDedekindZeta F s) =
       ∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-        -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) := by
+        -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) := by
   classical
   obtain ⟨e, he⟩ := ideal_unique_factorization_equiv F
   have hZsum := summable_realDedekindZeta F hs
   have hZpos := realDedekindZeta_pos F hs
   have hterm_pos : ∀ P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-      0 < 1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ := by
+      0 < 1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ := by
     intro P
-    have h2 : (2 : ℝ) ≤ Ideal.absNorm P.asIdeal := by exact_mod_cast absNorm_prime_ge_two P
-    have hpow : (1 : ℝ) < (Ideal.absNorm P.asIdeal : ℝ) ^ s :=
+    have h2 : (2 : ℝ) ≤ absNorm P.asIdeal := by exact_mod_cast absNorm_prime_ge_two P
+    have hpow : (1 : ℝ) < (absNorm P.asIdeal : ℝ) ^ s :=
       Real.one_lt_rpow (by linarith) (by linarith)
-    have hlt : ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hpow
+    have hlt : ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hpow
     linarith
   have hlog_nonneg : ∀ P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-      0 ≤ -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) := by
+      0 ≤ -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) := by
     intro P
-    have hle : 1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ ≤ 1 := by
-      have : (0 : ℝ) ≤ ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ := by positivity
+    have hle : 1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ ≤ 1 := by
+      have : (0 : ℝ) ≤ ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ := by positivity
       linarith
     linarith [Real.log_nonpos (hterm_pos P).le hle]
   have hfin_le : ∀ T : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F)),
-      ∏ P ∈ T, (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ ≤ realDedekindZeta F s := by
+      ∏ P ∈ T, (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ ≤ realDedekindZeta F s := by
     intro T
     rw [finite_euler_prod_eq_tsum F hs T]
     let mkFinsupp : (↥T → ℕ) → (IsDedekindDomain.HeightOneSpectrum (𝓞 F) →₀ ℕ) := fun g =>
@@ -643,22 +643,22 @@ private lemma log_realDedekindZeta_eq_tsum (F : Type*) [Field F] [NumberField F]
       have := congrArg (fun f => f P.1) h'
       simpa [mkFinsupp, P.2] using this
     have hι_val : ∀ g : ↥T → ℕ,
-        ((Ideal.absNorm ((ι g) : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
-          ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) := by
+        ((absNorm ((ι g) : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
+          ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) := by
       intro g
       rw [he (ι g), Equiv.apply_symm_apply, Finsupp.prod]
       have hsupp : (mkFinsupp g).support ⊆ T := by
         intro P hP
         by_contra h
         simp [mkFinsupp, Finsupp.mem_support_iff, h] at hP
-      have hprod_eq : ∏ P ∈ (mkFinsupp g).support, Ideal.absNorm P.asIdeal ^ (mkFinsupp g P) =
-          ∏ P ∈ T, Ideal.absNorm P.asIdeal ^ (mkFinsupp g P) := by
-        apply Finset.prod_subset hsupp
+      have hprod_eq : ∏ P ∈ (mkFinsupp g).support, absNorm P.asIdeal ^ (mkFinsupp g P) =
+          ∏ P ∈ T, absNorm P.asIdeal ^ (mkFinsupp g P) := by
+        apply prod_subset hsupp
         intro P _ hnot
         rw [Finsupp.notMem_support_iff.mp hnot, pow_zero]
       rw [hprod_eq, Nat.cast_prod, ← Real.finsetProd_rpow T _ (fun _ _ => by positivity),
-        ← Finset.prod_inv_distrib, ← Finset.prod_coe_sort T]
-      apply Finset.prod_congr rfl
+        ← prod_inv_distrib, ← prod_coe_sort T]
+      apply prod_congr rfl
       intro P _
       have hval : mkFinsupp g P.1 = g P := by simp [mkFinsupp, P.2]
       rw [hval, Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), mul_comm,
@@ -667,24 +667,24 @@ private lemma log_realDedekindZeta_eq_tsum (F : Type*) [Field F] [NumberField F]
     unfold realDedekindZeta
     simpa only [hι_val] using hcomp_le
   have hsum_le : ∀ T : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F)),
-      ∑ P ∈ T, -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) ≤
+      ∑ P ∈ T, -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) ≤
         Real.log (realDedekindZeta F s) := by
     intro T
-    have hprod_pos : 0 < ∏ P ∈ T, (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ :=
-      Finset.prod_pos (fun P _ => inv_pos.mpr (hterm_pos P))
+    have hprod_pos : 0 < ∏ P ∈ T, (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ :=
+      prod_pos (fun P _ => inv_pos.mpr (hterm_pos P))
     have hle := Real.log_le_log hprod_pos (hfin_le T)
     rw [Real.log_prod (fun P _ => (inv_pos.mpr (hterm_pos P)).ne')] at hle
     simpa only [Real.log_inv] using hle
   have hPsum : Summable (fun P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) =>
-      -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)) :=
+      -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)) :=
     summable_of_sum_le hlog_nonneg hsum_le
   refine ⟨hPsum, le_antisymm ?_ (hPsum.tsum_le_of_sum_le hsum_le)⟩
   rw [Real.log_le_iff_le_exp hZpos]
   apply hZsum.tsum_le_of_sum_le
   intro U
   let T : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F)) := U.biUnion (fun I => (e I).support)
-  have hU_le : ∑ I ∈ U, ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ ≤
-      ∏ P ∈ T, (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ := by
+  have hU_le : ∑ I ∈ U, ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ ≤
+      ∏ P ∈ T, (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ := by
     rw [finite_euler_prod_eq_tsum F hs T]
     let κ : (Ideal (𝓞 F))⁰ → (↥T → ℕ) := fun I P => e I P.1
     have hκ_inj : Set.InjOn κ U := by
@@ -693,42 +693,42 @@ private lemma log_realDedekindZeta_eq_tsum (F : Type*) [Field F] [NumberField F]
       ext P
       by_cases hP : P ∈ T
       · exact congrFun heq ⟨P, hP⟩
-      · have h1 : P ∉ (e I₁).support := fun h => hP (Finset.mem_biUnion.mpr ⟨I₁, hI₁, h⟩)
-        have h2 : P ∉ (e I₂).support := fun h => hP (Finset.mem_biUnion.mpr ⟨I₂, hI₂, h⟩)
+      · have h1 : P ∉ (e I₁).support := fun h => hP (mem_biUnion.mpr ⟨I₁, hI₁, h⟩)
+        have h2 : P ∉ (e I₂).support := fun h => hP (mem_biUnion.mpr ⟨I₂, hI₂, h⟩)
         rw [Finsupp.notMem_support_iff.mp h1, Finsupp.notMem_support_iff.mp h2]
     have hκ_val : ∀ I ∈ U,
-        ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
-          ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (κ I P) := by
+        ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
+          ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (κ I P) := by
       intro I hI
       rw [he I, Finsupp.prod]
-      have hsub : (e I).support ⊆ T := fun P hP => Finset.mem_biUnion.mpr ⟨I, hI, hP⟩
-      have hprod_eq : ∏ P ∈ (e I).support, Ideal.absNorm P.asIdeal ^ (e I P) =
-          ∏ P ∈ T, Ideal.absNorm P.asIdeal ^ (e I P) := by
-        apply Finset.prod_subset hsub
+      have hsub : (e I).support ⊆ T := fun P hP => mem_biUnion.mpr ⟨I, hI, hP⟩
+      have hprod_eq : ∏ P ∈ (e I).support, absNorm P.asIdeal ^ (e I P) =
+          ∏ P ∈ T, absNorm P.asIdeal ^ (e I P) := by
+        apply prod_subset hsub
         intro P _ hnot
         rw [Finsupp.notMem_support_iff.mp hnot, pow_zero]
       rw [hprod_eq, Nat.cast_prod, ← Real.finsetProd_rpow T _ (fun _ _ => by positivity),
-        ← Finset.prod_inv_distrib, ← Finset.prod_coe_sort T]
-      apply Finset.prod_congr rfl
+        ← prod_inv_distrib, ← prod_coe_sort T]
+      apply prod_congr rfl
       intro P _
       rw [Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), mul_comm,
         Real.rpow_mul (by positivity), Real.rpow_natCast, inv_pow]
     have hsum_g := summable_finite_euler_prod F hs T
-    have himg : ∑ g ∈ U.image κ, ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) =
-        ∑ I ∈ U, ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (κ I P) :=
-      Finset.sum_image (fun x hx y hy h => hκ_inj hx hy h)
-    calc ∑ I ∈ U, ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹
-        = ∑ I ∈ U, ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (κ I P) :=
-          Finset.sum_congr rfl hκ_val
-      _ = ∑ g ∈ U.image κ, ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) :=
+    have himg : ∑ g ∈ U.image κ, ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) =
+        ∑ I ∈ U, ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (κ I P) :=
+      sum_image (fun x hx y hy h => hκ_inj hx hy h)
+    calc ∑ I ∈ U, ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹
+        = ∑ I ∈ U, ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (κ I P) :=
+          sum_congr rfl hκ_val
+      _ = ∑ g ∈ U.image κ, ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) :=
           himg.symm
-      _ ≤ ∑' g : ↥T → ℕ, ∏ P : T, (((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) :=
+      _ ≤ ∑' g : ↥T → ℕ, ∏ P : T, (((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) ^ (g P) :=
           hsum_g.sum_le_tsum (U.image κ) (fun _ _ => by positivity)
   refine hU_le.trans ?_
-  have hprod_eq_exp : ∏ P ∈ T, (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ =
-      Real.exp (∑ P ∈ T, -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)) := by
+  have hprod_eq_exp : ∏ P ∈ T, (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)⁻¹ =
+      Real.exp (∑ P ∈ T, -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)) := by
     rw [Real.exp_sum]
-    apply Finset.prod_congr rfl
+    apply prod_congr rfl
     intro P _
     rw [Real.exp_neg, Real.exp_log (hterm_pos P)]
   rw [hprod_eq_exp]
@@ -736,87 +736,87 @@ private lemma log_realDedekindZeta_eq_tsum (F : Type*) [Field F] [NumberField F]
 
 /- Section 4: Splitting completely in a Galois number field and Dirichlet series asymptotic -/
 
-private def SplitsCompletely (F : Type*) [Field F] [NumberField F] (p : ℕ) : Prop :=
-  p.Prime ∧ (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 F)).ncard = Module.finrank ℚ F
+def SplitsCompletely (F : Type*) [Field F] [NumberField F] (p : ℕ) : Prop :=
+  p.Prime ∧ (primesOver (span {(p : ℤ)}) (𝓞 F)).ncard = Module.finrank ℚ F
 
-private lemma galois_fundamental_identity (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
+lemma galois_fundamental_identity (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
     (p : ℕ) [hp : Fact p.Prime] :
-    (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 F)).ncard *
-      (Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 F) *
-        Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F)) = Module.finrank ℚ F := by
+    (primesOver (span {(p : ℤ)}) (𝓞 F)).ncard *
+      (ramificationIdxIn (span {(p : ℤ)}) (𝓞 F) *
+        inertiaDegIn (span {(p : ℤ)}) (𝓞 F)) = Module.finrank ℚ F := by
   let _ : MulSemiringAction (F ≃ₐ[ℚ] F) (𝓞 F) := IsIntegralClosure.MulSemiringAction ℤ ℚ F (𝓞 F)
   have : IsGaloisGroup (F ≃ₐ[ℚ] F) ℤ (𝓞 F) :=
     IsGaloisGroup.of_isFractionRing (F ≃ₐ[ℚ] F) ℤ (𝓞 F) ℚ F
-  have : (Ideal.span {(p : ℤ)}).IsPrime :=
+  have : (span {(p : ℤ)}).IsPrime :=
     (Int.ideal_span_isMaximal_of_prime p).isPrime
-  have h := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn
-    (Ideal.span {(p : ℤ)}) (𝓞 F) (F ≃ₐ[ℚ] F)
+  have h := ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn
+    (span {(p : ℤ)}) (𝓞 F) (F ≃ₐ[ℚ] F)
   rwa [IsGalois.card_aut_eq_finrank ℚ F] at h
 
-private lemma inertiaDeg_eq_inertiaDegIn_galois (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
-    (p : ℕ) [Fact p.Prime] (P : Ideal (𝓞 F)) [P.IsPrime] [P.LiesOver (Ideal.span {(p : ℤ)})] :
-    P.inertiaDeg ℤ = Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) := by
+lemma inertiaDeg_eq_inertiaDegIn_galois (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
+    (p : ℕ) [Fact p.Prime] (P : Ideal (𝓞 F)) [P.IsPrime] [P.LiesOver (span {(p : ℤ)})] :
+    P.inertiaDeg ℤ = inertiaDegIn (span {(p : ℤ)}) (𝓞 F) := by
   let _ : MulSemiringAction (F ≃ₐ[ℚ] F) (𝓞 F) := IsIntegralClosure.MulSemiringAction ℤ ℚ F (𝓞 F)
   have : IsGaloisGroup (F ≃ₐ[ℚ] F) ℤ (𝓞 F) :=
     IsGaloisGroup.of_isFractionRing (F ≃ₐ[ℚ] F) ℤ (𝓞 F) ℚ F
-  have : (Ideal.span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
-  exact (Ideal.inertiaDegIn_eq_inertiaDeg (Ideal.span {(p : ℤ)}) P (F ≃ₐ[ℚ] F)).symm
+  have : (span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
+  exact (inertiaDegIn_eq_inertiaDeg (span {(p : ℤ)}) P (F ≃ₐ[ℚ] F)).symm
 
-private lemma prime_ideal_liesOver_natPrime {F : Type*} [Field F] [NumberField F]
+lemma prime_ideal_liesOver_natPrime {F : Type*} [Field F] [NumberField F]
     (P : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) :
-    ∃! p : ℕ, p.Prime ∧ P.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := by
+    ∃! p : ℕ, p.Prime ∧ P.asIdeal.LiesOver (span {(p : ℤ)}) := by
   have : P.asIdeal.IsMaximal := P.isMaximal
-  obtain ⟨p, _, _, hpP, hp, _⟩ := Ideal.exists_prime_and_absNorm_eq_pow P.asIdeal
+  obtain ⟨p, _, _, hpP, hp, _⟩ := exists_prime_and_absNorm_eq_pow P.asIdeal
   have : Fact p.Prime := ⟨hp⟩
-  have hmax : (Ideal.span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
-  have hunder : P.asIdeal.under ℤ = Ideal.span {(p : ℤ)} := by
-    have hle : Ideal.span {(p : ℤ)} ≤ P.asIdeal.under ℤ := by
-      rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_under]
+  have hmax : (span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
+  have hunder : P.asIdeal.under ℤ = span {(p : ℤ)} := by
+    have hle : span {(p : ℤ)} ≤ P.asIdeal.under ℤ := by
+      rw [span_singleton_le_iff_mem, Ideal.mem_under]
       simpa using hpP
     have hne : P.asIdeal.under ℤ ≠ ⊤ := Ideal.IsPrime.ne_top inferInstance
     exact (hmax.eq_of_le hne hle).symm
   refine ⟨p, ⟨hp, ⟨hunder.symm⟩⟩, ?_⟩
   rintro q ⟨hq, hqover⟩
-  have hqeq : Ideal.span {(q : ℤ)} = Ideal.span {(p : ℤ)} :=
+  have hqeq : span {(q : ℤ)} = span {(p : ℤ)} :=
     hqover.over.trans hunder
   have hdvd : (p : ℤ) ∣ (q : ℤ) :=
-    Ideal.span_singleton_le_span_singleton.mp hqeq.le
+    span_singleton_le_span_singleton.mp hqeq.le
   have hdvdN : p ∣ q := Int.natCast_dvd_natCast.mp hdvd
   exact ((Nat.prime_dvd_prime_iff_eq hp hq).mp hdvdN).symm
 
-private def basePrime {F : Type*} [Field F] [NumberField F]
+def basePrime {F : Type*} [Field F] [NumberField F]
     (P : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) : ℕ :=
   (prime_ideal_liesOver_natPrime P).choose
 
-private lemma basePrime_spec {F : Type*} [Field F] [NumberField F]
+lemma basePrime_spec {F : Type*} [Field F] [NumberField F]
     (P : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) :
-    (basePrime P).Prime ∧ P.asIdeal.LiesOver (Ideal.span {(basePrime P : ℤ)}) :=
+    (basePrime P).Prime ∧ P.asIdeal.LiesOver (span {(basePrime P : ℤ)}) :=
   (prime_ideal_liesOver_natPrime P).choose_spec.1
 
-private lemma basePrime_eq {F : Type*} [Field F] [NumberField F]
+lemma basePrime_eq {F : Type*} [Field F] [NumberField F]
     (P : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) {p : ℕ} (hp : p.Prime)
-    (hlo : P.asIdeal.LiesOver (Ideal.span {(p : ℤ)})) : basePrime P = p :=
+    (hlo : P.asIdeal.LiesOver (span {(p : ℤ)})) : basePrime P = p :=
   ((prime_ideal_liesOver_natPrime P).choose_spec.2 p ⟨hp, hlo⟩).symm
 
-private lemma liesOver_basePrime_eq {F : Type*} [Field F] [NumberField F]
+lemma liesOver_basePrime_eq {F : Type*} [Field F] [NumberField F]
     (P : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) {p : ℕ} (h : basePrime P = p) :
-    P.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := by
+    P.asIdeal.LiesOver (span {(p : ℤ)}) := by
   subst h
   exact (basePrime_spec P).2
 
-private lemma prime_ideal_ne_bot_of_liesOver_natPrime {F : Type*} [Field F] [NumberField F]
-    {p : ℕ} (hp : p.Prime) {Q : Ideal (𝓞 F)} (hQ : Q.LiesOver (Ideal.span {(p : ℤ)})) :
+lemma prime_ideal_ne_bot_of_liesOver_natPrime {F : Type*} [Field F] [NumberField F]
+    {p : ℕ} (hp : p.Prime) {Q : Ideal (𝓞 F)} (hQ : Q.LiesOver (span {(p : ℤ)})) :
     Q ≠ ⊥ := by
   intro hbot
   have h1 : (p : ℤ) ∈ Q.under ℤ := by
-    rw [← hQ.over]; exact Ideal.subset_span rfl
+    rw [← hQ.over]; exact subset_span rfl
   rw [hbot, Ideal.mem_under, Ideal.mem_bot, map_natCast, Nat.cast_eq_zero] at h1
   exact hp.ne_zero h1
 
-private def fiber_basePrime_equiv_primesOver (F : Type*) [Field F] [NumberField F]
+def fiber_basePrime_equiv_primesOver (F : Type*) [Field F] [NumberField F]
     (p : ℕ) (hp : p.Prime) :
     {P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) // basePrime P = p} ≃
-      Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 F) :=
+      primesOver (span {(p : ℤ)}) (𝓞 F) :=
   { toFun := fun P => ⟨P.1.asIdeal, P.1.isPrime, liesOver_basePrime_eq P.1 P.2⟩
     invFun := fun Q =>
       ⟨{ asIdeal := Q.1
@@ -826,17 +826,17 @@ private def fiber_basePrime_equiv_primesOver (F : Type*) [Field F] [NumberField 
     left_inv := fun P => by ext; rfl
     right_inv := fun Q => by ext; rfl }
 
-private lemma fiber_basePrime_card (F : Type*) [Field F] [NumberField F]
+lemma fiber_basePrime_card (F : Type*) [Field F] [NumberField F]
     (p : ℕ) (hp : p.Prime) :
     Nat.card {P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) // basePrime P = p} =
-      (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 F)).ncard := by
+      (primesOver (span {(p : ℤ)}) (𝓞 F)).ncard := by
   rw [← Nat.card_coe_set_eq]
   exact Nat.card_congr (fiber_basePrime_equiv_primesOver F p hp)
 
-private lemma summable_prime_rpow_inv (F : Type*) [Field F] [NumberField F]
+lemma summable_prime_rpow_inv (F : Type*) [Field F] [NumberField F]
     {s : ℝ} (hs : 1 < s) :
     Summable (fun P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) =>
-      ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) := by
+      ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) := by
   classical
   have hZs := summable_realDedekindZeta F hs
   let ι : IsDedekindDomain.HeightOneSpectrum (𝓞 F) → (Ideal (𝓞 F))⁰ :=
@@ -844,28 +844,28 @@ private lemma summable_prime_rpow_inv (F : Type*) [Field F] [NumberField F]
   have hι : Function.Injective ι := fun P₁ P₂ h =>
     IsDedekindDomain.HeightOneSpectrum.ext (Subtype.mk.inj h)
   refine summable_of_sum_le
-    (f := fun P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) => ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹)
+    (f := fun P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) => ((absNorm P.asIdeal : ℝ) ^ s)⁻¹)
     (fun _ => by positivity) (c := realDedekindZeta F s) fun u => ?_
-  have himg : ∑ I ∈ u.image ι, ((Ideal.absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
-      ∑ P ∈ u, ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ :=
-    Finset.sum_image (fun _ _ _ _ h => hι h)
+  have himg : ∑ I ∈ u.image ι, ((absNorm (I : Ideal (𝓞 F)) : ℝ) ^ s)⁻¹ =
+      ∑ P ∈ u, ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ :=
+    sum_image (fun _ _ _ _ h => hι h)
   rw [← himg]
   exact hZs.sum_le_tsum (u.image ι) (fun _ _ => by positivity)
 
-private lemma splitsCompletely_of_eq {F : Type*} [Field F] [NumberField F]
+lemma splitsCompletely_of_eq {F : Type*} [Field F] [NumberField F]
     {p q : ℕ} (h : p = q) (hp : SplitsCompletely F p) : SplitsCompletely F q :=
   h ▸ hp
 
-private lemma split_primes_tsum_eq (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
+lemma split_primes_tsum_eq (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
     {s : ℝ} (hs : 1 < s) :
     ∑' P : ({P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) | SplitsCompletely F (basePrime P)} : Set _),
-      ((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹ =
+      ((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹ =
       (Module.finrank ℚ F : ℝ) *
         (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹) := by
   set SplitP : Set (IsDedekindDomain.HeightOneSpectrum (𝓞 F)) :=
     {P | SplitsCompletely F (basePrime P)}
   have hP_s_sum := summable_prime_rpow_inv F hs
-  have hsum_sp : Summable (fun P : SplitP => ((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) :=
+  have hsum_sp : Summable (fun P : SplitP => ((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) :=
     hP_s_sum.subtype SplitP
   have hfib := tsum_fiberwise_nonneg hsum_sp (fun _ => by positivity)
     (fun P : SplitP => (⟨basePrime P.1, P.2⟩ : {p : ℕ // SplitsCompletely F p}))
@@ -876,18 +876,18 @@ private lemma split_primes_tsum_eq (F : Type*) [Field F] [NumberField F] [IsGalo
   have hfund := galois_fundamental_identity F p
   rw [hp.2] at hfund
   have hd_pos : 0 < Module.finrank ℚ F := Module.finrank_pos
-  have hf1 : Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) = 1 :=
+  have hf1 : inertiaDegIn (span {(p : ℤ)}) (𝓞 F) = 1 :=
     Nat.eq_one_of_mul_eq_one_left (by nlinarith :
-      Ideal.ramificationIdxIn _ _ * Ideal.inertiaDegIn _ _ = 1)
+      ramificationIdxIn _ _ * inertiaDegIn _ _ = 1)
   have hnorm_p : ∀ P : {P : SplitP // (⟨basePrime P.1, P.2⟩ : {q : ℕ // SplitsCompletely F q}) = ⟨p, hp⟩},
-      Ideal.absNorm P.1.1.asIdeal = p := by
+      absNorm P.1.1.asIdeal = p := by
     intro P
     have hbp : basePrime P.1.1 = p := congrArg Subtype.val P.2
     have : P.1.1.asIdeal.IsPrime := P.1.1.isPrime
-    have : P.1.1.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := liesOver_basePrime_eq P.1.1 hbp
+    have : P.1.1.asIdeal.LiesOver (span {(p : ℤ)}) := liesOver_basePrime_eq P.1.1 hbp
     have hfP : P.1.1.asIdeal.inertiaDeg ℤ = 1 := by
       rw [inertiaDeg_eq_inertiaDegIn_galois F p P.1.1.asIdeal, hf1]
-    rw [← Ideal.pow_inertiaDeg p P.1.1.asIdeal, hfP, pow_one]
+    rw [← pow_inertiaDeg p P.1.1.asIdeal, hfP, pow_one]
   have hequiv : {P : SplitP // (⟨basePrime P.1, P.2⟩ : {q : ℕ // SplitsCompletely F q}) = ⟨p, hp⟩} ≃
       {P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) // basePrime P = p} :=
     { toFun := fun P => ⟨P.1.1, congrArg Subtype.val P.2⟩
@@ -903,12 +903,12 @@ private lemma split_primes_tsum_eq (F : Type*) [Field F] [NumberField F] [IsGalo
     rw [Nat.card_congr hequiv, fiber_basePrime_card F p hp.1, hp.2]
   simp_rw [hnorm_p, tsum_const, nsmul_eq_mul, hcard_p]
 
-private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
+lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
     (hram : {p : ℕ | p.Prime ∧
-      Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 F) ≠ 1}.Finite)
+      ramificationIdxIn (span {(p : ℤ)}) (𝓞 F) ≠ 1}.Finite)
     {s : ℝ} (hs : 1 < s) :
     ∑' P : (({P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) | SplitsCompletely F (basePrime P)}ᶜ : Set _)),
-      ((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹ ≤
+      ((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹ ≤
       (Module.finrank ℚ F : ℝ) * (hram.toFinset.card : ℝ) +
       (Module.finrank ℚ F : ℝ) * ∑' n : ℕ, ((n : ℝ) ^ (2 : ℝ))⁻¹ := by
   classical
@@ -917,7 +917,7 @@ private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsG
   set SplitP : Set (IsDedekindDomain.HeightOneSpectrum (𝓞 F)) :=
     {P | SplitsCompletely F (basePrime P)}
   have hP_s_sum := summable_prime_rpow_inv F hs
-  have hsum_c : Summable (fun P : (SplitPᶜ : Set _) => ((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) :=
+  have hsum_c : Summable (fun P : (SplitPᶜ : Set _) => ((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹) :=
     hP_s_sum.subtype _
   have hfib := tsum_fiberwise_nonneg hsum_c (fun _ => by positivity) (fun P : (SplitPᶜ : Set _) => basePrime P.1)
   rw [← hfib]
@@ -926,7 +926,7 @@ private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsG
     exact Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)
   have hfiber_bound : ∀ p : ℕ,
       (∑' P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-        ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹) ≤
+        ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹) ≤
         (if p ∈ hram.toFinset then (d : ℝ) else 0) + (d : ℝ) * ((p : ℝ) ^ (2 : ℝ))⁻¹ := by
     intro p
     by_cases hp : p.Prime
@@ -945,26 +945,26 @@ private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsG
             Nat.card {P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) // basePrime P = p} :=
           natCard_le_of_inj hinj_sub
         rw [fiber_basePrime_card F p hp] at hle1
-        have hpos_ef : 1 ≤ Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 F) *
-            Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) := by
+        have hpos_ef : 1 ≤ ramificationIdxIn (span {(p : ℤ)}) (𝓞 F) *
+            inertiaDegIn (span {(p : ℤ)}) (𝓞 F) := by
           by_contra h0
-          have : Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 F) *
-              Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) = 0 := by omega
+          have : ramificationIdxIn (span {(p : ℤ)}) (𝓞 F) *
+              inertiaDegIn (span {(p : ℤ)}) (𝓞 F) = 0 := by omega
           rw [this, mul_zero] at hfund
           omega
         nlinarith
       by_cases hR : p ∈ hram.toFinset
       · simp only [hR, ↓reduceIte]
         have hle1 : ∀ P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-            ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹ ≤ 1 := by
+            ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹ ≤ 1 := by
           intro P
-          have h2 : (2 : ℝ) ≤ Ideal.absNorm P.1.1.asIdeal := by exact_mod_cast absNorm_prime_ge_two P.1.1
+          have h2 : (2 : ℝ) ≤ absNorm P.1.1.asIdeal := by exact_mod_cast absNorm_prime_ge_two P.1.1
           exact inv_le_one_of_one_le₀ (Real.one_le_rpow (by linarith) (by linarith))
         have hts_le : ∑' P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-            ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹ ≤
+            ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹ ≤
             (Nat.card {P : (SplitPᶜ : Set _) // basePrime P.1 = p} : ℝ) := by
           calc ∑' P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-                ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹
+                ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹
               ≤ ∑' _P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p}, (1 : ℝ) :=
                 Summable.tsum_le_tsum hle1 Summable.of_finite Summable.of_finite
             _ = (Nat.card {P : (SplitPᶜ : Set _) // basePrime P.1 = p} : ℝ) := by simp
@@ -972,47 +972,47 @@ private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsG
           exact_mod_cast hcard_le_d
         linarith [show (0 : ℝ) ≤ (d : ℝ) * ((p : ℝ) ^ (2 : ℝ))⁻¹ by positivity]
       · simp only [hR, ↓reduceIte, zero_add]
-        have he1 : Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 F) = 1 := by
+        have he1 : ramificationIdxIn (span {(p : ℤ)}) (𝓞 F) = 1 := by
           by_contra hne
           exact hR (hram.mem_toFinset.mpr ⟨hp, hne⟩)
         have hle_p2 : ∀ P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-            ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹ ≤ ((p : ℝ) ^ (2 : ℝ))⁻¹ := by
+            ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹ ≤ ((p : ℝ) ^ (2 : ℝ))⁻¹ := by
           intro P
           have hnot_split : ¬ SplitsCompletely F p := by
             have := P.1.2; rwa [Set.mem_compl_iff, Set.mem_ofPred_eq, P.2] at this
-          have hncard_ne : (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 F)).ncard ≠ d :=
+          have hncard_ne : (primesOver (span {(p : ℤ)}) (𝓞 F)).ncard ≠ d :=
             fun h => hnot_split ⟨hp, h⟩
           rw [he1, one_mul] at hfund
-          have hf2 : 2 ≤ Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) := by
+          have hf2 : 2 ≤ inertiaDegIn (span {(p : ℤ)}) (𝓞 F) := by
             by_contra hlt
             push Not at hlt
-            have hf0 : Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) ≠ 0 := by
+            have hf0 : inertiaDegIn (span {(p : ℤ)}) (𝓞 F) ≠ 0 := by
               intro h0; rw [h0, mul_zero] at hfund; omega
-            have hf1 : Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) = 1 := by omega
+            have hf1 : inertiaDegIn (span {(p : ℤ)}) (𝓞 F) = 1 := by omega
             rw [hf1, mul_one] at hfund
             exact hncard_ne hfund
           have : P.1.1.asIdeal.IsPrime := P.1.1.isPrime
-          have : P.1.1.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := liesOver_basePrime_eq P.1.1 P.2
+          have : P.1.1.asIdeal.LiesOver (span {(p : ℤ)}) := liesOver_basePrime_eq P.1.1 P.2
           have hfP : 2 ≤ P.1.1.asIdeal.inertiaDeg ℤ := by
             rw [inertiaDeg_eq_inertiaDegIn_galois F p P.1.1.asIdeal]
             exact hf2
-          have hnorm_ge : p ^ 2 ≤ Ideal.absNorm P.1.1.asIdeal := by
-            rw [← Ideal.pow_inertiaDeg p P.1.1.asIdeal]
+          have hnorm_ge : p ^ 2 ≤ absNorm P.1.1.asIdeal := by
+            rw [← pow_inertiaDeg p P.1.1.asIdeal]
             exact Nat.pow_le_pow_right hp.pos hfP
-          have hnorm_geR : (p : ℝ) ^ (2 : ℝ) ≤ (Ideal.absNorm P.1.1.asIdeal : ℝ) := by
+          have hnorm_geR : (p : ℝ) ^ (2 : ℝ) ≤ (absNorm P.1.1.asIdeal : ℝ) := by
             rw [Real.rpow_two]
             exact_mod_cast hnorm_ge
           have hp_pos : (0 : ℝ) < (p : ℝ) ^ (2 : ℝ) := by
             have : (0 : ℝ) < p := by exact_mod_cast hp.pos
             positivity
           apply inv_anti₀ hp_pos
-          calc (p : ℝ) ^ (2 : ℝ) ≤ (Ideal.absNorm P.1.1.asIdeal : ℝ) := hnorm_geR
-            _ = (Ideal.absNorm P.1.1.asIdeal : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
-            _ ≤ (Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s := by
-                have h2 : (2 : ℝ) ≤ Ideal.absNorm P.1.1.asIdeal := by exact_mod_cast absNorm_prime_ge_two P.1.1
+          calc (p : ℝ) ^ (2 : ℝ) ≤ (absNorm P.1.1.asIdeal : ℝ) := hnorm_geR
+            _ = (absNorm P.1.1.asIdeal : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
+            _ ≤ (absNorm P.1.1.asIdeal : ℝ) ^ s := by
+                have h2 : (2 : ℝ) ≤ absNorm P.1.1.asIdeal := by exact_mod_cast absNorm_prime_ge_two P.1.1
                 exact Real.rpow_le_rpow_of_exponent_le (by linarith) hs.le
         calc ∑' P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-              ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹
+              ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹
             ≤ ∑' _P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p}, ((p : ℝ) ^ (2 : ℝ))⁻¹ :=
               Summable.tsum_le_tsum hle_p2 Summable.of_finite Summable.of_finite
           _ = (Nat.card {P : (SplitPᶜ : Set _) // basePrime P.1 = p} : ℝ) * ((p : ℝ) ^ (2 : ℝ))⁻¹ := by
@@ -1033,10 +1033,10 @@ private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsG
     hsum_ind.add (hsq_sum_nat.mul_left (d : ℝ))
   have hsum_lhs : Summable (fun p : ℕ =>
       ∑' P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-        ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹) :=
+        ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹) :=
     Summable.of_nonneg_of_le (fun _ => tsum_nonneg (fun _ => by positivity)) hfiber_bound hsum_rhs
   calc ∑' p : ℕ, ∑' P : {P : (SplitPᶜ : Set _) // basePrime P.1 = p},
-          ((Ideal.absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹
+          ((absNorm P.1.1.asIdeal : ℝ) ^ s)⁻¹
       ≤ ∑' p : ℕ, ((if p ∈ hram.toFinset then (d : ℝ) else 0) +
           (d : ℝ) * ((p : ℝ) ^ (2 : ℝ))⁻¹) :=
         hsum_lhs.tsum_le_tsum hfiber_bound hsum_rhs
@@ -1046,13 +1046,13 @@ private lemma nonsplit_primes_tsum_le (F : Type*) [Field F] [NumberField F] [IsG
     _ = (d : ℝ) * (hram.toFinset.card : ℝ) + (d : ℝ) * ∑' n : ℕ, ((n : ℝ) ^ (2 : ℝ))⁻¹ := by
         congr 1
         · rw [tsum_eq_sum (s := hram.toFinset) (fun p hp => by simp [hp])]
-          simp only [Finset.sum_ite_mem, Finset.inter_self, Finset.sum_const, nsmul_eq_mul]
+          simp only [sum_ite_mem, inter_self, sum_const, nsmul_eq_mul]
           ring
         · rw [tsum_mul_left]
 
-private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
+lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
     (hram : {p : ℕ | p.Prime ∧
-      Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 F) ≠ 1}.Finite) :
+      ramificationIdxIn (span {(p : ℤ)}) (𝓞 F) ≠ 1}.Finite) :
     ∃ C : ℝ, ∀ᶠ s : ℝ in 𝓝[>] (1 : ℝ),
       |(Module.finrank ℚ F : ℝ) *
         (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹) -
@@ -1060,10 +1060,10 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
   classical
   set d := Module.finrank ℚ F
   have hP_sq_sum : Summable (fun P : IsDedekindDomain.HeightOneSpectrum (𝓞 F) =>
-      ((Ideal.absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹) :=
+      ((absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹) :=
     summable_prime_rpow_inv F (s := 2) (by norm_num)
   set C1 : ℝ := ∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-      ((Ideal.absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹
+      ((absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹
   set C2 : ℝ := (d : ℝ) * (hram.toFinset.card : ℝ)
   set C3 : ℝ := (d : ℝ) * ∑' n : ℕ, ((n : ℝ) ^ (2 : ℝ))⁻¹
   have hdiff_bound : ∀ s : ℝ, 1 < s →
@@ -1075,27 +1075,27 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
     have hP_s_sum := summable_prime_rpow_inv F hs
     have h1 : |Real.log (realDedekindZeta F s) -
         ∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-          ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹| ≤ C1 := by
+          ((absNorm P.asIdeal : ℝ) ^ s)⁻¹| ≤ C1 := by
       rw [hlogEq, ← hlogSum.tsum_sub hP_s_sum]
       have hnn : ∀ P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-          0 ≤ -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) -
-            ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ ∧
-          -Real.log (1 - ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) -
-            ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ ≤
-            ((Ideal.absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹ := by
+          0 ≤ -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) -
+            ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ ∧
+          -Real.log (1 - ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) -
+            ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ ≤
+            ((absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹ := by
         intro P
-        have h2 : (2 : ℝ) ≤ Ideal.absNorm P.asIdeal := by exact_mod_cast absNorm_prime_ge_two P
-        have hle : ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ ≤ 1 / 2 := by
+        have h2 : (2 : ℝ) ≤ absNorm P.asIdeal := by exact_mod_cast absNorm_prime_ge_two P
+        have hle : ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ ≤ 1 / 2 := by
           rw [one_div]
           apply inv_anti₀ (by norm_num)
           calc (2 : ℝ) = (2 : ℝ) ^ (1 : ℝ) := (Real.rpow_one 2).symm
             _ ≤ (2 : ℝ) ^ s := Real.rpow_le_rpow_of_exponent_le (by norm_num) hs.le
-            _ ≤ (Ideal.absNorm P.asIdeal : ℝ) ^ s := Real.rpow_le_rpow (by norm_num) h2 (by linarith)
+            _ ≤ (absNorm P.asIdeal : ℝ) ^ s := Real.rpow_le_rpow (by norm_num) h2 (by linarith)
         have hbd := log_one_sub_bounds (by positivity) hle
         refine ⟨by linarith [hbd.1], ?_⟩
-        have hsq : (((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) ^ 2 ≤
-            ((Ideal.absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹ := by
-          rw [inv_pow, ← Real.rpow_natCast ((Ideal.absNorm P.asIdeal : ℝ) ^ s) 2,
+        have hsq : (((absNorm P.asIdeal : ℝ) ^ s)⁻¹) ^ 2 ≤
+            ((absNorm P.asIdeal : ℝ) ^ (2 : ℝ))⁻¹ := by
+          rw [inv_pow, ← Real.rpow_natCast ((absNorm P.asIdeal : ℝ) ^ s) 2,
             ← Real.rpow_mul (by positivity)]
           apply inv_anti₀ (by positivity)
           exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by push_cast; linarith)
@@ -1107,12 +1107,12 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
     have hadd := hP_s_sum.tsum_subtype_add_tsum_subtype_compl SplitP
     rw [split_primes_tsum_eq F hs] at hadd
     have h2 : |∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-        ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
+        ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
         (d : ℝ) * (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹)| ≤ C2 + C3 := by
       have heq : ∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-          ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
+          ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
           (d : ℝ) * (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹) =
-          ∑' P : (SplitPᶜ : Set _), ((Ideal.absNorm P.1.asIdeal : ℝ) ^ s)⁻¹ := by
+          ∑' P : (SplitPᶜ : Set _), ((absNorm P.1.asIdeal : ℝ) ^ s)⁻¹ := by
         linarith
       rw [heq, abs_of_nonneg (tsum_nonneg (fun _ => by positivity))]
       exact nonsplit_primes_tsum_le F hram hs
@@ -1120,22 +1120,22 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
             (d : ℝ) * (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹)|
         = |(Real.log (realDedekindZeta F s) -
             ∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-              ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹) +
+              ((absNorm P.asIdeal : ℝ) ^ s)⁻¹) +
           (∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-            ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
+            ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
             (d : ℝ) * (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹))| := by ring_nf
       _ ≤ |Real.log (realDedekindZeta F s) -
             ∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-              ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹| +
+              ((absNorm P.asIdeal : ℝ) ^ s)⁻¹| +
           |∑' P : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-            ((Ideal.absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
+            ((absNorm P.asIdeal : ℝ) ^ s)⁻¹ -
             (d : ℝ) * (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹)| := abs_add_le _ _
       _ ≤ C1 + (C2 + C3) := add_le_add h1 h2
       _ = C1 + C2 + C3 := by ring
-  have hres_pos : 0 < NumberField.dedekindZeta_residue F := NumberField.dedekindZeta_residue_pos F
-  have ht_c := NumberField.tendsto_sub_one_mul_dedekindZeta_nhdsGT F
+  have hres_pos : 0 < dedekindZeta_residue F := dedekindZeta_residue_pos F
+  have ht_c := tendsto_sub_one_mul_dedekindZeta_nhdsGT F
   have ht_re : Tendsto (fun s : ℝ => (s - 1) * realDedekindZeta F s)
-      (𝓝[>] (1 : ℝ)) (𝓝 (NumberField.dedekindZeta_residue F)) := by
+      (𝓝[>] (1 : ℝ)) (𝓝 (dedekindZeta_residue F)) := by
     have ht_re0 := (Complex.continuous_re.tendsto _).comp ht_c
     simp only [Function.comp_def, Complex.ofReal_re] at ht_re0
     refine ht_re0.congr' ?_
@@ -1143,15 +1143,15 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
     rw [dedekindZeta_eq_realDedekindZeta F hs]
     norm_cast
   have ht_log : Tendsto (fun s : ℝ => Real.log ((s - 1) * realDedekindZeta F s))
-      (𝓝[>] (1 : ℝ)) (𝓝 (Real.log (NumberField.dedekindZeta_residue F))) :=
+      (𝓝[>] (1 : ℝ)) (𝓝 (Real.log (dedekindZeta_residue F))) :=
     (Real.continuousAt_log hres_pos.ne').tendsto.comp ht_re
   have hev_log : ∀ᶠ s : ℝ in 𝓝[>] (1 : ℝ),
       |Real.log ((s - 1) * realDedekindZeta F s) -
-        Real.log (NumberField.dedekindZeta_residue F)| ≤ 1 := by
+        Real.log (dedekindZeta_residue F)| ≤ 1 := by
     have := Metric.tendsto_nhds.mp ht_log 1 zero_lt_one
     filter_upwards [this] with s hs
     exact (Real.dist_eq _ _ ▸ hs).le
-  refine ⟨C1 + C2 + C3 + |Real.log (NumberField.dedekindZeta_residue F)| + 1, ?_⟩
+  refine ⟨C1 + C2 + C3 + |Real.log (dedekindZeta_residue F)| + 1, ?_⟩
   filter_upwards [self_mem_nhdsWithin, hev_log] with s hs hlog1
   have hs0 : 0 < s - 1 := sub_pos.mpr hs
   have hZpos : 0 < realDedekindZeta F s := realDedekindZeta_pos F hs
@@ -1161,15 +1161,15 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
   have hdb := hdiff_bound s hs
   rw [hlog_mul] at hlog1
   have hstep1 : |Real.log (realDedekindZeta F s) - (-Real.log (s - 1))| ≤
-      |Real.log (NumberField.dedekindZeta_residue F)| + 1 := by
+      |Real.log (dedekindZeta_residue F)| + 1 := by
     have heq : Real.log (realDedekindZeta F s) - (-Real.log (s - 1)) =
         (Real.log (s - 1) + Real.log (realDedekindZeta F s) -
-          Real.log (NumberField.dedekindZeta_residue F)) +
-        Real.log (NumberField.dedekindZeta_residue F) := by ring
+          Real.log (dedekindZeta_residue F)) +
+        Real.log (dedekindZeta_residue F) := by ring
     rw [heq]
     linarith [abs_add_le (Real.log (s - 1) + Real.log (realDedekindZeta F s) -
-        Real.log (NumberField.dedekindZeta_residue F))
-      (Real.log (NumberField.dedekindZeta_residue F))]
+        Real.log (dedekindZeta_residue F))
+      (Real.log (dedekindZeta_residue F))]
   have htri : |(d : ℝ) * (∑' p : {p : ℕ // SplitsCompletely F p}, ((p.1 : ℝ) ^ s)⁻¹) -
       (-Real.log (s - 1))| ≤
       |Real.log (realDedekindZeta F s) -
@@ -1191,11 +1191,11 @@ private lemma prime_zeta_sum_asymptotic (F : Type*) [Field F] [NumberField F] [I
 
 /- Section 5: Bauer gap theorem -/
 
-private lemma infinite_splitsCompletely_diff
+lemma infinite_splitsCompletely_diff
     (K L : Type*) [Field K] [NumberField K] [IsGalois ℚ K]
     [Field L] [NumberField L] [IsGalois ℚ L]
-    (hramK : {p : ℕ | p.Prime ∧ Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 K) ≠ 1}.Finite)
-    (hramL : {p : ℕ | p.Prime ∧ Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 L) ≠ 1}.Finite)
+    (hramK : {p : ℕ | p.Prime ∧ ramificationIdxIn (span {(p : ℤ)}) (𝓞 K) ≠ 1}.Finite)
+    (hramL : {p : ℕ | p.Prime ∧ ramificationIdxIn (span {(p : ℤ)}) (𝓞 L) ≠ 1}.Finite)
     (hlt : Module.finrank ℚ K < Module.finrank ℚ L) :
     {p : ℕ | SplitsCompletely K p ∧ ¬ SplitsCompletely L p}.Infinite := by
   classical
@@ -1283,7 +1283,7 @@ private lemma infinite_splitsCompletely_diff
       simp [indL, Set.indicator]
     have hEqD : ∑' n : ℕ, indD n = (hfin.toFinset.card : ℝ) := by
       rw [tsum_eq_sum (s := hfin.toFinset) (fun n hn => if_neg hn)]
-      simp only [Finset.sum_ite_mem, Finset.inter_self, Finset.sum_const, nsmul_eq_mul, mul_one]
+      simp only [sum_ite_mem, inter_self, sum_const, nsmul_eq_mul, mul_one]
     linarith
   have hK_low : (-Real.log (s - 1) - CK) / dK ≤
       ∑' p : {p : ℕ // SplitsCompletely K p}, ((p.1 : ℝ) ^ s)⁻¹ := by
@@ -1305,78 +1305,78 @@ private lemma infinite_splitsCompletely_diff
 
 /- Section 6: Kummer splitting fields and unramifiedness via inertia group -/
 
-private def kummerPoly (q : ℕ) (C : Finset ℕ) : ℚ[X] :=
+def kummerPoly (q : ℕ) (C : Finset ℕ) : ℚ[X] :=
   (X ^ q - 1) * ∏ c ∈ C, (X ^ q - Polynomial.C (c : ℚ))
 
-private lemma kummerPoly_monic (q : ℕ) (hq : 0 < q) (C : Finset ℕ) :
+lemma kummerPoly_monic (q : ℕ) (hq : 0 < q) (C : Finset ℕ) :
     (kummerPoly q C).Monic := by
   unfold kummerPoly
   apply Polynomial.Monic.mul
-  · exact Polynomial.monic_X_pow_sub_C 1 hq.ne'
-  · exact Polynomial.monic_prod_of_monic C _ (fun c _ => Polynomial.monic_X_pow_sub_C (c : ℚ) hq.ne')
+  · exact monic_X_pow_sub_C 1 hq.ne'
+  · exact monic_prod_of_monic C _ (fun c _ => monic_X_pow_sub_C (c : ℚ) hq.ne')
 
-private lemma kummerPoly_ne_zero (q : ℕ) (hq : 0 < q) (C : Finset ℕ) :
+lemma kummerPoly_ne_zero (q : ℕ) (hq : 0 < q) (C : Finset ℕ) :
     kummerPoly q C ≠ 0 :=
   (kummerPoly_monic q hq C).ne_zero
 
-private lemma root_of_kummerPoly_pow_eq {q : ℕ} {C : Finset ℕ}
+lemma root_of_kummerPoly_pow_eq {q : ℕ} {C : Finset ℕ}
     {F : Type*} [Field F] [Algebra ℚ F] {α : F}
-    (hα : Polynomial.aeval α (kummerPoly q C) = 0) :
+    (hα : aeval α (kummerPoly q C) = 0) :
     α ^ q = 1 ∨ ∃ c ∈ C, α ^ q = (c : F) := by
   simp only [kummerPoly, map_mul, map_sub, map_pow, aeval_X, map_one, map_prod, aeval_C,
-    mul_eq_zero, Finset.prod_eq_zero_iff] at hα
+    mul_eq_zero, prod_eq_zero_iff] at hα
   rcases hα with h1 | ⟨c, hc, h2⟩
   · left; exact sub_eq_zero.mp h1
   · right; refine ⟨c, hc, ?_⟩
     have h2' : α ^ q = algebraMap ℚ F (c : ℚ) := sub_eq_zero.mp h2
     simpa using h2'
 
-private lemma integral_of_pow_eq_nat {F : Type*} [Field F] [NumberField F]
+lemma integral_of_pow_eq_nat {F : Type*} [Field F] [NumberField F]
     {q c : ℕ} (hq : 0 < q) {α : F} (hα : α ^ q = (c : F)) :
     IsIntegral ℤ α := by
   refine ⟨Polynomial.X ^ q - Polynomial.C (c : ℤ),
-    Polynomial.monic_X_pow_sub_C (c : ℤ) hq.ne', ?_⟩
+    monic_X_pow_sub_C (c : ℤ) hq.ne', ?_⟩
   simp [hα]
 
-private lemma prime_root_of_unity_sub_one_dvd_q {R : Type*} [CommRing R] [IsDomain R]
+lemma prime_root_of_unity_sub_one_dvd_q {R : Type*} [CommRing R] [IsDomain R]
     {q : ℕ} {z : R} (hzq : z ^ q = 1) (hz1 : z ≠ 1) :
     (z - 1) ∣ (q : R) := by
-  have hgeom : (z - 1) * ∑ j ∈ Finset.range q, z ^ j = 0 := by
-    have h1 : (z - 1) * ∑ j ∈ Finset.range q, z ^ j = -((∑ j ∈ Finset.range q, z ^ j) * (1 - z)) := by
+  have hgeom : (z - 1) * ∑ j ∈ range q, z ^ j = 0 := by
+    have h1 : (z - 1) * ∑ j ∈ range q, z ^ j = -((∑ j ∈ range q, z ^ j) * (1 - z)) := by
       ring
     rw [h1, geom_sum_mul_neg, hzq, sub_self, neg_zero]
-  have hsum0 : ∑ j ∈ Finset.range q, z ^ j = 0 :=
+  have hsum0 : ∑ j ∈ range q, z ^ j = 0 :=
     (mul_eq_zero.mp hgeom).resolve_left (sub_ne_zero.mpr hz1)
-  have hq_eq : (q : R) = ∑ j ∈ Finset.range q, (1 - z ^ j) := by
-    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one,
+  have hq_eq : (q : R) = ∑ j ∈ range q, (1 - z ^ j) := by
+    rw [sum_sub_distrib, sum_const, card_range, nsmul_eq_mul, mul_one,
       hsum0, sub_zero]
   rw [hq_eq]
-  apply Finset.dvd_sum
+  apply dvd_sum
   intro j _
-  have hfact : 1 - z ^ j = (∑ i ∈ Finset.range j, z ^ i) * (1 - z) :=
+  have hfact : 1 - z ^ j = (∑ i ∈ range j, z ^ i) * (1 - z) :=
     (geom_sum_mul_neg z j).symm
   rw [hfact]
-  exact ⟨-(∑ i ∈ Finset.range j, z ^ i), by ring⟩
+  exact ⟨-(∑ i ∈ range j, z ^ i), by ring⟩
 
-private lemma finite_residueField_span_prime (p : ℕ) [Fact p.Prime] :
-    Finite (Ideal.span {(p : ℤ)}).ResidueField := by
-  have : (Ideal.span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
-  have : (Ideal.span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
-  let _ : Field (ℤ ⧸ Ideal.span {(p : ℤ)}) := Ideal.Quotient.field (Ideal.span {(p : ℤ)})
-  have : Finite (ℤ ⧸ Ideal.span {(p : ℤ)}) :=
+lemma finite_residueField_span_prime (p : ℕ) [Fact p.Prime] :
+    Finite (span {(p : ℤ)}).ResidueField := by
+  have : (span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
+  have : (span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
+  let _ : Field (ℤ ⧸ span {(p : ℤ)}) := Ideal.Quotient.field (span {(p : ℤ)})
+  have : Finite (ℤ ⧸ span {(p : ℤ)}) :=
     Finite.of_equiv (ZMod p) (Int.quotientSpanNatEquivZMod p).symm.toEquiv
-  have hsurj : Function.Surjective (algebraMap (ℤ ⧸ Ideal.span {(p : ℤ)}) (Ideal.span {(p : ℤ)}).ResidueField) := by
+  have hsurj : Function.Surjective (algebraMap (ℤ ⧸ span {(p : ℤ)}) (span {(p : ℤ)}).ResidueField) := by
     intro x
-    obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (ℤ ⧸ Ideal.span {(p : ℤ)}) x
+    obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (ℤ ⧸ span {(p : ℤ)}) x
     have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
     refine ⟨a / b, ?_⟩
     rw [map_div₀]
   exact Finite.of_surjective _ hsurj
 
-private lemma kummerSplittingField_unramified
+lemma kummerSplittingField_unramified
     (q : ℕ) (hq : q.Prime) (C : Finset ℕ) (p : ℕ) [hp : Fact p.Prime]
     (hpq : ¬ p ∣ q) (hpC : ∀ c ∈ C, ¬ p ∣ c) :
-    Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)})
+    ramificationIdxIn (span {(p : ℤ)})
       (𝓞 (kummerPoly q C).SplittingField) = 1 := by
   set P := kummerPoly q C
   set F := P.SplittingField
@@ -1386,15 +1386,15 @@ private lemma kummerSplittingField_unramified
   have : Polynomial.IsSplittingField ℚ F P := Polynomial.IsSplittingField.splittingField P
   have : IsGaloisGroup (F ≃ₐ[ℚ] F) ℤ (𝓞 F) :=
     IsGaloisGroup.of_isFractionRing (F ≃ₐ[ℚ] F) ℤ (𝓞 F) ℚ F
-  have : (Ideal.span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
-  have : (Ideal.span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
-  have : Finite (Ideal.span {(p : ℤ)}).ResidueField := finite_residueField_span_prime p
-  have : PerfectField (Ideal.span {(p : ℤ)}).ResidueField := inferInstance
+  have : (span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
+  have : (span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
+  have : Finite (span {(p : ℤ)}).ResidueField := finite_residueField_span_prime p
+  have : PerfectField (span {(p : ℤ)}).ResidueField := inferInstance
   obtain ⟨⟨Q, hQprime, hQover⟩⟩ :=
-    (inferInstance : Nonempty (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 F)))
+    (inferInstance : Nonempty (primesOver (span {(p : ℤ)}) (𝓞 F)))
   have : Q.IsPrime := hQprime
-  have : Q.LiesOver (Ideal.span {(p : ℤ)}) := hQover
-  rw [← Ideal.card_inertia_eq_ramificationIdxIn (G := F ≃ₐ[ℚ] F) (Ideal.span {(p : ℤ)}) Q]
+  have : Q.LiesOver (span {(p : ℤ)}) := hQover
+  rw [← card_inertia_eq_ramificationIdxIn (G := F ≃ₐ[ℚ] F) (span {(p : ℤ)}) Q]
   have htriv : ∀ σ : Q.inertia (F ≃ₐ[ℚ] F), σ = 1 := by
     rintro ⟨σ, hσ⟩
     apply Subtype.ext
@@ -1403,8 +1403,8 @@ private lemma kummerSplittingField_unramified
       Polynomial.IsSplittingField.adjoin_rootSet F P
     have hfix : ∀ α ∈ P.rootSet F, σ α = α := by
       intro α hα
-      have hroot : Polynomial.aeval α P = 0 := by
-        rwa [Polynomial.mem_rootSet_of_ne (kummerPoly_ne_zero q hq.pos C)] at hα
+      have hroot : aeval α P = 0 := by
+        rwa [mem_rootSet_of_ne (kummerPoly_ne_zero q hq.pos C)] at hα
       have hpow : ∃ c : ℕ, ¬ p ∣ c ∧ α ^ q = (c : F) := by
         rcases root_of_kummerPoly_pow_eq hroot with h1 | ⟨c, hc, h2⟩
         · exact ⟨1, fun h => hp.out.not_dvd_one h, by simpa using h1⟩
@@ -1448,14 +1448,14 @@ private lemma kummerSplittingField_unramified
           exact Q.mul_mem_right t hzQ
         have hq_under : (q : ℤ) ∈ Q.under ℤ := by
           rw [Ideal.mem_under]; simpa using hqQ
-        rw [← hQover.over, Ideal.mem_span_singleton] at hq_under
+        rw [← hQover.over, mem_span_singleton] at hq_under
         exact hpq (Int.natCast_dvd_natCast.mp hq_under)
       · have hcQ : (c : 𝓞 F) ∈ Q := by
           rw [← haq]
           exact Q.pow_mem_of_mem haQ q hq.pos
         have hc_under : (c : ℤ) ∈ Q.under ℤ := by
           rw [Ideal.mem_under]; simpa using hcQ
-        rw [← hQover.over, Ideal.mem_span_singleton] at hc_under
+        rw [← hQover.over, mem_span_singleton] at hc_under
         exact hpc (Int.natCast_dvd_natCast.mp hc_under)
     apply AlgEquiv.ext
     intro x
@@ -1471,9 +1471,9 @@ private lemma kummerSplittingField_unramified
     { default := 1, uniq := htriv }
   exact Nat.card_unique
 
-private lemma kummerSplittingField_finite_ramified
+lemma kummerSplittingField_finite_ramified
     (q : ℕ) (hq : q.Prime) (C : Finset ℕ) (hCpos : ∀ c ∈ C, 0 < c) :
-    {p : ℕ | p.Prime ∧ Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)})
+    {p : ℕ | p.Prime ∧ ramificationIdxIn (span {(p : ℤ)})
       (𝓞 (kummerPoly q C).SplittingField) ≠ 1}.Finite := by
   let B : ℕ := max q (C.sup id)
   apply (Set.finite_le_nat B).subset
@@ -1488,32 +1488,32 @@ private lemma kummerSplittingField_finite_ramified
     omega
   have hpC : ∀ c ∈ C, ¬ p ∣ c := fun c hc h => by
     have h1 := Nat.le_of_dvd (hCpos c hc) h
-    have h2 : c ≤ C.sup id := Finset.le_sup (f := id) hc
+    have h2 : c ≤ C.sup id := le_sup (f := id) hc
     have h3 : C.sup id ≤ B := le_max_right _ _
     omega
   exact hram (kummerSplittingField_unramified q hq C p hpq hpC)
 
 /- Section 7: Degree separation finrank ℚ K < finrank ℚ L -/
 
-private lemma exists_root_X_pow_sub_C_of_splits {L : Type*} [Field L] [Algebra ℚ L]
+lemma exists_root_X_pow_sub_C_of_splits {L : Type*} [Field L] [Algebra ℚ L]
     {q c : ℕ} (hq : 0 < q) (hsplits : ((X ^ q - Polynomial.C (c : ℚ)).map (algebraMap ℚ L)).Splits) :
     ∃ α : L, α ^ q = (c : L) := by
   have hmon : (X ^ q - Polynomial.C (c : ℚ)).Monic :=
-    Polynomial.monic_X_pow_sub_C (c : ℚ) hq.ne'
+    monic_X_pow_sub_C (c : ℚ) hq.ne'
   have hmonL : ((X ^ q - Polynomial.C (c : ℚ)).map (algebraMap ℚ L)).Monic :=
     hmon.map (algebraMap ℚ L)
   have hcard : ((X ^ q - Polynomial.C (c : ℚ)).map (algebraMap ℚ L)).roots.card = q := by
     rw [hsplits.natDegree_eq_card_roots.symm,
-      Polynomial.natDegree_map_eq_of_injective (algebraMap ℚ L).injective,
-      Polynomial.natDegree_X_pow_sub_C]
+      natDegree_map_eq_of_injective (algebraMap ℚ L).injective,
+      natDegree_X_pow_sub_C]
   obtain ⟨α, hα⟩ := Multiset.card_pos_iff_exists_mem.mp (by rw [hcard]; exact hq)
-  have hroot := (Polynomial.mem_roots hmonL.ne_zero).mp hα
+  have hroot := (mem_roots hmonL.ne_zero).mp hα
   refine ⟨α, ?_⟩
-  simp only [Polynomial.IsRoot, Polynomial.eval_map, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow,
-    Polynomial.eval₂_C, sub_eq_zero] at hroot
+  simp only [Polynomial.IsRoot, eval_map, eval₂_sub, eval₂_X_pow,
+    eval₂_C, sub_eq_zero] at hroot
   simpa using hroot
 
-private lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ) :
+lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ) :
     let CK : Finset ℕ := (Finset.Icc 3 M).filter Nat.Prime
     let CL : Finset ℕ := insert 2 CK
     Module.finrank ℚ (kummerPoly q CK).SplittingField <
@@ -1528,7 +1528,7 @@ private lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ)
   have : Polynomial.IsSplittingField ℚ K PK := Polynomial.IsSplittingField.splittingField PK
   have h2not : 2 ∉ CK := by simp [CK]
   have hPL_eq : PL = PK * (X ^ q - Polynomial.C (2 : ℚ)) := by
-    simp only [PL, PK, kummerPoly, CL, Finset.prod_insert h2not]
+    simp only [PL, PK, kummerPoly, CL, prod_insert h2not]
     push_cast
     ring
   have hPL_splits : (PL.map (algebraMap ℚ L)).Splits := Polynomial.SplittingField.splits PL
@@ -1537,7 +1537,7 @@ private lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ)
   have hdvd_PK : PK ∣ PL := by rw [hPL_eq]; exact dvd_mul_right _ _
   have hdvd_X2 : (X ^ q - Polynomial.C (2 : ℚ)) ∣ PL := by rw [hPL_eq]; exact dvd_mul_left _ _
   have hPK_splits_L : (PK.map (algebraMap ℚ L)).Splits :=
-    hPL_splits.of_dvd hPL_map_ne (Polynomial.map_dvd (algebraMap ℚ L) hdvd_PK)
+    hPL_splits.of_dvd hPL_map_ne (map_dvd (algebraMap ℚ L) hdvd_PK)
   let ι : K →ₐ[ℚ] L := Polynomial.IsSplittingField.lift K PK hPK_splits_L
   have hle : Module.finrank ℚ K ≤ Module.finrank ℚ L :=
     LinearMap.finrank_le_finrank_of_injective (f := ι.toLinearMap) ι.injective
@@ -1546,7 +1546,7 @@ private lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ)
   have hsurj : Function.Surjective ι :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := ι.toLinearMap) heq).mp ι.injective
   have hX2_splits : ((X ^ q - Polynomial.C (2 : ℚ)).map (algebraMap ℚ L)).Splits :=
-    hPL_splits.of_dvd hPL_map_ne (Polynomial.map_dvd (algebraMap ℚ L) hdvd_X2)
+    hPL_splits.of_dvd hPL_map_ne (map_dvd (algebraMap ℚ L) hdvd_X2)
   obtain ⟨αL, hαL⟩ := exists_root_X_pow_sub_C_of_splits hq.pos hX2_splits
   obtain ⟨αK, hαK_eq⟩ := hsurj αL
   have hαKq : αK ^ q = (2 : K) := by
@@ -1567,44 +1567,44 @@ private lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ)
     omega
   have h2CK : ∀ c ∈ CK, ¬ 2 ∣ c := by
     intro c hc h
-    simp only [CK, Finset.mem_filter, Finset.mem_Icc] at hc
+    simp only [CK, mem_filter, mem_Icc] at hc
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hc.2).mp h
     omega
-  have hunram : Ideal.ramificationIdxIn (Ideal.span {(2 : ℤ)}) (𝓞 K) = 1 :=
+  have hunram : ramificationIdxIn (span {(2 : ℤ)}) (𝓞 K) = 1 :=
     kummerSplittingField_unramified q hq CK 2 h2q h2CK
-  have : (Ideal.span {(2 : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime 2).isPrime
+  have : (span {(2 : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime 2).isPrime
   obtain ⟨⟨P, hPprime, hPover⟩⟩ :=
-    (inferInstance : Nonempty (Ideal.primesOver (Ideal.span {(2 : ℤ)}) (𝓞 K)))
+    (inferInstance : Nonempty (primesOver (span {(2 : ℤ)}) (𝓞 K)))
   have : P.IsPrime := hPprime
-  have : P.LiesOver (Ideal.span {(2 : ℤ)}) := hPover
+  have : P.LiesOver (span {(2 : ℤ)}) := hPover
   have : Normal ℚ K := Polynomial.SplittingField.instNormal PK
   have : IsGalois ℚ K := ⟨⟩
   have : IsGaloisGroup (K ≃ₐ[ℚ] K) ℤ (𝓞 K) :=
     IsGaloisGroup.of_isFractionRing (K ≃ₐ[ℚ] K) ℤ (𝓞 K) ℚ K
-  have he1 : Ideal.ramificationIdx P ℤ = 1 := by
-    rw [← Ideal.ramificationIdxIn_eq_ramificationIdx (Ideal.span {(2 : ℤ)}) P (K ≃ₐ[ℚ] K), hunram]
+  have he1 : ramificationIdx P ℤ = 1 := by
+    rw [← ramificationIdxIn_eq_ramificationIdx (span {(2 : ℤ)}) P (K ≃ₐ[ℚ] K), hunram]
   have h2mem : (2 : 𝓞 K) ∈ P := by
     have h2u : (2 : ℤ) ∈ P.under ℤ := by
-      rw [← hPover.over]; exact Ideal.subset_span rfl
+      rw [← hPover.over]; exact subset_span rfl
     simpa [Ideal.mem_under] using h2u
   have ha_mem : a ∈ P := by
     rw [← haq] at h2mem
     exact hPprime.mem_of_pow_mem q h2mem
-  have hPdvd : P ^ q ∣ Ideal.map (algebraMap ℤ (𝓞 K)) (Ideal.span {(2 : ℤ)}) := by
-    rw [Ideal.map_span, Set.image_singleton, map_ofNat]
-    rw [Ideal.dvd_iff_le, Ideal.span_singleton_le_iff_mem, ← haq]
-    exact Ideal.pow_mem_pow ha_mem q
-  have hmap_ne : Ideal.map (algebraMap ℤ (𝓞 K)) (Ideal.span {(2 : ℤ)}) ≠ ⊥ := by
-    rw [Ideal.map_span, Set.image_singleton, map_ofNat]
+  have hPdvd : P ^ q ∣ map (algebraMap ℤ (𝓞 K)) (span {(2 : ℤ)}) := by
+    rw [map_span, Set.image_singleton, map_ofNat]
+    rw [dvd_iff_le, span_singleton_le_iff_mem, ← haq]
+    exact pow_mem_pow ha_mem q
+  have hmap_ne : map (algebraMap ℤ (𝓞 K)) (span {(2 : ℤ)}) ≠ ⊥ := by
+    rw [map_span, Set.image_singleton, map_ofNat]
     simp
-  have hq_le_e : q ≤ Ideal.ramificationIdx P ℤ := by
-    rw [Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count (Ideal.span {(2 : ℤ)}) P hmap_ne]
+  have hq_le_e : q ≤ ramificationIdx P ℤ := by
+    rw [Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count (span {(2 : ℤ)}) P hmap_ne]
     obtain ⟨J, hJ⟩ := hPdvd
     have hPq_ne : P ^ q ≠ ⊥ := pow_ne_zero q (prime_ideal_ne_bot_of_liesOver_natPrime Nat.prime_two hPover)
     have hJ_ne : J ≠ ⊥ := fun h0 => hmap_ne (by rw [hJ, h0, Ideal.mul_bot])
     rw [hJ, UniqueFactorizationMonoid.normalizedFactors_mul hPq_ne hJ_ne, Multiset.count_add,
       UniqueFactorizationMonoid.normalizedFactors_pow, Multiset.count_nsmul]
-    have hPprime' : Prime P := Ideal.prime_of_isPrime
+    have hPprime' : Prime P := prime_of_isPrime
       (prime_ideal_ne_bot_of_liesOver_natPrime Nat.prime_two hPover) hPprime
     have hnf : UniqueFactorizationMonoid.normalizedFactors P = {P} := by
       simpa using UniqueFactorizationMonoid.normalizedFactors_irreducible hPprime'.irreducible
@@ -1614,17 +1614,17 @@ private lemma finrank_kummer_lt (q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (M : ℕ)
 
 /- Section 8: Denominator clearing and translating SplitsCompletely to power residues -/
 
-private lemma exists_denom_clearing_roots (q : ℕ) (hq : q.Prime) (C : Finset ℕ) :
+lemma exists_denom_clearing_roots (q : ℕ) (hq : q.Prime) (C : Finset ℕ) :
     let F := (kummerPoly q C).SplittingField
     ∃ N₀ : ℕ, 0 < N₀ ∧
       ∀ y : 𝓞 F, ((N₀ : 𝓞 F) * y) ∈
-        Algebra.adjoin ℤ {a : 𝓞 F | Polynomial.aeval (a : F) (kummerPoly q C) = 0} := by
+        Algebra.adjoin ℤ {a : 𝓞 F | aeval (a : F) (kummerPoly q C) = 0} := by
   classical
   set P := kummerPoly q C
   set F := P.SplittingField
   have : NumberField F := ⟨⟩
   have : Polynomial.IsSplittingField ℚ F P := Polynomial.IsSplittingField.splittingField P
-  let S : Set (𝓞 F) := {a : 𝓞 F | Polynomial.aeval (a : F) P = 0}
+  let S : Set (𝓞 F) := {a : 𝓞 F | aeval (a : F) P = 0}
   let R : Subalgebra ℤ (𝓞 F) := Algebra.adjoin ℤ S
   have hclear_elem : ∀ x : F, ∃ d : ℕ, 0 < d ∧ ∃ r : 𝓞 F, r ∈ R ∧ (r : F) = (d : F) * x := by
     intro x
@@ -1634,8 +1634,8 @@ private lemma exists_denom_clearing_roots (q : ℕ) (hq : q.Prime) (C : Finset �
       (p := fun y _ => ∃ d : ℕ, 0 < d ∧ ∃ r : 𝓞 F, r ∈ R ∧ (r : F) = (d : F) * y)
       ?_ ?_ ?_ ?_ hx
     · intro y hy
-      have hroot : Polynomial.aeval y P = 0 := by
-        rwa [Polynomial.mem_rootSet_of_ne (kummerPoly_ne_zero q hq.pos C)] at hy
+      have hroot : aeval y P = 0 := by
+        rwa [mem_rootSet_of_ne (kummerPoly_ne_zero q hq.pos C)] at hy
       have hint : IsIntegral ℤ y := by
         rcases root_of_kummerPoly_pow_eq hroot with h1 | ⟨c, _, h2⟩
         · exact integral_of_pow_eq_nat (c := 1) hq.pos (by rw [Nat.cast_one]; exact h1)
@@ -1670,13 +1670,13 @@ private lemma exists_denom_clearing_roots (q : ℕ) (hq : q.Prime) (C : Finset �
   let b := NumberField.RingOfIntegers.basis F
   choose d hd_pos r hr_mem hr_eq using fun i => hclear_elem (b i : F)
   let N₀ : ℕ := ∏ i, d i
-  have hN₀_pos : 0 < N₀ := Finset.prod_pos (fun i _ => hd_pos i)
+  have hN₀_pos : 0 < N₀ := prod_pos (fun i _ => hd_pos i)
   refine ⟨N₀, hN₀_pos, fun y => ?_⟩
   have hy : y = ∑ i, (b.repr y i) • b i := (b.sum_repr y).symm
-  rw [hy, Finset.mul_sum]
+  rw [hy, mul_sum]
   apply R.sum_mem
   intro i _
-  have hdvd : d i ∣ N₀ := Finset.dvd_prod_of_mem d (Finset.mem_univ i)
+  have hdvd : d i ∣ N₀ := dvd_prod_of_mem d (mem_univ i)
   obtain ⟨k, hk⟩ := hdvd
   have hmul : (N₀ : 𝓞 F) * ((b.repr y i) • b i) = ((b.repr y i : 𝓞 F) * (k : 𝓞 F)) * r i := by
     apply Subtype.ext
@@ -1690,7 +1690,7 @@ private lemma exists_denom_clearing_roots (q : ℕ) (hq : q.Prime) (C : Finset �
   rw [hmul]
   exact R.mul_mem (R.mul_mem (R.intCast_mem _) (R.natCast_mem _)) (hr_mem i)
 
-private lemma exists_nontrivial_qth_root_in_splitting (q : ℕ) (hq : q.Prime) (C : Finset ℕ) :
+lemma exists_nontrivial_qth_root_in_splitting (q : ℕ) (hq : q.Prime) (C : Finset ℕ) :
     ∃ ζ : 𝓞 (kummerPoly q C).SplittingField, ζ ^ q = 1 ∧ ζ ≠ 1 := by
   classical
   set P := kummerPoly q C
@@ -1705,14 +1705,14 @@ private lemma exists_nontrivial_qth_root_in_splitting (q : ℕ) (hq : q.Prime) (
     rw [Polynomial.map_mul]
     exact dvd_mul_right _ _
   have hsep : (X ^ q - (1 : ℚ[X])).Separable := by
-    simpa using Polynomial.separable_X_pow_sub_C (1 : ℚ) (by exact_mod_cast hq.ne_zero) one_ne_zero
+    simpa using separable_X_pow_sub_C (1 : ℚ) (by exact_mod_cast hq.ne_zero) one_ne_zero
   have hsepF : ((X ^ q - (1 : ℚ[X])).map (algebraMap ℚ F)).Separable := hsep.map
   have hnodup : ((X ^ q - (1 : ℚ[X])).map (algebraMap ℚ F)).roots.Nodup :=
-    Polynomial.nodup_roots hsepF
+    nodup_roots hsepF
   have hcard : ((X ^ q - (1 : ℚ[X])).map (algebraMap ℚ F)).roots.card = q := by
     rw [hsplits.natDegree_eq_card_roots.symm,
-      Polynomial.natDegree_map_eq_of_injective (algebraMap ℚ F).injective]
-    simpa using (Polynomial.natDegree_X_pow_sub_C (n := q) (r := (1 : ℚ)))
+      natDegree_map_eq_of_injective (algebraMap ℚ F).injective]
+    simpa using (natDegree_X_pow_sub_C (n := q) (r := (1 : ℚ)))
   have hex : ∃ z ∈ ((X ^ q - (1 : ℚ[X])).map (algebraMap ℚ F)).roots, z ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -1721,18 +1721,18 @@ private lemma exists_nontrivial_qth_root_in_splitting (q : ℕ) (hq : q.Prime) (
       have hsub : ((X ^ q - (1 : ℚ[X])).map (algebraMap ℚ F)).roots.toFinset ⊆ {1} := by
         intro z hz
         simp [hall z (Multiset.mem_toFinset.mp hz)]
-      exact (Finset.card_le_card hsub).trans (by simp)
+      exact (card_le_card hsub).trans (by simp)
     have := hq.two_le
     omega
   obtain ⟨z, hz_mem, hz1⟩ := hex
   have hzq : z ^ q = 1 := by
     have hne : ((X ^ q - (1 : ℚ[X])).map (algebraMap ℚ F)) ≠ 0 := by
       have hmon : (X ^ q - (1 : ℚ[X])).Monic := by
-        simpa using Polynomial.monic_X_pow_sub_C (1 : ℚ) hq.ne_zero
+        simpa using monic_X_pow_sub_C (1 : ℚ) hq.ne_zero
       exact (hmon.map (algebraMap ℚ F)).ne_zero
-    have hev := (Polynomial.mem_roots hne).mp hz_mem
-    simp only [Polynomial.IsRoot, Polynomial.eval_map, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow,
-      Polynomial.eval₂_one, sub_eq_zero] at hev
+    have hev := (mem_roots hne).mp hz_mem
+    simp only [Polynomial.IsRoot, eval_map, eval₂_sub, eval₂_X_pow,
+      eval₂_one, sub_eq_zero] at hev
     exact hev
   have hint : IsIntegral ℤ z :=
     integral_of_pow_eq_nat (c := 1) hq.pos (by rw [Nat.cast_one]; exact hzq)
@@ -1740,10 +1740,10 @@ private lemma exists_nontrivial_qth_root_in_splitting (q : ℕ) (hq : q.Prime) (
   · apply Subtype.ext; change z ^ q = 1; exact hzq
   · intro h; exact hz1 (congrArg Subtype.val h)
 
-private def zmodToQuotRingHom {F : Type*} [Field F] [NumberField F]
-    (p : ℕ) (P : Ideal (𝓞 F)) [hPover : P.LiesOver (Ideal.span {(p : ℤ)})] :
+def zmodToQuotRingHom {F : Type*} [Field F] [NumberField F]
+    (p : ℕ) (P : Ideal (𝓞 F)) [hPover : P.LiesOver (span {(p : ℤ)})] :
     ZMod p →+* 𝓞 F ⧸ P :=
-  (Ideal.Quotient.lift (Ideal.span {(p : ℤ)}) (Int.castRingHom (𝓞 F ⧸ P)) fun a ha => by
+  (Ideal.Quotient.lift (span {(p : ℤ)}) (Int.castRingHom (𝓞 F ⧸ P)) fun a ha => by
     have haP : (a : 𝓞 F) ∈ P := by
       have hau : a ∈ P.under ℤ := by rwa [← hPover.over]
       simpa [Ideal.mem_under] using hau
@@ -1751,37 +1751,37 @@ private def zmodToQuotRingHom {F : Type*} [Field F] [NumberField F]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr haP).comp
     (Int.quotientSpanNatEquivZMod p).symm.toRingHom
 
-private lemma zmodToQuotRingHom_intCast {F : Type*} [Field F] [NumberField F]
-    (p : ℕ) (P : Ideal (𝓞 F)) [P.LiesOver (Ideal.span {(p : ℤ)})] (k : ℤ) :
+lemma zmodToQuotRingHom_intCast {F : Type*} [Field F] [NumberField F]
+    (p : ℕ) (P : Ideal (𝓞 F)) [P.LiesOver (span {(p : ℤ)})] (k : ℤ) :
     zmodToQuotRingHom p P (k : ZMod p) = Ideal.Quotient.mk P (k : 𝓞 F) := by
   rw [map_intCast, map_intCast]
 
-private lemma zmodToQuotRingHom_natCast {F : Type*} [Field F] [NumberField F]
-    (p : ℕ) (P : Ideal (𝓞 F)) [P.LiesOver (Ideal.span {(p : ℤ)})] (k : ℕ) :
+lemma zmodToQuotRingHom_natCast {F : Type*} [Field F] [NumberField F]
+    (p : ℕ) (P : Ideal (𝓞 F)) [P.LiesOver (span {(p : ℤ)})] (k : ℕ) :
     zmodToQuotRingHom p P (k : ZMod p) = Ideal.Quotient.mk P (k : 𝓞 F) := by
   rw [map_natCast, map_natCast]
 
-private lemma quot_iso_zmod_of_splitsCompletely
+lemma quot_iso_zmod_of_splitsCompletely
     (F : Type*) [Field F] [NumberField F] [IsGalois ℚ F]
     (p : ℕ) (hp : SplitsCompletely F p)
-    (P : Ideal (𝓞 F)) [hPprime : P.IsPrime] [hPover : P.LiesOver (Ideal.span {(p : ℤ)})] :
+    (P : Ideal (𝓞 F)) [hPprime : P.IsPrime] [hPover : P.LiesOver (span {(p : ℤ)})] :
     ∃ φ : ZMod p ≃+* 𝓞 F ⧸ P,
       ∀ k : ℕ, φ (k : ZMod p) = Ideal.Quotient.mk P (k : 𝓞 F) := by
   have : Fact p.Prime := ⟨hp.1⟩
-  have : (Ideal.span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
+  have : (span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
   have : P.IsMaximal := hPprime.isMaximal (prime_ideal_ne_bot_of_liesOver_natPrime hp.1 hPover)
   let _ : Field (𝓞 F ⧸ P) := Ideal.Quotient.field P
   have hfund := galois_fundamental_identity F p
   rw [hp.2] at hfund
   have hd_pos : 0 < Module.finrank ℚ F := Module.finrank_pos
-  have hf1 : Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 F) = 1 :=
+  have hf1 : inertiaDegIn (span {(p : ℤ)}) (𝓞 F) = 1 :=
     Nat.eq_one_of_mul_eq_one_left (by nlinarith :
-      Ideal.ramificationIdxIn _ _ * Ideal.inertiaDegIn _ _ = 1)
+      ramificationIdxIn _ _ * inertiaDegIn _ _ = 1)
   have hfP : P.inertiaDeg ℤ = 1 := by
     rw [inertiaDeg_eq_inertiaDegIn_galois F p P, hf1]
   have hcardQ : Nat.card (𝓞 F ⧸ P) = p := by
-    have h1 := Ideal.pow_inertiaDeg p P
-    rw [hfP, pow_one, Ideal.absNorm_apply, Submodule.cardQuot] at h1
+    have h1 := pow_inertiaDeg p P
+    rw [hfP, pow_one, absNorm_apply, Submodule.cardQuot] at h1
     exact h1.symm
   let ψ : ZMod p →+* 𝓞 F ⧸ P := zmodToQuotRingHom p P
   have hψ_nat : ∀ k : ℕ, ψ (k : ZMod p) = Ideal.Quotient.mk P (k : 𝓞 F) :=
@@ -1794,7 +1794,7 @@ private lemma quot_iso_zmod_of_splitsCompletely
       rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hcardQ, Nat.card_zmod]⟩
   exact ⟨RingEquiv.ofBijective ψ hψ_bij, hψ_nat⟩
 
-private lemma root_pow_in_range_of_field_hom
+lemma root_pow_in_range_of_field_hom
     {p q : ℕ} [Fact p.Prime] (hq : q.Prime)
     {E : Type*} [Field E] (ψ : ZMod p →+* E)
     {z₀ x : ZMod p} (hz₀q : z₀ ^ q = 1) (hz₀1 : z₀ ≠ 1) (hxne : x ≠ 0)
@@ -1802,7 +1802,7 @@ private lemma root_pow_in_range_of_field_hom
     w ∈ Set.range ψ := by
   classical
   let f : E[X] := Polynomial.X ^ q - Polynomial.C (ψ (x ^ q))
-  have hf_ne : f ≠ 0 := (Polynomial.monic_X_pow_sub_C _ hq.ne_zero).ne_zero
+  have hf_ne : f ≠ 0 := (monic_X_pow_sub_C _ hq.ne_zero).ne_zero
   let g : Fin q → E := fun j => ψ (z₀ ^ (j : ℕ) * x)
   have hz₀_ne : z₀ ≠ 0 := by
     intro h0
@@ -1852,42 +1852,44 @@ private lemma root_pow_in_range_of_field_hom
       exact hpow_ne_one ((i : ℕ) - (j : ℕ)) (by omega) (by omega) hdiff
   have hg_root : ∀ j : Fin q, f.IsRoot (g j) := by
     intro j
-    simp only [f, g, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,
-      Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero]
+    simp only [f, g, Polynomial.IsRoot, eval_sub, eval_pow,
+      eval_X, eval_C, sub_eq_zero]
     rw [← map_pow, mul_pow, ← pow_mul, mul_comm (j : ℕ) q, pow_mul, hz₀q, one_pow, one_mul]
-  let Rfin : Finset E := Finset.univ.image g
+  let Rfin : Finset E := univ.image g
   have hRcard : Rfin.card = q := by
-    rw [Finset.card_image_of_injective _ hg_inj, Finset.card_fin]
+    rw [card_image_of_injective _ hg_inj, card_fin]
   have hRsub : Rfin ⊆ f.roots.toFinset := by
     intro u hu
-    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hu
-    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hf_ne).mpr (hg_root j))
+    obtain ⟨j, _, rfl⟩ := mem_image.mp hu
+    exact Multiset.mem_toFinset.mpr ((mem_roots hf_ne).mpr (hg_root j))
   have hroot_w : w ∈ f.roots.toFinset := by
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hf_ne]
-    simp only [f, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,
-      Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero]
+    rw [Multiset.mem_toFinset, mem_roots hf_ne]
+    simp only [f, Polynomial.IsRoot, eval_sub, eval_pow,
+      eval_X, eval_C, sub_eq_zero]
     exact hw
   have hcard_roots : f.roots.toFinset.card ≤ q := by
     calc f.roots.toFinset.card ≤ f.roots.card := Multiset.toFinset_card_le _
-      _ ≤ f.natDegree := Polynomial.card_roots' f
-      _ = q := Polynomial.natDegree_X_pow_sub_C
+      _ ≤ f.natDegree := card_roots' f
+      _ = q := natDegree_X_pow_sub_C
   have hReq : Rfin = f.roots.toFinset :=
-    Finset.eq_of_subset_of_card_le hRsub (by omega)
+    eq_of_subset_of_card_le hRsub (by omega)
   rw [← hReq] at hroot_w
-  obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hroot_w
+  obtain ⟨j, _, hj⟩ := mem_image.mp hroot_w
   exact ⟨z₀ ^ (j : ℕ) * x, hj⟩
 
 end
 
 end Erdos436H1
 
+open Erdos436H1
+
 theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
   classical
   intro q hq hq2 M
   let CK : Finset ℕ := (Finset.Icc 3 M).filter Nat.Prime
   let CL : Finset ℕ := insert 2 CK
-  set PK := Erdos436H1.kummerPoly q CK
-  set PL := Erdos436H1.kummerPoly q CL
+  set PK := kummerPoly q CK
+  set PL := kummerPoly q CL
   set K := PK.SplittingField
   set L := PL.SplittingField
   have : NumberField K := ⟨⟩
@@ -1896,17 +1898,17 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
   have : Normal ℚ L := Polynomial.SplittingField.instNormal PL
   have : IsGalois ℚ K := ⟨⟩
   have : IsGalois ℚ L := ⟨⟩
-  have hCK_pos : ∀ c ∈ CK, 0 < c := fun c hc => (Finset.mem_filter.mp hc).2.pos
+  have hCK_pos : ∀ c ∈ CK, 0 < c := fun c hc => (mem_filter.mp hc).2.pos
   have hCL_pos : ∀ c ∈ CL, 0 < c := by
     intro c hc
-    rcases Finset.mem_insert.mp hc with rfl | hc'
+    rcases mem_insert.mp hc with rfl | hc'
     · norm_num
     · exact hCK_pos c hc'
-  have hramK := Erdos436H1.kummerSplittingField_finite_ramified q hq CK hCK_pos
-  have hramL := Erdos436H1.kummerSplittingField_finite_ramified q hq CL hCL_pos
-  have hlt := Erdos436H1.finrank_kummer_lt q hq hq2 M
-  have hinf := Erdos436H1.infinite_splitsCompletely_diff K L hramK hramL hlt
-  obtain ⟨N₀, hN₀_pos, hN₀⟩ := Erdos436H1.exists_denom_clearing_roots q hq CL
+  have hramK := kummerSplittingField_finite_ramified q hq CK hCK_pos
+  have hramL := kummerSplittingField_finite_ramified q hq CL hCL_pos
+  have hlt := finrank_kummer_lt q hq hq2 M
+  have hinf := infinite_splitsCompletely_diff K L hramK hramL hlt
+  obtain ⟨N₀, hN₀_pos, hN₀⟩ := exists_denom_clearing_roots q hq CL
   let B : ℕ := max (max (max M q) 2) N₀
   have hinf_big : ({p : ℕ | Erdos436H1.SplitsCompletely K p ∧
       ¬ Erdos436H1.SplitsCompletely L p} \ {p : ℕ | p ≤ B}).Infinite :=
@@ -1920,15 +1922,15 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
   have hp_gt_q : q < p := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_left _ _))) hpbig
   have hp_gt_2 : 2 < p := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_left _ _)) hpbig
   have hp_gt_N₀ : N₀ < p := lt_of_le_of_lt (le_max_right _ _) hpbig
-  have : (Ideal.span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
+  have : (span {(p : ℤ)}).IsPrime := (Int.ideal_span_isMaximal_of_prime p).isPrime
   obtain ⟨⟨P, hPprime, hPover⟩⟩ :=
-    (inferInstance : Nonempty (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 K)))
+    (inferInstance : Nonempty (primesOver (span {(p : ℤ)}) (𝓞 K)))
   have : P.IsPrime := hPprime
-  have : P.LiesOver (Ideal.span {(p : ℤ)}) := hPover
-  obtain ⟨φ, hφ_nat⟩ := Erdos436H1.quot_iso_zmod_of_splitsCompletely K p hpK P
+  have : P.LiesOver (span {(p : ℤ)}) := hPover
+  obtain ⟨φ, hφ_nat⟩ := quot_iso_zmod_of_splitsCompletely K p hpK P
   have hres_CK : ∀ r : ℕ, r.Prime → 2 < r → r ≤ M → Erdos436.IsPowerResidue q p r := by
     intro r hr hr2 hrM
-    have hrCK : r ∈ CK := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hrM⟩, hr⟩
+    have hrCK : r ∈ CK := mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, hrM⟩, hr⟩
     have hr_ne : (r : ZMod p) ≠ 0 := by
       intro h0
       have hdvd : p ∣ r := (ZMod.natCast_eq_zero_iff r p).mp h0
@@ -1936,20 +1938,20 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
       omega
     have hPK_splits : (PK.map (algebraMap ℚ K)).Splits := Polynomial.SplittingField.splits PK
     have hPK_map_ne : PK.map (algebraMap ℚ K) ≠ 0 :=
-      ((Erdos436H1.kummerPoly_monic q hq.pos CK).map (algebraMap ℚ K)).ne_zero
+      ((kummerPoly_monic q hq.pos CK).map (algebraMap ℚ K)).ne_zero
     have hfac : (Polynomial.X ^ q - Polynomial.C (r : ℚ)) ∣ PK :=
-      dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ hrCK) _
+      dvd_mul_of_dvd_right (dvd_prod_of_mem _ hrCK) _
     have hsplits : ((Polynomial.X ^ q - Polynomial.C (r : ℚ)).map (algebraMap ℚ K)).Splits :=
-      hPK_splits.of_dvd hPK_map_ne (Polynomial.map_dvd (algebraMap ℚ K) hfac)
-    obtain ⟨β, hβq⟩ := Erdos436H1.exists_root_X_pow_sub_C_of_splits hq.pos hsplits
-    let b : 𝓞 K := ⟨β, Erdos436H1.integral_of_pow_eq_nat hq.pos hβq⟩
+      hPK_splits.of_dvd hPK_map_ne (map_dvd (algebraMap ℚ K) hfac)
+    obtain ⟨β, hβq⟩ := exists_root_X_pow_sub_C_of_splits hq.pos hsplits
+    let b : 𝓞 K := ⟨β, integral_of_pow_eq_nat hq.pos hβq⟩
     have hbq : b ^ q = (r : 𝓞 K) := by apply Subtype.ext; change β ^ q = (r : K); exact hβq
     refine ⟨hr_ne, φ.symm (Ideal.Quotient.mk P b), ?_⟩
     apply φ.injective
     rw [map_pow, φ.apply_symm_apply, hφ_nat r, ← map_pow, hbq]
   refine ⟨hp, ?_, hres_CK⟩
   intro h2res
-  obtain ⟨ζ, hζq, hζ1⟩ := Erdos436H1.exists_nontrivial_qth_root_in_splitting q hq CK
+  obtain ⟨ζ, hζq, hζ1⟩ := exists_nontrivial_qth_root_in_splitting q hq CK
   let z₀ : ZMod p := φ.symm (Ideal.Quotient.mk P ζ)
   have hz₀q : z₀ ^ q = 1 := by
     apply φ.injective
@@ -1960,10 +1962,10 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, sub_eq_zero]
       have := congrArg φ h1
       simpa [z₀] using this
-    obtain ⟨t, ht⟩ := Erdos436H1.prime_root_of_unity_sub_one_dvd_q hζq hζ1
+    obtain ⟨t, ht⟩ := prime_root_of_unity_sub_one_dvd_q hζq hζ1
     have hqP : (q : 𝓞 K) ∈ P := by rw [ht]; exact P.mul_mem_right t hmem
     have hqu : (q : ℤ) ∈ P.under ℤ := by rw [Ideal.mem_under]; simpa using hqP
-    rw [← hPover.over, Ideal.mem_span_singleton] at hqu
+    rw [← hPover.over, mem_span_singleton] at hqu
     have hdvd : p ∣ q := Int.natCast_dvd_natCast.mp hqu
     have := Nat.le_of_dvd hq.pos hdvd
     omega
@@ -1972,41 +1974,41 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
     intro c hc
     rcases hc with rfl | hcCL
     · exact ⟨1, one_ne_zero, by simp⟩
-    · rcases Finset.mem_insert.mp hcCL with rfl | hcCK
+    · rcases mem_insert.mp hcCL with rfl | hcCK
       · obtain ⟨h2ne, x, hx⟩ := h2res
         refine ⟨x, ?_, hx⟩
         intro hx0; rw [hx0, zero_pow hq.ne_zero] at hx; exact h2ne hx.symm
-      · have hc' := Finset.mem_filter.mp hcCK
-        have hcIcc := Finset.mem_Icc.mp hc'.1
+      · have hc' := mem_filter.mp hcCK
+        have hcIcc := mem_Icc.mp hc'.1
         obtain ⟨hne, x, hx⟩ := hres_CK c hc'.2 (by omega) hcIcc.2
         refine ⟨x, ?_, hx⟩
         intro hx0; rw [hx0, zero_pow hq.ne_zero] at hx; exact hne hx.symm
   obtain ⟨⟨Q, hQprime, hQover⟩⟩ :=
-    (inferInstance : Nonempty (Ideal.primesOver (Ideal.span {(p : ℤ)}) (𝓞 L)))
+    (inferInstance : Nonempty (primesOver (span {(p : ℤ)}) (𝓞 L)))
   have : Q.IsPrime := hQprime
-  have : Q.LiesOver (Ideal.span {(p : ℤ)}) := hQover
-  have : Q.IsMaximal := hQprime.isMaximal (Erdos436H1.prime_ideal_ne_bot_of_liesOver_natPrime hp hQover)
+  have : Q.LiesOver (span {(p : ℤ)}) := hQover
+  have : Q.IsMaximal := hQprime.isMaximal (prime_ideal_ne_bot_of_liesOver_natPrime hp hQover)
   let _ : Field (𝓞 L ⧸ Q) := Ideal.Quotient.field Q
-  let ψ : ZMod p →+* 𝓞 L ⧸ Q := Erdos436H1.zmodToQuotRingHom p Q
+  let ψ : ZMod p →+* 𝓞 L ⧸ Q := zmodToQuotRingHom p Q
   have hψ_nat : ∀ k : ℕ, ψ (k : ZMod p) = Ideal.Quotient.mk Q (k : 𝓞 L) :=
-    Erdos436H1.zmodToQuotRingHom_natCast p Q
+    zmodToQuotRingHom_natCast p Q
   have hψ_int : ∀ k : ℤ, ψ (k : ZMod p) = Ideal.Quotient.mk Q (k : 𝓞 L) :=
-    Erdos436H1.zmodToQuotRingHom_intCast p Q
-  have hroots_in_range : ∀ a : 𝓞 L, Polynomial.aeval (a : L) PL = 0 →
+    zmodToQuotRingHom_intCast p Q
+  have hroots_in_range : ∀ a : 𝓞 L, aeval (a : L) PL = 0 →
       Ideal.Quotient.mk Q a ∈ Set.range ψ := by
     intro a ha
     have hc : ∃ c : ℕ, (c = 1 ∨ c ∈ CL) ∧ a ^ q = (c : 𝓞 L) := by
-      rcases Erdos436H1.root_of_kummerPoly_pow_eq ha with h1 | ⟨c, hc, h2⟩
+      rcases root_of_kummerPoly_pow_eq ha with h1 | ⟨c, hc, h2⟩
       · exact ⟨1, Or.inl rfl, by apply Subtype.ext; change (a : L) ^ q = 1; exact h1⟩
       · exact ⟨c, Or.inr hc, by apply Subtype.ext; change (a : L) ^ q = (c : L); exact h2⟩
     obtain ⟨c, hc, haq⟩ := hc
     obtain ⟨x, hxne, hxq⟩ := hroot_zmod c hc
-    refine Erdos436H1.root_pow_in_range_of_field_hom hq ψ hz₀q hz₀1 hxne ?_
+    refine root_pow_in_range_of_field_hom hq ψ hz₀q hz₀1 hxne ?_
     rw [← map_pow, haq, hxq, hψ_nat c]
   have hψ_surj : Function.Surjective ψ := by
     intro w
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective w
-    have hmem : (N₀ : 𝓞 L) * y ∈ Algebra.adjoin ℤ {a : 𝓞 L | Polynomial.aeval (a : L) PL = 0} :=
+    have hmem : (N₀ : 𝓞 L) * y ∈ Algebra.adjoin ℤ {a : 𝓞 L | aeval (a : L) PL = 0} :=
       hN₀ y
     have hNy_in : Ideal.Quotient.mk Q ((N₀ : 𝓞 L) * y) ∈ Set.range ψ := by
       refine Algebra.adjoin_induction
@@ -2032,8 +2034,8 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
     have hbij : Function.Bijective ψ := ⟨ψ.injective, hψ_surj⟩
     rw [← Nat.card_congr (Equiv.ofBijective ψ hbij), Nat.card_zmod]
   have hfQ : Q.inertiaDeg ℤ = 1 := by
-    have h1 := Ideal.pow_inertiaDeg p Q
-    rw [Ideal.absNorm_apply, Submodule.cardQuot] at h1
+    have h1 := pow_inertiaDeg p Q
+    rw [absNorm_apply, Submodule.cardQuot] at h1
     change p ^ Q.inertiaDeg ℤ = Nat.card (𝓞 L ⧸ Q) at h1
     rw [hcardQ] at h1
     have h2 : p ^ Q.inertiaDeg ℤ = p ^ 1 := by simpa using h1
@@ -2042,15 +2044,15 @@ theorem OMA.solution : OMA.R_Erdos436_erdos_436_variants_ge_four_R2.H1 := by
   have hpCL : ∀ c ∈ CL, ¬ p ∣ c := by
     intro c hc h
     have hc_le : c ≤ max M 2 := by
-      rcases Finset.mem_insert.mp hc with rfl | hcCK
+      rcases mem_insert.mp hc with rfl | hcCK
       · exact le_max_right _ _
-      · exact le_trans (Finset.mem_Icc.mp (Finset.mem_filter.mp hcCK).1).2 (le_max_left _ _)
+      · exact le_trans (mem_Icc.mp (mem_filter.mp hcCK).1).2 (le_max_left _ _)
     have := Nat.le_of_dvd (hCL_pos c hc) h
     omega
-  have heL : Ideal.ramificationIdxIn (Ideal.span {(p : ℤ)}) (𝓞 L) = 1 :=
-    Erdos436H1.kummerSplittingField_unramified q hq CL p hpq hpCL
-  have hfL : Ideal.inertiaDegIn (Ideal.span {(p : ℤ)}) (𝓞 L) = 1 := by
-    rw [← Erdos436H1.inertiaDeg_eq_inertiaDegIn_galois L p Q, hfQ]
-  have hfundL := Erdos436H1.galois_fundamental_identity L p
+  have heL : ramificationIdxIn (span {(p : ℤ)}) (𝓞 L) = 1 :=
+    kummerSplittingField_unramified q hq CL p hpq hpCL
+  have hfL : inertiaDegIn (span {(p : ℤ)}) (𝓞 L) = 1 := by
+    rw [← inertiaDeg_eq_inertiaDegIn_galois L p Q, hfQ]
+  have hfundL := galois_fundamental_identity L p
   rw [heL, hfL, mul_one, mul_one] at hfundL
   exact hpnotL ⟨hp, hfundL⟩

@@ -4,45 +4,8 @@ open scoped BigOperators
 
 namespace OMA.S_oeis_a219452
 
-/-- Repeated squaring with a fuel bound on the exponent bit length. -/
-private def modPow {p : ℕ} (base : ZMod p) : ℕ → ℕ → ZMod p
-  | 0, _ => 1
-  | fuel + 1, exponent =>
-    let half := modPow (base * base) fuel (exponent / 2)
-    if exponent % 2 = 0 then half else half * base
 
-private theorem modPow_eq_pow {p : ℕ} (fuel exponent : ℕ) (base : ZMod p)
-    (h : exponent < 2 ^ fuel) : modPow base fuel exponent = base ^ exponent := by
-  induction fuel generalizing base exponent with
-  | zero =>
-    have : exponent = 0 := by simpa using h
-    simp [this, modPow]
-  | succ fuel ih =>
-    rw [pow_succ] at h
-    have hhalf : exponent / 2 < 2 ^ fuel := by omega
-    simp only [modPow, ih _ _ hhalf, ← pow_two, ← pow_mul]
-    split
-    · rename_i heven
-      congr 1
-      omega
-    · rename_i hodd
-      rw [← pow_succ]
-      congr 1
-      omega
 
-/-- Lucas primality with a certified complete factorization of p - 1. -/
-private theorem checkLucas (p : ℕ) (a : ZMod p) (factors : List ℕ)
-    (hprod : factors.prod = p - 1) (hbound : p - 1 < 2 ^ 40)
-    (ha : modPow a 40 (p - 1) = 1)
-    (hf : ∀ q ∈ factors, Nat.Prime q ∧ modPow a 40 ((p - 1) / q) ≠ 1) :
-    Nat.Prime p := by
-  apply lucas_primality p a ((modPow_eq_pow _ _ _ hbound).symm.trans ha)
-  intro q hq hdiv
-  rw [← hprod] at hdiv
-  obtain ⟨r, hr, hqr⟩ := (Nat.prime_iff.mp hq).dvd_prod_iff.mp hdiv
-  obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (hf r hr).1).mp hqr
-  have hquot : (p - 1) / q < 2 ^ 40 := (Nat.div_le_self _ _).trans_lt hbound
-  simpa only [modPow_eq_pow _ _ _ hquot] using (hf q hr).2
 
 /-- Recover the exponent product from a certified factorization with distinct prime bases. -/
 private theorem expProduct_of_certificate (n : ℕ) (hn : n ≠ 0)
@@ -67,315 +30,101 @@ private theorem expProduct_of_certificate (n : ℕ) (hn : n ≠ 0)
   exact Finset.prod_congr rfl he
 
 
-private theorem p77249 : Nat.Prime 77249 := by
-  apply checkLucas _ 3 [2, 2, 2, 2, 2, 2, 17, 71] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+/-- `pm a p f e = a ^ e % p` (binary powering with fuel `f`). -/
+def pm (a p : ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 1 % p
+  | f + 1, e => if e = 0 then 1 % p else pm a p f (e / 2) ^ 2 * a ^ (e % 2) % p
 
-private theorem p82793 : Nat.Prime 82793 := by
-  apply checkLucas _ 3 [2, 2, 2, 79, 131] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+theorem pm_eq (a p f e : ℕ) (h : e < 2 ^ f) : pm a p f e = a ^ e % p := by
+  induction f generalizing e with
+  | zero => simp at h; simp [h, pm]
+  | succ f ih =>
+    have : (a ^ (e / 2)) ^ 2 * a ^ (e % 2) = a ^ e := by rw [← pow_mul, ← pow_add, Nat.div_add_mod']
+    simp only [pm]
+    split_ifs with h0
+    · simp [h0]
+    · rw [pow_succ] at h
+      rw [ih _ (by omega), ← this]
+      exact ((Nat.mod_modEq _ _).pow 2).mul_right _
 
-private theorem p118913 : Nat.Prime 118913 := by
-  apply checkLucas _ 3 [2, 2, 2, 2, 2, 2, 2, 929] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+/-- Lucas test: `p - 1 = (S ++ B).prod` with all factors prime, checked by the kernel. -/
+theorem lp {p : ℕ} (a : ℕ) (S B : List ℕ) (hS : ∀ q ∈ S, q.Prime) (hB : ∀ q ∈ B, q.Prime)
+    (h : (S ++ B).prod = p - 1 ∧ pm a p p (p - 1) = 1 ∧ ∀ q ∈ S ++ B, pm a p p ((p - 1) / q) ≠ 1) :
+    p.Prime := by
+  obtain ⟨h1, h2, h3⟩ := h
+  have hQ : ∀ q ∈ S ++ B, q.Prime := List.forall_mem_append.2 ⟨hS, hB⟩
+  have hp : 0 < (S ++ B).prod := List.prod_pos fun q hq => (hQ q hq).pos
+  have hc : ∀ e, e < p → ((a : ZMod p) ^ e = 1 ↔ pm a p p e = 1) := by
+    intro e he
+    rw [pm_eq _ _ _ _ (he.trans Nat.lt_two_pow_self), ← Nat.cast_pow, ← Nat.cast_one,
+      ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (show 1 < p by omega)]
+  refine lucas_primality p a ((hc _ (by omega)).2 h2) fun q hq hd => ?_
+  rw [← h1] at hd
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).1 hd
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hQ x hx)).1 hqx]
+  exact fun h => h3 x hx ((hc _ ((Nat.div_le_self _ _).trans_lt (by omega))).1 h)
 
-private theorem p131797 : Nat.Prime 131797 := by
-  apply checkLucas _ 5 [2, 2, 3, 3, 7, 523] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p77249 : Nat.Prime 77249 := lp 3 [2, 2, 2, 2, 2, 2, 17, 71] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p492781 : Nat.Prime 492781 := by
-  apply checkLucas _ 6 [2, 2, 3, 5, 43, 191] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p82793 : Nat.Prime 82793 := lp 3 [2, 2, 2, 79, 131] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p914813 : Nat.Prime 914813 := by
-  apply checkLucas _ 2 [2, 2, 19, 12037] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p118913 : Nat.Prime 118913 := lp 3 [2, 2, 2, 2, 2, 2, 2, 929] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p17073031 : Nat.Prime 17073031 := by
-  apply checkLucas _ 3 [2, 3, 5, 13, 43777] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p131797 : Nat.Prime 131797 := lp 5 [2, 2, 3, 3, 7, 523] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p28896421 : Nat.Prime 28896421 := by
-  apply checkLucas _ 6 [2, 2, 3, 5, 7, 107, 643] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p492781 : Nat.Prime 492781 := lp 6 [2, 2, 3, 5, 43, 191] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p65546263 : Nat.Prime 65546263 := by
-  apply checkLucas _ 3 [2, 3, 3, 73, 83, 601] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p914813 : Nat.Prime 914813 := lp 2 [2, 2, 19, 12037] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p211639 : Nat.Prime 211639 := by
-  apply checkLucas _ 3 [2, 3, 7, 5039] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p17073031 : Nat.Prime 17073031 := lp 3 [2, 3, 5, 13, 43777] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p3809503 : Nat.Prime 3809503 := by
-  apply checkLucas _ 5 [2, 3, 3, 211639] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p211639 | norm_num
-    · decide
+private theorem p28896421 : Nat.Prime 28896421 := lp 6 [2, 2, 3, 5, 7, 107, 643] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p1912370507 : Nat.Prime 1912370507 := by
-  apply checkLucas _ 2 [2, 251, 3809503] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p3809503 | norm_num
-    · decide
+private theorem p65546263 : Nat.Prime 65546263 := lp 3 [2, 3, 3, 73, 83, 601] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p3186522923 : Nat.Prime 3186522923 := by
-  apply checkLucas _ 2 [2, 11, 31, 53, 199, 443] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p211639 : Nat.Prime 211639 := lp 3 [2, 3, 7, 5039] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p12536039 : Nat.Prime 12536039 := by
-  apply checkLucas _ 23 [2, 17, 307, 1201] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p3809503 : Nat.Prime 3809503 := lp 5 [2, 3, 3] [211639] (by norm_num) (by simp [p211639]) (by decide +kernel)
 
-private theorem p5415568849 : Nat.Prime 5415568849 := by
-  apply checkLucas _ 7 [2, 2, 2, 2, 3, 3, 3, 12536039] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p12536039 | norm_num
-    · decide
+private theorem p1912370507 : Nat.Prime 1912370507 := lp 2 [2, 251] [3809503] (by norm_num) (by simp [p3809503]) (by decide +kernel)
 
-private theorem p792691 : Nat.Prime 792691 := by
-  apply checkLucas _ 7 [2, 3, 5, 26423] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p3186522923 : Nat.Prime 3186522923 := lp 2 [2, 11, 31, 53, 199, 443] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p7170682787 : Nat.Prime 7170682787 := by
-  apply checkLucas _ 2 [2, 4523, 792691] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p792691 | norm_num
-    · decide
+private theorem p12536039 : Nat.Prime 12536039 := lp 23 [2, 17, 307, 1201] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p19753319 : Nat.Prime 19753319 := by
-  apply checkLucas _ 11 [2, 13, 59, 79, 163] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p5415568849 : Nat.Prime 5415568849 := lp 7 [2, 2, 2, 2, 3, 3, 3] [12536039] (by norm_num) (by simp [p12536039]) (by decide +kernel)
 
-private theorem p9244553293 : Nat.Prime 9244553293 := by
-  apply checkLucas _ 6 [2, 2, 3, 3, 13, 19753319] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p19753319 | norm_num
-    · decide
+private theorem p792691 : Nat.Prime 792691 := lp 7 [2, 3, 5, 26423] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p11746727 : Nat.Prime 11746727 := by
-  apply checkLucas _ 5 [2, 379, 15497] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p7170682787 : Nat.Prime 7170682787 := lp 2 [2, 4523] [792691] (by norm_num) (by simp [p792691]) (by decide +kernel)
 
-private theorem p13602709867 : Nat.Prime 13602709867 := by
-  apply checkLucas _ 3 [2, 3, 193, 11746727] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p11746727 | norm_num
-    · decide
+private theorem p19753319 : Nat.Prime 19753319 := lp 11 [2, 13, 59, 79, 163] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p1062781 : Nat.Prime 1062781 := by
-  apply checkLucas _ 2 [2, 2, 3, 5, 17713] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p9244553293 : Nat.Prime 9244553293 := lp 6 [2, 2, 3, 3, 13] [19753319] (by norm_num) (by simp [p19753319]) (by decide +kernel)
 
-private theorem p10627811 : Nat.Prime 10627811 := by
-  apply checkLucas _ 2 [2, 5, 1062781] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p1062781 | norm_num
-    · decide
+private theorem p11746727 : Nat.Prime 11746727 := lp 5 [2, 379, 15497] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p9628796767 : Nat.Prime 9628796767 := by
-  apply checkLucas _ 3 [2, 3, 151, 10627811] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p10627811 | norm_num
-    · decide
+private theorem p13602709867 : Nat.Prime 13602709867 := lp 3 [2, 3, 193] [11746727] (by norm_num) (by simp [p11746727]) (by decide +kernel)
 
-private theorem p38515187069 : Nat.Prime 38515187069 := by
-  apply checkLucas _ 2 [2, 2, 9628796767] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p9628796767 | norm_num
-    · decide
+private theorem p1062781 : Nat.Prime 1062781 := lp 2 [2, 2, 3, 5, 17713] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p453029 : Nat.Prime 453029 := by
-  apply checkLucas _ 2 [2, 2, 37, 3061] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p10627811 : Nat.Prime 10627811 := lp 2 [2, 5] [1062781] (by norm_num) (by simp [p1062781]) (by decide +kernel)
 
-private theorem p60597159041 : Nat.Prime 60597159041 := by
-  apply checkLucas _ 7 [2, 2, 2, 2, 2, 2, 2, 5, 11, 19, 453029] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p453029 | norm_num
-    · decide
+private theorem p9628796767 : Nat.Prime 9628796767 := lp 3 [2, 3, 151] [10627811] (by norm_num) (by simp [p10627811]) (by decide +kernel)
 
-private theorem p92219 : Nat.Prime 92219 := by
-  apply checkLucas _ 2 [2, 7, 7, 941] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p38515187069 : Nat.Prime 38515187069 := lp 2 [2, 2] [9628796767] (by norm_num) (by simp [p9628796767]) (by decide +kernel)
 
-private theorem p689665509079 : Nat.Prime 689665509079 := by
-  apply checkLucas _ 3 [2, 3, 7, 13, 13697, 92219] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p92219 | norm_num
-    · decide
+private theorem p453029 : Nat.Prime 453029 := lp 2 [2, 2, 37, 3061] [] (by norm_num) (by simp) (by decide +kernel)
 
-private theorem p1226299 : Nat.Prime 1226299 := by
-  apply checkLucas _ 3 [2, 3, 19, 31, 347] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · decide
+private theorem p60597159041 : Nat.Prime 60597159041 := lp 7 [2, 2, 2, 2, 2, 2, 2, 5, 11, 19] [453029] (by norm_num) (by simp [p453029]) (by decide +kernel)
 
-private theorem p834329692837 : Nat.Prime 834329692837 := by
-  apply checkLucas _ 6 [2, 2, 3, 3, 18899, 1226299] (by decide) (by decide) (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact p1226299 | norm_num
-    · decide
+private theorem p92219 : Nat.Prime 92219 := lp 2 [2, 7, 7, 941] [] (by norm_num) (by simp) (by decide +kernel)
+
+private theorem p689665509079 : Nat.Prime 689665509079 := lp 3 [2, 3, 7, 13, 13697] [92219] (by norm_num) (by simp [p92219]) (by decide +kernel)
+
+private theorem p1226299 : Nat.Prime 1226299 := lp 3 [2, 3, 19, 31, 347] [] (by norm_num) (by simp) (by decide +kernel)
+
+private theorem p834329692837 : Nat.Prime 834329692837 := lp 6 [2, 2, 3, 3, 18899] [1226299] (by norm_num) (by simp [p1226299]) (by decide +kernel)
 
 private theorem term1 : expProduct 30204294806163802932651248 = 4 := by
   rw [expProduct_of_certificate 30204294806163802932651248 (by decide) {2, 859, 3186522923, 689665509079} (fun p => if p = 2 then 4 else 1)]

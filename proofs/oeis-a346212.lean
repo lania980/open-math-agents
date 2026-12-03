@@ -43,16 +43,6 @@ private theorem squarefree_value {m : ℕ} (hm : 2 < m) (hs : Squarefree m) :
     exact (not_le_of_gt hm) (Nat.le_of_dvd (by decide) hsmall)
   exact ⟨hp.eq_two_or_odd.resolve_left htwo, hd, lt_of_le_of_ne hp.two_le (Ne.symm htwo)⟩
 
-private theorem squarefree_small {n : ℕ} (hn : n = 5 ∨ n = 6) : Squarefree n := by
-  rw [Nat.squarefree_iff_prime_squarefree]
-  intro p hp hdiv
-  rcases hp.eq_two_or_odd with rfl | hodd
-  · rcases hn with rfl | rfl <;> norm_num at hdiv
-  · have hp' := hp.two_le
-    have hle := Nat.le_of_dvd (show 0 < n by omega) hdiv
-    have hlarge : 9 ≤ p * p := Nat.mul_le_mul (show 3 ≤ p by omega) (show 3 ≤ p by omega)
-    omega
-
 theorem solution : type_of% @OMA.S_oeis_a346212.main := by
   constructor
   · intro m hm hs ht
@@ -69,7 +59,9 @@ theorem solution : type_of% @OMA.S_oeis_a346212.main := by
       omega
     · rw [abs_of_nonpos (sub_nonpos.mpr h)]
       omega
-  · refine ⟨5, by decide, squarefree_small (Or.inl rfl), squarefree_small (Or.inr rfl), ?_⟩
+  · refine ⟨5, by decide, Nat.prime_five.squarefree,
+      (Nat.squarefree_mul (by norm_num : Nat.Coprime 2 3)).2
+        ⟨Nat.squarefree_two, Nat.prime_three.squarefree⟩, ?_⟩
     have h5 : K 5 = 5 := eq_of_prime_factor (by decide) (by decide) (by decide)
     have h6 : K 6 = 3 := eq_of_prime_factor (by decide) (by decide) (by decide)
     change |(K 6 : ℤ) - K 5| = 2

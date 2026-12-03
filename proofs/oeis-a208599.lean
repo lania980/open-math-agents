@@ -16,68 +16,13 @@ private lemma fixed_imp_const (n : ℕ) (w : BalancedWord n) (g : Fin 5) (hg : g
   have hstep : ∀ i : Fin 5, w.1 (i + g) = w.1 i := fun i =>
     congrFun (congrArg Subtype.val h) i
   have hall : ∀ i : Fin 5, w.1 i = w.1 0 := by
-    have h1 : w.1 1 = w.1 0 := by
-      fin_cases g
-      · exact absurd rfl hg
-      · exact hstep 0
-      · calc w.1 1 = w.1 (4 + 2) := rfl
-          _ = w.1 4 := hstep 4
-          _ = w.1 (2 + 2) := rfl
-          _ = w.1 2 := hstep 2
-          _ = w.1 (0 + 2) := rfl
-          _ = w.1 0 := hstep 0
-      · calc w.1 1 = w.1 (3 + 3) := rfl
-          _ = w.1 3 := hstep 3
-          _ = w.1 (0 + 3) := rfl
-          _ = w.1 0 := hstep 0
-      · calc w.1 1 = w.1 (2 + 4) := rfl
-          _ = w.1 2 := hstep 2
-          _ = w.1 (3 + 4) := rfl
-          _ = w.1 3 := hstep 3
-          _ = w.1 (4 + 4) := rfl
-          _ = w.1 4 := hstep 4
-          _ = w.1 (0 + 4) := rfl
-          _ = w.1 0 := hstep 0
-    have h2 : w.1 2 = w.1 0 := by
-      fin_cases g
-      · exact absurd rfl hg
-      · exact (hstep 1).trans h1
-      · exact hstep 0
-      · calc w.1 2 = w.1 (4 + 3) := rfl
-          _ = w.1 4 := hstep 4
-          _ = w.1 (1 + 3) := rfl
-          _ = w.1 1 := hstep 1
-          _ = w.1 0 := h1
-      · calc w.1 2 = w.1 (3 + 4) := rfl
-          _ = w.1 3 := hstep 3
-          _ = w.1 (4 + 4) := rfl
-          _ = w.1 4 := hstep 4
-          _ = w.1 (0 + 4) := rfl
-          _ = w.1 0 := hstep 0
-    have h3 : w.1 3 = w.1 0 := by
-      fin_cases g
-      · exact absurd rfl hg
-      · exact (hstep 2).trans h2
-      · exact (hstep 1).trans h1
-      · exact hstep 0
-      · calc w.1 3 = w.1 (4 + 4) := rfl
-          _ = w.1 4 := hstep 4
-          _ = w.1 (0 + 4) := rfl
-          _ = w.1 0 := hstep 0
-    have h4 : w.1 4 = w.1 0 := by
-      fin_cases g
-      · exact absurd rfl hg
-      · exact (hstep 3).trans h3
-      · exact (hstep 2).trans h2
-      · exact (hstep 1).trans h1
-      · exact hstep 0
     intro i
-    fin_cases i
-    · rfl
-    · exact h1
-    · exact h2
-    · exact h3
-    · exact h4
+    have h0 := hstep 0
+    have h1 := hstep 1
+    have h2 := hstep 2
+    have h3 := hstep 3
+    have h4 := hstep 4
+    fin_cases g <;> fin_cases i <;> simp_all
   have hsum : ∑ i : Fin 5, (w.1 i).val = 5 * n := w.2
   rw [Fin.sum_univ_five] at hsum
   have h01 := congrArg Fin.val (hall 1)
@@ -361,37 +306,6 @@ private lemma card_balancedWord_eq (n : ℕ) (hn : 1 ≤ n) :
     subst hn1
     simp [binomSeries, PowerSeries.coeff_mk]
 
-private lemma choose1_q (k : ℕ) : (k.choose 1 : ℚ) = (k : ℚ) := by simp
-
-private lemma choose2_q (k : ℕ) : (k.choose 2 : ℚ) = (k : ℚ) * ((k : ℚ) - 1) / 2 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.choose_succ_succ]
-    push_cast
-    rw [ih, choose1_q]
-    ring
-
-private lemma choose3_q (k : ℕ) :
-    (k.choose 3 : ℚ) = (k : ℚ) * ((k : ℚ) - 1) * ((k : ℚ) - 2) / 6 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.choose_succ_succ]
-    push_cast
-    rw [ih, choose2_q]
-    ring
-
-private lemma choose4_q (k : ℕ) :
-    (k.choose 4 : ℚ) = (k : ℚ) * ((k : ℚ) - 1) * ((k : ℚ) - 2) * ((k : ℚ) - 3) / 24 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.choose_succ_succ]
-    push_cast
-    rw [ih, choose3_q]
-    ring
-
 private lemma necklaceCount_poly (n : ℕ) (hn : 1 ≤ n) :
     (necklaceCount n : ℚ) =
       23 / 12 * (n : ℚ) ^ 4 + 23 / 6 * (n : ℚ) ^ 3 + 37 / 12 * (n : ℚ) ^ 2 +
@@ -402,8 +316,8 @@ private lemma necklaceCount_poly (n : ℕ) (hn : 1 ≤ n) :
       ((5 * n + 4).choose 4 : ℚ) - 5 * ((3 * n + 3).choose 4 : ℚ) +
         10 * ((n + 2).choose 4 : ℚ) := by
     exact_mod_cast card_balancedWord_eq n hn
-  rw [hc, choose4_q, choose4_q, choose4_q] at hb
-  push_cast at hb
+  rw [hc] at hb
+  norm_num [Nat.cast_choose_eq_descPochhammer_div, descPochhammer_succ_right] at hb
   linarith
 
 private theorem main_proved :

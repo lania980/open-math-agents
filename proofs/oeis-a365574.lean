@@ -31,27 +31,27 @@ open PowerSeries
 
 section Construction
 
-private noncomputable def dz : PowerSeries ℤ := 1 + X - 2 * X ^ 2
+noncomputable def dz : PowerSeries ℤ := 1 + X - 2 * X ^ 2
 
-private lemma constantCoeff_dz : constantCoeff dz = 1 := by
+lemma constantCoeff_dz : constantCoeff dz = 1 := by
   simp [dz]
 
-private noncomputable def dzInv : PowerSeries ℤ := invOfUnit dz 1
+noncomputable def dzInv : PowerSeries ℤ := invOfUnit dz 1
 
-private lemma dz_mul_dzInv : dz * dzInv = 1 :=
+lemma dz_mul_dzInv : dz * dzInv = 1 :=
   mul_invOfUnit dz 1 (by simpa using constantCoeff_dz)
 
-private noncomputable def fz : PowerSeries ℤ :=
+noncomputable def fz : PowerSeries ℤ :=
   (X - 2 * X ^ 3 - 2 * X ^ 4) * dzInv ^ 2
 
-private lemma constantCoeff_fz : constantCoeff fz = 0 := by
+lemma constantCoeff_fz : constantCoeff fz = 0 := by
   simp [fz]
 
-private lemma constantCoeff_map' {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S)
+lemma constantCoeff_map' {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S)
     (φ : PowerSeries R) : constantCoeff (PowerSeries.map f φ) = f (constantCoeff φ) := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply]
 
-private lemma coeff_one_mul {R : Type*} [CommRing R] (f g : PowerSeries R) :
+lemma coeff_one_mul {R : Type*} [CommRing R] (f g : PowerSeries R) :
     coeff 1 (f * g) = constantCoeff f * coeff 1 g + coeff 1 f * constantCoeff g := by
   have hf := eq_X_mul_shift_add_const f
   have hg := eq_X_mul_shift_add_const g
@@ -72,7 +72,7 @@ private lemma coeff_one_mul {R : Type*} [CommRing R] (f g : PowerSeries R) :
   rw [← coeff_zero_eq_constantCoeff_apply f1, ← coeff_zero_eq_constantCoeff_apply g1, ← h1, ← h2]
   ring
 
-private lemma coeff_one_fz : coeff 1 fz = 1 := by
+lemma coeff_one_fz : coeff 1 fz = 1 := by
   have hcc : constantCoeff dzInv = 1 := by
     simp [dzInv, constantCoeff_invOfUnit]
   have hcc2 : constantCoeff (dzInv ^ 2) = 1 := by simp [hcc]
@@ -84,38 +84,38 @@ private lemma coeff_one_fz : coeff 1 fz = 1 := by
   rw [fz, coeff_one_mul, hcc2, h0, h1]
   ring
 
-private local instance instInvertibleCoeffOneFz : Invertible (coeff 1 fz) := by
+local instance instInvertibleCoeffOneFz : Invertible (coeff 1 fz) := by
   rw [coeff_one_fz]
   exact invertibleOne
 
-private noncomputable def uz : PowerSeries ℤ := fz.substInv
+noncomputable def uz : PowerSeries ℤ := fz.substInv
 
-private lemma constantCoeff_uz : constantCoeff uz = 0 :=
+lemma constantCoeff_uz : constantCoeff uz = 0 :=
   constantCoeff_substInv fz
 
-private lemma hasSubst_uz : HasSubst uz :=
+lemma hasSubst_uz : HasSubst uz :=
   HasSubst.substInv fz
 
-private lemma coeff_one_uz : coeff 1 uz = 1 := by
+lemma coeff_one_uz : coeff 1 uz = 1 := by
   rw [uz, coeff_one_substInv]
   exact invOf_eq_right_inv (by rw [coeff_one_fz, mul_one])
 
-private lemma fz_subst_uz : fz.subst uz = X :=
+lemma fz_subst_uz : fz.subst uz = X :=
   subst_substInv_right fz constantCoeff_fz
 
-private noncomputable def bz : PowerSeries ℤ :=
+noncomputable def bz : PowerSeries ℤ :=
   PowerSeries.mk fun k => coeff (k + 1) uz
 
-private lemma uz_eq_X_mul_bz : uz = X * bz := by
+lemma uz_eq_X_mul_bz : uz = X * bz := by
   ext k
   cases k with
   | zero => simp [constantCoeff_uz]
   | succ k => simp [bz, coeff_succ_X_mul]
 
-private lemma constantCoeff_bz : constantCoeff bz = 1 := by
+lemma constantCoeff_bz : constantCoeff bz = 1 := by
   simpa [bz] using coeff_one_uz
 
-private lemma bz_quartic :
+lemma bz_quartic :
     (1 - 2 * X) * bz =
       1 - 3 * X ^ 2 * bz ^ 2 + (2 * X ^ 2 - 4 * X ^ 3) * bz ^ 3 +
         (2 * X ^ 3 + 4 * X ^ 4) * bz ^ 4 := by
@@ -154,41 +154,41 @@ end Construction
 
 section RationalGF
 
-private noncomputable def bq : PowerSeries ℚ :=
+noncomputable def bq : PowerSeries ℚ :=
   PowerSeries.map (Int.castRingHom ℚ) bz
 
-private noncomputable def uq : PowerSeries ℚ :=
+noncomputable def uq : PowerSeries ℚ :=
   PowerSeries.map (Int.castRingHom ℚ) uz
 
-private noncomputable def fq : PowerSeries ℚ :=
+noncomputable def fq : PowerSeries ℚ :=
   PowerSeries.map (Int.castRingHom ℚ) fz
 
-private noncomputable def dq : PowerSeries ℚ := 1 + X - 2 * X ^ 2
+noncomputable def dq : PowerSeries ℚ := 1 + X - 2 * X ^ 2
 
-private lemma uq_eq_X_mul_bq : uq = X * bq := by
+lemma uq_eq_X_mul_bq : uq = X * bq := by
   simpa [uq, bq, map_mul, map_X] using
     congrArg (PowerSeries.map (Int.castRingHom ℚ)) uz_eq_X_mul_bz
 
-private lemma constantCoeff_uq : constantCoeff uq = 0 := by
+lemma constantCoeff_uq : constantCoeff uq = 0 := by
   simp [uq, constantCoeff_map', constantCoeff_uz]
 
-private lemma hasSubst_uq : HasSubst uq :=
+lemma hasSubst_uq : HasSubst uq :=
   HasSubst.of_constantCoeff_zero' constantCoeff_uq
 
-private lemma constantCoeff_bq : constantCoeff bq = 1 := by
+lemma constantCoeff_bq : constantCoeff bq = 1 := by
   simp [bq, constantCoeff_map', constantCoeff_bz]
 
-private lemma bq_mul_inv : bq * bq⁻¹ = 1 :=
+lemma bq_mul_inv : bq * bq⁻¹ = 1 :=
   PowerSeries.mul_inv_cancel bq (by simp [constantCoeff_bq])
 
-private lemma fq_subst_uq : fq.subst uq = X := by
+lemma fq_subst_uq : fq.subst uq = X := by
   have h : MvPowerSeries.map (Int.castRingHom ℚ) (fz.subst uz) =
       PowerSeries.map (Int.castRingHom ℚ) X :=
     congrArg (PowerSeries.map (Int.castRingHom ℚ)) fz_subst_uz
   rw [PowerSeries.map_subst hasSubst_uz, map_X] at h
   exact h
 
-private lemma fq_mul_dq_sq : fq * dq ^ 2 = X - 2 * X ^ 3 - 2 * X ^ 4 := by
+lemma fq_mul_dq_sq : fq * dq ^ 2 = X - 2 * X ^ 3 - 2 * X ^ 4 := by
   have hfz : fz * dz ^ 2 = X - 2 * X ^ 3 - 2 * X ^ 4 := by
     calc
       fz * dz ^ 2 = (X - 2 * X ^ 3 - 2 * X ^ 4) * (dz * dzInv) ^ 2 := by
@@ -197,23 +197,23 @@ private lemma fq_mul_dq_sq : fq * dq ^ 2 = X - 2 * X ^ 3 - 2 * X ^ 4 := by
   have h := congrArg (PowerSeries.map (Int.castRingHom ℚ)) hfz
   simpa [fq, dq, dz, map_mul, map_pow, map_sub, map_add, map_X, map_ofNat] using h
 
-private noncomputable def p1 : PowerSeries ℚ := (1 - X)⁻¹
+noncomputable def p1 : PowerSeries ℚ := (1 - X)⁻¹
 
-private noncomputable def p2 : PowerSeries ℚ := (1 + 2 * X)⁻¹
+noncomputable def p2 : PowerSeries ℚ := (1 + 2 * X)⁻¹
 
-private lemma one_sub_X_mul_p1 : (1 - X) * p1 = 1 :=
+lemma one_sub_X_mul_p1 : (1 - X) * p1 = 1 :=
   PowerSeries.mul_inv_cancel (1 - X) (by simp)
 
-private lemma one_add_2X_mul_p2 : (1 + 2 * X) * p2 = 1 :=
+lemma one_add_2X_mul_p2 : (1 + 2 * X) * p2 = 1 :=
   PowerSeries.mul_inv_cancel (1 + 2 * X) (by simp)
 
-private lemma constantCoeff_p1 : constantCoeff p1 = 1 := by
+lemma constantCoeff_p1 : constantCoeff p1 = 1 := by
   simp [p1, constantCoeff_inv]
 
-private lemma constantCoeff_p2 : constantCoeff p2 = 1 := by
+lemma constantCoeff_p2 : constantCoeff p2 = 1 := by
   simp [p2, constantCoeff_inv]
 
-private lemma coeff_one_p2 : coeff 1 p2 = -2 := by
+lemma coeff_one_p2 : coeff 1 p2 = -2 := by
   have h := congrArg (coeff 1) one_add_2X_mul_p2
   rw [coeff_one, coeff_one_mul] at h
   have hc0 : constantCoeff (1 + 2 * X : PowerSeries ℚ) = 1 := by simp
@@ -224,11 +224,11 @@ private lemma coeff_one_p2 : coeff 1 p2 = -2 := by
   simp only [one_ne_zero, ↓reduceIte, one_mul, mul_one] at h
   linarith
 
-private lemma dq_eq_mul : dq = (1 - X) * (1 + 2 * X) := by
+lemma dq_eq_mul : dq = (1 - X) * (1 + 2 * X) := by
   rw [dq]
   ring
 
-private lemma derivative_fq :
+lemma derivative_fq :
     d⁄dX ℚ fq = p1 ^ 2 - C (2 / 3 : ℚ) * p1 ^ 3 + C (2 / 3 : ℚ) * p2 ^ 3 := by
   have hderiv := congrArg (d⁄dX ℚ) fq_mul_dq_sq
   have hd_dq : d⁄dX ℚ dq = 1 - 4 * X := by
@@ -304,7 +304,7 @@ private lemma derivative_fq :
     simp [dq] at this
   exact sub_eq_zero.mp ((mul_eq_zero.mp hcancel).resolve_right hdq_ne)
 
-private lemma coeff_sub_one_X_pow_mul_inv (n m k : ℕ) (hn : 1 < n) (hm : 2 ≤ m) (hk : m ≤ k)
+lemma coeff_sub_one_X_pow_mul_inv (n m k : ℕ) (hn : 1 < n) (hm : 2 ≤ m) (hk : m ≤ k)
     (hkn : k ≤ n) :
     coeff (n - 1) ((1 - X : PowerSeries ℚ) ^ k * p1 ^ m * X ^ (n - k)) = 0 := by
   have hpow : (1 - X : PowerSeries ℚ) ^ k * p1 ^ m = (1 - X : PowerSeries ℚ) ^ (k - m) := by
@@ -325,7 +325,7 @@ private lemma coeff_sub_one_X_pow_mul_inv (n m k : ℕ) (hn : 1 < n) (hm : 2 ≤
     (Polynomial.natDegree_mul_le).trans (Nat.add_le_add hdeg2 hdeg3)
   omega
 
-private lemma coeff_add_2X_pow_mul_inv (n k : ℕ) (hn : 1 < n) (hk : 3 ≤ k) (hkn : k ≤ n) :
+lemma coeff_add_2X_pow_mul_inv (n k : ℕ) (hn : 1 < n) (hk : 3 ≤ k) (hkn : k ≤ n) :
     coeff (n - 1) ((1 + 2 * X : PowerSeries ℚ) ^ k * p2 ^ 3 * X ^ (n - k)) = 0 := by
   have hpow : (1 + 2 * X : PowerSeries ℚ) ^ k * p2 ^ 3 =
       (1 + 2 * X : PowerSeries ℚ) ^ (k - 3) := by
@@ -347,7 +347,7 @@ private lemma coeff_add_2X_pow_mul_inv (n k : ℕ) (hn : 1 < n) (hk : 3 ≤ k) (
     (Polynomial.natDegree_mul_le).trans (Nat.add_le_add hdeg2 hdeg3)
   omega
 
-private lemma coeff_main_rhs (n : ℕ) (hn : 1 < n) :
+lemma coeff_main_rhs (n : ℕ) (hn : 1 < n) :
     coeff (n - 1) ((1 + ((n : PowerSeries ℚ) + 1) * X) ^ n * d⁄dX ℚ fq) =
       (n : ℚ) * ((n : ℚ) + 2) ^ (n - 2) := by
   rw [derivative_fq, mul_add, mul_sub, map_add, map_sub]
@@ -600,7 +600,7 @@ private lemma coeff_main_rhs (n : ℕ) (hn : 1 < n) :
   rw [hpow_rel, hch2']
   ring
 
-private lemma coeff_X_mul_deriv_sub (E : PowerSeries ℚ) (n : ℕ) (hn : 1 < n) :
+lemma coeff_X_mul_deriv_sub (E : PowerSeries ℚ) (n : ℕ) (hn : 1 < n) :
     coeff (n - 1) (X * d⁄dX ℚ E - C ((n : ℚ) - 1) * E) = 0 := by
   rw [map_sub, coeff_C_mul]
   obtain ⟨m, hm⟩ : ∃ m, n - 1 = m + 1 := ⟨n - 2, by omega⟩
@@ -613,7 +613,7 @@ private lemma coeff_X_mul_deriv_sub (E : PowerSeries ℚ) (n : ℕ) (hn : 1 < n)
   rw [hcast]
   ring
 
-private lemma lagrange_algebra (n : ℕ) (hn : 1 < n) (c : ℚ) (bv uv Q R H : PowerSeries ℚ)
+lemma lagrange_algebra (n : ℕ) (hn : 1 < n) (c : ℚ) (bv uv Q R H : PowerSeries ℚ)
     (huv : uv = X * bv) (hbv_inv : bv * bv⁻¹ = 1) (hu : HasSubst uv)
     (hsub_H : H.subst uv * d⁄dX ℚ uv = (1 + ((n : PowerSeries ℚ) + 1) * uv) ^ n)
     (hH_eq : H = (X * d⁄dX ℚ Q - C ((n : ℚ) - 1) * Q) +
@@ -716,7 +716,7 @@ private lemma lagrange_algebra (n : ℕ) (hn : 1 < n) (c : ℚ) (bv uv Q R H : P
           uv ^ n * R.subst uv * d⁄dX ℚ uv * bv⁻¹ ^ n := by ring
     _ = _ := by rw [hE, hmid, htail]
 
-private lemma lagrange_coeff (n : ℕ) (hn : 1 < n) :
+lemma lagrange_coeff (n : ℕ) (hn : 1 < n) :
     coeff (n - 1) ((1 + ((n : PowerSeries ℚ) + 1) * X * bq) ^ n * bq⁻¹ ^ n) =
       coeff (n - 1) ((1 + ((n : PowerSeries ℚ) + 1) * X) ^ n * d⁄dX ℚ fq) := by
   let H : PowerSeries ℚ := (1 + ((n : PowerSeries ℚ) + 1) * X) ^ n * d⁄dX ℚ fq
@@ -823,7 +823,7 @@ private lemma lagrange_coeff (n : ℕ) (hn : 1 < n) :
     rw [coeff_X_pow_mul', if_neg (by omega)]
   rw [hmid_c, htail_c, add_zero]
 
-private lemma isGF_bq : IsGF bq := by
+lemma isGF_bq : IsGF bq := by
   refine ⟨constantCoeff_bq, fun n hn => ?_⟩
   rw [lagrange_coeff n hn, coeff_main_rhs n hn]
 
@@ -831,7 +831,7 @@ end RationalGF
 
 section Uniqueness
 
-private lemma isGF_unique (A : PowerSeries ℚ) (hA : IsGF A) : A = bq := by
+lemma isGF_unique (A : PowerSeries ℚ) (hA : IsGF A) : A = bq := by
   ext k
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -927,11 +927,11 @@ end Uniqueness
 section Parity
 
 open Classical in
-private noncomputable def sz : PowerSeries ℤ :=
+noncomputable def sz : PowerSeries ℤ :=
   PowerSeries.mk fun k => if ∃ n : ℕ, 1 ≤ n ∧ k = 2 ^ n - 2 then 1 else 0
 
 open Classical in
-private lemma sz_eq : sz = 1 + X ^ 2 * sz.expand 2 two_ne_zero := by
+lemma sz_eq : sz = 1 + X ^ 2 * sz.expand 2 two_ne_zero := by
   ext k
   rcases k with _ | _ | m
   · simp [sz]
@@ -988,13 +988,13 @@ private lemma sz_eq : sz = 1 + X ^ 2 * sz.expand 2 two_ne_zero := by
           omega
       simp [sz, hno]
 
-private lemma zmod2_eq_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
+lemma zmod2_eq_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
   fin_cases z
   · exact Or.inl rfl
   · exact Or.inr rfl
 
 open Finset.HasAntidiagonal in
-private lemma zmod2_sq (f : PowerSeries (ZMod 2)) : f ^ 2 = f.expand 2 two_ne_zero := by
+lemma zmod2_sq (f : PowerSeries (ZMod 2)) : f ^ 2 = f.expand 2 two_ne_zero := by
   ext k
   rw [pow_two, coeff_mul]
   rcases Nat.even_or_odd k with ⟨j, hj⟩ | ⟨j, hj⟩
@@ -1039,13 +1039,13 @@ private lemma zmod2_sq (f : PowerSeries (ZMod 2)) : f ^ 2 = f.expand 2 two_ne_ze
     · intro x _
       ext <;> rfl
 
-private noncomputable def b2 : PowerSeries (ZMod 2) :=
+noncomputable def b2 : PowerSeries (ZMod 2) :=
   PowerSeries.map (Int.castRingHom (ZMod 2)) bz
 
-private noncomputable def s2 : PowerSeries (ZMod 2) :=
+noncomputable def s2 : PowerSeries (ZMod 2) :=
   PowerSeries.map (Int.castRingHom (ZMod 2)) sz
 
-private lemma b2_eq_s2 : b2 = s2 := by
+lemma b2_eq_s2 : b2 = s2 := by
   have hb : b2 = 1 + X ^ 2 * b2.expand 2 two_ne_zero := by
     have hq := congrArg (PowerSeries.map (Int.castRingHom (ZMod 2))) bz_quartic
     simp only [map_mul, map_sub, map_add, map_one, map_pow, map_X, map_ofNat] at hq
@@ -1094,7 +1094,7 @@ private lemma b2_eq_s2 : b2 = s2 := by
           coeff_expand_of_not_dvd 2 two_ne_zero s2 (by omega)]
 
 open Classical in
-private lemma bz_parity (k : ℕ) :
+lemma bz_parity (k : ℕ) :
     (∃ z : ℤ, coeff k bq = 2 * z + 1) ↔ ∃ n : ℕ, 1 ≤ n ∧ k = 2 ^ n - 2 := by
   have hbq : coeff k bq = ((coeff k bz : ℤ) : ℚ) := by
     simp [bq, coeff_map]
@@ -1129,17 +1129,17 @@ end Parity
 
 section Mod16
 
-private noncomputable def b16 : PowerSeries (ZMod 16) :=
+noncomputable def b16 : PowerSeries (ZMod 16) :=
   PowerSeries.map (Int.castRingHom (ZMod 16)) bz
 
-private noncomputable def s16 : PowerSeries (ZMod 16) :=
+noncomputable def s16 : PowerSeries (ZMod 16) :=
   PowerSeries.map (Int.castRingHom (ZMod 16)) sz
 
-private noncomputable def phiPS (f : PowerSeries (ZMod 16)) : PowerSeries (ZMod 16) :=
+noncomputable def phiPS (f : PowerSeries (ZMod 16)) : PowerSeries (ZMod 16) :=
   1 + 2 * X * f - 3 * X ^ 2 * f ^ 2 + (2 * X ^ 2 - 4 * X ^ 3) * f ^ 3 +
     (2 * X ^ 3 + 4 * X ^ 4) * f ^ 4
 
-private lemma b16_eq_phiPS : b16 = phiPS b16 := by
+lemma b16_eq_phiPS : b16 = phiPS b16 := by
   have h := congrArg (PowerSeries.map (Int.castRingHom (ZMod 16))) bz_quartic
   simp only [map_mul, map_sub, map_add, map_one, map_pow, map_X, map_ofNat] at h
   change (1 - 2 * X) * b16 =
@@ -1148,15 +1148,15 @@ private lemma b16_eq_phiPS : b16 = phiPS b16 := by
   dsimp [phiPS]
   linear_combination h
 
-private lemma s16_eq : s16 = 1 + X ^ 2 * s16.expand 2 two_ne_zero := by
+lemma s16_eq : s16 = 1 + X ^ 2 * s16.expand 2 two_ne_zero := by
   have h := congrArg (PowerSeries.map (Int.castRingHom (ZMod 16))) sz_eq
   simpa [s16, map_add, map_one, map_mul, map_pow, map_X, map_expand] using h
 
-private lemma constantCoeff_s16 : constantCoeff s16 = 1 := by
+lemma constantCoeff_s16 : constantCoeff s16 = 1 := by
   rw [s16_eq]
   simp
 
-private lemma two_dvd_b16_sub_s16 : (2 : PowerSeries (ZMod 16)) ∣ b16 - s16 := by
+lemma two_dvd_b16_sub_s16 : (2 : PowerSeries (ZMod 16)) ∣ b16 - s16 := by
   have hdiff : ∃ w : PowerSeries ℤ, bz - sz = 2 * w := by
     refine ⟨PowerSeries.mk fun k => (coeff k bz - coeff k sz) / 2, ?_⟩
     ext k
@@ -1174,7 +1174,7 @@ private lemma two_dvd_b16_sub_s16 : (2 : PowerSeries (ZMod 16)) ∣ b16 - s16 :=
   have h := congrArg (PowerSeries.map (Int.castRingHom (ZMod 16))) hw
   simpa [b16, s16, map_sub, map_mul, map_ofNat] using h
 
-private lemma pow_two_dvd_phiPS_sub {r : ℕ} (_hr : 1 ≤ r) {f g : PowerSeries (ZMod 16)}
+lemma pow_two_dvd_phiPS_sub {r : ℕ} (_hr : 1 ≤ r) {f g : PowerSeries (ZMod 16)}
     (hd : (2 : PowerSeries (ZMod 16)) ^ r ∣ f - g) (h2 : (2 : PowerSeries (ZMod 16)) ∣ f + g) :
     (2 : PowerSeries (ZMod 16)) ^ (r + 1) ∣ phiPS f - phiPS g := by
   obtain ⟨h, hh⟩ := hd
@@ -1225,7 +1225,7 @@ private lemma pow_two_dvd_phiPS_sub {r : ℕ} (_hr : 1 ≤ r) {f g : PowerSeries
     linear_combination h1 - h2' + h3 + h4
   exact ⟨_, hdiff⟩
 
-private lemma b16_eq_phiPS3 : b16 = phiPS (phiPS (phiPS s16)) := by
+lemma b16_eq_phiPS3 : b16 = phiPS (phiPS (phiPS s16)) := by
   have h1 : (2 : PowerSeries (ZMod 16)) ∣ b16 - s16 := two_dvd_b16_sub_s16
   have h1s : (2 : PowerSeries (ZMod 16)) ∣ b16 + s16 := by
     have : b16 + s16 = (b16 - s16) + 2 * s16 := by ring
@@ -1261,13 +1261,13 @@ private lemma b16_eq_phiPS3 : b16 = phiPS (phiPS (phiPS s16)) := by
 abbrev Poly1 := List (ZMod 16)
 abbrev Poly2 := List Poly1
 
-private def trim1 : Poly1 → Poly1
+def trim1 : Poly1 → Poly1
   | [] => []
   | a :: as =>
     let r := trim1 as
     if r.isEmpty && a == 0 then [] else a :: r
 
-private def add1 : Poly1 → Poly1 → Poly1
+def add1 : Poly1 → Poly1 → Poly1
   | [], q => trim1 q
   | p, [] => trim1 p
   | a :: as, b :: bs =>
@@ -1275,45 +1275,45 @@ private def add1 : Poly1 → Poly1 → Poly1
     let r := add1 as bs
     if r.isEmpty && s == 0 then [] else s :: r
 
-private def scale1 (c : ZMod 16) : Poly1 → Poly1
+def scale1 (c : ZMod 16) : Poly1 → Poly1
   | [] => []
   | a :: as =>
     let s := c * a
     let r := scale1 c as
     if r.isEmpty && s == 0 then [] else s :: r
 
-private def shift1 : ℕ → Poly1 → Poly1
+def shift1 : ℕ → Poly1 → Poly1
   | 0, p => trim1 p
   | k + 1, p =>
     let r := shift1 k p
     if r.isEmpty then [] else 0 :: r
 
-private def mul1 : Poly1 → Poly1 → Poly1
+def mul1 : Poly1 → Poly1 → Poly1
   | [], _ => []
   | a :: as, q => add1 (scale1 a q) (shift1 1 (mul1 as q))
 
-private def even1 : Poly1 → Poly1
+def even1 : Poly1 → Poly1
   | [] => []
   | [a] => trim1 [a]
   | a :: _ :: xs =>
     let r := even1 xs
     if r.isEmpty && a == 0 then [] else a :: r
 
-private def odd1 : Poly1 → Poly1
+def odd1 : Poly1 → Poly1
   | [] => []
   | [_] => []
   | _ :: b :: xs =>
     let r := odd1 xs
     if r.isEmpty && b == 0 then [] else b :: r
 
-private def trim2 : Poly2 → Poly2
+def trim2 : Poly2 → Poly2
   | [] => []
   | p :: ps =>
     let p' := trim1 p
     let ps' := trim2 ps
     if ps'.isEmpty && p'.isEmpty then [] else p' :: ps'
 
-private def add2 : Poly2 → Poly2 → Poly2
+def add2 : Poly2 → Poly2 → Poly2
   | [], q => trim2 q
   | p, [] => trim2 p
   | p :: ps, q :: qs =>
@@ -1321,31 +1321,31 @@ private def add2 : Poly2 → Poly2 → Poly2
     let r := add2 ps qs
     if r.isEmpty && s.isEmpty then [] else s :: r
 
-private def scale2 (c : ZMod 16) : Poly2 → Poly2
+def scale2 (c : ZMod 16) : Poly2 → Poly2
   | [] => []
   | p :: ps =>
     let s := scale1 c p
     let r := scale2 c ps
     if r.isEmpty && s.isEmpty then [] else s :: r
 
-private def shiftX2 (k : ℕ) : Poly2 → Poly2
+def shiftX2 (k : ℕ) : Poly2 → Poly2
   | [] => []
   | p :: ps =>
     let s := shift1 k p
     let r := shiftX2 k ps
     if r.isEmpty && s.isEmpty then [] else s :: r
 
-private def shiftS2 : ℕ → Poly2 → Poly2
+def shiftS2 : ℕ → Poly2 → Poly2
   | 0, P => trim2 P
   | k + 1, P =>
     let r := shiftS2 k P
     if r.isEmpty then [] else [] :: r
 
-private def mul2 : Poly2 → Poly2 → Poly2
+def mul2 : Poly2 → Poly2 → Poly2
   | [], _ => []
   | p :: ps, Q => add2 (Q.map (mul1 p)) (shiftS2 1 (mul2 ps Q))
 
-private def phi2 (f : Poly2) : Poly2 :=
+def phi2 (f : Poly2) : Poly2 :=
   let f2 := mul2 f f
   let f3 := mul2 f2 f
   let f4 := mul2 f3 f
@@ -1356,29 +1356,29 @@ private def phi2 (f : Poly2) : Poly2 :=
   let t4 := add2 (scale2 2 (shiftX2 3 f4)) (scale2 4 (shiftX2 4 f4))
   add2 t0 (add2 t1 (add2 t2 (add2 t3 t4)))
 
-private def substS2 : Poly2 → Poly2
+def substS2 : Poly2 → Poly2
   | [] => []
   | p :: ps =>
     let r := substS2 ps
     add2 [p] (add2 r (shiftX2 2 (shiftS2 1 r)))
 
-private def slice0 (P : Poly2) : Poly2 := trim2 (P.map even1)
+def slice0 (P : Poly2) : Poly2 := trim2 (P.map even1)
 
-private def slice1 (P : Poly2) : Poly2 := trim2 (P.map odd1)
+def slice1 (P : Poly2) : Poly2 := trim2 (P.map odd1)
 
-private def evalAtOne0 : Poly2 → ZMod 16
+def evalAtOne0 : Poly2 → ZMod 16
   | [] => 0
   | p :: ps => p.headD 0 + evalAtOne0 ps
 
-private noncomputable def eval1 : Poly1 → PowerSeries (ZMod 16)
+noncomputable def eval1 : Poly1 → PowerSeries (ZMod 16)
   | [] => 0
   | a :: as => C a + X * eval1 as
 
-private noncomputable def eval2 : Poly2 → PowerSeries (ZMod 16) → PowerSeries (ZMod 16)
+noncomputable def eval2 : Poly2 → PowerSeries (ZMod 16) → PowerSeries (ZMod 16)
   | [], _ => 0
   | p :: ps, s => eval1 p + s * eval2 ps s
 
-private lemma eval1_trim1 (p : Poly1) : eval1 (trim1 p) = eval1 p := by
+lemma eval1_trim1 (p : Poly1) : eval1 (trim1 p) = eval1 p := by
   induction p with
   | nil => rfl
   | cons a as ih =>
@@ -1390,7 +1390,7 @@ private lemma eval1_trim1 (p : Poly1) : eval1 (trim1 p) = eval1 p := by
       simp [eval1, h0, h.2]
     · simp [eval1, ih]
 
-private lemma eval1_add1 (p q : Poly1) : eval1 (add1 p q) = eval1 p + eval1 q := by
+lemma eval1_add1 (p q : Poly1) : eval1 (add1 p q) = eval1 p + eval1 q := by
   induction p generalizing q with
   | nil =>
     cases q with
@@ -1419,7 +1419,7 @@ private lemma eval1_add1 (p q : Poly1) : eval1 (add1 p q) = eval1 p + eval1 q :=
       · simp [eval1, ih, map_add]
         ring
 
-private lemma eval1_scale1 (c : ZMod 16) (p : Poly1) : eval1 (scale1 c p) = C c * eval1 p := by
+lemma eval1_scale1 (c : ZMod 16) (p : Poly1) : eval1 (scale1 c p) = C c * eval1 p := by
   induction p with
   | nil => simp [scale1, eval1]
   | cons a as ih =>
@@ -1435,7 +1435,7 @@ private lemma eval1_scale1 (c : ZMod 16) (p : Poly1) : eval1 (scale1 c p) = C c 
     · simp [eval1, ih, map_mul]
       ring
 
-private lemma eval1_shift1 (k : ℕ) (p : Poly1) : eval1 (shift1 k p) = X ^ k * eval1 p := by
+lemma eval1_shift1 (k : ℕ) (p : Poly1) : eval1 (shift1 k p) = X ^ k * eval1 p := by
   induction k with
   | zero => simpa [shift1] using eval1_trim1 p
   | succ k ih =>
@@ -1448,14 +1448,14 @@ private lemma eval1_shift1 (k : ℕ) (p : Poly1) : eval1 (shift1 k p) = X ^ k * 
     · simp [eval1, ih, pow_succ']
       ring
 
-private lemma eval1_mul1 (p q : Poly1) : eval1 (mul1 p q) = eval1 p * eval1 q := by
+lemma eval1_mul1 (p q : Poly1) : eval1 (mul1 p q) = eval1 p * eval1 q := by
   induction p with
   | nil => simp [mul1, eval1]
   | cons a as ih =>
     simp [mul1, eval1_add1, eval1_scale1, eval1_shift1, eval1, ih]
     ring
 
-private lemma eval1_even_odd (p : Poly1) :
+lemma eval1_even_odd (p : Poly1) :
     eval1 p = (eval1 (even1 p)).expand 2 two_ne_zero +
       X * (eval1 (odd1 p)).expand 2 two_ne_zero := by
   match p with
@@ -1486,7 +1486,7 @@ private lemma eval1_even_odd (p : Poly1) :
     simp only [eval1, map_add, map_mul, expand_C, expand_X, ih]
     ring
 
-private lemma eval2_trim2 (P : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_trim2 (P : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (trim2 P) s = eval2 P s := by
   induction P with
   | nil => rfl
@@ -1501,7 +1501,7 @@ private lemma eval2_trim2 (P : Poly2) (s : PowerSeries (ZMod 16)) :
       simp [eval2, hp, hps]
     · simp [eval2, eval1_trim1, ih]
 
-private lemma eval2_add2 (P Q : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_add2 (P Q : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (add2 P Q) s = eval2 P s + eval2 Q s := by
   induction P generalizing Q with
   | nil =>
@@ -1527,7 +1527,7 @@ private lemma eval2_add2 (P Q : Poly2) (s : PowerSeries (ZMod 16)) :
       · simp [eval2, eval1_add1, ih]
         ring
 
-private lemma eval2_scale2 (c : ZMod 16) (P : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_scale2 (c : ZMod 16) (P : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (scale2 c P) s = C c * eval2 P s := by
   induction P with
   | nil => simp [scale2, eval2]
@@ -1546,7 +1546,7 @@ private lemma eval2_scale2 (c : ZMod 16) (P : Poly2) (s : PowerSeries (ZMod 16))
     · simp [eval2, eval1_scale1, ih]
       ring
 
-private lemma eval2_shiftX2 (k : ℕ) (P : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_shiftX2 (k : ℕ) (P : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (shiftX2 k P) s = X ^ k * eval2 P s := by
   induction P with
   | nil => simp [shiftX2, eval2]
@@ -1565,7 +1565,7 @@ private lemma eval2_shiftX2 (k : ℕ) (P : Poly2) (s : PowerSeries (ZMod 16)) :
     · simp [eval2, eval1_shift1, ih]
       ring
 
-private lemma eval2_shiftS2 (k : ℕ) (P : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_shiftS2 (k : ℕ) (P : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (shiftS2 k P) s = s ^ k * eval2 P s := by
   induction k with
   | zero => simpa [shiftS2] using eval2_trim2 P s
@@ -1579,7 +1579,7 @@ private lemma eval2_shiftS2 (k : ℕ) (P : Poly2) (s : PowerSeries (ZMod 16)) :
     · simp [eval2, eval1, ih, pow_succ']
       ring
 
-private lemma eval2_map_mul1 (p : Poly1) (Q : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_map_mul1 (p : Poly1) (Q : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (Q.map (mul1 p)) s = eval1 p * eval2 Q s := by
   induction Q with
   | nil => simp [eval2]
@@ -1587,7 +1587,7 @@ private lemma eval2_map_mul1 (p : Poly1) (Q : Poly2) (s : PowerSeries (ZMod 16))
     simp [eval2, eval1_mul1, ih]
     ring
 
-private lemma eval2_mul2 (P Q : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_mul2 (P Q : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (mul2 P Q) s = eval2 P s * eval2 Q s := by
   induction P with
   | nil => simp [mul2, eval2]
@@ -1595,7 +1595,7 @@ private lemma eval2_mul2 (P Q : Poly2) (s : PowerSeries (ZMod 16)) :
     simp [mul2, eval2_add2, eval2_map_mul1, eval2_shiftS2, eval2, ih]
     ring
 
-private lemma eval2_phi2 (P : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_phi2 (P : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 (phi2 P) s = phiPS (eval2 P s) := by
   dsimp [phi2, phiPS]
   simp only [eval2_add2, eval2_scale2, eval2_shiftX2, eval2_mul2]
@@ -1607,7 +1607,7 @@ private lemma eval2_phi2 (P : Poly2) (s : PowerSeries (ZMod 16)) :
   rw [ht0, h2, h3, h4, h4']
   ring
 
-private lemma eval2_substS2 (P : Poly2) (t : PowerSeries (ZMod 16)) :
+lemma eval2_substS2 (P : Poly2) (t : PowerSeries (ZMod 16)) :
     eval2 (substS2 P) t = eval2 P (1 + X ^ 2 * t) := by
   induction P with
   | nil => simp [substS2, eval2]
@@ -1617,7 +1617,7 @@ private lemma eval2_substS2 (P : Poly2) (t : PowerSeries (ZMod 16)) :
     simp only [eval2]
     ring
 
-private lemma eval2_slice (P : Poly2) (s : PowerSeries (ZMod 16)) :
+lemma eval2_slice (P : Poly2) (s : PowerSeries (ZMod 16)) :
     eval2 P (s.expand 2 two_ne_zero) =
       (eval2 (slice0 P) s).expand 2 two_ne_zero +
         X * (eval2 (slice1 P) s).expand 2 two_ne_zero := by
@@ -1629,7 +1629,7 @@ private lemma eval2_slice (P : Poly2) (s : PowerSeries (ZMod 16)) :
     rw [eval1_even_odd p]
     ring
 
-private lemma coeff_two_mul_eval2 (P : Poly2) (m : ℕ) :
+lemma coeff_two_mul_eval2 (P : Poly2) (m : ℕ) :
     coeff (2 * m) (eval2 P s16) = coeff m (eval2 (slice0 (substS2 P)) s16) := by
   have hs : eval2 P s16 = eval2 (substS2 P) (s16.expand 2 two_ne_zero) := by
     rw [eval2_substS2, ← s16_eq]
@@ -1641,7 +1641,7 @@ private lemma coeff_two_mul_eval2 (P : Poly2) (m : ℕ) :
         coeff_expand_of_not_dvd 2 two_ne_zero _ (by omega)]
   rw [hodd, add_zero]
 
-private lemma coeff_two_mul_add_one_eval2 (P : Poly2) (m : ℕ) :
+lemma coeff_two_mul_add_one_eval2 (P : Poly2) (m : ℕ) :
     coeff (2 * m + 1) (eval2 P s16) = coeff m (eval2 (slice1 (substS2 P)) s16) := by
   have hs : eval2 P s16 = eval2 (substS2 P) (s16.expand 2 two_ne_zero) := by
     rw [eval2_substS2, ← s16_eq]
@@ -1650,7 +1650,7 @@ private lemma coeff_two_mul_add_one_eval2 (P : Poly2) (m : ℕ) :
     coeff_expand_of_not_dvd 2 two_ne_zero _ (by omega)
   rw [heven, zero_add, coeff_succ_X_mul, coeff_expand_mul]
 
-private lemma constantCoeff_eval2 (P : Poly2) :
+lemma constantCoeff_eval2 (P : Poly2) :
     constantCoeff (eval2 P s16) = evalAtOne0 P := by
   induction P with
   | nil => simp [eval2, evalAtOne0]
@@ -1661,55 +1661,63 @@ private lemma constantCoeff_eval2 (P : Poly2) :
       | cons a as => simp [eval1]
     simp [eval2, hp, ih, constantCoeff_s16, evalAtOne0]
 
-private def step0 (P : Poly2) : Poly2 := slice0 (substS2 P)
-private def step1 (P : Poly2) : Poly2 := slice1 (substS2 P)
+def step0 (P : Poly2) : Poly2 := slice0 (substS2 P)
+def step1 (P : Poly2) : Poly2 := slice1 (substS2 P)
 
-private def polyB1Lit : Poly2 := [[1],[0,2],[0,0,13],[0,0,2,12],[0,0,0,2,4]]
-private def polyB2Lit : Poly2 := [[1,2,15,14,4],[0,0,4,0,8],[0,0,0,10,12,12],[0,0,0,4,8,4],[0,0,0,0,4,0,11,0,8],[0,0,0,0,0,0,4,4,8],[0,0,0,0,0,0,12,12,2,4],[0,0,0,0,0,0,0,8,12],[0,0,0,0,0,0,0,0,4,12,0,2,4],[],[0,0,0,0,0,0,0,0,0,0,8]]
-private def polyB3Lit : Poly2 := [[1,2,3,12,4,0,11,8,2,0,8,2,4],[0,0,0,8,0,0,8,0,8],[0,0,0,0,4,8,8,4,0,4,0,8],[0,0,0,0,8,0,8,8,0,0,0,8],[0,0,0,0,0,8,0,6,4,8,6,4,10,12,8,8],[0,0,0,0,0,0,0,8,8,0,0,8,8,8],[0,0,0,0,0,0,0,8,8,4,0,12,4,8,12],[0,0,0,0,0,0,0,0,0,8,0,8,8,8,8],[0,0,0,0,0,0,0,0,0,8,8,0,4,8,11,8,10,4,0,12,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,12,4,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,4,4,6,4,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,4,12,8,2,4],[],[],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8]]
-private def polyF1Lit : Poly2 := [[1,3,0,3,14,6,6,7,14,12,14,12,4,8,4,8],[0,0,0,0,0,0,8,0,0,8],[0,0,0,0,12,0,0,4,0,8,12,0,4,12],[0,0,0,0,0,8,8,0,8,0,0,8,0,8,8],[0,0,0,0,0,0,0,0,4,6,14,6,12,12,10,4,0,0,0,8],[0,0,0,0,0,0,0,0,0,8,0,8,8,0,0,8],[0,0,0,0,0,0,0,0,0,0,8,0,12,8,0,0,0,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,11,14,4,2,12,8,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,0,4,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,6,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,4,8,4,8],[],[],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8]]
-private def polyF2Lit : Poly2 := [[3,3,14,11,10,2,0,15,0,12,0,4,4,8,8,8,0,8],[0,0,0,8,8,8,8,8,0,0,8,0,8,8],[0,0,0,0,8,4,12,12,12,12,12,8,4,8,12],[0,0,0,0,0,8,0,8,0,0,8,0,8,8],[0,0,0,0,0,0,0,0,14,14,12,14,12,0,4,12,4,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,8,8,8,0,8,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,4,12,0,8,0,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,11,4,4,8,12,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,4,8,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,0,8],[],[],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8]]
-private def polyF3Lit : Poly2 := [[3,3,6,11,14,2,4,15,12,4,0,4,8,0,8,8,8,0,8],[0,0,8,8,8,8,0,8,8,0,0,0,0,8],[0,0,0,0,12,4,0,12,4,12,0,8,0,8],[0,0,0,0,0,8,8,8,8,0,8,0,0,8],[0,0,0,0,0,0,0,0,6,6,12,14,0,8,8,12,8,0,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,8,8,8,8,8,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,12,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,12,4,8,12,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,0,8],[],[],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8]]
-private def polyF4Lit : Poly2 := [[3,3,6,11,14,2,4,15,4,4,8,4,8,0,0,8],[0,0,8,8,8,8,0,8,8,0,0,0,0,8],[0,0,0,0,12,4,0,12,4,12,0,8,0,8],[0,0,0,0,0,8,8,8,8,0,8,0,0,8],[0,0,0,0,0,0,0,0,14,6,4,14,0,8,0,12,8],[0,0,0,0,0,0,0,0,0,8,8,8,8,8,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,12,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,12,4,8,12,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,8],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8],[],[],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8]]
+def z : ℕ → Poly1 → Poly1
+  | 0, l => l
+  | k+1, l => 0 :: z k l
 
-private lemma hB1 : phi2 [[], [1]] = polyB1Lit := by decide
+def u : ℕ → ℕ → Poly1
+  | 0, _ => []
+  | k+1, v => (((v &&& 15) : ℕ) : ZMod 16) :: u k (v >>> 4)
+
+def polyB1Lit : Poly2 := [[1],[0,2],[0,0,13],[0,0,2,12],z 3 [2,4]]
+def polyB2Lit : Poly2 := [u 5 0x4ef21,[0,0,4,0,8],u 6 0xcca000,z 3 [4,8,4],u 9 0x80b040000,z 6 [4,4,8],z 6 [12,12,2,4],z 7 [8,12],z 8 [4,12,0,2,4],[],z 10 [8]]
+def polyB3Lit : Poly2 := [u 13 0x428028b04c321,u 9 0x808008000,u 12 0x804048840000,u 12 0x800088080000,u 16 0x88ca468460800000,z 7 [8,8,0,0,8,8,8],u 15 0xc84c04880000000,z 9 [8,0,8,8,8,8],u 21 0x8c04a8b84088000000000,z 14 [8,8,8],z 14 [8,8,12,4,8,8],z 16 [8,8,0,8],z 16 [8,8,4,4,6,4,0,8],z 20 [8,8],z 20 [8,0,12],z 22 [8],z 22 [8,8,4,12,8,2,4],[],[],[],z 30 [8]]
+def polyF1Lit : Poly2 := [u 16 0x8484cece766e3031,z 6 [8,0,0,8],u 14 0xc40c80400c0000,u 15 0x880800808800000,u 20 0x80004acc6e6400000000,z 9 [8,0,8,8,0,0,8],z 10 [8,0,12,8,0,0,0,12],z 13 [8,0,0,0,0,8],z 13 [8,4,11,14,4,2,12,8,0,8],z 16 [8,8],z 17 [8,4,0,4,4],z 19 [8,0,8,8],z 20 [8,4,6,12],z 23 [8],z 24 [8,4],z 26 [8],z 27 [8,4,8,4,8],[],[],[],z 35 [8]]
+def polyF2Lit : Poly2 := [u 18 0x80888440c0f02abe33,u 14 0x88080088888000,u 15 0xc848ccccc480000,u 14 0x88080080800000,u 22 0x800004c40cecee00000000,z 9 [8,8,8,0,8,0,0,8,8],z 13 [4,12,0,8,0,12],z 13 [8,8],z 14 [8,11,4,4,8,12,12],z 17 [8,8,0,8,8],z 18 [8,8,4,8,4],z 20 [8,8],z 22 [4,4,12],z 24 [8,8],z 26 [4],[],z 29 [8,8,8,0,8],[],[],[],z 37 [8]]
+def polyF3Lit : Poly2 := [u 19 0x8088808404cf42eb633,u 14 0x80000880888800,u 14 0x8080c4c04c0000,u 14 0x80080888800000,u 23 0x8000008c880ec6600000000,z 9 [8,8,8,8,8,0,0,0,8],z 12 [12,4],z 13 [8,8],z 15 [11,12,4,8,12,8],z 17 [8,0,0,0,8],z 19 [8,0,8],z 21 [8],z 23 [4,8],z 25 [8],[],[],z 30 [8,8,8,0,8],[],[],[],z 38 [8]]
+def polyF4Lit : Poly2 := [u 16 0x80084844f42eb633,u 14 0x80000880888800,u 14 0x8080c4c04c0000,u 14 0x80080888800000,u 17 0x8c080e46e00000000,z 9 [8,8,8,8,8,0,0,0,8],z 12 [12,4],z 13 [8,8],z 15 [11,12,4,8,12,8],z 17 [8,0,0,0,8],z 19 [8,0,8],z 21 [8],z 23 [4,8],z 25 [8],[],[],z 31 [8]]
+
+lemma hB1 : phi2 [[], [1]] = polyB1Lit := by decide
 set_option maxRecDepth 16384 in
-private lemma hB2 : phi2 polyB1Lit = polyB2Lit := by decide
+lemma hB2 : phi2 polyB1Lit = polyB2Lit := by decide
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 2000000 in
-private lemma hB3 : phi2 polyB2Lit = polyB3Lit := by decide
+lemma hB3 : phi2 polyB2Lit = polyB3Lit := by decide
 set_option maxRecDepth 16384 in
-private lemma hF1 : step0 polyB3Lit = polyF1Lit := by decide
+lemma hF1 : step0 polyB3Lit = polyF1Lit := by decide
 set_option maxRecDepth 16384 in
-private lemma hF2 : step1 polyF1Lit = polyF2Lit := by decide
+lemma hF2 : step1 polyF1Lit = polyF2Lit := by decide
 set_option maxRecDepth 16384 in
-private lemma hF3 : step1 polyF2Lit = polyF3Lit := by decide
+lemma hF3 : step1 polyF2Lit = polyF3Lit := by decide
 set_option maxRecDepth 16384 in
-private lemma hF4 : step1 polyF3Lit = polyF4Lit := by decide
+lemma hF4 : step1 polyF3Lit = polyF4Lit := by decide
 
-private lemma eval_polyB3 : eval2 polyB3Lit s16 = b16 := by
+lemma eval_polyB3 : eval2 polyB3Lit s16 = b16 := by
   have hs : eval2 [[], [1]] s16 = s16 := by
     simp [eval2, eval1]
   rw [b16_eq_phiPS3, ← hB3, ← hB2, ← hB1]
   simp only [eval2_phi2, hs]
 
 set_option maxRecDepth 16384 in
-private lemma step1_polyF4 : step1 polyF4Lit = polyF4Lit := by
+lemma step1_polyF4 : step1 polyF4Lit = polyF4Lit := by
   decide
 
-private lemma evalAtOne_F1 : evalAtOne0 (step1 polyF1Lit) = 3 := by rw [hF2]; decide
-private lemma evalAtOne_F2 : evalAtOne0 (step1 polyF2Lit) = 3 := by rw [hF3]; decide
-private lemma evalAtOne_F3 : evalAtOne0 (step1 polyF3Lit) = 3 := by rw [hF4]; decide
-private lemma evalAtOne_F4 : evalAtOne0 (step1 polyF4Lit) = 3 := by rw [step1_polyF4]; decide
+lemma evalAtOne_F1 : evalAtOne0 (step1 polyF1Lit) = 3 := by rw [hF2]; decide
+lemma evalAtOne_F2 : evalAtOne0 (step1 polyF2Lit) = 3 := by rw [hF3]; decide
+lemma evalAtOne_F3 : evalAtOne0 (step1 polyF3Lit) = 3 := by rw [hF4]; decide
+lemma evalAtOne_F4 : evalAtOne0 (step1 polyF4Lit) = 3 := by rw [step1_polyF4]; decide
 
-private lemma coeff_one_eval2 (P : Poly2) :
+lemma coeff_one_eval2 (P : Poly2) :
     coeff 1 (eval2 P s16) = evalAtOne0 (step1 P) := by
   have h := coeff_two_mul_add_one_eval2 P 0
   rw [mul_zero, zero_add] at h
   rw [h, coeff_zero_eq_constantCoeff_apply, constantCoeff_eval2]
   rfl
 
-private lemma coeff_two_pow_sub_one_F4 (k : ℕ) (hk : 1 ≤ k) :
+lemma coeff_two_pow_sub_one_F4 (k : ℕ) (hk : 1 ≤ k) :
     coeff (2 ^ k - 1) (eval2 polyF4Lit s16) = 3 := by
   induction k, hk using Nat.le_induction with
   | base =>
@@ -1725,7 +1733,7 @@ private lemma coeff_two_pow_sub_one_F4 (k : ℕ) (hk : 1 ≤ k) :
     rw [step1_polyF4]
     exact ih
 
-private lemma coeff_b16_two_pow_sub_two (n : ℕ) (hn : 1 < n) :
+lemma coeff_b16_two_pow_sub_two (n : ℕ) (hn : 1 < n) :
     coeff (2 ^ n - 2) b16 = 3 := by
   rw [← eval_polyB3]
   have h1 : 2 ^ n - 2 = 2 * (2 ^ (n - 1) - 1) := by
@@ -1771,7 +1779,7 @@ private lemma coeff_b16_two_pow_sub_two (n : ℕ) (hn : 1 < n) :
         rw [hF4]
         exact coeff_two_pow_sub_one_F4 (n - 4) (by omega)
 
-private lemma bz_mod16 (n : ℕ) (hn : 1 < n) :
+lemma bz_mod16 (n : ℕ) (hn : 1 < n) :
     ∃ z : ℤ, coeff (2 ^ n - 2) bq = 16 * z + 3 := by
   have h1 : ((coeff (2 ^ n - 2) bz : ℤ) : ZMod 16) = 3 := by
     have hb : ((coeff (2 ^ n - 2) bz : ℤ) : ZMod 16) = coeff (2 ^ n - 2) b16 := by

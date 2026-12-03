@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_354736
 import Mathlib
 
+-- Credit: @AmitPinchasi and @weizj99 for the upstream proofs.
 namespace MO354736
 open OMA.S_mo_354736
 open scoped BigOperators
@@ -25,6 +26,17 @@ noncomputable def B : BilinearProduct 13 :=
     (fun _ _ _ => by ext; simp [mn]; ring)
     (fun _ _ _ => by ext; simp [mn]; ring)
 
+private lemma contraction (x y : Vectors 13) : (B x y).mulVec x = 0 := by
+  funext i
+  change (∑ j : I, (Real.sqrt 2)⁻¹ * mn x y (cp (i, j)) * x j) = 0
+  simp_rw [mul_assoc, ← Finset.mul_sum]
+  rw [← Equiv.sum_comp (Equiv.addRight i) fun j => mn x y (cp (i, j)) * x j]
+  have h0 (u v : Vectors 13) : (∑ d : I, mn u v (off d) * u d) = 0 := by
+    simp [Fin.sum_univ_succ, mn, off]; ring
+  have hs : (∑ d : I, (fun j => mn x y (cp (i, j)) * x j) ((Equiv.addRight i) d)) = 0 := by
+    simpa [cp, mn] using h0 (x <| · + i) (y <| · + i)
+  rw [hs, mul_zero]
+
 end MO354736
 
 open OMA.S_mo_354736 MO354736 BigOperators in
@@ -33,24 +45,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_354736.main := by
   · ext i j
     change (Real.sqrt 2)⁻¹ * mn x y (cp (j, i)) = -((Real.sqrt 2)⁻¹ * mn x y (cp (i, j)))
     rw [cp_swap]; simp [mn]; ring
-  · funext i
-    change (∑ j : I, (Real.sqrt 2)⁻¹ * mn x y (cp (i, j)) * x j) = 0
-    simp_rw [mul_assoc, ← Finset.mul_sum]
-    rw [← Equiv.sum_comp (Equiv.addRight i) fun j => mn x y (cp (i, j)) * x j]
-    have h0 (u v : Vectors 13) : (∑ d : I, mn u v (off d) * u d) = 0 := by
-      simp [Fin.sum_univ_succ, mn, off]; ring
-    have hs : (∑ d : I, (fun j => mn x y (cp (i, j)) * x j) ((Equiv.addRight i) d)) = 0 := by
-      simpa [cp, mn] using h0 (x <| · + i) (y <| · + i)
-    rw [hs, mul_zero]
-  · funext i
-    change (∑ j : I, (Real.sqrt 2)⁻¹ * mn x y (cp (i, j)) * y j) = 0
-    simp_rw [mul_assoc, ← Finset.mul_sum]
-    rw [← Equiv.sum_comp (Equiv.addRight i) fun j => mn x y (cp (i, j)) * y j]
-    have h0 (u v : Vectors 13) : (∑ d : I, mn u v (off d) * v d) = 0 := by
-      simp [Fin.sum_univ_succ, mn, off]; ring
-    have hs : (∑ d : I, (fun j => mn x y (cp (i, j)) * y j) ((Equiv.addRight i) d)) = 0 := by
-      simpa [cp, mn] using h0 (x <| · + i) (y <| · + i)
-    rw [hs, mul_zero]
+  · exact contraction x y
+  · have h : B x y = -(B y x) := by ext i j; change _ * mn x y _ = -(_ * mn y x _); unfold mn; ring
+    rw [h, Matrix.neg_mulVec, contraction, neg_zero]
   · let e : I × I ≃ I × I := ⟨cp, cp, cp_inv, cp_inv⟩
     have h := e.sum_comp fun p => mn x y p ^ 2
     simp only [Fintype.sum_prod_type] at h

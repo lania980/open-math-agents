@@ -364,10 +364,6 @@ theorem fastIdeals_eq [DecidableRel E] : fastIdeals (edgeList E) = ideals E := b
 def fastTotal (edges : List (V w × V w)) (z : V w) (k : ℕ) : ℕ :=
   ((tables (fastIdeals edges) z k).lookup (BitVec.allOnes w)).getD 0
 
-theorem fastTotal_eq [DecidableRel E] (k : ℕ) :
-    fastTotal (edgeList E) z k = total E z k := by
-  unfold fastTotal total
-  rw [fastIdeals_eq]
 
 
 private def history (xs : List (BitVec w)) (z : V w) : ℕ → List (List (BitVec w × ℕ))
@@ -717,15 +713,6 @@ def partsEquiv (n : ℕ) (hn : 0 < n) : {p : PrefixN 8 n // windowPrefix n p} �
 
 
 
-open Classical in
-theorem parts_card (n : ℕ) : Fintype.card (Parts n) =
-    ∑ b : Fin 256, if qGood b then Fintype.card (Labels b n) else 0 := by
-  rw [Fintype.card_sigma]
-  apply Finset.sum_congr rfl
-  intro b _
-  by_cases hb : qGood b
-  · simp [hb]
-  · simp [hb]
 
 namespace WindowPartCounts
 
@@ -1019,15 +1006,6 @@ theorem count_min (hOrder : ∀ y z, ordEq y z → (P y ↔ P z)) (n : ℕ) :
   have h := count_pat (minPred i0 P) (minPred_order i0 P hOrder) n
   simpa [MinAssignments, minPred, PF, Fintype.card_subtype] using h
 
-include hP in
-theorem count_fixed (hOrder : ∀ y z, ordEq y z → (P y ↔ P z)) (n : ℕ) :
-    Fintype.card (ZeroAssignments i0 P (n+1)) +
-      (∑ k ∈ Finset.range (L+1), (n+1).choose k *
-        (Finset.univ.filter (fun y : Fin L → Fin k => Function.Surjective y ∧ PF (minPred i0 P) y)).card) =
-      ∑ k ∈ Finset.range (L+1), (n+2).choose k *
-        (Finset.univ.filter (fun y : Fin L → Fin k => Function.Surjective y ∧ PF (minPred i0 P) y)).card := by
-  rw [← count_min i0 P hOrder n, ← count_min i0 P hOrder (n+1)]
-  exact fixed_zero_card i0 P hP (n+1)
 
 
 noncomputable def patWeights (i0 : Fin L) (P : (Fin L → ℕ) → Prop) (k : ℕ) : ℕ :=
@@ -1408,9 +1386,9 @@ theorem block_apply (rows : ℕ → List ℕ) (d start len : ℕ)
   simpa [List.map_map, Function.comp_def, List.toFinset_range] using
     (List.sum_toFinset (fun i => (rows (start+i))[k]!) (l := List.range len) List.nodup_range).symm
 
-theorem join (f : ℕ → ℕ) (start len a b c : ℕ)
-    (hab : a+b = c) (h₁ : (∑ i ∈ range start, f i) = a)
-    (h₂ : (∑ i ∈ range len, f (start+i)) = b) :
+theorem join (f : ℕ → ℕ) (start len : ℕ) {a b c : ℕ}
+    (h₁ : (∑ i ∈ range start, f i) = a)
+    (h₂ : (∑ i ∈ range len, f (start+i)) = b) (hab : a+b = c) :
     (∑ i ∈ range (start+len), f i) = c := by
   rw [Finset.sum_range_add, h₁]
   simpa [Nat.add_comm] using congrArg (a+·) h₂ |>.trans hab
@@ -1618,163 +1596,131 @@ theorem sample_total (k : Fin 9) :
   have h0 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk0
   rw [block_apply sampleRow 9 0 8 rowLength k.val k.isLt] at h0
   have prefix8 : (∑ i ∈ range 8, f i) = ([7, 81, 482, 2012, 6681, 18861, 47127, 107019, 224994] : List ℕ)[k.val]! :=
-    join f 0 8 (0) (([7, 81, 482, 2012, 6681, 18861, 47127, 107019, 224994] : List ℕ)[k.val]!)
-      (([7, 81, 482, 2012, 6681, 18861, 47127, 107019, 224994] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix0 h0
+    join f 0 8 prefix0 h0 (by fin_cases k <;> rfl)
   have h8 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk8
   rw [block_apply sampleRow 9 8 8 rowLength k.val k.isLt] at h8
   have prefix16 : (∑ i ∈ range 16, f i) = ([11, 163, 1128, 5179, 18296, 53820, 138246, 319836, 680823] : List ℕ)[k.val]! :=
-    join f 8 8 (([7, 81, 482, 2012, 6681, 18861, 47127, 107019, 224994] : List ℕ)[k.val]!) (([4, 82, 646, 3167, 11615, 34959, 91119, 212817, 455829] : List ℕ)[k.val]!)
-      (([11, 163, 1128, 5179, 18296, 53820, 138246, 319836, 680823] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix8 h8
+    join f 8 8 prefix8 h8 (by fin_cases k <;> rfl)
   have h16 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk16
   rw [block_apply sampleRow 9 16 8 rowLength k.val k.isLt] at h16
   have prefix24 : (∑ i ∈ range 24, f i) = ([17, 280, 2188, 11167, 43123, 136750, 374514, 915696, 2045439] : List ℕ)[k.val]! :=
-    join f 16 8 (([11, 163, 1128, 5179, 18296, 53820, 138246, 319836, 680823] : List ℕ)[k.val]!) (([6, 117, 1060, 5988, 24827, 82930, 236268, 595860, 1364616] : List ℕ)[k.val]!)
-      (([17, 280, 2188, 11167, 43123, 136750, 374514, 915696, 2045439] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix16 h16
+    join f 16 8 prefix16 h16 (by fin_cases k <;> rfl)
   have h24 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk24
   rw [block_apply sampleRow 9 24 8 rowLength k.val k.isLt] at h24
   have prefix32 : (∑ i ∈ range 32, f i) = ([19, 314, 2456, 12549, 48519, 154041, 422313, 1033527, 2310528] : List ℕ)[k.val]! :=
-    join f 24 8 (([17, 280, 2188, 11167, 43123, 136750, 374514, 915696, 2045439] : List ℕ)[k.val]!) (([2, 34, 268, 1382, 5396, 17291, 47799, 117831, 265089] : List ℕ)[k.val]!)
-      (([19, 314, 2456, 12549, 48519, 154041, 422313, 1033527, 2310528] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix24 h24
+    join f 24 8 prefix24 h24 (by fin_cases k <;> rfl)
   have h32 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk32
   rw [block_apply sampleRow 9 32 8 rowLength k.val k.isLt] at h32
   have prefix40 : (∑ i ∈ range 40, f i) = ([26, 465, 3829, 20342, 81105, 263957, 738513, 1838223, 4168659] : List ℕ)[k.val]! :=
-    join f 32 8 (([19, 314, 2456, 12549, 48519, 154041, 422313, 1033527, 2310528] : List ℕ)[k.val]!) (([7, 151, 1373, 7793, 32586, 109916, 316200, 804696, 1858131] : List ℕ)[k.val]!)
-      (([26, 465, 3829, 20342, 81105, 263957, 738513, 1838223, 4168659] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix32 h32
+    join f 32 8 prefix32 h32 (by fin_cases k <;> rfl)
   have h40 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk40
   rw [block_apply sampleRow 9 40 8 rowLength k.val k.isLt] at h40
   have prefix48 : (∑ i ∈ range 48, f i) = ([29, 539, 4518, 24248, 97335, 318345, 894087, 2232291, 5075136] : List ℕ)[k.val]! :=
-    join f 40 8 (([26, 465, 3829, 20342, 81105, 263957, 738513, 1838223, 4168659] : List ℕ)[k.val]!) (([3, 74, 689, 3906, 16230, 54388, 155574, 394068, 906477] : List ℕ)[k.val]!)
-      (([29, 539, 4518, 24248, 97335, 318345, 894087, 2232291, 5075136] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix40 h40
+    join f 40 8 prefix40 h40 (by fin_cases k <;> rfl)
   have h48 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk48
   rw [block_apply sampleRow 9 48 8 rowLength k.val k.isLt] at h48
   have prefix56 : (∑ i ∈ range 56, f i) = ([33, 607, 5096, 27319, 109447, 357229, 1001407, 2496061, 5666497] : List ℕ)[k.val]! :=
-    join f 48 8 (([29, 539, 4518, 24248, 97335, 318345, 894087, 2232291, 5075136] : List ℕ)[k.val]!) (([4, 68, 578, 3071, 12112, 38884, 107320, 263770, 591361] : List ℕ)[k.val]!)
-      (([33, 607, 5096, 27319, 109447, 357229, 1001407, 2496061, 5666497] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix48 h48
+    join f 48 8 prefix48 h48 (by fin_cases k <;> rfl)
   have h56 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk56
   rw [block_apply sampleRow 9 56 8 rowLength k.val k.isLt] at h56
   have prefix64 : (∑ i ∈ range 64, f i) = ([33, 607, 5096, 27319, 109447, 357229, 1001407, 2496061, 5666497] : List ℕ)[k.val]! :=
-    join f 56 8 (([33, 607, 5096, 27319, 109447, 357229, 1001407, 2496061, 5666497] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([33, 607, 5096, 27319, 109447, 357229, 1001407, 2496061, 5666497] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix56 h56
+    join f 56 8 prefix56 h56 (by fin_cases k <;> rfl)
   have h64 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk64
   rw [block_apply sampleRow 9 64 8 rowLength k.val k.isLt] at h64
   have prefix72 : (∑ i ∈ range 72, f i) = ([40, 759, 6424, 34544, 138605, 452838, 1270336, 3168232, 7196047] : List ℕ)[k.val]! :=
-    join f 64 8 (([33, 607, 5096, 27319, 109447, 357229, 1001407, 2496061, 5666497] : List ℕ)[k.val]!) (([7, 152, 1328, 7225, 29158, 95609, 268929, 672171, 1529550] : List ℕ)[k.val]!)
-      (([40, 759, 6424, 34544, 138605, 452838, 1270336, 3168232, 7196047] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix64 h64
+    join f 64 8 prefix64 h64 (by fin_cases k <;> rfl)
   have h72 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk72
   rw [block_apply sampleRow 9 72 8 rowLength k.val k.isLt] at h72
   have prefix80 : (∑ i ∈ range 80, f i) = ([44, 876, 7591, 41311, 166795, 546718, 1536208, 3834076, 8710021] : List ℕ)[k.val]! :=
-    join f 72 8 (([40, 759, 6424, 34544, 138605, 452838, 1270336, 3168232, 7196047] : List ℕ)[k.val]!) (([4, 117, 1167, 6767, 28190, 93880, 265872, 665844, 1513974] : List ℕ)[k.val]!)
-      (([44, 876, 7591, 41311, 166795, 546718, 1536208, 3834076, 8710021] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix72 h72
+    join f 72 8 prefix72 h72 (by fin_cases k <;> rfl)
   have h80 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk80
   rw [block_apply sampleRow 9 80 8 rowLength k.val k.isLt] at h80
   have prefix88 : (∑ i ∈ range 88, f i) = ([50, 1002, 8880, 49158, 200973, 664960, 1882092, 4724595, 10783696] : List ℕ)[k.val]! :=
-    join f 80 8 (([44, 876, 7591, 41311, 166795, 546718, 1536208, 3834076, 8710021] : List ℕ)[k.val]!) (([6, 126, 1289, 7847, 34178, 118242, 345884, 890519, 2073675] : List ℕ)[k.val]!)
-      (([50, 1002, 8880, 49158, 200973, 664960, 1882092, 4724595, 10783696] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix80 h80
+    join f 80 8 prefix80 h80 (by fin_cases k <;> rfl)
   have h88 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk88
   rw [block_apply sampleRow 9 88 8 rowLength k.val k.isLt] at h88
   have prefix96 : (∑ i ∈ range 96, f i) = ([50, 1002, 8880, 49158, 200973, 664960, 1882092, 4724595, 10783696] : List ℕ)[k.val]! :=
-    join f 88 8 (([50, 1002, 8880, 49158, 200973, 664960, 1882092, 4724595, 10783696] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([50, 1002, 8880, 49158, 200973, 664960, 1882092, 4724595, 10783696] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix88 h88
+    join f 88 8 prefix88 h88 (by fin_cases k <;> rfl)
   have h96 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk96
   rw [block_apply sampleRow 9 96 8 rowLength k.val k.isLt] at h96
   have prefix104 : (∑ i ∈ range 104, f i) = ([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]! :=
-    join f 96 8 (([50, 1002, 8880, 49158, 200973, 664960, 1882092, 4724595, 10783696] : List ℕ)[k.val]!) (([7, 110, 914, 4932, 19861, 64994, 182346, 454398, 1030689] : List ℕ)[k.val]!)
-      (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix96 h96
+    join f 96 8 prefix96 h96 (by fin_cases k <;> rfl)
   have h104 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk104
   rw [block_apply sampleRow 9 104 8 rowLength k.val k.isLt] at h104
   have prefix112 : (∑ i ∈ range 112, f i) = ([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]! :=
-    join f 104 8 (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix104 h104
+    join f 104 8 prefix104 h104 (by fin_cases k <;> rfl)
   have h112 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk112
   rw [block_apply sampleRow 9 112 8 rowLength k.val k.isLt] at h112
   have prefix120 : (∑ i ∈ range 120, f i) = ([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]! :=
-    join f 112 8 (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix112 h112
+    join f 112 8 prefix112 h112 (by fin_cases k <;> rfl)
   have h120 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk120
   rw [block_apply sampleRow 9 120 8 rowLength k.val k.isLt] at h120
   have prefix128 : (∑ i ∈ range 128, f i) = ([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]! :=
-    join f 120 8 (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix120 h120
+    join f 120 8 prefix120 h120 (by fin_cases k <;> rfl)
   have h128 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk128
   rw [block_apply sampleRow 9 128 8 rowLength k.val k.isLt] at h128
   have prefix136 : (∑ i ∈ range 136, f i) = ([64, 1235, 10720, 58613, 237667, 781793, 2203167, 5512020, 12547381] : List ℕ)[k.val]! :=
-    join f 128 8 (([57, 1112, 9794, 54090, 220834, 729954, 2064438, 5178993, 11814385] : List ℕ)[k.val]!) (([7, 123, 926, 4523, 16833, 51839, 138729, 333027, 732996] : List ℕ)[k.val]!)
-      (([64, 1235, 10720, 58613, 237667, 781793, 2203167, 5512020, 12547381] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix128 h128
+    join f 128 8 prefix128 h128 (by fin_cases k <;> rfl)
   have h136 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk136
   rw [block_apply sampleRow 9 136 8 rowLength k.val k.isLt] at h136
   have prefix144 : (∑ i ∈ range 144, f i) = ([68, 1348, 11782, 64456, 260948, 856440, 2407776, 6010059, 13651792] : List ℕ)[k.val]! :=
-    join f 136 8 (([64, 1235, 10720, 58613, 237667, 781793, 2203167, 5512020, 12547381] : List ℕ)[k.val]!) (([4, 113, 1062, 5843, 23281, 74647, 204609, 498039, 1104411] : List ℕ)[k.val]!)
-      (([68, 1348, 11782, 64456, 260948, 856440, 2407776, 6010059, 13651792] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix136 h136
+    join f 136 8 prefix136 h136 (by fin_cases k <;> rfl)
   have h144 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk144
   rw [block_apply sampleRow 9 144 8 rowLength k.val k.isLt] at h144
   have prefix152 : (∑ i ∈ range 152, f i) = ([74, 1483, 13190, 73180, 299492, 991295, 2805801, 7042260, 16069735] : List ℕ)[k.val]! :=
-    join f 144 8 (([68, 1348, 11782, 64456, 260948, 856440, 2407776, 6010059, 13651792] : List ℕ)[k.val]!) (([6, 135, 1408, 8724, 38544, 134855, 398025, 1032201, 2417943] : List ℕ)[k.val]!)
-      (([74, 1483, 13190, 73180, 299492, 991295, 2805801, 7042260, 16069735] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix144 h144
+    join f 144 8 prefix144 h144 (by fin_cases k <;> rfl)
   have h152 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk152
   rw [block_apply sampleRow 9 152 8 rowLength k.val k.isLt] at h152
   have prefix160 : (∑ i ∈ range 160, f i) = ([76, 1513, 13431, 74465, 304649, 1008165, 2853165, 7160412, 16338025] : List ℕ)[k.val]! :=
-    join f 152 8 (([74, 1483, 13190, 73180, 299492, 991295, 2805801, 7042260, 16069735] : List ℕ)[k.val]!) (([2, 30, 241, 1285, 5157, 16870, 47364, 118152, 268290] : List ℕ)[k.val]!)
-      (([76, 1513, 13431, 74465, 304649, 1008165, 2853165, 7160412, 16338025] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix152 h152
+    join f 152 8 prefix152 h152 (by fin_cases k <;> rfl)
   have h160 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk160
   rw [block_apply sampleRow 9 160 8 rowLength k.val k.isLt] at h160
   have prefix168 : (∑ i ∈ range 168, f i) = ([83, 1655, 14779, 82474, 339351, 1128391, 3206139, 8073048, 18472168] : List ℕ)[k.val]! :=
-    join f 160 8 (([76, 1513, 13431, 74465, 304649, 1008165, 2853165, 7160412, 16338025] : List ℕ)[k.val]!) (([7, 142, 1348, 8009, 34702, 120226, 352974, 912636, 2134143] : List ℕ)[k.val]!)
-      (([83, 1655, 14779, 82474, 339351, 1128391, 3206139, 8073048, 18472168] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix160 h160
+    join f 160 8 prefix160 h160 (by fin_cases k <;> rfl)
   have h168 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk168
   rw [block_apply sampleRow 9 168 8 rowLength k.val k.isLt] at h168
   have prefix176 : (∑ i ∈ range 176, f i) = ([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]! :=
-    join f 168 8 (([83, 1655, 14779, 82474, 339351, 1128391, 3206139, 8073048, 18472168] : List ℕ)[k.val]!) (([3, 54, 441, 2361, 9559, 31653, 90063, 227667, 523512] : List ℕ)[k.val]!)
-      (([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix168 h168
+    join f 168 8 prefix168 h168 (by fin_cases k <;> rfl)
   have h176 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk176
   rw [block_apply sampleRow 9 176 8 rowLength k.val k.isLt] at h176
   have prefix184 : (∑ i ∈ range 184, f i) = ([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]! :=
-    join f 176 8 (([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix176 h176
+    join f 176 8 prefix176 h176 (by fin_cases k <;> rfl)
   have h184 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk184
   rw [block_apply sampleRow 9 184 8 rowLength k.val k.isLt] at h184
   have prefix192 : (∑ i ∈ range 192, f i) = ([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]! :=
-    join f 184 8 (([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix184 h184
+    join f 184 8 prefix184 h184 (by fin_cases k <;> rfl)
   have h192 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk192
   rw [block_apply sampleRow 9 192 8 rowLength k.val k.isLt] at h192
   have prefix200 : (∑ i ∈ range 200, f i) = ([93, 1823, 16102, 89357, 366561, 1216714, 3453288, 8689089, 19871929] : List ℕ)[k.val]! :=
-    join f 192 8 (([86, 1709, 15220, 84835, 348910, 1160044, 3296202, 8300715, 18995680] : List ℕ)[k.val]!) (([7, 114, 882, 4522, 17651, 56670, 157086, 388374, 876249] : List ℕ)[k.val]!)
-      (([93, 1823, 16102, 89357, 366561, 1216714, 3453288, 8689089, 19871929] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix192 h192
+    join f 192 8 prefix192 h192 (by fin_cases k <;> rfl)
   have h200 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk200
   rw [block_apply sampleRow 9 200 8 rowLength k.val k.isLt] at h200
   have prefix208 : (∑ i ∈ range 208, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 200 8 (([93, 1823, 16102, 89357, 366561, 1216714, 3453288, 8689089, 19871929] : List ℕ)[k.val]!) (([4, 72, 547, 2680, 9998, 30888, 82998, 200184, 442860] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix200 h200
+    join f 200 8 prefix200 h200 (by fin_cases k <;> rfl)
   have h208 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk208
   rw [block_apply sampleRow 9 208 8 rowLength k.val k.isLt] at h208
   have prefix216 : (∑ i ∈ range 216, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 208 8 (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix208 h208
+    join f 208 8 prefix208 h208 (by fin_cases k <;> rfl)
   have h216 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk216
   rw [block_apply sampleRow 9 216 8 rowLength k.val k.isLt] at h216
   have prefix224 : (∑ i ∈ range 224, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 216 8 (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix216 h216
+    join f 216 8 prefix216 h216 (by fin_cases k <;> rfl)
   have h224 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk224
   rw [block_apply sampleRow 9 224 8 rowLength k.val k.isLt] at h224
   have prefix232 : (∑ i ∈ range 232, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 224 8 (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix224 h224
+    join f 224 8 prefix224 h224 (by fin_cases k <;> rfl)
   have h232 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk232
   rw [block_apply sampleRow 9 232 8 rowLength k.val k.isLt] at h232
   have prefix240 : (∑ i ∈ range 240, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 232 8 (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix232 h232
+    join f 232 8 prefix232 h232 (by fin_cases k <;> rfl)
   have h240 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk240
   rw [block_apply sampleRow 9 240 8 rowLength k.val k.isLt] at h240
   have prefix248 : (∑ i ∈ range 248, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 240 8 (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix240 h240
+    join f 240 8 prefix240 h240 (by fin_cases k <;> rfl)
   have h248 := congrArg (fun xs : List ℕ => xs[k.val]!) chunk248
   rw [block_apply sampleRow 9 248 8 rowLength k.val k.isLt] at h248
   have prefix256 : (∑ i ∈ range 256, f i) = ([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]! :=
-    join f 248 8 (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (([0, 0, 0, 0, 0, 0, 0, 0, 0] : List ℕ)[k.val]!)
-      (([97, 1895, 16649, 92037, 376559, 1247602, 3536286, 8889273, 20314789] : List ℕ)[k.val]!) (by fin_cases k <;> rfl) prefix248 h248
+    join f 248 8 prefix248 h248 (by fin_cases k <;> rfl)
   exact prefix256
 
 end MultiWindowSamples

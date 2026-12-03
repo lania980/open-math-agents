@@ -431,88 +431,17 @@ theorem wz_big {p c m : ℕ} (hm : 2 ≤ m) (hpm : m ≤ p)
 theorem wz_step {p c : ℕ} (hp : p.Prime) (hcd : c ∣ p + 1)
     (hne : wz c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1)) : (1 + 1 / (c : ℚ)) * wz p ≤ wz c := by
   obtain ⟨k, hk⟩ := hcd
-  rcases mem_of_wz_ne hne with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rcases Nat.lt_or_ge k 6 with hlt | hge
-    · obtain rfl : p = 7 * k - 1 := by omega
+  rcases mem_of_wz_ne hne with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
+    h | h | h
+  all_goals
+    rcases Nat.lt_or_ge k 22 with hlt | hge
+    · obtain rfl : p = c * k - 1 := by omega
+      subst h
       interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 41) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 14 with hlt | hge
-    · obtain rfl : p = 13 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 181) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 8 with hlt | hge
-    · obtain rfl : p = 103 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 823) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 4 with hlt | hge
-    · obtain rfl : p = 617 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 2467) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 14 with hlt | hge
-    · obtain rfl : p = 31 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 433) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 14 with hlt | hge
-    · obtain rfl : p = 61 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 853) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 12 with hlt | hge
-    · obtain rfl : p = 487 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 5843) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 6 with hlt | hge
-    · obtain rfl : p = 127 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 761) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 16 with hlt | hge
-    · obtain rfl : p = 17 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 271) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 14 with hlt | hge
-    · obtain rfl : p = 67 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 937) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 22 with hlt | hge
-    · obtain rfl : p = 401 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 8821) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 10 with hlt | hge
-    · obtain rfl : p = 101 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 1009) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 12 with hlt | hge
-    · obtain rfl : p = 47 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 563) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 12 with hlt | hge
-    · obtain rfl : p = 281 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 3371) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 6 with hlt | hge
-    · obtain rfl : p = 1123 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 6737) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 12 with hlt | hge
-    · obtain rfl : p = 277 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 3323) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 4 with hlt | hge
-    · obtain rfl : p = 53 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 211) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 6 with hlt | hge
-    · obtain rfl : p = 317 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 1901) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 10 with hlt | hge
-    · obtain rfl : p = 71 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 709) (by norm_num) (by omega) (by norm_num [wz])
-  · rcases Nat.lt_or_ge k 6 with hlt | hge
-    · obtain rfl : p = 283 * k - 1 := by omega
-      interval_cases k <;> first | (norm_num at hp; done) | norm_num [wz]
-    · exact wz_big (m := 1697) (by norm_num) (by omega) (by norm_num [wz])
-
+    · refine wz_big (m := c * 22 - 1) ?_ ?_ ?_
+      · subst h; norm_num
+      · subst h; omega
+      · subst h; norm_num [wz]
 theorem top_bound_w (w : ℕ → ℚ) (L3 Top : Finset ℕ) (μ : ℚ) (hμ : 1 ≤ μ)
     (hcard : L3.card ≤ Top.card) (hTop : ∀ t ∈ Top, μ ≤ w t) (hout : ∀ q ∈ L3, q ∉ Top → w q ≤ μ)
     (hpos : ∀ q ∈ L3, 0 ≤ w q) :

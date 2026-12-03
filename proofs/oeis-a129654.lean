@@ -30,32 +30,17 @@ theorem pol_eq (t k : ℕ) :
 
 theorem inv_eq (d : ℕ) (hd : 0 < d) :
     ((1 : ℚ⟦X⟧) - X ^ d)⁻¹ = PowerSeries.mk (fun i => if d ∣ i then (1 : ℚ) else 0) := by
-  have h0 : PowerSeries.constantCoeff ((1 : ℚ⟦X⟧) - X ^ d) ≠ 0 := by
-    first
-    | (rw [map_sub, map_one, map_pow, PowerSeries.constantCoeff_X, zero_pow hd.ne']; norm_num)
-    | simp [hd.ne']
   symm
-  rw [PowerSeries.eq_inv_iff_mul_eq_one h0]
-  refine PowerSeries.ext (fun n => ?_)
-  rw [mul_sub, mul_one, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-    PowerSeries.coeff_mk, PowerSeries.coeff_one]
-  try dsimp only
-  by_cases h : d ≤ n
-  · have hn : n ≠ 0 := by omega
-    have hiff : d ∣ n - d ↔ d ∣ n := by
-      first
-      | exact Nat.dvd_sub_iff_left h (dvd_refl d)
-      | exact ⟨fun h1 => by simpa [Nat.sub_add_cancel h] using Nat.dvd_add h1 (dvd_refl d),
-          fun h1 => Nat.dvd_sub h1 (dvd_refl d)⟩
-    rw [if_pos h, if_neg hn]
-    by_cases h2 : d ∣ n
-    · rw [if_pos h2, if_pos (hiff.2 h2)] <;> norm_num
-    · rw [if_neg h2, if_neg (fun h3 => h2 (hiff.1 h3))] <;> norm_num
-  · rw [if_neg h, sub_zero]
-    by_cases hn : n = 0
-    · subst hn
-      simp
-    · rw [if_neg hn, if_neg (fun h3 => h (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) h3))]
+  apply (PowerSeries.eq_inv_iff_mul_eq_one (by simp [hd.ne'])).2
+  ext n
+  simp only [mul_sub, mul_one, map_sub, coeff_mul_X_pow', coeff_mk, coeff_one]
+  by_cases h0 : n = 0
+  · subst n; simp [hd.ne']
+  · by_cases hdn : d ≤ n
+    · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hdn
+      simp [hd.ne']
+    · have hnd : ¬ d ∣ n := Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero h0) (by omega)
+      simp [hnd, hdn, h0]
 
 theorem coeff_eq (n : ℕ) :
     PowerSeries.coeff n

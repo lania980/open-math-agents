@@ -4,7 +4,7 @@ import Mathlib
 namespace TanProd
 open Finset Filter Topology PowerSeries
 
-/-! ### truncated l1 norm -/
+/-!  truncated l1 norm -/
 
 noncomputable def nrm (J : ℕ) (p : PowerSeries ℝ) : ℝ := ∑ i ∈ range (J+1), |coeff i p|
 
@@ -58,7 +58,7 @@ lemma hasSum_mul (p q : PowerSeries ℝ) (P Q : ℝ) (hp : Summable fun i => |co
   · simp only [e]
     rw [h2]; exact h1.of_norm.hasSum
 
-/-! ### infinite products -/
+/-!  infinite products -/
 
 section lim
 variable (A : ℕ → PowerSeries ℝ) (s : ℕ → ℝ) (V : ℕ → ℝ)
@@ -153,7 +153,7 @@ lemma prod_lim : Tendsto (fun J => ∑ j ∈ range (J+1), coeff j (∏ k ∈ ran
 
 end lim
 
-/-! ### series in `X^K` -/
+/-!  series in `X^K` -/
 
 noncomputable def Y (K : ℕ) (b : ℕ → ℝ) : PowerSeries ℝ := PowerSeries.mk fun n => if K ∣ n then b (n / K) else 0
 
@@ -258,7 +258,7 @@ lemma nrm_Y (K : ℕ) (hK : 0 < K) (b : ℕ → ℝ) (B : ℝ) (hb : ∀ J, ∑ 
   have := Nat.div_le_self i K
   exact mem_range.2 (by omega)
 
-/-! ### the exponential factors -/
+/-!  the exponential factors -/
 
 /-- `exp(-X^K/K)` -/
 noncomputable def ek (K m : ℕ) : ℝ := (-(1 / (K:ℝ))) ^ m / m.factorial
@@ -388,7 +388,7 @@ lemma prefix_eq (N j : ℕ) (hj : j ≤ N) (F : PowerSeries ℝ) : ∑ i ∈ ran
   | zero => rw [range_one, sum_singleton, h2]; simp
   | succ j ih => rw [sum_range_succ, ih (by omega), h2]; simp
 
-/-! ### renewal and Toeplitz -/
+/-!  renewal and Toeplitz -/
 
 lemma toeplitz (w : ℕ → ℕ → ℝ) (hw : ∀ n j, 0 ≤ w n j) (h0 : ∀ j, Tendsto (fun n => w n j) atTop (𝓝 0))
     (κ : ℝ) (hκ : Tendsto (fun n => ∑ j ∈ range (n+1), w n j) atTop (𝓝 κ)) (φ : ℕ → ℝ) (L : ℝ) (hφ : Tendsto φ atTop (𝓝 L)) :
@@ -634,7 +634,7 @@ theorem renewal : Tendsto c atTop (𝓝 (1 / μ)) := by
 
 end renewal
 
-/-! ### the tangent series -/
+/-!  the tangent series -/
 
 noncomputable def T : PowerSeries ℝ := PowerSeries.sin ℝ * (PowerSeries.cos ℝ)⁻¹
 
@@ -878,7 +878,7 @@ lemma mean : HasSum (fun k : ℕ => (k:ℝ) * coeff k TT) (Real.pi / 2) := by
   calc ((k:ℝ) + 1) * (ρ ^ k * ρ * coeff (k+1) T) = ρ * (ρ ^ k * (((k:ℝ) + 1) * coeff (k+1) T)) := by ring
     _ = _ := by rw [h2]; ring
 
-/-! ### `1/(1 - tan)` -/
+/-!  `1/(1 - tan)` -/
 
 noncomputable def Cs : PowerSeries ℝ := (1 - TT)⁻¹
 
@@ -951,65 +951,12 @@ lemma final1 (f : ℕ → ℝ) (L : ℝ) (hf : Tendsto f atTop (𝓝 L)) :
     Tendsto (fun n => ∑ j ∈ range (n+1), coeff n (TT ^ j) * f j) atTop (𝓝 (2 / Real.pi * L)) :=
   toeplitz (fun n j => coeff n (TT ^ j)) (fun n j => pow_nonneg' j n) pow_tendsto _ w_sum f L hf
 
-lemma conv_cesaro : Tendsto (fun n : ℕ => (∑ i ∈ range (n+1), coeff i Cs * coeff (n-i) Cs) / ((n:ℝ) + 1)) atTop (𝓝 ((2 / Real.pi) * (2 / Real.pi))) := by
-  have hw : Tendsto (fun n : ℕ => ∑ j ∈ range (n+1), coeff (n-j) Cs / ((n:ℝ) + 1)) atTop (𝓝 (2 / Real.pi)) := by
-    have h := (Cs_lim.cesaro)
-    have h' := (tendsto_add_atTop_iff_nat 1).2 h
-    refine h'.congr fun n => ?_
-    rw [← sum_div, sum_range_reflect (fun j => coeff j Cs) (n+1) |>.symm]
-    push_cast
-    rw [inv_mul_eq_div]
-  have h := toeplitz (fun n j => coeff (n-j) Cs / ((n:ℝ) + 1)) (fun n j => div_nonneg (Cs_nonneg _) (by positivity)) (fun j => ?_) _ hw
-    (fun j => coeff j Cs) _ Cs_lim
-  · refine h.congr fun n => ?_
-    rw [sum_div]
-    exact sum_congr rfl fun j _ => by ring
-  · have h1 : Tendsto (fun n : ℕ => coeff (n-j) Cs) atTop (𝓝 (2 / Real.pi)) := Cs_lim.comp (tendsto_sub_atTop_nat j)
-    have h2 : Tendsto (fun n : ℕ => 1 / ((n:ℝ) + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-    have := h1.mul h2
-    rw [mul_zero] at this
-    exact this.congr fun n => by ring
-
-lemma w2_sum (n : ℕ) : ∑ j ∈ range (n+1), ((j:ℝ) + 1) * coeff n (TT ^ j) = ∑ i ∈ range (n+1), coeff i Cs * coeff (n-i) Cs := by
-  have h1 : ∑ i ∈ range (n+1), coeff i Cs * coeff (n-i) Cs = coeff n (Cs * Cs) := by
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  have h2 := geo Cs 0 n (Nat.zero_le n)
-  rw [pow_zero, one_mul, Nat.Ico_zero_eq_range] at h2
-  have h3 : ∀ i ∈ range (n+1), coeff n (TT ^ i * Cs) = ∑ j ∈ Ico i (n+1), coeff n (TT ^ j) := by
-    intro i hi
-    have := geo 1 i n (by have := mem_range.1 hi; omega)
-    simp only [mul_one] at this
-    exact this.symm
-  rw [h1, ← h2, sum_congr rfl h3]
-  have h4 : ∀ j ∈ range (n+1), ((j:ℝ) + 1) * coeff n (TT ^ j) = ∑ i ∈ range (j+1), coeff n (TT ^ j) := by
-    intro j _; rw [sum_const, card_range, nsmul_eq_mul]; push_cast; ring
-  rw [sum_congr rfl h4, range_eq_Ico]
-  exact (Finset.sum_Ico_Ico_comm 0 (n+1) (fun i j => coeff n (TT ^ j))).symm ▸ by
-    simp only [range_eq_Ico]
-
-lemma final2 (f : ℕ → ℝ) (L : ℝ) (hf : Tendsto (fun j => f j / ((j:ℝ) + 1)) atTop (𝓝 L)) :
-    Tendsto (fun n : ℕ => (∑ j ∈ range (n+1), coeff n (TT ^ j) * f j) / ((n:ℝ) + 1)) atTop (𝓝 ((2 / Real.pi) * (2 / Real.pi) * L)) := by
-  have h := toeplitz (fun n j => ((j:ℝ) + 1) * coeff n (TT ^ j) / ((n:ℝ) + 1))
-    (fun n j => div_nonneg (mul_nonneg (by positivity) (pow_nonneg' j n)) (by positivity)) (fun j => ?_)
-    ((2 / Real.pi) * (2 / Real.pi)) ?_ _ L hf
-  · refine h.congr fun n => ?_
-    rw [sum_div]
-    refine sum_congr rfl fun j _ => ?_
-    field_simp
-  · have h1 := (pow_tendsto j).const_mul ((j:ℝ) + 1)
-    have h2 : Tendsto (fun n : ℕ => 1 / ((n:ℝ) + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-    have := h1.mul h2
-    rw [mul_zero] at this
-    exact this.congr fun n => by ring
-  · refine conv_cesaro.congr fun n => ?_
-    rw [← w2_sum, sum_div]
-
 end TanProd
 
 namespace TanProd
 open Finset Filter Topology PowerSeries
 
-/-! ### product limits -/
+/-!  product limits -/
 
 lemma Y_sub_one (K : ℕ) (a : ℕ → ℝ) : Y K a - 1 = Y K fun m => a m - if m = 0 then 1 else 0 := by
   rw [Y_one K]
@@ -1088,7 +1035,7 @@ lemma stable (b : ℕ → ℕ → ℝ) (hb0 : ∀ k, b k 0 = 1) (j n : ℕ) (h :
     have := mem_antidiagonal.1 hx
     rw [Y_low n _ (hb0 n) x.2 (by omega), mul_zero]
 
-/-! ### composition with tan -/
+/-!  composition with tan -/
 
 lemma hsT : PowerSeries.HasSubst T := PowerSeries.HasSubst.of_constantCoeff_zero' (by
   rw [← coeff_zero_eq_constantCoeff_apply, T_zero])
@@ -1124,7 +1071,7 @@ lemma map_tan : PowerSeries.map (algebraMap ℚ ℝ) (PowerSeries.sin ℚ * (Pow
   · rfl
   · rw [← coeff_zero_eq_constantCoeff_apply]; unfold PowerSeries.cos; rw [coeff_mk]; simp
 
-/-! ### first family: `1 + X^k/k` -/
+/-!  first family: `1 + X^k/k` -/
 
 noncomputable def b1 (k m : ℕ) : ℝ := if m = 0 then 1 else if m = 1 then 1 / ((k+1 : ℕ):ℝ) else 0
 
@@ -1228,142 +1175,7 @@ lemma phi1 : Tendsto (fun J => coeff J (∏ k ∈ range J, Y (k+1) (b1 k))) atTo
   simp only [V1]
   exact (Real.tendsto_eulerMascheroniSeq.neg).rexp
 
-/-! ### second family: `1/(1 - X^k/k)`, first factor removed -/
-
-noncomputable def b2 (k m : ℕ) : ℝ := if k = 0 then (if m = 0 then 1 else 0) else (1 / ((k+1 : ℕ):ℝ)) ^ m
-
-lemma x_lt (k : ℕ) (hk : k ≠ 0) : 1 / ((k+1 : ℕ):ℝ) ≤ 1/2 := by
-  have : 2 ≤ k + 1 := by omega
-  have : (2:ℝ) ≤ ((k+1 : ℕ):ℝ) := by exact_mod_cast this
-  exact one_div_le_one_div_of_le (by norm_num) this
-
-lemma b2_hasSum (k : ℕ) : HasSum (b2 k) (if k = 0 then 1 else (1 - 1 / ((k+1 : ℕ):ℝ))⁻¹) := by
-  by_cases hk : k = 0
-  · subst hk
-    have : ∀ i, i ∉ ({0} : Finset ℕ) → b2 0 i = 0 := by
-      intro i hi; unfold b2; rw [if_pos rfl, if_neg (by simpa using hi)]
-    have := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional ℕ) this
-    simpa [b2] using this
-  · rw [if_neg hk]
-    have e : b2 k = fun m => (1 / ((k+1 : ℕ):ℝ)) ^ m := by ext m; unfold b2; rw [if_neg hk]
-    rw [e]
-    exact hasSum_geometric_of_lt_one (by positivity) (by linarith [x_lt k hk])
-
-lemma b2_abs (k : ℕ) : Summable fun i => |b2 k i| := by
-  refine (b2_hasSum k).summable.congr fun i => ?_
-  rw [abs_of_nonneg]
-  unfold b2; split_ifs <;> positivity
-
-lemma bd2 (k J : ℕ) : ∑ i ∈ range (J+1), |cv (b2 k) (k+1) i - if i = 0 then 1 else 0| ≤ 6 / ((k:ℝ)+1) ^ 2 := by
-  by_cases hk : k = 0
-  · subst hk
-    have e : ∀ i, cv (b2 0) (0+1) i = ek 1 i := by
-      intro i
-      unfold cv
-      rw [sum_range_succ', sum_eq_zero]
-      · simp [b2]
-      · intro j _; simp [b2]
-    simp only [e]
-    rw [sum_range_succ']
-    simp only [Nat.succ_ne_zero, if_false, if_true, sub_zero, ek_zero, sub_self, abs_zero, add_zero, ek_absv]
-    have : ∑ i ∈ range J, (1 / ((1:ℕ):ℝ)) ^ (i+1) / ((i+1).factorial : ℝ) ≤ 3 := by
-      have := sum_fact (J+1)
-      rw [sum_range_succ'] at this
-      have a2 : (0:ℝ) ≤ 1 / ((0).factorial : ℝ) := by positivity
-      simp only [Nat.cast_one, div_one, one_pow]
-      linarith
-    refine this.trans ?_
-    norm_num
-  · set x : ℝ := 1 / ((k+1 : ℕ):ℝ) with hx
-    have hx0 : 0 ≤ x := by positivity
-    have hx1 : x ≤ 1/2 := x_lt k hk
-    have hb : ∀ m, b2 k m = x ^ m := by intro m; unfold b2; rw [if_neg hk]
-    have h0 : cv (b2 k) (k+1) 0 = 1 := by simp [cv, hb, ek_zero]
-    have h1 : cv (b2 k) (k+1) 1 = 0 := by
-      unfold cv
-      rw [sum_range_succ, sum_range_one]
-      simp [hb, ek_zero, ek_one, hx]
-    have h2 : ∀ m, |cv (b2 k) (k+1) (m+2)| ≤ 3 * x ^ 2 * (1/2) ^ m := by
-      intro m
-      unfold cv
-      refine (abs_sum_le_sum_abs _ _).trans ?_
-      have e : ∀ i ∈ range (m+2+1), |b2 k i * ek (k+1) (m+2-i)| = x ^ (m+2) * (1 / ((m+2-i).factorial : ℝ)) := by
-        intro i hi
-        have := mem_range.1 hi
-        rw [abs_mul, hb, ek_absv, ← hx, abs_of_nonneg (pow_nonneg hx0 i), mul_one_div, ← mul_div_assoc, ← pow_add,
-          show i + (m+2-i) = m+2 by omega]
-      rw [sum_congr rfl e, ← mul_sum]
-      have e2 : ∑ i ∈ range (m+2+1), 1 / ((m+2-i).factorial : ℝ) = ∑ i ∈ range (m+2+1), 1 / (i.factorial : ℝ) := by
-        rw [← sum_range_reflect (fun i => 1 / (i.factorial : ℝ)) (m+2+1)]
-        exact sum_congr rfl fun i _ => by rw [show m+2+1-1-i = m+2-i by omega]
-      rw [e2]
-      have e3 := sum_fact (m+2+1)
-      have e4 : x ^ m ≤ (1/2) ^ m := pow_le_pow_left₀ hx0 hx1 m
-      calc x ^ (m+2) * ∑ i ∈ range (m+2+1), 1 / (i.factorial : ℝ) ≤ x ^ (m+2) * 3 := mul_le_mul_of_nonneg_left e3 (by positivity)
-        _ = 3 * x ^ 2 * x ^ m := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left e4 (by positivity)
-    have hx2 : 6 / ((k:ℝ)+1) ^ 2 = 6 * x ^ 2 := by rw [hx]; push_cast; field_simp
-    rw [hx2]
-    have hle : ∑ i ∈ range (J+1), |cv (b2 k) (k+1) i - if i = 0 then 1 else 0| ≤
-        ∑ i ∈ range (J+2), |cv (b2 k) (k+1) i - if i = 0 then 1 else 0| :=
-      sum_le_sum_of_subset_of_nonneg (range_mono (by omega)) fun _ _ _ => abs_nonneg _
-    refine hle.trans ?_
-    rw [sum_range_succ', sum_range_succ', h0, h1]
-    simp only [Nat.succ_ne_zero, if_false, if_true, sub_zero, sub_self, abs_zero, add_zero]
-    refine (sum_le_sum fun m _ => h2 m).trans ?_
-    rw [← mul_sum]
-    have : ∀ J : ℕ, ∑ m ∈ range J, ((1:ℝ)/2) ^ m = 2 - 2 * (1/2) ^ J := by
-      intro J
-      induction J with
-      | zero => simp
-      | succ J ih => rw [sum_range_succ, ih]; ring
-    rw [this]
-    have : (0:ℝ) ≤ (1/2) ^ J := by positivity
-    nlinarith [sq_nonneg x]
-
-lemma V2 (N : ℕ) (hN : 0 < N) : ∏ k ∈ range N, ((if k = 0 then 1 else (1 - 1 / ((k+1 : ℕ):ℝ))⁻¹) * Real.exp (-(1 / ((k+1 : ℕ):ℝ)))) =
-    Real.exp (-Real.eulerMascheroniSeq' N) := by
-  have hp : ∏ k ∈ range N, (if k = 0 then 1 else (1 - 1 / ((k+1 : ℕ):ℝ))⁻¹) = N := by
-    induction N, hN using Nat.le_induction with
-    | base => simp
-    | succ N hN ih =>
-      rw [prod_range_succ, ih, if_neg (by omega)]
-      have : (N:ℝ) ≠ 0 := by have : 0 < N := hN; positivity
-      push_cast
-      field_simp
-      rw [add_sub_cancel_right]; field_simp
-  have hN0 : (0:ℝ) < N := by exact_mod_cast hN
-  rw [prod_mul_distrib, hp, ← Real.exp_sum]
-  unfold Real.eulerMascheroniSeq'
-  rw [if_neg hN.ne', neg_sub, Real.exp_sub, Real.exp_log hN0, sum_neg_distrib, Real.exp_neg, div_eq_mul_inv]
-  congr 3
-  unfold harmonic
-  push_cast
-  exact sum_congr rfl fun k _ => by rw [one_div]
-
-lemma phi2 : Tendsto (fun J => coeff J (∏ k ∈ range J, Y (k+1) (b2 k))) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant))) := by
-  refine gen b2 (fun k => by by_cases hk : k = 0 <;> simp [b2, hk]) b2_abs _ b2_hasSum bd2 _ ?_
-  refine ((Real.tendsto_eulerMascheroniSeq'.neg).rexp).congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with N hN
-  exact (V2 N hN).symm
-
-lemma Y_b2 (k : ℕ) (hk : k ≠ 0) : Y (k+1) (b2 k) * (1 - C (1 / ((k+1 : ℕ):ℝ)) * X ^ (k+1)) = 1 := by
-  set x : ℝ := 1 / ((k+1 : ℕ):ℝ) with hx
-  ext n
-  rw [mul_sub, mul_one, map_sub, ← mul_assoc, mul_comm (Y (k+1) (b2 k)) (C x), mul_assoc, coeff_C_mul, coeff_mul_X_pow', coeff_one]
-  by_cases h : (k+1) ∣ n
-  · obtain ⟨m, rfl⟩ := h
-    rw [coeff_Y_mul _ (Nat.succ_pos k)]
-    rcases m with _ | m
-    · simp [b2, hk]
-    · rw [if_pos (by nlinarith), show (k+1) * (m+1) - (k+1) = (k+1) * m by rw [mul_add, mul_one, Nat.add_sub_cancel], coeff_Y_mul _ (Nat.succ_pos k),
-        if_neg (by positivity)]
-      unfold b2
-      rw [if_neg hk, if_neg hk, ← hx, pow_succ]; ring
-  · rw [coeff_Y_not _ _ _ h, if_neg (fun h2 : n = 0 => h (h2 ▸ dvd_zero _))]
-    split_ifs with hle
-    · rw [coeff_Y_not _ _ _ (fun h2 => h ((Nat.dvd_sub_iff_left hle dvd_rfl).1 h2))]; simp
-    · simp
+/-!  second family: `1/(1 - X^k/k)`, first factor removed -/
 
 end TanProd
 

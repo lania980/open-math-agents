@@ -1,12 +1,14 @@
 import OMAStatements.S_oeis_a254700
 
+/-!
+# oeis-a254700
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
+
 namespace OMA.S_oeis_a254700
 
 open PowerSeries
-
-
-
-
 
 section Patterns
 
@@ -141,16 +143,6 @@ theorem card_by_head {j : ℕ} (Q : (Fin (k + 1) → Fin j) → Prop) [Decidable
       exact hq
     · show Fin.cons v (Fin.tail g) = g
       rw [← h0, Fin.cons_self_tail]
-
-/-- The number of surjective patterns g : Fin (k + 1) → Fin j with the property and g 0 = v. -/
-def pcs (j : ℕ) (v : Fin j) : ℕ :=
-  (Finset.univ.filter (fun h : Fin k → Fin j =>
-    Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
-      P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
-
-theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
-  unfold pc pcs
-  exact card_by_head (fun g : Fin (k + 1) → Fin j => Function.Surjective g ∧ P (fun i => (g i : ℕ)))
 
 end Head
 
@@ -326,17 +318,6 @@ lemma av4 : a 4 = 3341 := by
 lemma pc0 : pc good 0 = 0 := by
   decide +kernel
 
-/-- The surjective maps Fin 6 → Fin 6 are the 720 permutations. -/
-lemma card_surj6 : (Finset.univ.filter (fun g : Fin 6 → Fin 6 => Function.Surjective g)).card = 720 := by
-  rw [← Fintype.card_subtype]
-  have e : {g : Fin 6 → Fin 6 // Function.Surjective g} ≃ Equiv.Perm (Fin 6) :=
-    { toFun := fun g => Equiv.ofBijective g.1 ⟨Finite.injective_iff_surjective.2 g.2, g.2⟩
-      invFun := fun σ => ⟨σ, σ.surjective⟩
-      left_inv := fun g => rfl
-      right_inv := fun σ => Equiv.ext fun _ => rfl }
-  rw [Fintype.card_congr e, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 /-- The values of an injective map are pairwise different. -/
 lemma val_ne {g : Fin 6 → Fin 6} (hi : Function.Injective g) {a b : Fin 6} (h : a ≠ b) :
     (g a : ℕ) ≠ (g b : ℕ) := fun e => h (hi (Fin.ext e))
@@ -445,23 +426,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       7 = 5 by omega, show ¬ q + 7 = 6 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Hardin's empirical formula, for all n. -/
-theorem empirical (n : ℕ) : (a n : ℚ) = (4 / 5) * n ^ 5 + (19 / 3) * n ^ 4 + (34 / 3) * n ^ 3 + (29 / 3) * n ^ 2 + (73 / 15) * n + 1 := by
-  rw [a_eq]
-  ring
-
-/-- Controls: the entry's data a(1..32). -/
-theorem controls : a 1 = 34 ∧ a 2 = 267 ∧ a 3 = 1116 ∧ a 4 = 3341 ∧ a 5 = 8142 ∧ a 6 = 17255 ∧
-    a 7 = 33048 ∧ a 8 = 58617 ∧ a 9 = 97882 ∧ a 10 = 155683 ∧ a 11 = 237876 ∧ a 12 = 351429 ∧
-    a 13 = 504518 ∧ a 14 = 706623 ∧ a 15 = 968624 ∧ a 16 = 1302897 ∧ a 17 = 1723410 ∧
-    a 18 = 2245819 ∧ a 19 = 2887564 ∧ a 20 = 3667965 ∧ a 21 = 4608318 ∧ a 22 = 5731991 ∧
-    a 23 = 7064520 ∧ a 24 = 8633705 ∧ a 25 = 10469706 ∧ a 26 = 12605139 ∧ a 27 = 15075172 ∧
-    a 28 = 17917621 ∧ a 29 = 21173046 ∧ a 30 = 24884847 ∧ a 31 = 29099360 ∧ a 32 = 33865953 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · rw [← Nat.cast_inj (R := ℚ), a_eq]
-    norm_num
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

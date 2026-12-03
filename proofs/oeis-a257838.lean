@@ -19,22 +19,6 @@ lemma step (r j : ℕ) :
     partialSums (r+1) (j+1) = partialSums (r+1) j + partialSums r (j+1) := by
   rw [partialSums, Finset.sum_range_succ, partialSums]
 
-lemma first_row (j : ℕ) : partialSums 1 j = fib (j+2)-1 := by
-  induction j with
-  | zero => decide
-  | succ j ih =>
-    rw [step 0 j, ih]
-    change fib (j+2)-1+fib (j+1) = fib (j+1+2)-1
-    linear_combination -(fib_next (j+1))
-
-lemma second_row (j : ℕ) : partialSums 2 j = fib (j+4)-(j:ℤ)-3 := by
-  induction j with
-  | zero => decide
-  | succ j ih =>
-    rw [step 1 j, ih, first_row]
-    push_cast
-    linear_combination -(fib_next (j+3))
-
 lemma first_columns (r : ℕ) :
     partialSums r 0 = 0 ∧ partialSums r 1 = 1 ∧ partialSums r 2 = (r:ℤ)+1 := by
   induction r with
@@ -50,43 +34,45 @@ lemma first_columns (r : ℕ) :
 def residual (r j : ℕ) : ℤ :=
   partialSums (r+2) (j+2) - 4*partialSums (r+1) (j+1) - partialSums r j
 
-def correction (r j : ℕ) : ℤ :=
-  binom (r+j+2) (r+1) - 3*binom (r+j+1) (r+1) + binom (r+j) (r+1)
+lemma boundary (j : ℕ) :
+    partialSums 1 (j+3) = fib (j+5)-1 ∧ residual 0 j = -(j:ℤ)-1 := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    constructor
+    · rw [step 0 (j+3), ih.1]
+      change fib (j+5)-1 + fib (j+4) = fib (j+6)-1
+      linear_combination -(fib_next (j+4))
+    · have h := ih.2
+      unfold residual at h ⊢
+      rw [step 1 (j+2), step 0 (j+1), ih.1]
+      have row_zero (n : ℕ) : partialSums 0 n = fib n := rfl
+      simp only [row_zero, Nat.cast_succ] at h ⊢
+      linarith only [h, fib_next j, fib_next (j+1), fib_next (j+2), fib_next (j+3)]
 
-lemma residual_step (r j : ℕ) :
-    residual (r+1) (j+1) = residual (r+1) j + residual r (j+1) := by
-  unfold residual
-  linear_combination (step (r+2) (j+2)) - 4*(step (r+1) (j+1)) - step r j
-
-lemma correction_step (r j : ℕ) :
-    correction (r+1) (j+1) = correction (r+1) j + correction r (j+1) := by
-  simp only [correction, Nat.succ_add, Nat.add_succ]
-  linear_combination (pascal (r+j+3) (r+1)) - 3*(pascal (r+j+2) (r+1)) +
-    pascal (r+j+1) (r+1)
-
-lemma array_identity (r j : ℕ) : residual r j = correction r j := by
+lemma array_identity (r j : ℕ) : residual r j =
+    binom (r+j+2) (r+1) - 3*binom (r+j+1) (r+1) + binom (r+j) (r+1) := by
   induction r generalizing j with
   | zero =>
-    simp only [residual, correction, Nat.zero_add, second_row, first_row,
-      binom, Nat.choose_one_right, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one]
-    change fib (j+2+4) - ((j:ℤ)+2) - 3 - 4 * (fib (j+1+2) - 1) - fib j =
-      (j:ℤ)+2-3*((j:ℤ)+1)+j
-    linarith only [fib_next j, fib_next (j+1), fib_next (j+2), fib_next (j+3), fib_next (j+4)]
+    simp [(boundary j).2, binom]
+    ring
   | succ r ih =>
     induction j with
     | zero =>
-      simp only [residual, correction, Nat.add_zero, Nat.zero_add,
-        (first_columns (r+1+2)).2.2, (first_columns (r+1+1)).2.1,
-        (first_columns (r+1)).1, binom, Nat.choose_succ_self_right, Nat.choose_self,
-        Nat.choose_succ_self, Nat.cast_succ, Nat.cast_zero]
+      simp [residual, (first_columns (r+1+2)).2.2, (first_columns (r+1+1)).2.1,
+        (first_columns (r+1)).1, binom, Nat.choose_succ_self_right]
       ring
-    | succ j hj => rw [residual_step, correction_step, hj, ih]
+    | succ j hj =>
+      unfold residual at *
+      simp only [Nat.succ_add, Nat.add_succ] at *
+      linear_combination hj + ih (j+1) + step (r+2) (j+2) - 4*step (r+1) (j+1) -
+        step r j - pascal (r+j+3) (r+1) + 3*pascal (r+j+2) (r+1) - pascal (r+j+1) (r+1)
 
 lemma diagonal_identity (n : ℕ) :
     diagonal (n+2) - 4*diagonal (n+1) - diagonal n = -binom (2*n+1) (n+2) := by
   change residual (n+1) n = _
   rw [array_identity]
-  simp only [correction, show n+1+n = 2*n+1 by omega]
+  simp only [show n+1+n = 2*n+1 by omega]
   have symm : binom (2*n+1) n = binom (2*n+1) (n+1) := by
     unfold binom
     rw [Nat.choose_symm_half]

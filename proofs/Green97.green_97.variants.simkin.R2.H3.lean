@@ -281,9 +281,6 @@ private lemma log_d_ub_11 : Real.log (((137 : ℝ) / 750)) ≤ ((-17000905409 : 
 private lemma log_d_lb_11 : ((-16602476 : ℝ) / 9765625) ≤ Real.log (((137 : ℝ) / 750)) := by
   have h := le_log_of_scale (x := ((137 : ℝ) / 750)) (y := ((548 : ℝ) / 375)) (q := ((94837 : ℝ) / 250000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
   linarith
-private lemma log_d_ub_12 : Real.log (((43 : ℝ) / 250)) ≤ ((-17602595409 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((43 : ℝ) / 250)) (y := ((172 : ℝ) / 125)) (q := ((159591 : ℝ) / 500000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
-  linarith
 private lemma log_d_lb_12 : ((-1100164089 : ℝ) / 625000000) ≤ Real.log (((43 : ℝ) / 250)) := by
   have h := le_log_of_scale (x := ((43 : ℝ) / 250)) (y := ((172 : ℝ) / 125)) (q := ((319179 : ℝ) / 1000000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
   linarith
@@ -559,6 +556,33 @@ private lemma int_d_rev_11 :
   ring_nf
   linarith
 
+private noncomputable def dUB : ℕ → ℝ
+  | 0 => ((-2889141873829 : ℝ) / 121250000000000)
+  | 1 => ((-529036895755227 : ℝ) / 6320000000000000)
+  | 2 => ((-12028480828430843 : ℝ) / 74460000000000000)
+  | 3 => ((-85908976543236323 : ℝ) / 352560000000000000)
+  | 4 => ((-6619382253715963 : ℝ) / 21255000000000000)
+  | 5 => ((-109262503707181483 : ℝ) / 309840000000000000)
+  | 6 => ((-61095125983937 : ℝ) / 166500000000000)
+  | 7 => ((-33381278667113579 : ℝ) / 92280000000000000)
+  | 8 => ((-337715839227337 : ℝ) / 973125000000000)
+  | 9 => ((-3198824936938881 : ℝ) / 9680000000000000)
+  | 10 => ((-159465716548057 : ℝ) / 504000000000000)
+  | 11 => ((-36804703940737 : ℝ) / 120000000000000)
+  | 23 => ((-2889141873829 : ℝ) / 121250000000000)
+  | 22 => ((-529036895755227 : ℝ) / 6320000000000000)
+  | 21 => ((-12028480828430843 : ℝ) / 74460000000000000)
+  | 20 => ((-85908976543236323 : ℝ) / 352560000000000000)
+  | 19 => ((-6619382253715963 : ℝ) / 21255000000000000)
+  | 18 => ((-109262503707181483 : ℝ) / 309840000000000000)
+  | 17 => ((-61095125983937 : ℝ) / 166500000000000)
+  | 16 => ((-33381278667113579 : ℝ) / 92280000000000000)
+  | 15 => ((-337715839227337 : ℝ) / 973125000000000)
+  | 14 => ((-3198824936938881 : ℝ) / 9680000000000000)
+  | 13 => ((-159465716548057 : ℝ) / 504000000000000)
+  | 12 => ((-36804703940737 : ℝ) / 120000000000000)
+  | _ => 0
+
 set_option maxHeartbeats 1200000 in
 theorem OMA.solution :
     OMA.R_Green97_green_97_variants_simkin_R2.H3 := by
@@ -613,93 +637,41 @@ theorem OMA.solution :
       intro b
       have hterm : ∀ k : Fin 24,
           ∫ t in (0 : ℝ)..1, f ((1 - t) * d b k.val + t * d b (k.val + 1)) ≤
-            match k.val with
-
-              | 0 => ((-2889141873829 : ℝ) / 121250000000000)
-              | 1 => ((-529036895755227 : ℝ) / 6320000000000000)
-              | 2 => ((-12028480828430843 : ℝ) / 74460000000000000)
-              | 3 => ((-85908976543236323 : ℝ) / 352560000000000000)
-              | 4 => ((-6619382253715963 : ℝ) / 21255000000000000)
-              | 5 => ((-109262503707181483 : ℝ) / 309840000000000000)
-              | 6 => ((-61095125983937 : ℝ) / 166500000000000)
-              | 7 => ((-33381278667113579 : ℝ) / 92280000000000000)
-              | 8 => ((-337715839227337 : ℝ) / 973125000000000)
-              | 9 => ((-3198824936938881 : ℝ) / 9680000000000000)
-              | 10 => ((-159465716548057 : ℝ) / 504000000000000)
-              | 11 => ((-36804703940737 : ℝ) / 120000000000000)
-              | 23 => ((-2889141873829 : ℝ) / 121250000000000)
-              | 22 => ((-529036895755227 : ℝ) / 6320000000000000)
-              | 21 => ((-12028480828430843 : ℝ) / 74460000000000000)
-              | 20 => ((-85908976543236323 : ℝ) / 352560000000000000)
-              | 19 => ((-6619382253715963 : ℝ) / 21255000000000000)
-              | 18 => ((-109262503707181483 : ℝ) / 309840000000000000)
-              | 17 => ((-61095125983937 : ℝ) / 166500000000000)
-              | 16 => ((-33381278667113579 : ℝ) / 92280000000000000)
-              | 15 => ((-337715839227337 : ℝ) / 973125000000000)
-              | 14 => ((-3198824936938881 : ℝ) / 9680000000000000)
-              | 13 => ((-159465716548057 : ℝ) / 504000000000000)
-              | 12 => ((-36804703940737 : ℝ) / 120000000000000)
-              | _ => 0 := by
+            dUB k.val := by
         intro k
         have h1 : d b k.val = (d_table ⟨k.val, by omega⟩ : ℝ) / 12000 := hd_eq b ⟨k.val, by omega⟩
         have h2 : d b (k.val + 1) = (d_table ⟨k.val + 1, by omega⟩ : ℝ) / 12000 := hd_eq b ⟨k.val + 1, by omega⟩
         rw [h1, h2]
         dsimp only [f]
-        fin_cases k <;> simp only [d_table]
+        fin_cases k <;> simp only [d_table, dUB]
 
-        · simpa [show (12000 : ℝ) / 12000 = (1 : ℝ) by norm_num, show (11418 : ℝ) / 12000 = ((1903 : ℝ) / 2000) by norm_num] using int_d_0
-        · simpa [show (11418 : ℝ) / 12000 = ((1903 : ℝ) / 2000) by norm_num, show (10470 : ℝ) / 12000 = ((349 : ℝ) / 400) by norm_num] using int_d_1
-        · simpa [show (10470 : ℝ) / 12000 = ((349 : ℝ) / 400) by norm_num, show (9229 : ℝ) / 12000 = ((9229 : ℝ) / 12000) by norm_num] using int_d_2
-        · simpa [show (9229 : ℝ) / 12000 = ((9229 : ℝ) / 12000) by norm_num, show (7760 : ℝ) / 12000 = ((97 : ℝ) / 150) by norm_num] using int_d_3
-        · simpa [show (7760 : ℝ) / 12000 = ((97 : ℝ) / 150) by norm_num, show (6343 : ℝ) / 12000 = ((6343 : ℝ) / 12000) by norm_num] using int_d_4
-        · simpa [show (6343 : ℝ) / 12000 = ((6343 : ℝ) / 12000) by norm_num, show (5052 : ℝ) / 12000 = ((421 : ℝ) / 1000) by norm_num] using int_d_5
-        · simpa [show (5052 : ℝ) / 12000 = ((421 : ℝ) / 1000) by norm_num, show (4053 : ℝ) / 12000 = ((1351 : ℝ) / 4000) by norm_num] using int_d_6
-        · simpa [show (4053 : ℝ) / 12000 = ((1351 : ℝ) / 4000) by norm_num, show (3284 : ℝ) / 12000 = ((821 : ℝ) / 3000) by norm_num] using int_d_7
-        · simpa [show (3284 : ℝ) / 12000 = ((821 : ℝ) / 3000) by norm_num, show (2765 : ℝ) / 12000 = ((553 : ℝ) / 2400) by norm_num] using int_d_8
-        · simpa [show (2765 : ℝ) / 12000 = ((553 : ℝ) / 2400) by norm_num, show (2402 : ℝ) / 12000 = ((1201 : ℝ) / 6000) by norm_num] using int_d_9
-        · simpa [show (2402 : ℝ) / 12000 = ((1201 : ℝ) / 6000) by norm_num, show (2192 : ℝ) / 12000 = ((137 : ℝ) / 750) by norm_num] using int_d_10
-        · simpa [show (2192 : ℝ) / 12000 = ((137 : ℝ) / 750) by norm_num, show (2064 : ℝ) / 12000 = ((43 : ℝ) / 250) by norm_num] using int_d_11
-        · simpa [show (2064 : ℝ) / 12000 = ((43 : ℝ) / 250) by norm_num, show (2192 : ℝ) / 12000 = ((137 : ℝ) / 750) by norm_num] using int_d_rev_11
-        · simpa [show (2192 : ℝ) / 12000 = ((137 : ℝ) / 750) by norm_num, show (2402 : ℝ) / 12000 = ((1201 : ℝ) / 6000) by norm_num] using int_d_rev_10
-        · simpa [show (2402 : ℝ) / 12000 = ((1201 : ℝ) / 6000) by norm_num, show (2765 : ℝ) / 12000 = ((553 : ℝ) / 2400) by norm_num] using int_d_rev_9
-        · simpa [show (2765 : ℝ) / 12000 = ((553 : ℝ) / 2400) by norm_num, show (3284 : ℝ) / 12000 = ((821 : ℝ) / 3000) by norm_num] using int_d_rev_8
-        · simpa [show (3284 : ℝ) / 12000 = ((821 : ℝ) / 3000) by norm_num, show (4053 : ℝ) / 12000 = ((1351 : ℝ) / 4000) by norm_num] using int_d_rev_7
-        · simpa [show (4053 : ℝ) / 12000 = ((1351 : ℝ) / 4000) by norm_num, show (5052 : ℝ) / 12000 = ((421 : ℝ) / 1000) by norm_num] using int_d_rev_6
-        · simpa [show (5052 : ℝ) / 12000 = ((421 : ℝ) / 1000) by norm_num, show (6343 : ℝ) / 12000 = ((6343 : ℝ) / 12000) by norm_num] using int_d_rev_5
-        · simpa [show (6343 : ℝ) / 12000 = ((6343 : ℝ) / 12000) by norm_num, show (7760 : ℝ) / 12000 = ((97 : ℝ) / 150) by norm_num] using int_d_rev_4
-        · simpa [show (7760 : ℝ) / 12000 = ((97 : ℝ) / 150) by norm_num, show (9229 : ℝ) / 12000 = ((9229 : ℝ) / 12000) by norm_num] using int_d_rev_3
-        · simpa [show (9229 : ℝ) / 12000 = ((9229 : ℝ) / 12000) by norm_num, show (10470 : ℝ) / 12000 = ((349 : ℝ) / 400) by norm_num] using int_d_rev_2
-        · simpa [show (10470 : ℝ) / 12000 = ((349 : ℝ) / 400) by norm_num, show (11418 : ℝ) / 12000 = ((1903 : ℝ) / 2000) by norm_num] using int_d_rev_1
-        · simpa [show (11418 : ℝ) / 12000 = ((1903 : ℝ) / 2000) by norm_num, show (12000 : ℝ) / 12000 = (1 : ℝ) by norm_num] using int_d_rev_0
+        · norm_num; simpa only [neg_div, mul_one] using int_d_0
+        · norm_num; simpa only [neg_div] using int_d_1
+        · norm_num; simpa only [neg_div] using int_d_2
+        · norm_num; simpa only [neg_div] using int_d_3
+        · norm_num; simpa only [neg_div] using int_d_4
+        · norm_num; simpa only [neg_div] using int_d_5
+        · norm_num; simpa only [neg_div] using int_d_6
+        · norm_num; simpa only [neg_div] using int_d_7
+        · norm_num; simpa only [neg_div] using int_d_8
+        · norm_num; simpa only [neg_div] using int_d_9
+        · norm_num; simpa only [neg_div] using int_d_10
+        · norm_num; simpa only [neg_div] using int_d_11
+        · norm_num; simpa only [neg_div] using int_d_rev_11
+        · norm_num; simpa only [neg_div] using int_d_rev_10
+        · norm_num; simpa only [neg_div] using int_d_rev_9
+        · norm_num; simpa only [neg_div] using int_d_rev_8
+        · norm_num; simpa only [neg_div] using int_d_rev_7
+        · norm_num; simpa only [neg_div] using int_d_rev_6
+        · norm_num; simpa only [neg_div] using int_d_rev_5
+        · norm_num; simpa only [neg_div] using int_d_rev_4
+        · norm_num; simpa only [neg_div] using int_d_rev_3
+        · norm_num; simpa only [neg_div] using int_d_rev_2
+        · norm_num; simpa only [neg_div] using int_d_rev_1
+        · norm_num; simpa only [neg_div, mul_one] using int_d_rev_0
       calc ∑ k : Fin 24, ∫ t in (0 : ℝ)..1, f ((1 - t) * d b k.val + t * d b (k.val + 1))
-          ≤ ∑ k : Fin 24, match k.val with
-
-              | 0 => ((-2889141873829 : ℝ) / 121250000000000)
-              | 1 => ((-529036895755227 : ℝ) / 6320000000000000)
-              | 2 => ((-12028480828430843 : ℝ) / 74460000000000000)
-              | 3 => ((-85908976543236323 : ℝ) / 352560000000000000)
-              | 4 => ((-6619382253715963 : ℝ) / 21255000000000000)
-              | 5 => ((-109262503707181483 : ℝ) / 309840000000000000)
-              | 6 => ((-61095125983937 : ℝ) / 166500000000000)
-              | 7 => ((-33381278667113579 : ℝ) / 92280000000000000)
-              | 8 => ((-337715839227337 : ℝ) / 973125000000000)
-              | 9 => ((-3198824936938881 : ℝ) / 9680000000000000)
-              | 10 => ((-159465716548057 : ℝ) / 504000000000000)
-              | 11 => ((-36804703940737 : ℝ) / 120000000000000)
-              | 23 => ((-2889141873829 : ℝ) / 121250000000000)
-              | 22 => ((-529036895755227 : ℝ) / 6320000000000000)
-              | 21 => ((-12028480828430843 : ℝ) / 74460000000000000)
-              | 20 => ((-85908976543236323 : ℝ) / 352560000000000000)
-              | 19 => ((-6619382253715963 : ℝ) / 21255000000000000)
-              | 18 => ((-109262503707181483 : ℝ) / 309840000000000000)
-              | 17 => ((-61095125983937 : ℝ) / 166500000000000)
-              | 16 => ((-33381278667113579 : ℝ) / 92280000000000000)
-              | 15 => ((-337715839227337 : ℝ) / 973125000000000)
-              | 14 => ((-3198824936938881 : ℝ) / 9680000000000000)
-              | 13 => ((-159465716548057 : ℝ) / 504000000000000)
-              | 12 => ((-36804703940737 : ℝ) / 120000000000000)
-              | _ => 0 := sum_le_sum fun k _ => hterm k
-        _ = ((-147809600682664895195852314115805512593 : ℝ) / 23051290904263358923414665937500000000) := by norm_num [Fin.sum_univ_succ]
+          ≤ ∑ k : Fin 24, dUB k.val := sum_le_sum fun k _ => hterm k
+        _ = ((-147809600682664895195852314115805512593 : ℝ) / 23051290904263358923414665937500000000) := by norm_num [Fin.sum_univ_succ, dUB]
     have hA_ub : ∑ i : Fin 12, ∑ j : Fin 12, f (A i j) ≤ ((76019120801 : ℝ) / 39062500000) := sum_A_bound
     have hbool : ∑ b : Bool, ∑ k : Fin 24,
         ∫ t in (0 : ℝ)..1, f ((1 - t) * d b k.val + t * d b (k.val + 1)) ≤ 2 * (((-147809600682664895195852314115805512593 : ℝ) / 23051290904263358923414665937500000000)) := by

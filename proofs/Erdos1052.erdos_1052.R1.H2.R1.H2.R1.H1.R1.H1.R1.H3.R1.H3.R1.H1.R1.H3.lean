@@ -16,52 +16,6 @@ The structural H1 is separately proved from the physical component equations.
 
 namespace OMA.OddMinimumCompletion
 
-def H1 : Prop :=
-  ∀ z n : ℕ, z.Prime → 2622 ≤ z → z < 250100 →
-    z ∈ ({7927,8191,16381,37657,131071,228223} : Finset ℕ) →
-    (∀ q : ℕ, q.Prime → q ≠ 2 → q < 1899 → q ∣ z+1 →
-      (q = 19 ∨ q = 991 ∨ q = 1783) ∧ ¬ q^2 ∣ z+1) →
-    Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
-    ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
-    (∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z) →
-    ∏ z ∈ S, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (S.card : ℚ))) ≤ 2101 / 2097 →
-    4 ∣ padicValNat 2 n → 3 ∣ n → 5 ∣ n → 7 ∣ n → 19 ∣ n →
-    (∀ N : Finset ℕ, S ⊆ N → (∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z) →
-      ∏ z ∈ N, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (N.card : ℚ))) ≤ 2101 / 2097 →
-      (∃ z ∈ N, z ∣ 2 ^ padicValNat 2 n + 1 ∧ z % 3 = 2) ∧
-      ∀ z ∈ N, z % 3 = 2 → Even (n.factorization z)) →
-    16 ∣ padicValNat 2 n → padicValNat 2 n % 64 ≠ 32 →
-    31 ∣ n →
-    (∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783) →
-    223 ∣ n → 991 ∣ n → 1783 ∣ n → 48 ≤ padicValNat 2 n →
-    2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)) →
-    2 ≤ S.card → 128 ∣ padicValNat 2 n →
-    S.card ≤ 20 → z ∈ S → (∀ p ∈ S, z ≤ p) → Odd (n.factorization z) →
-    z ∈ ({7927,8191,16381} : Finset ℕ)
-
-def H2 : Prop :=
-  ∃ A : ℕ, ∀ n : ℕ,
-    (∀ q : ℕ, q.Prime → q ≠ 2 → q < 1899 → q ∣ 7927+1 →
-      (q = 19 ∨ q = 991 ∨ q = 1783) ∧ ¬ q^2 ∣ 7927+1) →
-    Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
-    ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
-    (∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z) →
-    ∏ z ∈ S, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (S.card : ℚ))) ≤ 2101 / 2097 →
-    4 ∣ padicValNat 2 n → 3 ∣ n → 5 ∣ n → 7 ∣ n → 19 ∣ n →
-    (∀ N : Finset ℕ, S ⊆ N → (∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z) →
-      ∏ z ∈ N, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (N.card : ℚ))) ≤ 2101 / 2097 →
-      (∃ z ∈ N, z ∣ 2 ^ padicValNat 2 n + 1 ∧ z % 3 = 2) ∧
-      ∀ z ∈ N, z % 3 = 2 → Even (n.factorization z)) →
-    16 ∣ padicValNat 2 n → padicValNat 2 n % 64 ≠ 32 →
-    31 ∣ n →
-    (∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783) →
-    223 ∣ n → 991 ∣ n → 1783 ∣ n → 48 ≤ padicValNat 2 n →
-    2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)) →
-    2 ≤ S.card → 128 ∣ padicValNat 2 n →
-    S.card ≤ 20 → 7927 ∈ S → (∀ p ∈ S, 7927 ≤ p) → Odd (n.factorization 7927) → padicValNat 2 n ≤ A
-
 def H3 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ,
     (∀ q : ℕ, q.Prime → q ≠ 2 → q < 1899 → q ∣ 8191+1 →
@@ -83,43 +37,6 @@ def H3 : Prop :=
     2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)) →
     2 ≤ S.card → 128 ∣ padicValNat 2 n →
     S.card ≤ 20 → 8191 ∈ S → (∀ p ∈ S, 8191 ≤ p) → Odd (n.factorization 8191) → padicValNat 2 n ≤ A
-
-def H4 : Prop :=
-  ∃ A : ℕ, ∀ n : ℕ,
-    (∀ q : ℕ, q.Prime → q ≠ 2 → q < 1899 → q ∣ 16381+1 →
-      (q = 19 ∨ q = 991 ∨ q = 1783) ∧ ¬ q^2 ∣ 16381+1) →
-    Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
-    ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
-    (∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z) →
-    ∏ z ∈ S, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (S.card : ℚ))) ≤ 2101 / 2097 →
-    4 ∣ padicValNat 2 n → 3 ∣ n → 5 ∣ n → 7 ∣ n → 19 ∣ n →
-    (∀ N : Finset ℕ, S ⊆ N → (∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z) →
-      ∏ z ∈ N, (((z : ℚ) + 1) / ((z : ℚ) - 2 - (N.card : ℚ))) ≤ 2101 / 2097 →
-      (∃ z ∈ N, z ∣ 2 ^ padicValNat 2 n + 1 ∧ z % 3 = 2) ∧
-      ∀ z ∈ N, z % 3 = 2 → Even (n.factorization z)) →
-    16 ∣ padicValNat 2 n → padicValNat 2 n % 64 ≠ 32 →
-    31 ∣ n →
-    (∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
-      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783) →
-    223 ∣ n → 991 ∣ n → 1783 ∣ n → 48 ≤ padicValNat 2 n →
-    2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)) →
-    2 ≤ S.card → 128 ∣ padicValNat 2 n →
-    S.card ≤ 20 → 16381 ∈ S → (∀ p ∈ S, 16381 ≤ p) → Odd (n.factorization 16381) → padicValNat 2 n ≤ A
-
-theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R1.H1 := by
-  intro locate h₂ h₃ h₄
-  obtain ⟨A,t₂⟩ := h₂
-  obtain ⟨B,t₃⟩ := h₃
-  obtain ⟨C,t₄⟩ := h₄
-  intro z
-  refine ⟨max A (max B C), ?_⟩
-  intro n zp zl zh cand test hn sq S reps geo adm h4 d3 d5 d7 d19 ext h16 mod64 d31 small d223 d991 d1783 ha thick card h128 card20 mem low odd
-  have loc := locate z n zp zl zh cand test hn sq S reps geo adm h4 d3 d5 d7 d19 ext h16 mod64 d31 small d223 d991 d1783 ha thick card h128 card20 mem low odd
-  simp only [Finset.mem_insert,Finset.mem_singleton] at loc
-  rcases loc with rfl|rfl|rfl
-  · exact (t₂ n test hn sq S reps geo adm h4 d3 d5 d7 d19 ext h16 mod64 d31 small d223 d991 d1783 ha thick card h128 card20 mem low odd).trans (le_max_left ..)
-  · exact (t₃ n test hn sq S reps geo adm h4 d3 d5 d7 d19 ext h16 mod64 d31 small d223 d991 d1783 ha thick card h128 card20 mem low odd).trans ((le_max_left ..).trans (le_max_right ..))
-  · exact (t₄ n test hn sq S reps geo adm h4 d3 d5 d7 d19 ext h16 mod64 d31 small d223 d991 d1783 ha thick card h128 card20 mem low odd).trans ((le_max_right ..).trans (le_max_right ..))
 
 end OMA.OddMinimumCompletion
 
@@ -602,29 +519,6 @@ theorem mass_of_seed {N : Finset ℕ} {a z : ℕ}
     ∑u∈U,weight u ≤ 1/3000 :=
   mass pr geom adm member seed res (OMA.BinaryWitness8191.first_gap (pr z seed).1
     (pr z seed).2 res dyad divides) U smooth
-
-theorem master_of_seed {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hN : ∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (hKr : (K' : ℚ) / K ≤ 1 + 1 / (2097 * 2100))
-    (large : ∀r∈N,8191≤r) (adm : (∏r∈N,(((r:ℚ)+1)/((r:ℚ)-2-(N.card:ℚ))))≤2101/2097)
-    (member : 8191∈N) {z : ℕ} (seed : z∈N) (res : z%3=2) (dyad : 128∣m) (divides : z∣2^m+1)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p) (hm : 20 ≤ m)
-    (T3 : ∀ p ∈ P, 3 ∣ p + 1 → p = 5)
-    (β : ℕ → ℚ)
-    (hB : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1))
-    (h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
-        (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ N → c' ∣ p + 1 → c ≤ c') →
-        β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c)
-    (h1 : 1 ≤ β 3 ∧ 1 ≤ β 7 ∧ 1 ≤ β 31 ∧ 1 ≤ β 127) (h8 : 1 ≤ β 8191)
-    (hfin : 1048577 / 1048576 * (β 3 * β 7 * β 31 * β 127) * (β 8191 * (32768 / 32767)) *
-      ((1 + 1 / (2097 * 2100)) * (1 / (1 - 1/3000))) < 2) :
-    False := by
-  apply OMA.Minimum8191Leaves.masterU hP hN hK hKr
-    (fun r hr => (by decide : 2100≤8191).trans (large r hr)) (1/3000) (by norm_num) ?_
-    E hm T3 β hB h4 h1 h8 hfin
-  exact mass_of_seed (fun r hr => ⟨(hN r hr).1,large r hr⟩) (fun r hr => (hN r hr).2.2)
-    adm member seed res dyad divides
 
 theorem master_2850_of_seed {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (hN : ∀ z ∈ N, z.Prime ∧ 128 ≤ z ∧ N.card + 3 ≤ z)

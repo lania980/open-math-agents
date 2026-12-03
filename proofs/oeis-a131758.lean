@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a131758
 import Mathlib
+noncomputable section
 
 /-!
 # A131758: the row content conjecture fails at n = 8
@@ -13,7 +14,6 @@ Copyright the trureturing contributors. Used and adapted under the Apache Licens
 
 section
 
-namespace D5.S0.Certificates.CopelandA131758PolynomialContentRefutation
 
 open scoped BigOperators
 
@@ -26,7 +26,7 @@ def a (n m : ℕ) : ℚ :=
           (Nat.factorial j : ℚ))
 
 /-- The source polynomial, with coefficients given by its explicit finite formula. -/
-noncomputable def P (n : ℕ) : Polynomial ℚ :=
+def P (n : ℕ) : Polynomial ℚ :=
   ∑ m ∈ Finset.range (n + 1), Polynomial.monomial m (a n m)
 
 /-- An integer realization of the complete row, including its degree-n coefficient. -/
@@ -47,9 +47,7 @@ def claim : Prop :=
     ∀ n : ℕ, 1 ≤ n → ∀ row : Fin (n + 1) → ℤ,
       IsSourceRow n row → rowContent row = D n
 
-end D5.S0.Certificates.CopelandA131758PolynomialContentRefutation
 
-namespace D5.S0.Certificates.CopelandA131758PolynomialContentRefutation
 
 theorem result : ¬ claim := by
   intro h
@@ -72,14 +70,13 @@ theorem result : ¬ claim := by
       exact hd0
     · rw [h1] at hd1
       exact hd1
-  have hd : D 8 = 2 := by exact Nat.two_eq_digitChar.mp rfl
+  have hd : D 8 = 2 := Nat.two_eq_digitChar.mp rfl
   have hp := h.2 8 (by decide) row hrow
   omega
 
-end D5.S0.Certificates.CopelandA131758PolynomialContentRefutation
 
 end
 
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a131758.main) :=
-  D5.S0.Certificates.CopelandA131758PolynomialContentRefutation.result
+  result

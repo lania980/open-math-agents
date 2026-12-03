@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a241967
 import Mathlib
 
 /-!
-# Four-entry window sums in Hardin's seven-entry arrays
+ Four-entry window sums in Hardin's seven-entry arrays
 
 The OEIS problem is https://oeis.org/A241967. R. H. Hardin provided an
 empirical polynomial, and Colin Barker conjectured the generating function
@@ -333,77 +333,11 @@ namespace Window967
 
 open scoped Classical
 
-/-- For arbitrary coordinate and constraint sets, quotient coordinates and the order on remainders
-determine all integral bounds on coordinate differences. A distinguished coordinate is fixed at zero. -/
-noncomputable def differenceConstraintEquiv {I J : Type*} (z : I) (src dst : J → I)
-    (bound : J → ℕ) (Q n : ℕ) :
-    {S : I → Fin (Q*n) // (S z).val = 0 ∧
-      ∀ j, (S (dst j)).val ≤ (S (src j)).val + bound j*n} ≃
-    {w : (I → Fin Q) × (I → Fin n) //
-      (w.2 z).val = 0 ∧ (w.1 z).val = 0 ∧ ∀ j,
-        (w.1 (dst j)).val < (w.1 (src j)).val + bound j ∨
-        ((w.1 (dst j)).val = (w.1 (src j)).val + bound j ∧ w.2 (dst j) ≤ w.2 (src j))} := by
-  let E : (I → Fin (Q*n)) ≃ ((I → Fin Q) × (I → Fin n)) :=
-    (Equiv.piCongrRight (fun _ : I => finProdFinEquiv.symm)).trans
-      (Equiv.arrowProdEquivProdArrow I (fun _ => Fin Q) (fun _ => Fin n))
-  apply E.subtypeEquiv
-  intro S
-  let w := E S
-  have hv (i : I) : (S i).val = n*(w.1 i).val+(w.2 i).val := by
-    change (S i).val = n*((S i).val/n) + (S i).val%n
-    exact (Nat.div_add_mod _ _).symm
-  have hn : 0<n := lt_of_le_of_lt (Nat.zero_le _) (w.2 z).isLt
-  have h0 : (S z).val=0 ↔ (w.2 z).val=0 ∧ (w.1 z).val=0 := by
-    rw [hv z]
-    simp [Nat.add_eq_zero_iff, hn.ne', and_comm]
-  have hc (j : J) : (S (dst j)).val ≤ (S (src j)).val+bound j*n ↔
-      (w.1 (dst j)).val < (w.1 (src j)).val + bound j ∨
-        ((w.1 (dst j)).val = (w.1 (src j)).val + bound j ∧ w.2 (dst j) ≤ w.2 (src j)) := by
-    set a := (w.1 (dst j)).val
-    set b := (w.1 (src j)).val + bound j
-    rw [hv (dst j), hv (src j)]
-    change n*a+(w.2 (dst j)).val ≤ _ ↔ _
-    rw [show n*(w.1 (src j)).val+(w.2 (src j)).val+bound j*n =
-      n*b+(w.2 (src j)).val by unfold b; ring]
-    have hu := (w.2 (dst j)).isLt
-    have hv' := (w.2 (src j)).isLt
-    change _ ↔ a < b ∨ (a=b ∧ (w.2 (dst j)).val ≤ (w.2 (src j)).val)
-    rcases lt_trichotomy a b with h|h|h
-    · have hh := Nat.mul_le_mul_left n (Nat.succ_le_iff.mpr h)
-      rw [Nat.mul_succ] at hh
-      omega
-    · rw [h]
-      simp
-    · have hh := Nat.mul_le_mul_left n (Nat.succ_le_iff.mpr h)
-      rw [Nat.mul_succ] at hh
-      omega
-  change _ ↔ (w.2 z).val=0 ∧ _
-  simp only [h0,hc]
-  tauto
-
 end Window967
 
 namespace Window967
 
 open scoped Classical
-
-/-- The lattice-point count for a bounded system of scaled difference inequalities, with one
-coordinate pinned to zero, has nonnegative integer coefficients in the binomial basis. -/
-theorem differenceConstraint_count (D Q : ℕ) {J : Type*} (src dst : J → Fin (D+1))
-    (bound : J → ℕ) :
-    ∃ c : ℕ → ℕ, ∀ n : ℕ,
-      Fintype.card {S : Fin (D+1) → Fin (Q*(n+1)) // (S 0).val = 0 ∧
-        ∀ j, (S (dst j)).val ≤ (S (src j)).val + bound j*(n+1)} =
-      ∑ d ∈ Finset.range (D+1), c d * n.choose d := by
-  let P (q : Fin (D+1) → Fin Q) (leR : Fin (D+1) → Fin (D+1) → Prop) :=
-    (q 0).val = 0 ∧ ∀ j,
-      (q (dst j)).val < (q (src j)).val + bound j ∨
-      ((q (dst j)).val = (q (src j)).val + bound j ∧ leR (dst j) (src j))
-  obtain ⟨c,hc⟩ := levels_count D P
-  refine ⟨c, fun n => ?_⟩
-  rw [← hc n]
-  simp only [← Nat.card_eq_fintype_card]
-  exact Nat.card_congr (differenceConstraintEquiv 0 src dst bound Q (n+1))
 
 end Window967
 
@@ -636,19 +570,6 @@ open PowerSeries OMA.S_oeis_a241967
 theorem all_counts (n : ℕ) :
     a (n+1)=∑ d : Fin 8, weights d * ((n.choose d.val : ℕ):ℤ) :=
   explicit_counts native_levels native_samples n
-
-/-- Restoring the zero-dilate constant gives the Ehrhart numerator. -/
-theorem ehrhart_numerator :
-    mk (fun n => (a n : ℚ)) * (1-X)^8 =
-      1+49*X+347*X^2+551*X^3+210*X^4+14*X^5 := by
-  have zero : a 0=1 := by decide +kernel
-  have fix : mk (fun n => (a n : ℚ)) = 1+series := by
-    ext n
-    cases n with
-    | zero => simp [series,zero]
-    | succ n => simp [series,coeff_one]
-  rw [fix,add_mul,one_mul,gf_of_explicit all_counts]
-  ring
 
 end Window967
 

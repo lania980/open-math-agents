@@ -6,7 +6,7 @@ import Mathlib.Tactic
 import Mathlib.Data.ZMod.Basic
 
 /-!
-# Fixed points of coefficientwise contracting maps
+ Fixed points of coefficientwise contracting maps
 
 If agreement through degree n−1 implies that the next iterates agree through
 degree n, iteration starting at zero determines a unique formal power series.
@@ -65,7 +65,7 @@ theorem unique {f : R⟦X⟧ → R⟦X⟧} (hf : Contracting f) {a : R⟦X⟧} (
 end
 end Conjectures.SeriesFixedPoint
 
-/-! # Coefficientwise continuity of normalized substitution
+/-!  Coefficientwise continuity of normalized substitution
 
 Agreement in degrees below n is divisibility of the difference by xⁿ.
 Composition preserves this agreement when the inner series have
@@ -149,7 +149,7 @@ theorem close_comp {n : ℕ} {a b f g : PS R} (ha : Vanish a) (hb : Vanish b)
 end
 end Conjectures.Reversion
 
-/-! # Integral fixed point for the coupled reversion equations
+/-!  Integral fixed point for the coupled reversion equations
 
 Integrating the inverse relation replaces a division by each coefficient
 index with a polynomial identity. The two resulting equations contract
@@ -230,38 +230,10 @@ theorem canonical_fixed {k : ℕ} (hk : 0<k) : canonical R k=step k (canonical R
   · simp only [canonical,coeff_mk]
     exact (close_iff ..).mp (step_near (approx_normal k n) (canonical_normal k) (approx_close hk n) hk).2 n (by omega)
 
-theorem fixed_unique {k : ℕ} (hk : 0<k) {p q : Pair R} (hp : Normal p) (hq : Normal q)
-    (fp : p=step k p) (fq : q=step k q) : p=q := by
-  have h (n : ℕ) : Near n p q := by
-    induction n with
-    | zero => simp [Near,Close]
-    | succ n ih => simpa only [← fp,← fq] using step_near hp hq ih hk
-  apply Prod.ext <;> ext n
-  · exact (close_iff ..).mp (h (n+1)).1 n (by omega)
-  · exact (close_iff ..).mp (h (n+1)).2 n (by omega)
-
-def transfer (φ : R →+* S) (p : Pair R) : Pair S := (map φ p.1,map φ p.2)
-
-theorem transfer_normal (φ : R →+* S) {p : Pair R} (hp : Normal p) : Normal (transfer φ p) := by
-  obtain ⟨h₁,h₂⟩ := hp
-  simp only [transfer,Normal,Vanish,← coeff_zero_eq_constantCoeff_apply,coeff_map]
-  simp only [coeff_zero_eq_constantCoeff_apply,h₁,h₂,map_zero,and_self]
-
-theorem transfer_step (φ : R →+* S) {p : Pair R} (hp : Normal p) (k : ℕ) :
-    transfer φ (step k p)=step k (transfer φ p) := by
-  have h:=HasSubst.of_constantCoeff_zero' hp.1
-  have comp (f : PS R) : map φ (subst p.1 f)=subst (map φ p.1) (map φ f) := map_subst (h:=φ) h f
-  apply Prod.ext <;> simp [transfer,step,comp]
-
-theorem transfer_canonical (φ : R →+* S) {k : ℕ} (hk : 0<k) :
-    transfer φ (canonical R k)=canonical S k := by
-  apply fixed_unique hk (transfer_normal _ (canonical_normal k)) (canonical_normal k) _ (canonical_fixed hk)
-  exact (congrArg (transfer φ) (canonical_fixed hk)).trans (transfer_step φ (canonical_normal k) k)
-
 end
 end Conjectures.Reversion
 
-/-! # Sparse exponents of the defining generating series -/
+/-!  Sparse exponents of the defining generating series -/
 
 namespace Conjectures.Reversion
 open PowerSeries Finset
@@ -279,11 +251,6 @@ theorem supported_one (m : ℕ) : Supported m 0 (1:PS R) := by
   intro n h; rw [coeff_one,if_neg (by rintro rfl; exact h (by simp))]
 theorem supported_add {m : ℕ} {c : ZMod m} {a b : PS R} (ha : Supported m c a) (hb : Supported m c b) :
     Supported m c (a+b) := by intro n h; simp [ha n h,hb n h]
-theorem supported_sub {m : ℕ} {c : ZMod m} {a b : PS R} (ha : Supported m c a) (hb : Supported m c b) :
-    Supported m c (a-b) := by intro n h; simp [ha n h,hb n h]
-theorem supported_scale {m : ℕ} {c : ZMod m} {a : PS R} (r : R) (h : Supported m c a) :
-    Supported m c (C r*a) := by intro n hn; rw [coeff_C_mul,h _ hn,mul_zero]
-
 theorem supported_mul {m : ℕ} {c d : ZMod m} {a b : PS R} (h : Supported m c a) (g : Supported m d b) :
     Supported m (c+d) (a*b) := by
   intro n hn
@@ -302,48 +269,10 @@ theorem supported_pow {m : ℕ} {c : ZMod m} {a : PS R} (h : Supported m c a) (k
   | zero => simpa using (supported_one (R:=R) m)
   | succ k ih => simpa only [pow_succ,Nat.cast_succ,mul_add,mul_one] using supported_mul ih h
 
-theorem supported_comp {m : ℕ} {c : ZMod m} {a f : PS R} (ha : Vanish a)
-    (h : Supported m 1 a) (g : Supported m c f) : Supported m c (subst a f) := by
-  intro n hn
-  rw [coeff_comp _ _ ha]
-  apply sum_eq_zero
-  intro j _
-  by_cases hc : (j:ZMod m)=c
-  · have hp : (n:ZMod m)≠1*j := by simpa [hc] using hn
-    rw [supported_pow h j n hp,mul_zero]
-  · rw [g j hc,zero_mul]
-
-theorem canonical_support (k : ℕ) :
-    Supported (2*k) 1 (canonical R k).1 ∧ Supported (2*k) 2 (canonical R k).2 := by
-  let m:=2*k
-  have factor : (2:ZMod m)*(k:ZMod m)=0 := by
-    change (2:ZMod (2*k))*(k:ZMod (2*k))=0
-    simpa only [Nat.cast_mul,Nat.cast_ofNat] using ZMod.natCast_self (2*k)
-  have h (n : ℕ) : Supported m 1 (approximant R k n).1 ∧ Supported m 2 (approximant R k n).2 := by
-    induction n with
-    | zero => exact ⟨supported_zero _ _,supported_zero _ _⟩
-    | succ n h =>
-      obtain ⟨ha,hb⟩ := h
-      have hz:=(approx_normal (R:=R) k n).1
-      have ca:=supported_comp hz ha ha
-      have cb:=supported_comp hz ha hb
-      constructor
-      · apply supported_add (supported_X _)
-        apply supported_scale
-        simpa only [factor,add_zero] using supported_mul ca (supported_pow cb k)
-      · apply supported_add
-        · apply supported_sub
-          · simpa using supported_pow (supported_X (R:=R) m) 2
-          · simpa using supported_pow (supported_sub ha (supported_X m)) 2
-        · simpa only [Nat.cast_add,Nat.cast_one,mul_add,mul_one,factor,zero_add] using supported_pow cb (k+1)
-  constructor
-  · intro n hn; simp only [canonical,coeff_mk]; exact (h (n+1)).1 n hn
-  · intro n hn; simp only [canonical,coeff_mk]; exact (h (n+1)).2 n hn
-
 end
 end Conjectures.Reversion
 
-/-! # Recovering the derivative and both substitution inverses
+/-!  Recovering the derivative and both substitution inverses
 
 The integrated equation is the formal identity
 B = 2xA − A² + B(A)ᵖ. Differentiation forces B′ = 2A, since the error
@@ -437,41 +366,10 @@ theorem canonical_defines {k : ℕ} (hk : 0<k) : Defines k (canonical R k) := by
   have harg := (first_eq_iff hn.1).mpr (congrArg Prod.fst f)
   exact ⟨hn,derivative_fixed hk hn f,harg,reverse_inverse hn.1 (linear_coeff hk hn f) harg⟩
 
-theorem eq_of_deriv {a b : PS ℚ} (hc : constantCoeff a=constantCoeff b)
-    (hd : derivative ℚ a=derivative ℚ b) : a=b := by
-  ext n
-  cases n with
-  | zero => simpa only [coeff_zero_eq_constantCoeff_apply] using hc
-  | succ n =>
-    have h:=congrArg (coeff n) hd
-    simp only [coeff_derivative] at h
-    exact mul_right_cancel₀ (by positivity : (n:ℚ)+1≠0) h
-
-theorem original_fixed {k : ℕ} {p : Pair ℚ} (h : Defines k p) : p=step k p := by
-  obtain ⟨a,b⟩ := p
-  obtain ⟨⟨ha,hb⟩,hd,hinv,_⟩ := h
-  have fa := (first_eq_iff ha).mp hinv
-  change a=X+C ((k+1:ℕ):ℚ)*(subst a a*(subst a b)^k) at fa
-  apply Prod.ext fa
-  apply eq_of_deriv
-  · simp [step,comp_constant ha,ha,hb]
-  · have hs:=HasSubst.of_constantCoeff_zero' ha
-    change derivative ℚ b=derivative ℚ (X^2-(a-X)^2+(subst a b)^(k+1))
-    change derivative ℚ b=2*a at hd
-    simp only [map_add,map_sub,derivative_pow,derivative_X,derivative_subst hs,hd,subst_mul hs,subst_two hs,
-      Nat.add_sub_cancel,Nat.reduceSubDiff,Nat.cast_ofNat,pow_one,mul_one]
-    rw [show (C ((k+1:ℕ):ℚ):PS ℚ)=((k+1:ℕ):PS ℚ) by simp] at fa
-    linear_combination 2*(derivative ℚ a)*fa
-
-theorem integer_origin {k : ℕ} (hk : 0<k) {p : Pair ℚ} (h : Defines k p) :
-    p=transfer (Int.castRingHom ℚ) (canonical ℤ k) := by
-  rw [transfer_canonical _ hk]
-  exact fixed_unique hk h.1 (canonical_normal _) (original_fixed h) (canonical_fixed hk)
-
 end
 end Conjectures.Reversion
 
-/-! # The self-composition equation A = (X + A(A))^b
+/-!  The self-composition equation A = (X + A(A))^b
 
 For b≥2 taking the b-th power gains one order of coefficient
 agreement, giving a unique fixed point with zero constant term.
@@ -561,7 +459,7 @@ theorem support_canonical {b : ℕ} (hb : 2≤b) :
 end
 end Conjectures.SelfComposition
 
-/-! # An integral primitive of the self-composition fixed point
+/-!  An integral primitive of the self-composition fixed point
 
 Put B = X + A(A), so A = B^b. Integration by parts gives
 H = B^(b+1) − (b+1) A A(A) + H(A), with H' = (b+1) A.
@@ -653,7 +551,7 @@ theorem coeff_ratio {b : ℕ} (hb : 2≤b) {a : PS ℤ} (ha : Defines b a) (j : 
 end
 end Conjectures.SelfComposition
 
-/-! # Integral solutions and quotients of Hanna's self-composition equation
+/-!  Integral solutions and quotients of Hanna's self-composition equation
 
 The exponent b + (b²−1)j has successor (b+1)((b−1)j+1).
 The integral primitive therefore supplies the proposed quotient at
@@ -683,7 +581,7 @@ theorem all_powers {b : ℕ} (hb : 2≤b) : Conclusion b := by
 
 end Conjectures.SelfComposition
 
-/-! # The (2n−1)-divisibility of A212425 -/
+/-!  The (2n−1)-divisibility of A212425 -/
 
 namespace Conjectures.SelfComposition
 open PowerSeries Reversion

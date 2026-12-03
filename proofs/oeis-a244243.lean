@@ -1235,107 +1235,12 @@ lemma hR : (PowerSeries.X : PowerSeries ℚ) ^ 35 *
   unfold R
   ring
 
-lemma c0 (n : ℕ) (h1 : 0 ≤ n) (h2 : n < 9) :
+lemma c_all (n : ℕ) (h : n < 78) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8]
-
-lemma c1 (n : ℕ) (h1 : 9 ≤ n) (h2 : n < 18) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17]
-
-lemma c2 (n : ℕ) (h1 : 18 ≤ n) (h2 : n < 27) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20,
-    v21, v22, v23, v24, v25, v26]
-
-lemma c3 (n : ℕ) (h1 : 27 ≤ n) (h2 : n < 35) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20,
-    v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34]
-
-lemma c4 (n : ℕ) (h1 : 35 ≤ n) (h2 : n < 40) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25,
-    v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39]
-
-lemma c5 (n : ℕ) (h1 : 40 ≤ n) (h2 : n < 45) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30,
-    v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44]
-
-lemma c6 (n : ℕ) (h1 : 45 ≤ n) (h2 : n < 50) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35,
-    v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49]
-
-lemma c7 (n : ℕ) (h1 : 50 ≤ n) (h2 : n < 55) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40,
-    v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54]
-
-lemma c8 (n : ℕ) (h1 : 55 ≤ n) (h2 : n < 60) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45,
-    v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59]
-
-lemma c9 (n : ℕ) (h1 : 60 ≤ n) (h2 : n < 65) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50,
-    v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64]
-
-lemma c10 (n : ℕ) (h1 : 65 ≤ n) (h2 : n < 70) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55,
-    v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69]
-
-lemma c11 (n : ℕ) (h1 : 70 ≤ n) (h2 : n < 74) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60,
-    v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73]
-
-lemma c12 (n : ℕ) (h1 : 74 ≤ n) (h2 : n < 78) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64,
-    v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v76, v77]
+  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v76, v77]
 
 lemma hrec (m : ℕ) : (a (m + 78) : ℤ) =
     a (m + 77) + a (m + 76) - a (m + 73) - a (m + 71) - a (m + 70) + a (m + 68) + a (m + 67)
@@ -1421,33 +1326,9 @@ theorem prove_main : (∀ n : ℕ, 78 ≤ n → (a n : ℤ) =
     exact hrec m
   · rw [hL, hR]
     ext n
-    rcases lt_or_ge n 9 with h0 | h0
-    · exact c0 n (Nat.zero_le n) h0
-    rcases lt_or_ge n 18 with h1 | h1
-    · exact c1 n h0 h1
-    rcases lt_or_ge n 27 with h2 | h2
-    · exact c2 n h1 h2
-    rcases lt_or_ge n 35 with h3 | h3
-    · exact c3 n h2 h3
-    rcases lt_or_ge n 40 with h4 | h4
-    · exact c4 n h3 h4
-    rcases lt_or_ge n 45 with h5 | h5
-    · exact c5 n h4 h5
-    rcases lt_or_ge n 50 with h6 | h6
-    · exact c6 n h5 h6
-    rcases lt_or_ge n 55 with h7 | h7
-    · exact c7 n h6 h7
-    rcases lt_or_ge n 60 with h8 | h8
-    · exact c8 n h7 h8
-    rcases lt_or_ge n 65 with h9 | h9
-    · exact c9 n h8 h9
-    rcases lt_or_ge n 70 with h10 | h10
-    · exact c10 n h9 h10
-    rcases lt_or_ge n 74 with h11 | h11
-    · exact c11 n h10 h11
-    rcases lt_or_ge n 78 with h12 | h12
-    · exact c12 n h11 h12
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h12
+    rcases lt_or_ge n 78 with h | h
+    · exact c_all n h
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h
     exact c13 m
 
 end OMA.P_oeis_a244243

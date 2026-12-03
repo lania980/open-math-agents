@@ -67,17 +67,44 @@ case "${1:-}" in
       bash "$0" --land-group "${group[@]}" || true
       group=(); group_since=0
     }
+    # the site's queue (submissions received by the site, tools/site_batch.sh): one claim per pass in every shard
+    # (claims never overlap); a quick no when the site is not live. The first pass of a run claims once more right after
+    # its map is built, before its batches (a pass can take BATCH_PASS_MINUTES and more): the site's queue does not wait
+    # the whole first pass of every run.
+    site_pass() {
+      # (a claim where no file reached a check, every one decided or deferred by filing order first, exits 6: claimed
+      # again at once, up to SITE_CLAIMS_PER_PASS claims, so submissions deferred at the head do not take every claim)
+      local k=0
+      while (( $(date +%s) < end )) && [[ -f $ROOT/tools/site_batch.sh ]]; do
+        k=$(( k + 1 ))
+        # (its deadline: the loop's end plus SITE_DEADLINE_AFTER_LOOP, 70 minutes, which batch-pr.yml's 280-minute step
+        # leaves after its 200-minute loop, less 10 to report: site_batch.sh starts no check it cannot finish by then)
+        rm -rf "$BC.site"; BC="$BC.site" SITE_DEADLINE=$(( end + ${SITE_DEADLINE_AFTER_LOOP:-4200} )) bash "$ROOT/tools/site_batch.sh" 2> "$BC.site.log"; src=$?
+        grep -q 'landed [1-9]' "$BC.site.log" 2>/dev/null && did=1
+        cat "$BC.site.log" >&2
+        # receipt numbers reused (the site's database restored, docs/site-submissions.md): every claim stops there until
+        # it is put right, so say it where the owner sees it (an annotation on the run), not only in the log
+        (( src != 5 )) || echo "::error title=Site queue halted::site_batch.sh: $(grep -m1 'receipt numbers are reused' "$BC.site.log" | cut -c1-300)"
+        (( src == 6 && k < ${SITE_CLAIMS_PER_PASS:-6} )) || break
+      done
+    }
+    first_pass=1
     shards=${BATCH_SHARDS:-1} shard=${BATCH_SHARD:-0}
     [[ $shards =~ ^[1-9][0-9]*$ && $shard =~ ^[0-9]+$ ]] && (( shard < shards )) || { echo "bad BATCH_SHARD/BATCH_SHARDS" >&2; exit 2; }
     while (( $(date +%s) < end )); do
       maybe_sweep
       pass_start=$(date +%s)
-      list_open_batches "$BC.queue" 2>/dev/null || : > "$BC.queue"
+      # (the list is handed to the site's lane of this pass with its start time, tools/site_batch.sh: GitHub's search
+      # limits refuse 6 shards listing twice at once)
+      q_at=$(date +%s); unset SITE_OPEN_QUEUE SITE_OPEN_QUEUE_AT
+      if list_open_batches "$BC.queue"; then export SITE_OPEN_QUEUE="$BC.queue" SITE_OPEN_QUEUE_AT=$q_at
+      else echo "the open batches could not all be listed: none this pass" >&2; fi
       # every open batch's files (one git fetch), for the filing order between batches: an earlier batch from someone
       # else with the same file goes first. Unreadable: the batches of this pass wait (BATCH_OPEN_PATHS=unavailable).
       export BATCH_OPEN_PATHS="$BC.open-paths"
       build_open_paths "$BC.queue" "$BC.open-paths" || { BATCH_OPEN_PATHS=unavailable; echo "the open batches could not be read this pass: the filing order between batches is not checked" >&2; }
       did=0; declare -A this_pass=()
+      if (( first_pass )); then first_pass=0; site_pass; pass_start=$(date +%s); fi   # (the batches still get their pass)
       while read -r n author _opened; do
         [[ $n =~ ^[1-9][0-9]*$ ]] && (( n % shards == shard )) || continue
         (( $(date +%s) - ${tried[$n]:-0} >= ${BATCH_RETRY_MINUTES:-20} * 60 )) || continue
@@ -98,13 +125,7 @@ case "${1:-}" in
         fi
       done < "$BC.queue"
       land_group
-      # the site's queue (submissions received by the site, tools/site_batch.sh): one claim per pass in every shard
-      # (claims never overlap); a quick no when the site is not live
-      if (( $(date +%s) < end )) && [[ -f $ROOT/tools/site_batch.sh ]]; then
-        rm -rf "$BC.site"; BC="$BC.site" bash "$ROOT/tools/site_batch.sh" 2> "$BC.site.log"; src=$?
-        grep -q 'landed [1-9]' "$BC.site.log" 2>/dev/null && did=1
-        cat "$BC.site.log" >&2; (( src == 0 )) || true
-      fi
+      site_pass
       (( did )) || sleep "${BATCH_IDLE_SLEEP:-120}"
     done
     land_group
@@ -438,8 +459,9 @@ plan_landing() {
         if [[ -n ${LAND[$pre]:-} ]]; then NEWPRE[$i]=1
         elif j=$(index_of "$pre"); then
           VERDICT[$i]=rejected; REASON[$i]="its prerequisite $pre in this batch was not merged"; continue
-        elif "${G[@]}" cat-file -e "$START:$pre" 2>/dev/null; then
-          if grep -qxF -- "$pre" <<< "$changed" || ! "${G[@]}" cat-file -e "$live:$pre" 2>/dev/null; then
+        # (from the trees: in the blob-less clone `cat-file -e` fetches the blob, and a failed fetch is not "no such file")
+        elif "${G[@]}" rev-parse -q --verify "$START:$pre" > /dev/null 2>&1; then
+          if grep -qxF -- "$pre" <<< "$changed" || ! "${G[@]}" rev-parse -q --verify "$live:$pre" > /dev/null 2>&1; then
             VERDICT[$i]=rejected; REASON[$i]="$pre changed on main while this batch was checked: send this file again"; continue
           fi
         fi   # no such file: a statement of the imported catalogue (FormalConjectures), which the lint checked
@@ -685,7 +707,8 @@ done
 # Closed only when every file was turned away for a reason of its own: never after a refused push, a moved head, or a
 # checker fault, which a maintainer can retry.
 if (( CLOSE_MOVED )) || [[ -z $MERGED && $CREDIT_ONLY == 0 && $HEAD_MOVED == 0 && $PUSH_FAILED == 0 ]]; then
-  faults=0; for (( i = 0; i < N; i++ )); do [[ ${VERDICT[$i]} == fault ]] && faults=1; done
+  # (defer: the checker could not read main, tools/batch_check.sh prepare: as a fault, tried again)
+  faults=0; for (( i = 0; i < N; i++ )); do [[ ${VERDICT[$i]} == fault || ${VERDICT[$i]} == defer ]] && faults=1; done
   if (( ! faults || CLOSE_MOVED )); then
     for t in 1 2 3; do timeout 60 gh api -X PATCH "repos/$REPO/pulls/$PR" -f state=closed >/dev/null 2>&1 && break; sleep $(( 10 * t )); done
   fi

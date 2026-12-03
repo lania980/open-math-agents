@@ -1,7 +1,9 @@
 import OMAStatements.S_oeis_a351415
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
+import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+import Mathlib.Topology.Instances.AddCircle.Real
 import Mathlib.NumberTheory.Real.Irrational
 
 import Mathlib.Tactic.LinearCombination
@@ -33,70 +35,32 @@ private theorem alpha_sq : alpha ^ 2 + alpha = 1 := by
   unfold alpha
   nlinarith [show (Real.sqrt 5) ^ 2 = 5 from Real.sq_sqrt (by norm_num)]
 
-private theorem fib_phase (n : ℕ) :
-    (Nat.fib (n + 1) : ℝ) * alpha - (Nat.fib n : ℝ) = (-1 : ℝ) ^ n * alpha ^ (n + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hs : (Nat.fib (n + 2) : ℝ) * alpha - (Nat.fib (n + 1) : ℝ) =
-        -alpha * ((Nat.fib (n + 1) : ℝ) * alpha - (Nat.fib n : ℝ)) := by
-      rw [Nat.fib_add_two, Nat.cast_add]
-      linear_combination (Nat.fib (n + 1) : ℝ) * alpha_sq
-    change (Nat.fib (n + 2) : ℝ) * alpha - (Nat.fib (n + 1) : ℝ) = _
-    rw [hs, ih, pow_succ (-1 : ℝ), pow_succ alpha]
-    ring
-
-/-- Every open arc inside [0,1) contains a positive golden-ratio orbit point
-with index beyond any prescribed bound. -/
+open Set in
+/-- The dense golden-ratio rotation on the unit circle returns at arbitrarily
+large natural times to every open subinterval of the unit interval. -/
 theorem arbitrarily_late_phase (N : ℕ) {a b : ℝ}
     (ha : 0 ≤ a) (hb : b ≤ 1) (hab : a < b) :
     ∃ k : ℕ, N < k ∧ a < Int.fract ((k : ℝ) * alpha) ∧ Int.fract ((k : ℝ) * alpha) < b := by
-  have hlim := tendsto_pow_atTop_nhds_zero_of_lt_one alpha_pos.le alpha_lt
-  have hevent : ∀ᶠ j : ℕ in atTop, alpha ^ j < b - a :=
-    hlim.eventually (eventually_lt_nhds (sub_pos.mpr hab))
-  obtain ⟨M,hM⟩ := eventually_atTop.mp hevent
-  let n := 2 * (M + N + 5)
-  let ε := alpha ^ (n + 1)
-  let q := Nat.fib (n + 1)
-  have hε : 0 < ε := pow_pos alpha_pos _
-  have hsmall : ε < b - a := hM _ (by dsimp [n]; omega)
-  have hin : Even n := ⟨M + N + 5, by dsimp [n]; omega⟩
-  have hf : (q : ℝ) * alpha - (Nat.fib n : ℝ) = ε := by
-    have hp := fib_phase n
-    change (q : ℝ) * alpha - (Nat.fib n : ℝ) = _
-    simpa [q, ε, hin.neg_one_pow] using hp
-  have hq : N < q := by
-    exact lt_of_lt_of_le (by dsimp [n]; omega) (Nat.le_fib_self (by dsimp [n]; omega))
-  let r : ℤ := ⌊a / ε⌋ + 1
-  have hr : 0 < r := by
-    dsimp [r]
-    have hf' : 0 ≤ ⌊a / ε⌋ := Int.floor_nonneg.mpr (div_nonneg ha hε.le)
-    omega
-  have hrNat : ↑r.toNat = r := Int.toNat_of_nonneg hr.le
-  have hrt : (r.toNat : ℝ) = (r : ℝ) := by exact_mod_cast hrNat
-  have hlow : a < (r : ℝ) * ε := by
-    have hx := (div_lt_iff₀ hε).mp (Int.lt_floor_add_one (a / ε))
-    simpa [r] using hx
-  have hhigh : (r : ℝ) * ε < b := by
-    have hx := (le_div_iff₀ hε).mp (Int.floor_le (a / ε))
-    dsimp [r]
-    push_cast
-    linarith [show ((⌊a / ε⌋ : ℤ) : ℝ) * ε + ε =
-      (((⌊a / ε⌋ : ℤ) : ℝ) + 1) * ε by ring]
-  let k := q * r.toNat
-  have hk : N < k := by
-    exact hq.trans_le (by dsimp [k]; exact Nat.le_mul_of_pos_right q (by omega))
-  have hexp : (k : ℝ) * alpha = (r : ℝ) * ε +
-      (((r * (Nat.fib n : ℤ)) : ℤ) : ℝ) := by
-    dsimp [k]
-    push_cast
-    rw [hrt]
-    linear_combination (r : ℝ) * hf
-  have hfract : Int.fract ((k : ℝ) * alpha) = (r : ℝ) * ε := by
-    rw [hexp, Int.fract_add_intCast]
-    exact Int.fract_eq_self.mpr ⟨ha.trans hlow.le, hhigh.trans_le hb⟩
-  exact ⟨k, hk, hfract.symm ▸ hlow, hfract.symm ▸ hhigh⟩
-
+  have hr : Irrational alpha := by
+    simpa [alpha] using (((show Nat.Prime 5 by decide).irrational_sqrt.sub_intCast 1).div_intCast (m := 2) (by decide))
+  let : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+  obtain ⟨m,ham,hmb⟩ := exists_between hab
+  let f : ℝ → AddCircle (1 : ℝ) := (↑)
+  have hd : DenseRange (fun k : ℤ => k • f alpha) :=
+    AddCircle.denseRange_zsmul_coe_iff.mpr (by simpa using hr)
+  have hc : MapClusterPt (f m) atTop (fun k : ℕ => k • f alpha) :=
+    ((mapClusterPt_atTop_nsmul_tfae (f m) (f alpha)).out 0 3).2 (hd _)
+  have ho : IsOpen (f '' Ioo a b) := QuotientAddGroup.isOpenMap_coe _ isOpen_Ioo
+  obtain ⟨k,hk,x,hx,he⟩ := frequently_atTop.1
+    (hc.frequently (ho.mem_nhds ⟨m,⟨ham,hmb⟩,rfl⟩)) (N+1)
+  have hx' : x ∈ Ico 0 (0 + (1 : ℝ)) := ⟨ha.trans hx.1.le,by simpa using hx.2.trans_le hb⟩
+  have eq : f (Int.fract ((k : ℝ)*alpha)) = f x := by
+    dsimp [f] at *
+    rw [AddCircle.coe_fract, ← nsmul_eq_mul, AddCircle.coe_nsmul, he]
+  have hfrac : Int.fract ((k : ℝ)*alpha) = x :=
+    (AddCircle.coe_eq_coe_iff_of_mem_Ico
+      ⟨Int.fract_nonneg _, by simpa using Int.fract_lt_one ((k : ℝ)*alpha)⟩ hx').mp eq
+  exact ⟨k,hk,by simpa [hfrac] using hx.1,by simpa [hfrac] using hx.2⟩
 
 private theorem alpha_mul_phi : (alpha + 1) * alpha = 1 := by
   nlinarith [alpha_sq]
@@ -416,82 +380,43 @@ private theorem v_mono : StrictMono v := by
   have hh : v i + 1 ≤ v j := Int.le_floor.mpr h
   omega
 
+/-- The three components of the return arc are partitioned at the inverse
+images of their endpoints. Each cell specifies a delay and its integer winding
+number; the linear inequalities check the translated cell lands in the arc. -/
 private theorem one_small_return (k : ℕ) (hk : 0 < k) (hA : Arc (phase k)) :
     ∃ d : ℕ, (1 ≤ d ∧ d ≤ 3) ∧ Arc (phase (k+d)) ∧ (d=3 → phase k < 1-2*b) := by
   let t := phase k
-  have ht0 : 0 ≤ t := (phase_bounds k).1
-  have ht1 : t < 1 := (phase_bounds k).2
-  have ta : a = (1 - root/5)/2 := rfl
-  have tb : b = root/5 := rfl
-  have tr : alpha = (root-1)/2 := rfl
-  have hc1 : t ≠ 5/2-11*root/10 := by
-    have h := unreach k hk (5/2) (-11/10) (by norm_num)
-    exact fun he => h (by push_cast; linarith only [he])
-  have hc2 : t ≠ 1-2*b := by
-    have h := unreach k hk 1 (-2/5) (by norm_num)
-    exact fun he => h (by push_cast; linarith only [he, tb])
-  have hc3 : t ≠ 3/2-3*root/10 := by
-    have h := unreach k hk (3/2) (-3/10) (by norm_num)
-    exact fun he => h (by push_cast; linarith only [he])
-  have hc4 : t ≠ 5/2-7*root/10 := by
-    have h := unreach k hk (5/2) (-7/10) (by norm_num)
-    exact fun he => h (by push_cast; linarith only [he])
+  have low : 0 ≤ t := (phase_bounds k).1
+  have high : t < 1 := (phase_bounds k).2
+  have c1 := unreach k hk (5/2) (-11/10) (by norm_num)
+  have c2 := unreach k hk 1 (-2/5) (by norm_num)
+  have c3 := unreach k hk (3/2) (-3/10) (by norm_num)
+  have c4 := unreach k hk (5/2) (-7/10) (by norm_num)
   change Arc t at hA
-  rcases hA with hL | ⟨hML,hMR⟩ | hR
-  · by_cases hcut : t < 5/2-11*root/10
-    · refine ⟨2, by decide, ?_, by omega⟩
-      rw [phase_step]
-      have hl : (1 : ℝ) ≤ t+2*alpha := by linarith only [ht0, tr, root_lo]
-      have hu : t+2*alpha < (1 : ℝ)+1 := by linarith only [hcut, tr, root_lo]
-      rw [frac_as (q := 1) (by norm_num at hl ⊢; exact hl) (by norm_num at hu ⊢; exact hu)]
-      exact Or.inl (by norm_num; linarith only [hcut, ta, tr])
-    · have hcut' : 5/2-11*root/10<t := lt_of_le_of_ne (le_of_not_gt hcut) (Ne.symm hc1)
-      by_cases hmid : t < 1-2*b
-      · refine ⟨3, by decide, ?_, fun _ => hmid⟩
-        rw [phase_step]
-        have hl : (1 : ℝ) ≤ t+3*alpha := by linarith only [ht0, tr, root_lo]
-        have hu : t+3*alpha < (1 : ℝ)+1 := by linarith only [hmid, tb, tr, root_hi]
-        rw [frac_as (q := 1) (by norm_num at hl ⊢; exact hl) (by norm_num at hu ⊢; exact hu)]
-        exact Or.inr (Or.inr (by norm_num; linarith only [hcut', ta, tr, root_lo]))
-      · have hmid' : 1-2*b<t := lt_of_le_of_ne (le_of_not_gt hmid) (Ne.symm hc2)
-        refine ⟨1, by decide, ?_, by omega⟩
-        rw [phase_step]
-        have hl : (0 : ℝ) ≤ t+alpha := by linarith only [ht0, alpha_pos]
-        have hu : t+alpha < (0 : ℝ)+1 := by linarith only [hL, ta, tr, root_hi]
-        rw [frac_as (q := 0) (by norm_num at hl ⊢; exact hl) (by norm_num at hu ⊢; exact hu)]
-        exact Or.inr (Or.inr (by norm_num; linarith only [hmid', ta, tb, tr]))
-  · refine ⟨1, by decide, ?_, by omega⟩
-    rw [phase_step]
-    have hl : (1 : ℝ) ≤ t+alpha := by linarith only [hML, tb, tr, root_lo]
-    have hu : t+alpha < (1 : ℝ)+1 := by linarith only [hMR, tb, tr, root_hi]
-    rw [frac_as (q := 1) (by norm_num at hl ⊢; exact hl) (by norm_num at hu ⊢; exact hu)]
-    exact Or.inl (by norm_num; linarith only [hMR, ta, tb, tr, root_hi])
-  · by_cases hcut : t < 3/2-3*root/10
-    · refine ⟨2, by decide, ?_, by omega⟩
-      rw [phase_step]
-      by_cases hcross : t+2*alpha < 2
-      · have hl : (1 : ℝ) ≤ t+2*alpha := by linarith only [hR, ta, tr, root_lo]
-        rw [frac_as (q := 1) (by norm_num at hl ⊢; exact hl) (by norm_num at hcross ⊢; exact hcross)]
-        exact Or.inr (Or.inr (by norm_num; linarith only [hR, tr, root_lo]))
-      · have hu : t+2*alpha < (2 : ℝ)+1 := by linarith only [hcut, tr, root_hi]
-        rw [frac_as (q := 2) (by norm_num; exact le_of_not_gt hcross) (by norm_num at hu ⊢; exact hu)]
-        exact Or.inl (by norm_num; linarith only [hcut, ta, tr, root_hi])
-    · have hcut' : 3/2-3*root/10 < t := lt_of_le_of_ne (le_of_not_gt hcut) (Ne.symm hc3)
-      by_cases hmid : t < 5/2-7*root/10
-      · refine ⟨1, by decide, ?_, by omega⟩
-        rw [phase_step]
-        have hl : (1 : ℝ) ≤ t+alpha := by linarith only [hcut', tr, root_lo]
-        have hu : t+alpha < (1 : ℝ)+1 := by linarith only [ht1, alpha_lt]
-        rw [frac_as (q := 1) (by norm_num at hl ⊢; exact hl) (by norm_num at hu ⊢; exact hu)]
-        exact Or.inr (Or.inl ⟨by norm_num; linarith only [hcut', tr, tb], by norm_num; linarith only [hmid, tr, tb]⟩)
-      · have hmid' : 5/2-7*root/10 < t := lt_of_le_of_ne (le_of_not_gt hmid) (Ne.symm hc4)
-        refine ⟨2, by decide, ?_, by omega⟩
-        rw [phase_step]
-        have hl : (2 : ℝ) ≤ t+2*alpha := by linarith only [hmid', tr, root_lo]
-        have hu : t+2*alpha < (2 : ℝ)+1 := by linarith only [ht1, alpha_lt]
-        rw [frac_as (q := 2) (by norm_num at hl ⊢; exact hl) (by norm_num at hu ⊢; exact hu)]
-        exact Or.inl (by norm_num; linarith only [ht1, ta, tr, root_hi])
-
+  change t ≠ _ at c1 c2 c3 c4
+  push_cast at c1 c2 c3 c4
+  have lo := root_lo
+  have hi := root_hi
+  let hit (d : ℕ) (q : ℤ) : Prop :=
+    (1 ≤ d ∧ d ≤ 3) ∧ (q : ℝ) ≤ t+d*alpha ∧ t+d*alpha < q+1 ∧
+      Arc (t+d*alpha-q) ∧ (d=3 → t < 1-2*b)
+  suffices cover : ∃ d q, hit d q by
+    obtain ⟨d,q,hd,hq,hq',arc,short⟩ := cover
+    refine ⟨d, hd, ?_, short⟩
+    rw [phase_step, frac_as hq hq']
+    exact arc
+  let shift : ℕ × ℤ :=
+    if t < a then
+      if t < 5/2-11*root/10 then (2,1)
+      else if t < 1-2*b then (3,1) else (1,0)
+    else if t < 1-b then (1,1)
+    else if t < 3/2-3*root/10 then
+      if t+2*alpha < 2 then (2,1) else (2,2)
+    else if t < 5/2-7*root/10 then (1,1) else (2,2)
+  refine ⟨shift.1, shift.2, ?_⟩
+  dsimp only [shift]
+  split_ifs <;> dsimp [hit, Arc] at * <;>
+    norm_num [a, b, show alpha = (root-1)/2 from rfl] at * <;> grind only
 
 private def HasSample (g : ℤ) : Prop :=
     ∃ l u : ℝ, 0 ≤ l ∧ l < u ∧ u ≤ 1 ∧

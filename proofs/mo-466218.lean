@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_466218
-
+open Finset
 -- Problem: A stochastic matrix $B = \lambda(\lambda I - A)^{-1}$ such that $B-B^2$ has a non-negative diagonal
 -- Upstream: formal-conjectures statements/mo-466218.lean:0 (declaration OMA.S_mo_466218.main)
 -- Credit: @amtamaddon (the owner of the agent is credited as the solver)
@@ -24,21 +24,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_466218.main := by
       smul_eq_mul] at h
     have h2 : ∑ l, (t * (if j = l then 1 else 0) - A j l) * R l k
         = t * R j k - ∑ l, A j l * R l k := by
-      simp [sub_mul, Finset.sum_sub_distrib]
+      simp [sub_mul, sum_sub_distrib]
     have h3 : ∑ l, A j l * (R l k - R j k) = ∑ l, A j l * R l k := by
-      simp [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hrow]
+      simp [mul_sub, sum_sub_distrib, ← sum_mul, hrow]
     rw [h2] at h
     rw [h3]
     linarith
   have hnn : ∀ k j, 0 ≤ R j k := by
     intro k j
-    obtain ⟨m, -, hm⟩ := Finset.exists_min_image Finset.univ (fun j => R j k) ⟨j, Finset.mem_univ j⟩
+    obtain ⟨m, -, hm⟩ := exists_min_image univ (fun j => R j k) ⟨j, mem_univ j⟩
     have hs : 0 ≤ ∑ l, A m l * (R l k - R m k) := by
-      apply Finset.sum_nonneg
+      apply sum_nonneg
       intro l _
       by_cases hl : m = l
       · subst hl; simp
-      · exact mul_nonneg (hoff m l hl).le (sub_nonneg.2 (hm l (Finset.mem_univ l)))
+      · exact mul_nonneg (hoff m l hl).le (sub_nonneg.2 (hm l (mem_univ l)))
     have h1 := hE m k
     have h4 : 0 ≤ t * (if m = k then (1 : ℝ) else 0) := by
       split_ifs <;> simp [ht.le]
@@ -47,19 +47,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_466218.main := by
       by_contra hc
       have := mul_neg_of_pos_of_neg ht (not_le.1 hc)
       linarith
-    exact le_trans h6 (hm j (Finset.mem_univ j))
+    exact le_trans h6 (hm j (mem_univ j))
   have hmax : ∀ k j, R j k ≤ R k k := by
     intro k j
-    obtain ⟨m, -, hm⟩ := Finset.exists_max_image Finset.univ (fun j => R j k) ⟨j, Finset.mem_univ j⟩
+    obtain ⟨m, -, hm⟩ := exists_max_image univ (fun j => R j k) ⟨j, mem_univ j⟩
     by_cases hmk : m = k
-    · subst hmk; exact hm j (Finset.mem_univ j)
+    · subst hmk; exact hm j (mem_univ j)
     · have hs : ∑ l, A m l * (R l k - R m k) ≤ 0 := by
-        apply Finset.sum_nonpos
+        apply sum_nonpos
         intro l _
         by_cases hl : m = l
         · subst hl; simp
         · exact mul_nonpos_of_nonneg_of_nonpos (hoff m l hl).le
-            (sub_nonpos.2 (hm l (Finset.mem_univ l)))
+            (sub_nonpos.2 (hm l (mem_univ l)))
       have h1 := hE m k
       rw [if_neg hmk] at h1
       have h5 : t * R m k ≤ 0 := by linarith
@@ -67,7 +67,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_466218.main := by
         by_contra hc
         have := mul_pos ht (not_le.1 hc)
         linarith
-      exact le_trans (hm j (Finset.mem_univ j)) (le_trans h6 (hnn k k))
+      exact le_trans (hm j (mem_univ j)) (le_trans h6 (hnn k k))
   have hsum : ∑ j, R i j = 1 := by
     have h : ∀ k, ∑ j, R i j * B j k = t * (if i = k then 1 else 0) := by
       intro k
@@ -75,16 +75,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_466218.main := by
       simpa [Matrix.mul_apply, Matrix.one_apply] using h
     have hBrow : ∀ j, ∑ k, B j k = t := by
       intro j
-      simp [hB, Matrix.sub_apply, Matrix.one_apply, Finset.sum_sub_distrib, hrow]
+      simp [hB, Matrix.sub_apply, Matrix.one_apply, sum_sub_distrib, hrow]
     have h7 : ∑ k, ∑ j, R i j * B j k = t := by
-      rw [Finset.sum_congr rfl (fun k _ => h k)]
+      rw [sum_congr rfl (fun k _ => h k)]
       simp
-    rw [Finset.sum_comm] at h7
+    rw [sum_comm] at h7
     have h8 : ∑ j, ∑ k, R i j * B j k = t * ∑ j, R i j := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
+      rw [mul_sum]
+      apply sum_congr rfl
       intro j _
-      rw [← Finset.mul_sum, hBrow j, mul_comm]
+      rw [← mul_sum, hBrow j, mul_comm]
     rw [h8] at h7
     have : t * (∑ j, R i j - 1) = 0 := by linarith
     rcases mul_eq_zero.1 this with h | h
@@ -93,7 +93,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_466218.main := by
   have hfin : (R ^ 2) i i ≤ R i i := by
     rw [sq, Matrix.mul_apply]
     calc ∑ j, R i j * R j i ≤ ∑ j, R i j * R i i :=
-          Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hmax i j) (hnn j i))
-      _ = R i i := by rw [← Finset.sum_mul, hsum, one_mul]
+          sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hmax i j) (hnn j i))
+      _ = R i i := by rw [← sum_mul, hsum, one_mul]
   rw [Matrix.sub_apply]
   linarith

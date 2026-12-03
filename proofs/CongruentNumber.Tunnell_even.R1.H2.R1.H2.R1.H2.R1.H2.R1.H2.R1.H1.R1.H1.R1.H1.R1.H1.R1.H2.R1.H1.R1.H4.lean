@@ -303,7 +303,7 @@ theorem isCyclic_of_generator {G : Type} [Group G] (g : G)
 
 
 
-abbrev extensionSubgroup {G : Type u} [Group G] [TopologicalSpace G]
+abbrev ES {G : Type u} [Group G] [TopologicalSpace G]
     (K L : ClosedSubgroup G) (_hLK : L.toSubgroup ≤ K.toSubgroup) :
     Subgroup K.toSubgroup :=
   L.toSubgroup.subgroupOf K.toSubgroup
@@ -312,14 +312,14 @@ abbrev extensionSubgroup {G : Type u} [Group G] [TopologicalSpace G]
 
 
 
-noncomputable def extensionFixedRepresentation {G : Type} [Group G]
+noncomputable def EFR {G : Type} [Group G]
     [TopologicalSpace G] (A : Rep.{0} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal) :
-    Rep ℤ (K.toSubgroup ⧸ extensionSubgroup K L hLK) := by
+    (hnormal : (ES K L hLK).Normal) :
+    Rep ℤ (K.toSubgroup ⧸ ES K L hLK) := by
   exact Rep.quotientToInvariants
     (Rep.res K.toSubgroup.subtype A)
-    (extensionSubgroup K L hLK)
+    (ES K L hLK)
 end
 end CyclicCohomology
 end
@@ -403,7 +403,7 @@ namespace AbstractExtension
 
 
 def subgroup (E : AbstractExtension G) : Subgroup E.base.toSubgroup :=
-  extensionSubgroup E.base E.field E.below
+  ES E.base E.field E.below
  
 def quotient (E : AbstractExtension G) : Type u :=
   E.base.toSubgroup ⧸ E.subgroup
@@ -452,13 +452,13 @@ structure FiniteAbstractExtension (G : Type*) [Group G] [TopologicalSpace G]
   finiteQuotient :
     Finite
       (toAbstractExtension.base.toSubgroup ⧸
-        extensionSubgroup toAbstractExtension.base toAbstractExtension.field
+        ES toAbstractExtension.base toAbstractExtension.field
           toAbstractExtension.below)
 namespace FiniteAbstractExtension
 variable (E : FiniteAbstractExtension G)
  
 def subgroup : Subgroup E.base.toSubgroup :=
-  extensionSubgroup E.base E.field E.below
+  ES E.base E.field E.below
  
 def quotient : Type u :=
   E.base.toSubgroup ⧸ E.subgroup
@@ -469,7 +469,7 @@ def quotient : Type u :=
 def ofInclusion (field base : ClosedSubgroup G)
     (below : field.toSubgroup ≤ base.toSubgroup)
     [hfinite : Finite
-      (base.toSubgroup ⧸ extensionSubgroup base field below)] :
+      (base.toSubgroup ⧸ ES base field below)] :
     FiniteAbstractExtension G where
   field := field
   base := base
@@ -484,7 +484,7 @@ instance quotientFinite :
 instance representedQuotientFinite :
     Finite
       (E.base.toSubgroup ⧸
-        extensionSubgroup E.base E.field E.below) :=
+        ES E.base E.field E.below) :=
   E.finiteQuotient
  
 def degree : ℕ+ :=
@@ -499,7 +499,7 @@ def degree : ℕ+ :=
  
 
 @[simp] theorem extensionSubgroup_index_eq_degree :
-    (extensionSubgroup E.base E.field E.below).index = (E.degree : ℕ) := by
+    (ES E.base E.field E.below).index = (E.degree : ℕ) := by
   rw [Subgroup.index, E.degree_coe]
   rfl
 end FiniteAbstractExtension
@@ -518,12 +518,12 @@ variable (T : FiniteTower G)
  
 instance topQuotientFinite :
     Finite (T.middle.toSubgroup ⧸
-      extensionSubgroup T.middle T.top T.top_le_middle) :=
+      ES T.middle T.top T.top_le_middle) :=
   T.finiteTopQuotient
  
 instance baseQuotientFinite :
     Finite (T.base.toSubgroup ⧸
-      extensionSubgroup T.base T.middle T.middle_le_base) :=
+      ES T.base T.middle T.middle_le_base) :=
   T.finiteBaseQuotient
 end FiniteTower
 namespace FiniteResidueAbstractField
@@ -539,12 +539,12 @@ structure FiniteAbstractField (G : Type u) [Group G] [TopologicalSpace G] where
   field : ClosedSubgroup G
    
   finite : Finite ((baseField G).toSubgroup ⧸
-    extensionSubgroup (baseField G) field (le_baseField field))
+    ES (baseField G) field (le_baseField field))
 namespace FiniteAbstractField
  
 instance (K : FiniteAbstractField G) :
     Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) K.field (le_baseField K.field)) :=
+      ES (baseField G) K.field (le_baseField K.field)) :=
   K.finite
 end FiniteAbstractField
 namespace FiniteAbstractFieldExtension
@@ -597,7 +597,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G]
 theorem extensionSubgroup_isClosed
     {G : Type*} [Group G] [TopologicalSpace G]
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup) :
-    IsClosed (extensionSubgroup (G := G) K L hLK : Set K.toSubgroup) := by
+    IsClosed (ES (G := G) K L hLK : Set K.toSubgroup) := by
   change IsClosed ((fun x : K.toSubgroup => (x : G)) ⁻¹' (L : Set G))
   exact L.isClosed'.preimage continuous_subtype_val
 variable [IsTopologicalGroup G]
@@ -619,7 +619,7 @@ theorem mem_extensionSubgroup_iff
     {G : Type*} [Group G] [TopologicalSpace G]
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
     (k : K.toSubgroup) :
-    k ∈ extensionSubgroup (G := G) K L hLK ↔ (k : G) ∈ L :=
+    k ∈ ES (G := G) K L hLK ↔ (k : G) ∈ L :=
   Iff.rfl
 end
 end KummerTheory
@@ -633,7 +633,7 @@ noncomputable section
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
  
 
-def ambientFixedAddSubgroup (A : Rep ℤ G) (H : ClosedSubgroup G) :
+def AFAS (A : Rep ℤ G) (H : ClosedSubgroup G) :
     AddSubgroup A.V := by
   exact
     { carrier := {a | ∀ h : H.toSubgroup, A.ρ h.1 a = a}
@@ -659,14 +659,14 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
  
 
 
-def relativeCosetAction
+def rCA
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a : ambientFixedAddSubgroup A L)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) : A.V :=
+    (a : AFAS A L)
+    (q : K.toSubgroup ⧸ ES K L hLK) : A.V :=
   Quotient.liftOn' q (fun k : K.toSubgroup => A.ρ k.1 a.1) (by
     intro x y hxy
-    have hmem : x⁻¹ * y ∈ extensionSubgroup K L hLK :=
+    have hmem : x⁻¹ * y ∈ ES K L hLK :=
       QuotientGroup.leftRel_apply.mp hxy
     let l : L.toSubgroup := ⟨(x⁻¹ * y).1, hmem⟩
     have hy : y = x * ⟨l.1, hLK l.2⟩ := by
@@ -682,8 +682,8 @@ def relativeCosetAction
 theorem relativeCosetAction_mk
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a : ambientFixedAddSubgroup A L) (k : K.toSubgroup) :
-    relativeCosetAction A K L hLK a (QuotientGroup.mk k) = A.ρ k.1 a.1 :=
+    (a : AFAS A L) (k : K.toSubgroup) :
+    rCA A K L hLK a (QuotientGroup.mk k) = A.ρ k.1 a.1 :=
   rfl
  
 def leftMulCosetEquiv {G : Type*} [Group G]
@@ -701,19 +701,19 @@ def leftMulCosetEquiv {G : Type*} [Group G]
 def relativeNormValue
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : ambientFixedAddSubgroup A L) : A.V := by
-  letI := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  exact ∑ q, relativeCosetAction A K L hLK a q
+    [Finite (K.toSubgroup ⧸ ES K L hLK)]
+    (a : AFAS A L) : A.V := by
+  letI := Fintype.ofFinite (K.toSubgroup ⧸ ES K L hLK)
+  exact ∑ q, rCA A K L hLK a q
  
 theorem relativeCosetAction_add
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a b : ambientFixedAddSubgroup A L)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
-    relativeCosetAction A K L hLK (a + b) q =
-      relativeCosetAction A K L hLK a q +
-        relativeCosetAction A K L hLK b q := by
+    (a b : AFAS A L)
+    (q : K.toSubgroup ⧸ ES K L hLK) :
+    rCA A K L hLK (a + b) q =
+      rCA A K L hLK a q +
+        rCA A K L hLK b q := by
   refine Quotient.inductionOn' q ?_
   intro k
   simp only [relativeCosetAction_mk]
@@ -723,8 +723,8 @@ theorem relativeCosetAction_add
 theorem relativeCosetAction_zero
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
-    relativeCosetAction A K L hLK 0 q = 0 := by
+    (q : K.toSubgroup ⧸ ES K L hLK) :
+    rCA A K L hLK 0 q = 0 := by
   refine Quotient.inductionOn' q ?_
   intro k
   simp only [relativeCosetAction_mk]
@@ -733,15 +733,15 @@ theorem relativeCosetAction_zero
 theorem relativeNormValue_fixed
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : ambientFixedAddSubgroup A L) (k : K.toSubgroup) :
+    [Finite (K.toSubgroup ⧸ ES K L hLK)]
+    (a : AFAS A L) (k : K.toSubgroup) :
     A.ρ k.1 (relativeNormValue A K L hLK a) =
       relativeNormValue A K L hLK a := by
-  let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  have hterm : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
-      A.ρ k.1 (relativeCosetAction A K L hLK a q) =
-        relativeCosetAction A K L hLK a
-          (leftMulCosetEquiv (extensionSubgroup K L hLK) k q) := by
+  let := Fintype.ofFinite (K.toSubgroup ⧸ ES K L hLK)
+  have hterm : ∀ q : K.toSubgroup ⧸ ES K L hLK,
+      A.ρ k.1 (rCA A K L hLK a q) =
+        rCA A K L hLK a
+          (leftMulCosetEquiv (ES K L hLK) k q) := by
     intro q
     refine Quotient.inductionOn' q ?_
     intro x
@@ -751,27 +751,27 @@ theorem relativeNormValue_fixed
     rfl
   rw [relativeNormValue]
   simp_rw [map_sum, hterm]
-  exact (leftMulCosetEquiv (extensionSubgroup K L hLK) k).sum_comp
-    (relativeCosetAction A K L hLK a)
+  exact (leftMulCosetEquiv (ES K L hLK) k).sum_comp
+    (rCA A K L hLK a)
  
 
 
 
 
-def relativeNorm
+def rN
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :
-    ambientFixedAddSubgroup A L →+ ambientFixedAddSubgroup A K where
+    [Finite (K.toSubgroup ⧸ ES K L hLK)] :
+    AFAS A L →+ AFAS A K where
   toFun a := ⟨relativeNormValue A K L hLK a,
     relativeNormValue_fixed A K L hLK a⟩
   map_zero' := by
     apply Subtype.ext
-    let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    let := Fintype.ofFinite (K.toSubgroup ⧸ ES K L hLK)
     simp [relativeNormValue]
   map_add' a b := by
     apply Subtype.ext
-    let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    let := Fintype.ofFinite (K.toSubgroup ⧸ ES K L hLK)
     simp only [AddSubgroup.coe_add, relativeNormValue]
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
@@ -782,9 +782,9 @@ def relativeNorm
 theorem relativeNorm_apply_coe
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : ambientFixedAddSubgroup A L) :
-    ((relativeNorm A K L hLK a : ambientFixedAddSubgroup A K) : A.V) =
+    [Finite (K.toSubgroup ⧸ ES K L hLK)]
+    (a : AFAS A L) :
+    ((rN A K L hLK a : AFAS A K) : A.V) =
       relativeNormValue A K L hLK a :=
   rfl
 end
@@ -805,13 +805,13 @@ theorem relativeTowerQuotientFinite
     (K L M : ClosedSubgroup G)
     (hML : M.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    [Finite (L.toSubgroup ⧸ extensionSubgroup L M hML)] :
+    [Finite (K.toSubgroup ⧸ ES K L hLK)]
+    [Finite (L.toSubgroup ⧸ ES L M hML)] :
     Finite
-      (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) :=
+      (K.toSubgroup ⧸ ES K M (hML.trans hLK)) :=
   Finite.of_equiv
-    ((K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-      (L.toSubgroup ⧸ extensionSubgroup L M hML))
+    ((K.toSubgroup ⧸ ES K L hLK) ×
+      (L.toSubgroup ⧸ ES L M hML))
     (Subgroup.quotientTowerEquiv hML hLK).symm
 namespace DegreeData.FiniteTower
 variable (T : DegreeData.FiniteTower G)
@@ -823,7 +823,7 @@ noncomputable def totalExtension : DegreeData.FiniteAbstractExtension G where
  
 instance totalQuotientFinite :
     Finite (T.base.toSubgroup ⧸
-      extensionSubgroup T.base T.top
+      ES T.base T.top
         (T.top_le_middle.trans T.middle_le_base)) :=
   T.totalExtension.finiteQuotient
 end DegreeData.FiniteTower
@@ -831,12 +831,12 @@ private theorem relativeCosetAction_towerProductEquiv
     (A : Rep ℤ G) (K L M : ClosedSubgroup G)
     (hML : M.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (a : ambientFixedAddSubgroup A M)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK)
-    (r : L.toSubgroup ⧸ extensionSubgroup L M hML) :
-    relativeCosetAction A K M (hML.trans hLK) a
+    (a : AFAS A M)
+    (q : K.toSubgroup ⧸ ES K L hLK)
+    (r : L.toSubgroup ⧸ ES L M hML) :
+    rCA A K M (hML.trans hLK) a
         ((Subgroup.quotientTowerEquiv hML hLK).symm (q, r)) =
-      A.ρ (Quotient.out q).1 (relativeCosetAction A L M hML a r) := by
+      A.ρ (Quotient.out q).1 (rCA A L M hML a r) := by
   refine Quotient.inductionOn' r ?_
   intro x
   have he : (Subgroup.quotientTowerEquiv hML hLK).symm
@@ -851,39 +851,39 @@ private theorem finiteTowerNormTransApplyAux
     (A : Rep ℤ G) (K L M : ClosedSubgroup G)
     (hML : M.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    [Finite (L.toSubgroup ⧸ extensionSubgroup L M hML)]
-    (a : ambientFixedAddSubgroup A M) :
-    letI : Finite (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) :=
+    [Finite (K.toSubgroup ⧸ ES K L hLK)]
+    [Finite (L.toSubgroup ⧸ ES L M hML)]
+    (a : AFAS A M) :
+    letI : Finite (K.toSubgroup ⧸ ES K M (hML.trans hLK)) :=
       relativeTowerQuotientFinite K L M hML hLK
-    relativeNorm A K L hLK (relativeNorm A L M hML a) =
-      relativeNorm A K M (hML.trans hLK) a := by
+    rN A K L hLK (rN A L M hML a) =
+      rN A K M (hML.trans hLK) a := by
   apply Subtype.ext
-  let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  let := Fintype.ofFinite (L.toSubgroup ⧸ extensionSubgroup L M hML)
+  let := Fintype.ofFinite (K.toSubgroup ⧸ ES K L hLK)
+  let := Fintype.ofFinite (L.toSubgroup ⧸ ES L M hML)
   let totalFintype : Fintype
-      (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) :=
+      (K.toSubgroup ⧸ ES K M (hML.trans hLK)) :=
     Fintype.ofEquiv
-      ((K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-        (L.toSubgroup ⧸ extensionSubgroup L M hML))
+      ((K.toSubgroup ⧸ ES K L hLK) ×
+        (L.toSubgroup ⧸ ES L M hML))
       (Subgroup.quotientTowerEquiv hML hLK).symm
   have htotalFintype : Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K M (hML.trans hLK)) = totalFintype :=
+      (K.toSubgroup ⧸ ES K M (hML.trans hLK)) = totalFintype :=
     Subsingleton.elim _ _
-  have houter : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
-      relativeCosetAction A K L hLK (relativeNorm A L M hML a) q =
+  have houter : ∀ q : K.toSubgroup ⧸ ES K L hLK,
+      rCA A K L hLK (rN A L M hML a) q =
         A.ρ (Quotient.out q).1 (relativeNormValue A L M hML a) := by
     intro q
     calc
-      relativeCosetAction A K L hLK (relativeNorm A L M hML a) q =
-          relativeCosetAction A K L hLK (relativeNorm A L M hML a)
+      rCA A K L hLK (rN A L M hML a) q =
+          rCA A K L hLK (rN A L M hML a)
             (QuotientGroup.mk (Quotient.out q)) := by
               exact congrArg
-                (relativeCosetAction A K L hLK (relativeNorm A L M hML a))
+                (rCA A K L hLK (rN A L M hML a))
                 (Quotient.out_eq' q).symm
       _ = A.ρ (Quotient.out q).1
-          ((relativeNorm A L M hML a : ambientFixedAddSubgroup A L) : A.V) :=
-        relativeCosetAction_mk A K L hLK (relativeNorm A L M hML a)
+          ((rN A L M hML a : AFAS A L) : A.V) :=
+        relativeCosetAction_mk A K L hLK (rN A L M hML a)
           (Quotient.out q)
       _ = A.ρ (Quotient.out q).1 (relativeNormValue A L M hML a) := by
         rw [relativeNorm_apply_coe]
@@ -893,39 +893,39 @@ private theorem finiteTowerNormTransApplyAux
   simp only [relativeNormValue]
   simp_rw [map_sum]
   rw [← Fintype.sum_prod_type (f := fun p :
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-      (L.toSubgroup ⧸ extensionSubgroup L M hML) ↦
+    (K.toSubgroup ⧸ ES K L hLK) ×
+      (L.toSubgroup ⧸ ES L M hML) ↦
         A.ρ (Quotient.out p.1).1
-          (relativeCosetAction A L M hML a p.2))]
+          (rCA A L M hML a p.2))]
   calc
-    ∑ p : (K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
-        (L.toSubgroup ⧸ extensionSubgroup L M hML),
-        A.ρ (Quotient.out p.1).1 (relativeCosetAction A L M hML a p.2) =
-      ∑ p, relativeCosetAction A K M (hML.trans hLK) a
+    ∑ p : (K.toSubgroup ⧸ ES K L hLK) ×
+        (L.toSubgroup ⧸ ES L M hML),
+        A.ρ (Quotient.out p.1).1 (rCA A L M hML a p.2) =
+      ∑ p, rCA A K M (hML.trans hLK) a
         ((Subgroup.quotientTowerEquiv hML hLK).symm p) := by
           apply Fintype.sum_congr
           intro p
           exact (relativeCosetAction_towerProductEquiv A K L M hML hLK a p.1 p.2).symm
-    _ = ∑ q, relativeCosetAction A K M (hML.trans hLK) a q :=
+    _ = ∑ q, rCA A K M (hML.trans hLK) a q :=
       (Subgroup.quotientTowerEquiv hML hLK).symm.sum_comp
-        (relativeCosetAction A K M (hML.trans hLK) a)
+        (rCA A K M (hML.trans hLK) a)
 namespace DegreeData.FiniteTower
 variable (T : DegreeData.FiniteTower G)
  
 
 theorem norm_trans_apply (A : Rep ℤ G)
-    (a : ambientFixedAddSubgroup A T.top) :
-    relativeNorm A T.base T.middle T.middle_le_base
-        (relativeNorm A T.middle T.top T.top_le_middle a) =
-      relativeNorm A T.base T.top
+    (a : AFAS A T.top) :
+    rN A T.base T.middle T.middle_le_base
+        (rN A T.middle T.top T.top_le_middle a) =
+      rN A T.base T.top
         (T.top_le_middle.trans T.middle_le_base) a := by
   exact finiteTowerNormTransApplyAux A T.base T.middle T.top
     T.top_le_middle T.middle_le_base a
  
 theorem norm_trans (A : Rep ℤ G) :
-    (relativeNorm A T.base T.middle T.middle_le_base).comp
-        (relativeNorm A T.middle T.top T.top_le_middle) =
-      relativeNorm A T.base T.top
+    (rN A T.base T.middle T.middle_le_base).comp
+        (rN A T.middle T.top T.top_le_middle) =
+      rN A T.base T.top
         (T.top_le_middle.trans T.middle_le_base) := by
   apply AddMonoidHom.ext
   intro a
@@ -946,7 +946,7 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
  
 def fixedFieldInclusion (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup) :
-    ambientFixedAddSubgroup A K →+ ambientFixedAddSubgroup A L where
+    AFAS A K →+ AFAS A L where
   toFun a := ⟨a.1, fun l => a.2 ⟨l.1, hLK l.2⟩⟩
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -968,58 +968,58 @@ section Generic
 variable {G : Type u} [Group G] [TopologicalSpace G]
  
 
-structure FiniteCyclicSubextension (K : FiniteAbstractField G) where
+structure FCS (K : FiniteAbstractField G) where
    
   field : ClosedSubgroup G
    
   below : field.toSubgroup ≤ K.field.toSubgroup
    
-  normal : (extensionSubgroup K.field field below).Normal
+  normal : (ES K.field field below).Normal
    
   finite : Finite (K.field.toSubgroup ⧸
-    extensionSubgroup K.field field below)
+    ES K.field field below)
    
-  generator : K.field.toSubgroup ⧸ extensionSubgroup K.field field below
+  generator : K.field.toSubgroup ⧸ ES K.field field below
    
   generates : ∀ x, x ∈ Subgroup.zpowers generator
-namespace FiniteCyclicSubextension
+namespace FCS
 variable {K : FiniteAbstractField G}
  
 
-abbrev toFiniteAbstractExtension (E : FiniteCyclicSubextension K) :
+abbrev toFiniteAbstractExtension (E : FCS K) :
     DegreeData.FiniteAbstractExtension G where
   field := E.field
   base := K.field
   below := E.below
   finiteQuotient := E.finite
  
-instance (E : FiniteCyclicSubextension K) :
-    (extensionSubgroup K.field E.field E.below).Normal :=
+instance (E : FCS K) :
+    (ES K.field E.field E.below).Normal :=
   E.normal
  
-instance (E : FiniteCyclicSubextension K) :
-    Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field E.field E.below) :=
+instance (E : FCS K) :
+    Finite (K.field.toSubgroup ⧸ ES K.field E.field E.below) :=
   E.finite
  
-noncomputable instance (E : FiniteCyclicSubextension K) :
-    Fintype (K.field.toSubgroup ⧸ extensionSubgroup K.field E.field E.below) :=
+noncomputable instance (E : FCS K) :
+    Fintype (K.field.toSubgroup ⧸ ES K.field E.field E.below) :=
   Fintype.ofFinite _
-end FiniteCyclicSubextension
+end FCS
 end Generic
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
 
 namespace FiniteUnramifiedCyclicExtension
 variable {K : FiniteAbstractField G}
 end FiniteUnramifiedCyclicExtension
-namespace FiniteCyclicSubextension
+namespace FCS
 variable {K : FiniteAbstractField G}
  
 
-noncomputable def fixedRepresentation (E : FiniteCyclicSubextension K)
+noncomputable def fixedRepresentation (E : FCS K)
     (A : Rep ℤ G) :
-    Rep ℤ (K.field.toSubgroup ⧸ extensionSubgroup K.field E.field E.below) :=
-  extensionFixedRepresentation A K.field E.field E.below E.normal
-end FiniteCyclicSubextension
+    Rep ℤ (K.field.toSubgroup ⧸ ES K.field E.field E.below) :=
+  EFR A K.field E.field E.below E.normal
+end FCS
 namespace ValuationData
 end ValuationData
 namespace FiniteUnramifiedCyclicExtension
@@ -1041,7 +1041,7 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
  
 
 structure ClassFieldAxiomCohomologyData (A : Rep ℤ G)
-    (K : FiniteAbstractField G) (E : FiniteCyclicSubextension K) : Prop where
+    (K : FiniteAbstractField G) (E : FCS K) : Prop where
    
   finiteTateHZero : Finite (tateCohomology (E.fixedRepresentation A) 0)
    
@@ -1062,7 +1062,7 @@ structure ClassFieldAxiomCohomologyData (A : Rep ℤ G)
 
 
 def SatisfiesClassFieldAxiom (A : Rep ℤ G) : Prop :=
-  ∀ (K : FiniteAbstractField G) (E : FiniteCyclicSubextension K),
+  ∀ (K : FiniteAbstractField G) (E : FCS K),
     ClassFieldAxiomCohomologyData A K E
 namespace SatisfiesClassFieldAxiom
 variable {A : Rep ℤ G}
@@ -1070,7 +1070,7 @@ variable {A : Rep ℤ G}
 
 theorem tateHZero_card
     (hcf : SatisfiesClassFieldAxiom A)
-    (K : FiniteAbstractField G) (E : FiniteCyclicSubextension K) :
+    (K : FiniteAbstractField G) (E : FCS K) :
     Nat.card (tateCohomology (E.fixedRepresentation A) 0) =
       (E.toFiniteAbstractExtension.degree : ℕ) :=
   (hcf K E).tateHZero_card
@@ -1091,9 +1091,9 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
  
 def finiteNormSubgroup (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :
-    AddSubgroup (ambientFixedAddSubgroup A K) :=
-  (relativeNorm A K L hLK).range
+    [Finite (K.toSubgroup ⧸ ES K L hLK)] :
+    AddSubgroup (AFAS A K) :=
+  (rN A K L hLK).range
  
 
 
@@ -1101,15 +1101,15 @@ def finiteNormSubgroup (A : Rep ℤ G) (K L : ClosedSubgroup G)
 
 def FiniteNormQuotient (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :=
-  ambientFixedAddSubgroup A K ⧸ finiteNormSubgroup A K L hLK
+    [Finite (K.toSubgroup ⧸ ES K L hLK)] :=
+  AFAS A K ⧸ finiteNormSubgroup A K L hLK
  
 
 
 instance finiteNormQuotientAddCommGroup
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :
+    [Finite (K.toSubgroup ⧸ ES K L hLK)] :
     AddCommGroup (FiniteNormQuotient A K L hLK) := by
   unfold FiniteNormQuotient
   infer_instance
@@ -1119,9 +1119,9 @@ instance finiteNormQuotientAddCommGroup
 def finiteNormQuotientConcreteEquiv
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :
+    [Finite (K.toSubgroup ⧸ ES K L hLK)] :
     FiniteNormQuotient A K L hLK ≃+
-      ambientFixedAddSubgroup A K ⧸ finiteNormSubgroup A K L hLK := by
+      AFAS A K ⧸ finiteNormSubgroup A K L hLK := by
   unfold FiniteNormQuotient
   exact AddEquiv.refl _
 end finiteNorms
@@ -1152,9 +1152,9 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
 def extensionFixedRepresentationEquiv
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal) :
-    (extensionFixedRepresentation A K L hLK hnormal).V ≃+
-      ambientFixedAddSubgroup A L where
+    (hnormal : (ES K L hLK).Normal) :
+    (EFR A K L hLK hnormal).V ≃+
+      AFAS A L where
   toFun x := ⟨x.1, by
     intro l
     exact x.2 ⟨⟨l.1, hLK l.2⟩, l.2⟩⟩
@@ -1177,11 +1177,11 @@ def extensionFixedRepresentationEquiv
 theorem extensionFixedRepresentation_action_coe
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (q : K.toSubgroup ⧸ extensionSubgroup K L hLK)
-    (a : (extensionFixedRepresentation A K L hLK hnormal).V) :
-    ((extensionFixedRepresentation A K L hLK hnormal).ρ q a).1 =
-      relativeCosetAction A K L hLK
+    (hnormal : (ES K L hLK).Normal)
+    (q : K.toSubgroup ⧸ ES K L hLK)
+    (a : (EFR A K L hLK hnormal).V) :
+    ((EFR A K L hLK hnormal).ρ q a).1 =
+      rCA A K L hLK
         (extensionFixedRepresentationEquiv A K L hLK hnormal a) q := by
   let := hnormal
   refine Quotient.inductionOn' q ?_
@@ -1193,34 +1193,34 @@ theorem extensionFixedRepresentation_action_coe
 theorem extensionFixedRepresentation_norm_coe
     (A : Rep ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
-    (a : (extensionFixedRepresentation A K L hLK hnormal).V) :
+    (hnormal : (ES K L hLK).Normal)
+    [Finite (K.toSubgroup ⧸ ES K L hLK)]
+    (a : (EFR A K L hLK hnormal).V) :
     letI := hnormal
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-    ((extensionFixedRepresentation A K L hLK hnormal).norm.hom a).1 =
-      ((relativeNorm A K L hLK
+      (K.toSubgroup ⧸ ES K L hLK)
+    ((EFR A K L hLK hnormal).norm.hom a).1 =
+      ((rN A K L hLK
         (extensionFixedRepresentationEquiv A K L hLK hnormal a) :
-          ambientFixedAddSubgroup A K) : A.V) := by
+          AFAS A K) : A.V) := by
   let := hnormal
   let := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (K.toSubgroup ⧸ ES K L hLK)
   rw [relativeNorm_apply_coe]
   simp only [Rep.norm, Representation.norm, relativeNormValue]
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let : Module ℤ M.V := M.hV2
   change ((∑ q, M.ρ q) a).1 =
-    ∑ q, relativeCosetAction A K L hLK
+    ∑ q, rCA A K L hLK
       (extensionFixedRepresentationEquiv A K L hLK hnormal a) q
   rw [LinearMap.sum_apply]
   let coeToAmbient :
-      (extensionFixedRepresentation A K L hLK hnormal).V →+ A.V :=
+      (EFR A K L hLK hnormal).V →+ A.V :=
     { toFun := fun x => x.1
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   change coeToAmbient (∑ q, M.ρ q a) =
-    ∑ q, relativeCosetAction A K L hLK
+    ∑ q, rCA A K L hLK
       (extensionFixedRepresentationEquiv A K L hLK hnormal a) q
   rw [map_sum]
   apply Finset.sum_congr rfl
@@ -1243,36 +1243,36 @@ variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
 def cyclicFixedCycleEquiv
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
-    let M := extensionFixedRepresentation A K L hLK hnormal
+    let M := EFR A K L hLK hnormal
     let T := Rep.FiniteCyclicGroup.normHomCompSub M g
-    ambientFixedAddSubgroup A K ≃+
+    AFAS A K ≃+
       T.moduleCatLeftHomologyData.K := by
   dsimp only
   letI := hnormal
   letI := hfinite
   letI := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  letI : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  letI : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  letI : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  letI : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let T := Rep.FiniteCyclicGroup.normHomCompSub M g
-  let toCycle : ambientFixedAddSubgroup A K →
+  let toCycle : AFAS A K →
       T.moduleCatLeftHomologyData.K := fun a => by
     let aL := fixedFieldInclusion A K L hLK a
     let aM : M.V :=
@@ -1284,9 +1284,9 @@ def cyclicFixedCycleEquiv
     change A.ρ k.1 a.1 = a.1
     exact a.2 k
   let fromCycle : T.moduleCatLeftHomologyData.K →
-      ambientFixedAddSubgroup A K := fun x => by
+      AFAS A K := fun x => by
     let aM : M.V := x.1
-    let aL : ambientFixedAddSubgroup A L :=
+    let aL : AFAS A L :=
       extensionFixedRepresentationEquiv A K L hLK hnormal aM
     have hxzero : T.g.hom aM = 0 := x.2
     have hxg : M.ρ g aM = aM := by
@@ -1299,18 +1299,18 @@ def cyclicFixedCycleEquiv
     refine ⟨aL.1, ?_⟩
     intro k
     have hk := hxall
-      ((QuotientGroup.mk' (extensionSubgroup K L hLK)) k)
+      ((QuotientGroup.mk' (ES K L hLK)) k)
     have haction := extensionFixedRepresentation_action_coe
       A K L hLK hnormal
-      ((QuotientGroup.mk' (extensionSubgroup K L hLK)) k) aM
+      ((QuotientGroup.mk' (ES K L hLK)) k) aM
     have haction' :
         (M.ρ ((QuotientGroup.mk'
-          (extensionSubgroup K L hLK)) k) aM).1 =
+          (ES K L hLK)) k) aM).1 =
           A.ρ k.1 aL.1 := by
       calc
-        _ = relativeCosetAction A K L hLK aL
+        _ = rCA A K L hLK aL
               ((QuotientGroup.mk'
-                (extensionSubgroup K L hLK)) k) := haction
+                (ES K L hLK)) k) := haction
         _ = A.ρ k.1 aL.1 :=
           relativeCosetAction_mk A K L hLK aL k
     exact haction'.symm.trans ((congrArg Subtype.val hk).trans rfl)
@@ -1335,34 +1335,34 @@ def cyclicFixedCycleEquiv
 def cyclicNormClassHom
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
-    let M := extensionFixedRepresentation A K L hLK hnormal
+    let M := EFR A K L hLK hnormal
     let T := Rep.FiniteCyclicGroup.normHomCompSub M g
-    ambientFixedAddSubgroup A K →+
+    AFAS A K →+
       T.moduleCatLeftHomologyData.H := by
   dsimp only
   letI := hnormal
   letI := hfinite
   letI := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  letI : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  letI : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  letI : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  letI : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let T := Rep.FiniteCyclicGroup.normHomCompSub M g
   let e := cyclicFixedCycleEquiv A K L hLK hnormal hfinite g hg
   exact
@@ -1379,22 +1379,22 @@ def cyclicNormClassHom
 theorem cyclicNormClassHom_apply
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g)
-    (a : ambientFixedAddSubgroup A K) :
+    (a : AFAS A K) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
-    let M := extensionFixedRepresentation A K L hLK hnormal
+    let M := EFR A K L hLK hnormal
     let T := Rep.FiniteCyclicGroup.normHomCompSub M g
     cyclicNormClassHom A K L hLK hnormal hfinite g hg a =
       T.moduleCatLeftHomologyData.π
@@ -1405,37 +1405,37 @@ theorem cyclicNormClassHom_apply
 theorem cyclicFixedCycleEquiv_relativeNorm
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g)
-    (a : ambientFixedAddSubgroup A L) :
+    (a : AFAS A L) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
-    let M := extensionFixedRepresentation A K L hLK hnormal
+    let M := EFR A K L hLK hnormal
     let T := Rep.FiniteCyclicGroup.normHomCompSub M g
     cyclicFixedCycleEquiv A K L hLK hnormal hfinite g hg
-        (relativeNorm A K L hLK a) =
+        (rN A K L hLK a) =
       T.moduleCatToCycles
         ((extensionFixedRepresentationEquiv A K L hLK hnormal).symm a) := by
   dsimp only
   let := hnormal
   let := hfinite
   let := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  let : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  let : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  let : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  let : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let T := Rep.FiniteCyclicGroup.normHomCompSub M g
   apply Subtype.ext
   apply Subtype.ext
@@ -1447,31 +1447,31 @@ theorem cyclicFixedCycleEquiv_relativeNorm
 theorem cyclicNormClassHom_ker
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
     (cyclicNormClassHom A K L hLK hnormal hfinite g hg).ker =
       finiteNormSubgroup A K L hLK := by
   let := hnormal
   let := hfinite
   let := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  let : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  let : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  let : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  let : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let T := Rep.FiniteCyclicGroup.normHomCompSub M g
   let : Module ℤ T.X₁ := T.X₁.isModule
   let : Module ℤ (LinearMap.ker T.g.hom) :=
@@ -1489,26 +1489,26 @@ theorem cyclicNormClassHom_ker
     have harange : ea ∈ LinearMap.range T.moduleCatToCycles :=
       (Submodule.Quotient.mk_eq_zero _).1 ha'
     obtain ⟨y, hy⟩ := harange
-    change a ∈ (relativeNorm A K L hLK).range
-    let b : ambientFixedAddSubgroup A L :=
+    change a ∈ (rN A K L hLK).range
+    let b : AFAS A L :=
       extensionFixedRepresentationEquiv A K L hLK hnormal y
     refine ⟨b, ?_⟩
     apply Subtype.ext
     calc
-      (relativeNorm A K L hLK b).1 = (M.norm.hom y).1 :=
+      (rN A K L hLK b).1 = (M.norm.hom y).1 :=
         (extensionFixedRepresentation_norm_coe
           A K L hLK hnormal y).symm
       _ = ea.1.1 :=
         congrArg Subtype.val (congrArg Subtype.val hy)
       _ = a.1 := rfl
   · intro ha
-    change a ∈ (relativeNorm A K L hLK).range at ha
+    change a ∈ (rN A K L hLK).range at ha
     obtain ⟨b, rfl⟩ := ha
     change cyclicNormClassHom A K L hLK hnormal hfinite g hg
-      (relativeNorm A K L hLK b) = 0
+      (rN A K L hLK b) = 0
     rw [cyclicNormClassHom_apply]
     let eb : T.moduleCatLeftHomologyData.K :=
-      e (relativeNorm A K L hLK b)
+      e (rN A K L hLK b)
     change Submodule.mkQ (LinearMap.range T.moduleCatToCycles)
       eb = 0
     apply (Submodule.Quotient.mk_eq_zero _).2
@@ -1521,31 +1521,31 @@ theorem cyclicNormClassHom_ker
 theorem cyclicNormClassHom_surjective
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
     Function.Surjective
       (cyclicNormClassHom A K L hLK hnormal hfinite g hg) := by
   let := hnormal
   let := hfinite
   let := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  let : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  let : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  let : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  let : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let T := Rep.FiniteCyclicGroup.normHomCompSub M g
   let e := cyclicFixedCycleEquiv A K L hLK hnormal hfinite g hg
   have hπ : Function.Surjective T.moduleCatLeftHomologyData.π :=
@@ -1561,21 +1561,21 @@ theorem cyclicNormClassHom_surjective
 def cyclicFiniteNormQuotientEquivConcrete
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
-    let M := extensionFixedRepresentation A K L hLK hnormal
+    let M := EFR A K L hLK hnormal
     let T := Rep.FiniteCyclicGroup.normHomCompSub M g
     FiniteNormQuotient A K L hLK ≃+
       T.moduleCatLeftHomologyData.H := by
@@ -1583,10 +1583,10 @@ def cyclicFiniteNormQuotientEquivConcrete
   letI := hnormal
   letI := hfinite
   letI := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  letI : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  letI : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  letI : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  letI : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
   let f := cyclicNormClassHom A K L hLK hnormal hfinite g hg
   exact
@@ -1601,33 +1601,33 @@ def cyclicFiniteNormQuotientEquivConcrete
 def cyclicConcreteEquivTateHZero
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+      (K.toSubgroup ⧸ ES K L hLK)
     letI : IsCyclic
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       isCyclic_of_generator g hg
     letI : CommGroup
-        (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+        (K.toSubgroup ⧸ ES K L hLK) :=
       IsCyclic.commGroup
-    let M := extensionFixedRepresentation A K L hLK hnormal
+    let M := EFR A K L hLK hnormal
     let T := Rep.FiniteCyclicGroup.normHomCompSub M g
     T.moduleCatLeftHomologyData.H ≃+ tateCohomology M 0 := by
   dsimp only
   letI := hnormal
   letI := hfinite
   letI := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-  letI : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+    (K.toSubgroup ⧸ ES K L hLK)
+  letI : IsCyclic (K.toSubgroup ⧸ ES K L hLK) :=
     isCyclic_of_generator g hg
-  letI : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+  letI : CommGroup (K.toSubgroup ⧸ ES K L hLK) :=
     IsCyclic.commGroup
-  let M := extensionFixedRepresentation A K L hLK hnormal
+  let M := EFR A K L hLK hnormal
   let T := Rep.FiniteCyclicGroup.normHomCompSub M g
   exact
     (T.moduleCatHomologyIso.symm ≪≫
@@ -1637,21 +1637,21 @@ def cyclicConcreteEquivTateHZero
 def cyclicFiniteNormQuotientEquivTateHZero
     (A : Rep ℤ G)
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup)
-    (hnormal : (extensionSubgroup K L hLK).Normal)
-    (hfinite : Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK))
-    (g : K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (hnormal : (ES K L hLK).Normal)
+    (hfinite : Finite (K.toSubgroup ⧸ ES K L hLK))
+    (g : K.toSubgroup ⧸ ES K L hLK)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     letI := hnormal
     letI := hfinite
     letI := Fintype.ofFinite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-    let M := extensionFixedRepresentation A K L hLK hnormal
+      (K.toSubgroup ⧸ ES K L hLK)
+    let M := EFR A K L hLK hnormal
     FiniteNormQuotient A K L hLK ≃+ tateCohomology M 0 := by
   dsimp only
   letI := hnormal
   letI := hfinite
   letI := Fintype.ofFinite
-    (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    (K.toSubgroup ⧸ ES K L hLK)
   exact
     (cyclicFiniteNormQuotientEquivConcrete
       A K L hLK hnormal hfinite g hg).trans
@@ -1663,19 +1663,19 @@ theorem finiteNormQuotientFiniteOfClassFieldAxiom
     (A : Rep ℤ G) (hcf : SatisfiesClassFieldAxiom A)
     (E : DegreeData.FiniteAbstractExtension G)
     [hKfinite : Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) E.base (le_baseField E.base))]
-    (hnormal : (extensionSubgroup E.base E.field E.below).Normal)
+      ES (baseField G) E.base (le_baseField E.base))]
+    (hnormal : (ES E.base E.field E.below).Normal)
     (g : E.base.toSubgroup ⧸
-      extensionSubgroup E.base E.field E.below)
+      ES E.base E.field E.below)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     Finite (FiniteNormQuotient A E.base E.field E.below) := by
   let := hnormal
   let := E.finiteQuotient
   let := Fintype.ofFinite
-    (E.base.toSubgroup ⧸ extensionSubgroup E.base E.field E.below)
-  let M := extensionFixedRepresentation A E.base E.field E.below hnormal
+    (E.base.toSubgroup ⧸ ES E.base E.field E.below)
+  let M := EFR A E.base E.field E.below hnormal
   let Kcf : FiniteAbstractField G := ⟨E.base, hKfinite⟩
-  let Ecf : FiniteCyclicSubextension Kcf :=
+  let Ecf : FCS Kcf :=
     { field := E.field
       below := E.below
       normal := hnormal
@@ -1685,7 +1685,7 @@ theorem finiteNormQuotientFiniteOfClassFieldAxiom
   let : Finite (tateCohomology (Ecf.fixedRepresentation A) 0) :=
     (hcf Kcf Ecf).finiteTateHZero
   exact Finite.of_equiv (tateCohomology (Ecf.fixedRepresentation A) 0) (by
-    simpa [Kcf, Ecf, FiniteCyclicSubextension.fixedRepresentation] using
+    simpa [Kcf, Ecf, FCS.fixedRepresentation] using
         (cyclicFiniteNormQuotientEquivTateHZero
           A E.base E.field E.below hnormal E.finiteQuotient g hg).symm.toEquiv)
  
@@ -1694,20 +1694,20 @@ theorem finiteNormQuotient_card_of_classFieldAxiom
     (A : Rep ℤ G) (hcf : SatisfiesClassFieldAxiom A)
     (E : DegreeData.FiniteAbstractExtension G)
     [hKfinite : Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) E.base (le_baseField E.base))]
-    (hnormal : (extensionSubgroup E.base E.field E.below).Normal)
+      ES (baseField G) E.base (le_baseField E.base))]
+    (hnormal : (ES E.base E.field E.below).Normal)
     (g : E.base.toSubgroup ⧸
-      extensionSubgroup E.base E.field E.below)
+      ES E.base E.field E.below)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     Nat.card (FiniteNormQuotient A E.base E.field E.below) =
       (E.degree : ℕ) := by
   let := hnormal
   let := E.finiteQuotient
   let := Fintype.ofFinite
-    (E.base.toSubgroup ⧸ extensionSubgroup E.base E.field E.below)
-  let M := extensionFixedRepresentation A E.base E.field E.below hnormal
+    (E.base.toSubgroup ⧸ ES E.base E.field E.below)
+  let M := EFR A E.base E.field E.below hnormal
   let Kcf : FiniteAbstractField G := ⟨E.base, hKfinite⟩
-  let Ecf : FiniteCyclicSubextension Kcf :=
+  let Ecf : FCS Kcf :=
     { field := E.field
       below := E.below
       normal := hnormal
@@ -1718,7 +1718,7 @@ theorem finiteNormQuotient_card_of_classFieldAxiom
     (hcf Kcf Ecf).finiteTateHZero
   let : Finite (tateCohomology M 0) := by
     simpa [M, Kcf, Ecf,
-      FiniteCyclicSubextension.fixedRepresentation] using
+      FCS.fixedRepresentation] using
         (inferInstance :
           Finite (tateCohomology (Ecf.fixedRepresentation A) 0))
   let : Finite (FiniteNormQuotient A E.base E.field E.below) :=
@@ -1732,8 +1732,8 @@ theorem finiteNormQuotient_card_of_classFieldAxiom
     _ = (E.degree : ℕ) :=
       by
         simpa [Kcf, Ecf,
-          FiniteCyclicSubextension.fixedRepresentation,
-          FiniteCyclicSubextension.toFiniteAbstractExtension] using
+          FCS.fixedRepresentation,
+          FCS.toFiniteAbstractExtension] using
             hcf.tateHZero_card Kcf Ecf
  
 theorem additiveExtensionQuotient_card
@@ -1741,26 +1741,26 @@ theorem additiveExtensionQuotient_card
     Nat.card
         (Additive
           (E.base.toSubgroup ⧸
-            extensionSubgroup E.base E.field E.below)) =
+            ES E.base E.field E.below)) =
       (E.degree : ℕ) := by
   calc
     Nat.card
         (Additive
           (E.base.toSubgroup ⧸
-            extensionSubgroup E.base E.field E.below)) =
+            ES E.base E.field E.below)) =
         Nat.card
           (E.base.toSubgroup ⧸
-            extensionSubgroup E.base E.field E.below) :=
+            ES E.base E.field E.below) :=
       (Nat.card_congr
         (Additive.ofMul :
           (E.base.toSubgroup ⧸
-              extensionSubgroup E.base E.field E.below) ≃
+              ES E.base E.field E.below) ≃
             Additive
               (E.base.toSubgroup ⧸
-                extensionSubgroup E.base E.field E.below))).symm
-    _ = (extensionSubgroup E.base E.field E.below).index :=
+                ES E.base E.field E.below))).symm
+    _ = (ES E.base E.field E.below).index :=
       (Subgroup.index_eq_card
-        (extensionSubgroup E.base E.field E.below)).symm
+        (ES E.base E.field E.below)).symm
     _ = (E.degree : ℕ) := E.extensionSubgroup_index_eq_degree
  
 
@@ -1768,15 +1768,15 @@ theorem cyclicReciprocity_card_equality
     (A : Rep ℤ G) (hcf : SatisfiesClassFieldAxiom A)
     (E : DegreeData.FiniteAbstractExtension G)
     [Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) E.base (le_baseField E.base))]
-    (hnormal : (extensionSubgroup E.base E.field E.below).Normal)
+      ES (baseField G) E.base (le_baseField E.base))]
+    (hnormal : (ES E.base E.field E.below).Normal)
     (g : E.base.toSubgroup ⧸
-      extensionSubgroup E.base E.field E.below)
+      ES E.base E.field E.below)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
     Nat.card
         (Additive
           (E.base.toSubgroup ⧸
-            extensionSubgroup E.base E.field E.below)) =
+            ES E.base E.field E.below)) =
       Nat.card (FiniteNormQuotient A E.base E.field E.below) := by
   rw [additiveExtensionQuotient_card E,
     finiteNormQuotient_card_of_classFieldAxiom
@@ -1795,66 +1795,66 @@ universe u
 section GroupOnly
 variable {G : Type u} [Group G] [TopologicalSpace G]
  
-structure FiniteGaloisSubextension (K : ClosedSubgroup G) where
+structure FGS (K : ClosedSubgroup G) where
    
   field : ClosedSubgroup G
    
   below : field.toSubgroup ≤ K.toSubgroup
    
-  normal : (extensionSubgroup K field below).Normal
+  normal : (ES K field below).Normal
    
-  finite : Finite (K.toSubgroup ⧸ extensionSubgroup K field below)
-namespace FiniteGaloisSubextension
+  finite : Finite (K.toSubgroup ⧸ ES K field below)
+namespace FGS
 variable {K : ClosedSubgroup G}
  
 
-def extensionQuotient (L : FiniteGaloisSubextension K) : Type u :=
-  K.toSubgroup ⧸ extensionSubgroup K L.field L.below
+def extensionQuotient (L : FGS K) : Type u :=
+  K.toSubgroup ⧸ ES K L.field L.below
  
-instance extensionSubgroup_normalInstance (L : FiniteGaloisSubextension K) :
-    (extensionSubgroup K L.field L.below).Normal :=
+instance extensionSubgroup_normalInstance (L : FGS K) :
+    (ES K L.field L.below).Normal :=
   L.normal
  
 
-instance extensionQuotient_groupInstance (L : FiniteGaloisSubextension K) :
+instance extensionQuotient_groupInstance (L : FGS K) :
     Group L.extensionQuotient := by
   change Group
-    (K.toSubgroup ⧸ extensionSubgroup K L.field L.below)
+    (K.toSubgroup ⧸ ES K L.field L.below)
   infer_instance
  
-instance extensionQuotient_finiteInstance (L : FiniteGaloisSubextension K) :
+instance extensionQuotient_finiteInstance (L : FGS K) :
     Finite L.extensionQuotient :=
   L.finite
  
 
-def extensionQuotientMulEquiv (L : FiniteGaloisSubextension K) :
+def extensionQuotientMulEquiv (L : FGS K) :
     L.extensionQuotient ≃*
-      (K.toSubgroup ⧸ extensionSubgroup K L.field L.below) :=
+      (K.toSubgroup ⧸ ES K L.field L.below) :=
   MulEquiv.refl _
  
-def extensionQuotientMk (L : FiniteGaloisSubextension K) :
+def extensionQuotientMk (L : FGS K) :
     K.toSubgroup →* L.extensionQuotient :=
-  QuotientGroup.mk' (extensionSubgroup K L.field L.below)
+  QuotientGroup.mk' (ES K L.field L.below)
  
 @[simp]
-theorem extensionQuotientMk_apply (L : FiniteGaloisSubextension K)
+theorem extensionQuotientMk_apply (L : FGS K)
     (k : K.toSubgroup) :
     L.extensionQuotientMulEquiv (L.extensionQuotientMk k) =
       (QuotientGroup.mk k :
-        K.toSubgroup ⧸ extensionSubgroup K L.field L.below) :=
+        K.toSubgroup ⧸ ES K L.field L.below) :=
   rfl
  
 @[simp]
-theorem extensionQuotientMk_eq_one_iff (L : FiniteGaloisSubextension K)
+theorem extensionQuotientMk_eq_one_iff (L : FGS K)
     (k : K.toSubgroup) :
     L.extensionQuotientMk k = 1 ↔
-      k ∈ extensionSubgroup K L.field L.below := by
+      k ∈ ES K L.field L.below := by
   constructor
   · intro h
     apply (QuotientGroup.eq_one_iff k).1
     calc
       (QuotientGroup.mk k :
-          K.toSubgroup ⧸ extensionSubgroup K L.field L.below) =
+          K.toSubgroup ⧸ ES K L.field L.below) =
           L.extensionQuotientMulEquiv (L.extensionQuotientMk k) :=
         (L.extensionQuotientMk_apply k).symm
       _ = L.extensionQuotientMulEquiv 1 := congrArg L.extensionQuotientMulEquiv h
@@ -1864,11 +1864,11 @@ theorem extensionQuotientMk_eq_one_iff (L : FiniteGaloisSubextension K)
     rw [L.extensionQuotientMk_apply, L.extensionQuotientMulEquiv.map_one]
     exact (QuotientGroup.eq_one_iff k).2 hk
  
-theorem extensionQuotientMk_surjective (L : FiniteGaloisSubextension K) :
+theorem extensionQuotientMk_surjective (L : FGS K) :
     Function.Surjective L.extensionQuotientMk := by
   intro q
   obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective
-    (extensionSubgroup K L.field L.below) (L.extensionQuotientMulEquiv q)
+    (ES K L.field L.below) (L.extensionQuotientMulEquiv q)
   refine ⟨k, L.extensionQuotientMulEquiv.injective ?_⟩
   rw [L.extensionQuotientMk_apply]
   exact hk
@@ -1878,20 +1878,20 @@ theorem finite_extension_trans
     (hPL : P.toSubgroup ≤ L.toSubgroup)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hPLfinite : Finite
-      (L.toSubgroup ⧸ extensionSubgroup L P hPL)]
+      (L.toSubgroup ⧸ ES L P hPL)]
     [hLKfinite : Finite
-      (K.toSubgroup ⧸ extensionSubgroup K L hLK)] :
-    Finite (K.toSubgroup ⧸ extensionSubgroup K P (hPL.trans hLK)) := by
+      (K.toSubgroup ⧸ ES K L hLK)] :
+    Finite (K.toSubgroup ⧸ ES K P (hPL.trans hLK)) := by
   have hPL0 : P.toSubgroup.relIndex L.toSubgroup ≠ 0 := by
     rw [Subgroup.relIndex]
     exact @Subgroup.index_ne_zero_of_finite L.toSubgroup _
-      (extensionSubgroup L P hPL) hPLfinite
+      (ES L P hPL) hPLfinite
   have hLK0 : L.toSubgroup.relIndex K.toSubgroup ≠ 0 := by
     rw [Subgroup.relIndex]
     exact @Subgroup.index_ne_zero_of_finite K.toSubgroup _
-      (extensionSubgroup K L hLK) hLKfinite
+      (ES K L hLK) hLKfinite
   apply Nat.finite_of_card_ne_zero
-  change (extensionSubgroup K P (hPL.trans hLK)).index ≠ 0
+  change (ES K P (hPL.trans hLK)).index ≠ 0
   simpa [Subgroup.relIndex] using
     Subgroup.relIndex_ne_zero_trans hPL0 hLK0
  
@@ -1901,12 +1901,12 @@ theorem finite_extension_over_intermediate
     (hMK : M.toSubgroup ≤ K.toSubgroup)
     (hPM : P.toSubgroup ≤ M.toSubgroup)
     [hPKfinite : Finite
-      (K.toSubgroup ⧸ extensionSubgroup K P hPK)] :
-    Finite (M.toSubgroup ⧸ extensionSubgroup M P hPM) := by
+      (K.toSubgroup ⧸ ES K P hPK)] :
+    Finite (M.toSubgroup ⧸ ES M P hPM) := by
   have hPK0 : P.toSubgroup.relIndex K.toSubgroup ≠ 0 := by
     rw [Subgroup.relIndex]
     exact @Subgroup.index_ne_zero_of_finite K.toSubgroup _
-      (extensionSubgroup K P hPK) hPKfinite
+      (ES K P hPK) hPKfinite
   have hPM0 : P.toSubgroup.relIndex M.toSubgroup ≠ 0 := by
     intro hzero
     have hmul := Subgroup.relIndex_mul_relIndex
@@ -1914,15 +1914,15 @@ theorem finite_extension_over_intermediate
     rw [hzero, zero_mul] at hmul
     exact hPK0 hmul.symm
   apply Nat.finite_of_card_ne_zero
-  change (extensionSubgroup M P hPM).index ≠ 0
+  change (ES M P hPM).index ≠ 0
   simpa [Subgroup.relIndex] using hPM0
-end FiniteGaloisSubextension
+end FGS
 end GroupOnly
 section Representation
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
-namespace FiniteGaloisSubextension
+namespace FGS
 variable {K : ClosedSubgroup G}
-end FiniteGaloisSubextension
+end FGS
 end Representation
 end
 end ClassFormation
@@ -1935,10 +1935,10 @@ open KummerTheory
 open CyclicCohomology
 noncomputable section
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-namespace FiniteGaloisSubextension
+namespace FGS
 variable {K : ClosedSubgroup G}
  
-def intermediateSubgroup (L : FiniteGaloisSubextension K)
+def intermediateSubgroup (L : FGS K)
     (S : Subgroup L.extensionQuotient) : Subgroup K.toSubgroup := by
   exact S.comap L.extensionQuotientMk
 omit [IsTopologicalGroup G] in
@@ -1946,15 +1946,15 @@ omit [IsTopologicalGroup G] in
 
 @[simp]
 theorem mem_intermediateSubgroup_iff
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient)
+    (L : FGS K) (S : Subgroup L.extensionQuotient)
     (k : K.toSubgroup) :
     k ∈ L.intermediateSubgroup S ↔ L.extensionQuotientMk k ∈ S :=
   Iff.rfl
 omit [IsTopologicalGroup G] in
  
 theorem extensionSubgroup_le_intermediateSubgroup
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
-    extensionSubgroup K L.field L.below ≤ L.intermediateSubgroup S := by
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
+    ES K L.field L.below ≤ L.intermediateSubgroup S := by
   intro x hx
   apply (L.mem_intermediateSubgroup_iff S x).2
   have hmk : L.extensionQuotientMk x = 1 :=
@@ -1964,30 +1964,30 @@ theorem extensionSubgroup_le_intermediateSubgroup
  
 
 
-def intermediateCoset (L : FiniteGaloisSubextension K)
+def intermediateCoset (L : FGS K)
     (q : L.extensionQuotient) : Set K.toSubgroup :=
   {x | L.extensionQuotientMk x = q}
  
 
-private def representativeIntermediateCoset (L : FiniteGaloisSubextension K)
+private def representativeIntermediateCoset (L : FGS K)
     (q : L.extensionQuotient) : Set K.toSubgroup :=
   (fun x : K.toSubgroup =>
       x * Quotient.out (L.extensionQuotientMulEquiv q)) ''
-    (extensionSubgroup K L.field L.below : Set K.toSubgroup)
+    (ES K L.field L.below : Set K.toSubgroup)
 omit [IsTopologicalGroup G] in
  
-theorem mem_intermediateCoset_iff (L : FiniteGaloisSubextension K)
+theorem mem_intermediateCoset_iff (L : FGS K)
     (q : L.extensionQuotient) (x : K.toSubgroup) :
     x ∈ L.intermediateCoset q ↔
       L.extensionQuotientMk x = q :=
   Iff.rfl
 omit [IsTopologicalGroup G] in
 private theorem mem_representativeIntermediateCoset_iff
-    (L : FiniteGaloisSubextension K)
+    (L : FGS K)
     (q : L.extensionQuotient) (x : K.toSubgroup) :
     x ∈ representativeIntermediateCoset L q ↔
       L.extensionQuotientMk x = q := by
-  let : (extensionSubgroup K L.field L.below).Normal := L.normal
+  let : (ES K L.field L.below).Normal := L.normal
   constructor
   · rintro ⟨h, hh, rfl⟩
     apply L.extensionQuotientMulEquiv.injective
@@ -1997,29 +1997,29 @@ private theorem mem_representativeIntermediateCoset_iff
     simpa [div_eq_mul_inv, mul_assoc] using hh
   · intro hx
     have hxout :
-        (QuotientGroup.mk' (extensionSubgroup K L.field L.below)) x =
+        (QuotientGroup.mk' (ES K L.field L.below)) x =
           (QuotientGroup.mk'
-            (extensionSubgroup K L.field L.below))
+            (ES K L.field L.below))
               (Quotient.out (L.extensionQuotientMulEquiv q)) := by
       calc
         (QuotientGroup.mk'
-            (extensionSubgroup K L.field L.below)) x =
+            (ES K L.field L.below)) x =
               L.extensionQuotientMulEquiv (L.extensionQuotientMk x) :=
           (L.extensionQuotientMk_apply x).symm
         _ = L.extensionQuotientMulEquiv q :=
           congrArg L.extensionQuotientMulEquiv hx
         _ = (QuotientGroup.mk'
-            (extensionSubgroup K L.field L.below))
+            (ES K L.field L.below))
               (Quotient.out (L.extensionQuotientMulEquiv q)) :=
           (Quotient.out_eq' (L.extensionQuotientMulEquiv q)).symm
     have hdiv : x / Quotient.out (L.extensionQuotientMulEquiv q) ∈
-        extensionSubgroup K L.field L.below :=
+        ES K L.field L.below :=
       QuotientGroup.eq_iff_div_mem.mp hxout
     refine ⟨x / Quotient.out (L.extensionQuotientMulEquiv q), hdiv, ?_⟩
     simp [div_eq_mul_inv, mul_assoc]
 omit [IsTopologicalGroup G] in
 private theorem intermediateCoset_eq_representativeIntermediateCoset
-    (L : FiniteGaloisSubextension K) (q : L.extensionQuotient) :
+    (L : FGS K) (q : L.extensionQuotient) :
     L.intermediateCoset q = representativeIntermediateCoset L q := by
   ext x
   exact (mem_representativeIntermediateCoset_iff L q x).symm
@@ -2027,7 +2027,7 @@ omit [IsTopologicalGroup G] in
  
 
 theorem intermediateSubgroup_eq_iUnion_cosets
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
     (L.intermediateSubgroup S : Set K.toSubgroup) =
       ⋃ q ∈ (S : Set L.extensionQuotient), L.intermediateCoset q := by
   ext x
@@ -2043,20 +2043,20 @@ theorem intermediateSubgroup_eq_iUnion_cosets
     rw [(mem_intermediateCoset_iff L q x).1 hxq]
     exact hqS
 private theorem representativeIntermediateCoset_isClosed
-    (L : FiniteGaloisSubextension K) (q : L.extensionQuotient) :
+    (L : FGS K) (q : L.extensionQuotient) :
     IsClosed (representativeIntermediateCoset L q) := by
   exact isClosedMap_mul_right
     (Quotient.out (L.extensionQuotientMulEquiv q)) _
     (extensionSubgroup_isClosed K L.field L.below)
  
 
-theorem intermediateCoset_isClosed (L : FiniteGaloisSubextension K)
+theorem intermediateCoset_isClosed (L : FGS K)
     (q : L.extensionQuotient) : IsClosed (L.intermediateCoset q) := by
   rw [intermediateCoset_eq_representativeIntermediateCoset]
   exact representativeIntermediateCoset_isClosed L q
  
 
-theorem intermediateSubgroup_isClosed (L : FiniteGaloisSubextension K)
+theorem intermediateSubgroup_isClosed (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     IsClosed (L.intermediateSubgroup S : Set K.toSubgroup) := by
   let : Finite L.extensionQuotient := L.finite
@@ -2064,7 +2064,7 @@ theorem intermediateSubgroup_isClosed (L : FiniteGaloisSubextension K)
   have hfinite : (S : Set L.extensionQuotient).Finite := Set.toFinite _
   exact hfinite.isClosed_biUnion fun q _ => intermediateCoset_isClosed L q
  
-def intermediateField (L : FiniteGaloisSubextension K)
+def intermediateField (L : FGS K)
     (S : Subgroup L.extensionQuotient) : ClosedSubgroup G where
   toSubgroup := (L.intermediateSubgroup S).map K.toSubgroup.subtype
   isClosed' := by
@@ -2074,7 +2074,7 @@ def intermediateField (L : FiniteGaloisSubextension K)
     exact K.isClosed'.isClosedMap_subtype_val _
       (intermediateSubgroup_isClosed L S)
  
-theorem intermediateField_le_base (L : FiniteGaloisSubextension K)
+theorem intermediateField_le_base (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     (L.intermediateField S).toSubgroup ≤ K.toSubgroup := by
   rintro _ ⟨m, hm, rfl⟩
@@ -2082,12 +2082,12 @@ theorem intermediateField_le_base (L : FiniteGaloisSubextension K)
  
 
 theorem extensionSubgroup_intermediateField_eq
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
-    extensionSubgroup K (L.intermediateField S)
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
+    ES K (L.intermediateField S)
         (L.intermediateField_le_base S) =
       L.intermediateSubgroup S := by
   ext x
-  simp [extensionSubgroup, intermediateField]
+  simp [ES, intermediateField]
   rw [Subgroup.mem_subgroupOf]
   constructor
   · rintro ⟨y, hy, hxy⟩
@@ -2096,12 +2096,12 @@ theorem extensionSubgroup_intermediateField_eq
   · intro hx
     exact ⟨x, hx, rfl⟩
  
-theorem field_le_intermediateField (L : FiniteGaloisSubextension K)
+theorem field_le_intermediateField (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     L.field.toSubgroup ≤ (L.intermediateField S).toSubgroup := by
   intro x hx
   let xK : K.toSubgroup := ⟨x, L.below hx⟩
-  have hxH : xK ∈ extensionSubgroup K L.field L.below :=
+  have hxH : xK ∈ ES K L.field L.below :=
     (mem_extensionSubgroup_iff K L.field L.below xK).2 hx
   have hxP : xK ∈ L.intermediateSubgroup S :=
     L.extensionSubgroup_le_intermediateSubgroup S hxH
@@ -2109,10 +2109,10 @@ theorem field_le_intermediateField (L : FiniteGaloisSubextension K)
  
 
 theorem extensionSubgroup_over_intermediate_eq_comap
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
-    extensionSubgroup (L.intermediateField S) L.field
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
+    ES (L.intermediateField S) L.field
         (L.field_le_intermediateField S) =
-      (extensionSubgroup K L.field L.below).comap
+      (ES K L.field L.below).comap
         (Subgroup.inclusion (L.intermediateField_le_base S)) := by
   ext x
   rw [mem_extensionSubgroup_iff, Subgroup.mem_comap,
@@ -2121,62 +2121,62 @@ theorem extensionSubgroup_over_intermediate_eq_comap
  
 
 theorem extensionSubgroup_over_intermediate_normal
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
-    (extensionSubgroup (L.intermediateField S) L.field
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
+    (ES (L.intermediateField S) L.field
       (L.field_le_intermediateField S)).Normal := by
   rw [extensionSubgroup_over_intermediate_eq_comap]
   infer_instance
  
 theorem extension_over_intermediate_finite
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
     Finite ((L.intermediateField S).toSubgroup ⧸
-      extensionSubgroup (L.intermediateField S) L.field
+      ES (L.intermediateField S) L.field
         (L.field_le_intermediateField S)) := by
   let : Finite (K.toSubgroup ⧸
-      extensionSubgroup K L.field L.below) := L.finite
-  exact FiniteGaloisSubextension.finite_extension_over_intermediate
+      ES K L.field L.below) := L.finite
+  exact FGS.finite_extension_over_intermediate
     L.below (L.intermediateField_le_base S)
       (L.field_le_intermediateField S)
  
 
 theorem intermediateField_finite
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
-    Finite (K.toSubgroup ⧸ extensionSubgroup K (L.intermediateField S)
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
+    Finite (K.toSubgroup ⧸ ES K (L.intermediateField S)
       (L.intermediateField_le_base S)) := by
   rw [extensionSubgroup_intermediateField_eq]
-  let : (extensionSubgroup K L.field L.below).FiniteIndex :=
+  let : (ES K L.field L.below).FiniteIndex :=
     @Subgroup.finiteIndex_of_finite_quotient K.toSubgroup _
-      (extensionSubgroup K L.field L.below) L.finite
+      (ES K L.field L.below) L.finite
   let : (L.intermediateSubgroup S).FiniteIndex :=
     Subgroup.finiteIndex_of_le (L.extensionSubgroup_le_intermediateSubgroup S)
   exact Subgroup.finite_quotient_of_finiteIndex
 omit [IsTopologicalGroup G] in
  
 theorem intermediateSubgroup_normal
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient)
+    (L : FGS K) (S : Subgroup L.extensionQuotient)
     (hS : S.Normal) : (L.intermediateSubgroup S).Normal := by
   let : S.Normal := hS
   exact hS.comap L.extensionQuotientMk
  
 theorem intermediateField_normal
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient)
+    (L : FGS K) (S : Subgroup L.extensionQuotient)
     (hS : S.Normal) :
-    (extensionSubgroup K (L.intermediateField S)
+    (ES K (L.intermediateField S)
       (L.intermediateField_le_base S)).Normal := by
   rw [extensionSubgroup_intermediateField_eq]
   exact L.intermediateSubgroup_normal S hS
  
-def lowerFiniteGalois (L : FiniteGaloisSubextension K)
+def lowerFiniteGalois (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
-    FiniteGaloisSubextension (L.intermediateField S) where
+    FGS (L.intermediateField S) where
   field := L.field
   below := L.field_le_intermediateField S
   normal := L.extensionSubgroup_over_intermediate_normal S
   finite := L.extension_over_intermediate_finite S
  
-def intermediateFiniteGalois (L : FiniteGaloisSubextension K)
+def intermediateFiniteGalois (L : FGS K)
     (S : Subgroup L.extensionQuotient) (hS : S.Normal) :
-    FiniteGaloisSubextension K where
+    FGS K where
   field := L.intermediateField S
   below := L.intermediateField_le_base S
   normal := L.intermediateField_normal S hS
@@ -2184,7 +2184,7 @@ def intermediateFiniteGalois (L : FiniteGaloisSubextension K)
  
 
 
-def lowerRestrictionHom (L : FiniteGaloisSubextension K)
+def lowerRestrictionHom (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     (L.intermediateField S).toSubgroup →* S :=
   (L.extensionQuotientMk.comp
@@ -2201,7 +2201,7 @@ def lowerRestrictionHom (L : FiniteGaloisSubextension K)
  
 
 @[simp]
-theorem lowerRestrictionHom_apply_coe (L : FiniteGaloisSubextension K)
+theorem lowerRestrictionHom_apply_coe (L : FGS K)
     (S : Subgroup L.extensionQuotient)
     (m : (L.intermediateField S).toSubgroup) :
     ((L.lowerRestrictionHom S m : S) : L.extensionQuotient) =
@@ -2210,7 +2210,7 @@ theorem lowerRestrictionHom_apply_coe (L : FiniteGaloisSubextension K)
   rfl
  
 
-theorem lowerRestrictionHom_surjective (L : FiniteGaloisSubextension K)
+theorem lowerRestrictionHom_surjective (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     Function.Surjective (L.lowerRestrictionHom S) := by
   intro s
@@ -2227,10 +2227,10 @@ theorem lowerRestrictionHom_surjective (L : FiniteGaloisSubextension K)
   change L.extensionQuotientMk k = s
   exact hk
  
-theorem lowerRestrictionHom_ker (L : FiniteGaloisSubextension K)
+theorem lowerRestrictionHom_ker (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     MonoidHom.ker (L.lowerRestrictionHom S) =
-      extensionSubgroup (L.intermediateField S) L.field
+      ES (L.intermediateField S) L.field
         (L.field_le_intermediateField S) := by
   ext m
   rw [MonoidHom.mem_ker, mem_extensionSubgroup_iff]
@@ -2242,14 +2242,14 @@ theorem lowerRestrictionHom_ker (L : FiniteGaloisSubextension K)
         ((L.lowerRestrictionHom S m : S) : L.extensionQuotient) = 1 :=
       congrArg Subtype.val hm
     rw [lowerRestrictionHom_apply_coe] at hq
-    have hH : mK ∈ extensionSubgroup K L.field L.below :=
+    have hH : mK ∈ ES K L.field L.below :=
       (L.extensionQuotientMk_eq_one_iff mK).1 hq
     exact (mem_extensionSubgroup_iff K L.field L.below
       mK).1 hH
   · intro hm
     let mK : K.toSubgroup :=
       ⟨m.1, L.intermediateField_le_base S m.property⟩
-    have hH : mK ∈ extensionSubgroup K L.field L.below :=
+    have hH : mK ∈ ES K L.field L.below :=
       (mem_extensionSubgroup_iff K L.field L.below mK).2 hm
     have hq : L.extensionQuotientMk mK = 1 :=
       (L.extensionQuotientMk_eq_one_iff mK).2 hH
@@ -2258,10 +2258,10 @@ theorem lowerRestrictionHom_ker (L : FiniteGaloisSubextension K)
     exact hq
  
 
-noncomputable def lowerQuotientEquiv (L : FiniteGaloisSubextension K)
+noncomputable def lowerQuotientEquiv (L : FGS K)
     (S : Subgroup L.extensionQuotient) :
     (L.lowerFiniteGalois S).extensionQuotient ≃* S := by
-  letI : (extensionSubgroup (L.intermediateField S) L.field
+  letI : (ES (L.intermediateField S) L.field
       (L.field_le_intermediateField S)).Normal :=
     L.extensionSubgroup_over_intermediate_normal S
   exact (L.lowerFiniteGalois S).extensionQuotientMulEquiv.trans
@@ -2273,45 +2273,45 @@ omit [IsTopologicalGroup G] in
  
 
 theorem intermediateSubgroup_map_quotient_eq
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient) :
+    (L : FGS K) (S : Subgroup L.extensionQuotient) :
     (L.intermediateSubgroup S).map L.extensionQuotientMk = S := by
   exact Subgroup.map_comap_eq_self_of_surjective
     L.extensionQuotientMk_surjective S
  
 instance intermediateField_normalInstance
-    (L : FiniteGaloisSubextension K) (S : Subgroup L.extensionQuotient)
+    (L : FGS K) (S : Subgroup L.extensionQuotient)
     [hS : S.Normal] :
-    (extensionSubgroup K (L.intermediateField S)
+    (ES K (L.intermediateField S)
       (L.intermediateField_le_base S)).Normal :=
   L.intermediateField_normal S hS
  
 
-def upperQuotient (L : FiniteGaloisSubextension K)
+def upperQuotient (L : FGS K)
     (S : Subgroup L.extensionQuotient) : Type _ :=
   L.extensionQuotient ⧸ S
  
-instance upperQuotient_groupInstance (L : FiniteGaloisSubextension K)
+instance upperQuotient_groupInstance (L : FGS K)
     (S : Subgroup L.extensionQuotient) [S.Normal] :
     Group (L.upperQuotient S) := by
   change Group (L.extensionQuotient ⧸ S)
   infer_instance
  
-def upperQuotientMulEquiv (L : FiniteGaloisSubextension K)
+def upperQuotientMulEquiv (L : FGS K)
     (S : Subgroup L.extensionQuotient) [S.Normal] :
     L.upperQuotient S ≃* (L.extensionQuotient ⧸ S) :=
   MulEquiv.refl _
  
 
-noncomputable def upperQuotientEquiv (L : FiniteGaloisSubextension K)
+noncomputable def upperQuotientEquiv (L : FGS K)
     (S : Subgroup L.extensionQuotient) [S.Normal] :
     L.upperQuotient S ≃*
       (L.intermediateFiniteGalois S inferInstance).extensionQuotient := by
-  let H := extensionSubgroup K L.field L.below
+  let H := ES K L.field L.below
   let P := L.intermediateSubgroup S
   let π : K.toSubgroup →* L.extensionQuotient := L.extensionQuotientMk
   have hHP : H ≤ P := L.extensionSubgroup_le_intermediateSubgroup S
   have hmap : P.map π = S := L.intermediateSubgroup_map_quotient_eq S
-  have hupper : extensionSubgroup K (L.intermediateField S)
+  have hupper : ES K (L.intermediateField S)
       (L.intermediateField_le_base S) = P :=
     L.extensionSubgroup_intermediateField_eq S
   letI : H.Normal := L.normal
@@ -2322,7 +2322,7 @@ noncomputable def upperQuotientEquiv (L : FiniteGaloisSubextension K)
       ((QuotientGroup.quotientQuotientEquivQuotient H P hHP).trans
         ((QuotientGroup.quotientMulEquivOfEq hupper.symm).trans
           (L.intermediateFiniteGalois S inferInstance).extensionQuotientMulEquiv.symm)))
-end FiniteGaloisSubextension
+end FGS
 end
 end ClassFormation
 end
@@ -2337,20 +2337,20 @@ universe u
 section Representation
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G]
-namespace FiniteGaloisSubextension
+namespace FGS
 variable {K : ClosedSubgroup G}
-end FiniteGaloisSubextension
+end FGS
 end Representation
 section GroupOnly
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-namespace FiniteGaloisSubextension
+namespace FGS
 variable {K : ClosedSubgroup G}
  
 
 
 
 theorem exists_cyclicIntermediateFields
-    (L : FiniteGaloisSubextension K)
+    (L : FGS K)
     [IsMulCommutative L.extensionQuotient] :
     ∃ (I : Type 0) (_ : Fintype I) (m : I → ℕ),
       (∀ i, 1 < m i) ∧
@@ -2359,11 +2359,11 @@ theorem exists_cyclicIntermediateFields
         (∀ i, Function.Surjective (f i)) ∧
         (⨅ i, MonoidHom.ker (f i)) = ⊥ ∧
         (∀ i, IsCyclic
-          (K.toSubgroup ⧸ extensionSubgroup K
+          (K.toSubgroup ⧸ ES K
             (L.intermediateField (MonoidHom.ker (f i)))
             (L.intermediateField_le_base (MonoidHom.ker (f i))))) ∧
         (∀ i, Finite
-          (K.toSubgroup ⧸ extensionSubgroup K
+          (K.toSubgroup ⧸ ES K
             (L.intermediateField (MonoidHom.ker (f i)))
             (L.intermediateField_le_base (MonoidHom.ker (f i))))) := by
   let : CommGroup L.extensionQuotient :=
@@ -2383,14 +2383,14 @@ theorem exists_cyclicIntermediateFields
     exact (L.upperQuotientEquiv (MonoidHom.ker (f i))).isCyclic.1 hsource
   · intro i
     exact L.intermediateField_finite (MonoidHom.ker (f i))
-end FiniteGaloisSubextension
+end FGS
 end GroupOnly
 section Representation
 variable {G : IntegralRepGroupType} [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G]
-namespace FiniteGaloisSubextension
+namespace FGS
 variable {K : ClosedSubgroup G}
-end FiniteGaloisSubextension
+end FGS
 end Representation
 end
 end ClassFormation
@@ -2411,15 +2411,15 @@ abbrev B (A : Rep ℤ G) (H : ClosedSubgroup G) :=
 abbrev N (A : Rep ℤ G) (H J : ClosedSubgroup G) (a : A.V) :=
   ∃ b : B A J, ∑ᶠ q : U H ⧸ M H J, A.ρ q.out.val b.val = a
 theorem native_norm (A : Rep ℤ G) (H J : ClosedSubgroup G) (h : J ≤ H)
-    [Finite (U H ⧸ M H J)] (a : ambientFixedAddSubgroup A H) :
-    N A H J a.val ↔ a ∈ (relativeNorm A H J h).range := by
+    [Finite (U H ⧸ M H J)] (a : AFAS A H) :
+    N A H J a.val ↔ a ∈ (rN A H J h).range := by
   letI : Fintype (U H ⧸ M H J) := Fintype.ofFinite _
-  have sum (b : ambientFixedAddSubgroup A J) :
-      ∑ᶠ q : U H ⧸ M H J, A.ρ q.out.val b.val = (relativeNorm A H J h b).val := by
+  have sum (b : AFAS A J) :
+      ∑ᶠ q : U H ⧸ M H J, A.ρ q.out.val b.val = (rN A H J h b).val := by
     rw [finsum_eq_sum_of_fintype]
     apply Finset.sum_congr rfl
     intro q _
-    exact congrArg (relativeCosetAction A H J h b) (Quotient.out_eq' q)
+    exact congrArg (rCA A H J h b) (Quotient.out_eq' q)
   constructor
   · rintro ⟨b,hb⟩
     exact ⟨b, Subtype.ext ((sum b).symm.trans hb)⟩
@@ -2429,7 +2429,7 @@ theorem finite_index (H : FiniteAbstractField G) : (U H.field).FiniteIndex := by
   letI := H.finite
   constructor
   rw [← Subgroup.relIndex_top_right]
-  exact Subgroup.index_ne_zero_of_finite (H := extensionSubgroup (baseField G) H.field (le_baseField _))
+  exact Subgroup.index_ne_zero_of_finite (H := ES (baseField G) H.field (le_baseField _))
 def finiteField (H : ClosedSubgroup G) [(U H).FiniteIndex] : FiniteAbstractField G :=
   ⟨H, by
     apply Nat.finite_of_card_ne_zero
@@ -2458,7 +2458,7 @@ theorem tate_iff (A : Rep ℤ G) : Tate A ↔ SatisfiesClassFieldAxiom A := by
   · intro hc H J _ h hnormal htype hcyclic
     obtain ⟨g,hg⟩ := IsCyclic.exists_generator (α:=U H ⧸ M H J)
     let K := finiteField H
-    let E : FiniteCyclicSubextension K := ⟨J,h,hnormal,@Finite.of_fintype _ htype,g,hg⟩
+    let E : FCS K := ⟨J,h,hnormal,@Finite.of_fintype _ htype,g,hg⟩
     have c := hc K E
     have htype' : htype = Fintype.ofFinite (U H ⧸ M H J) := Subsingleton.elim _ _
     constructor
@@ -2487,10 +2487,10 @@ theorem comp_dvd {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 variable (A : Rep ℤ G)
-abbrev index (K : FiniteAbstractField G) (E : FiniteGaloisSubextension K.field) :=
+abbrev index (K : FiniteAbstractField G) (E : FGS K.field) :=
   letI := E.finite
-  (relativeNorm A K.field E.field E.below).range.index
-def CyclicBound : Prop := ∀ (K : FiniteAbstractField G) (E : FiniteGaloisSubextension K.field)
+  (rN A K.field E.field E.below).range.index
+def CyclicBound : Prop := ∀ (K : FiniteAbstractField G) (E : FGS K.field)
     [IsCyclic E.extensionQuotient], index A K E ∣ Nat.card E.extensionQuotient
 theorem cyclic (cf : SatisfiesClassFieldAxiom A) : CyclicBound A := by
   intro K E hc
@@ -2498,7 +2498,7 @@ theorem cyclic (cf : SatisfiesClassFieldAxiom A) : CyclicBound A := by
   letI := E.normal
   letI := K.finite
   let T := DegreeData.FiniteAbstractExtension.ofInclusion E.field K.field E.below
-  letI : Finite ((baseField G).toSubgroup ⧸ extensionSubgroup (baseField G) T.base (le_baseField T.base)) := K.finite
+  letI : Finite ((baseField G).toSubgroup ⧸ ES (baseField G) T.base (le_baseField T.base)) := K.finite
   obtain ⟨g,hg⟩ := IsCyclic.exists_generator (α:=E.extensionQuotient)
   have eq := cyclicReciprocity_card_equality A cf T E.normal g hg
   have e := finiteNormQuotientConcreteEquiv A K.field E.field E.below
@@ -2509,7 +2509,7 @@ private theorem proper_card {Q : Type*} [Group Q] [Finite Q] (S : Subgroup Q) (h
   have hs := (S.subtype_injective.bijective_of_nat_card_le (Nat.le_of_not_gt h)).surjective
   apply hS
   exact top_unique fun x _ => by obtain ⟨a,rfl⟩ := hs x; exact a.property
-theorem bound (c : CyclicBound A) (K : FiniteAbstractField G) (E : FiniteGaloisSubextension K.field)
+theorem bound (c : CyclicBound A) (K : FiniteAbstractField G) (E : FGS K.field)
     [comm : IsMulCommutative E.extensionQuotient] : index A K E ∣ Nat.card E.extensionQuotient := by
   letI := E.finite
   let Q := E.extensionQuotient
@@ -2533,7 +2533,7 @@ theorem bound (c : CyclicBound A) (K : FiniteAbstractField G) (E : FiniteGaloisS
   let Y := E.lowerFiniteGalois S
   let hsub := E.intermediateField_le_base S
   let K' : FiniteAbstractField G := ⟨E.intermediateField S,
-    FiniteGaloisSubextension.finite_extension_trans hsub (le_baseField K.field)⟩
+    FGS.finite_extension_trans hsub (le_baseField K.field)⟩
   letI : IsCyclic X.extensionQuotient := hcy i
   letI : IsMulCommutative Y.extensionQuotient := ⟨⟨fun a b =>
     (E.lowerQuotientEquiv S).injective (by rw [map_mul,map_mul,mul_comm])⟩⟩
@@ -2544,12 +2544,12 @@ theorem bound (c : CyclicBound A) (K : FiniteAbstractField G) (E : FiniteGaloisS
   let T : DegreeData.FiniteTower G := {
     base := K.field, middle := K'.field, top := E.field, top_le_middle := Y.below, middle_le_base := X.below
     finiteTopQuotient := Y.finite, finiteBaseQuotient := X.finite }
-  letI : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field K'.field X.below) := X.finite
-  letI : Finite (K'.field.toSubgroup ⧸ extensionSubgroup K'.field E.field Y.below) := Y.finite
-  have tower := comp_dvd (relativeNorm A K'.field E.field Y.below) (relativeNorm A K.field K'.field X.below)
+  letI : Finite (K.field.toSubgroup ⧸ ES K.field K'.field X.below) := X.finite
+  letI : Finite (K'.field.toSubgroup ⧸ ES K'.field E.field Y.below) := Y.finite
+  have tower := comp_dvd (rN A K'.field E.field Y.below) (rN A K.field K'.field X.below)
   have total : index A K E ∣ index A K' Y * index A K X := by
-    rw [show (relativeNorm A K.field K'.field X.below).comp (relativeNorm A K'.field E.field Y.below) =
-      relativeNorm A K.field E.field E.below from T.norm_trans A] at tower
+    rw [show (rN A K.field K'.field X.below).comp (rN A K'.field E.field Y.below) =
+      rN A K.field E.field E.below from T.norm_trans A] at tower
     exact tower
   have uppercard : Nat.card X.extensionQuotient = S.index :=
     Nat.card_congr (E.upperQuotientEquiv S).symm.toEquiv
@@ -2570,8 +2570,8 @@ theorem actual : OMA.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H
   dsimp only
   intro cf H J hH hJ normal finite comm
   let K := finiteField H
-  let E : FiniteGaloisSubextension K.field := ⟨J,hJ,normal,@Finite.of_fintype _ finite⟩
-  let N := relativeNorm A H J hJ
+  let E : FGS K.field := ⟨J,hJ,normal,@Finite.of_fintype _ finite⟩
+  let N := rN A H J hJ
   letI : IsMulCommutative E.extensionQuotient := comm
   refine ⟨N.range, fun x => (native_norm A H J hJ x).symm,?_⟩
   exact TunnellAbelianNormIndex.bound A (TunnellAbelianNormIndex.cyclic A ((tate_iff A).mp cf)) K E

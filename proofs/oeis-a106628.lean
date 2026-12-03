@@ -9,7 +9,7 @@ import OMAStatements.S_oeis_a106628
 
 section kitPNT
 /-!
-# Prime Number Theorem kit (namespace `OMAPNT`), self-contained, pinned Mathlib
+ Prime Number Theorem kit (namespace `OMAPNT`), self-contained, pinned Mathlib
 
 Route: Newman's analytic theorem (Zagier's version) in Mellin form, with the contour replaced by
 rectangles, so only Mathlib's Cauchy-Goursat for rectangles is needed.
@@ -29,7 +29,7 @@ open scoped Interval
 
 namespace OMAPNT
 
-/-! ## Rectangle integrals -/
+/-!  Rectangle integrals -/
 
 /-- Boundary integral of `f` over the rectangle `[x0,x1] × [y0,y1]` (counterclockwise). -/
 noncomputable def RI (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) : ℂ :=
@@ -155,14 +155,6 @@ theorem RI_add {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y
     intervalIntegral.integral_add hf.2.2.1 hg.2.2.1, intervalIntegral.integral_add hf.2.2.2 hg.2.2.2]
   ring
 
-theorem RI_sub {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y1)
-    (hg : RIable g x0 x1 y0 y1) :
-    RI (fun z => f z - g z) x0 x1 y0 y1 = RI f x0 x1 y0 y1 - RI g x0 x1 y0 y1 := by
-  unfold RI
-  rw [intervalIntegral.integral_sub hf.1 hg.1, intervalIntegral.integral_sub hf.2.1 hg.2.1,
-    intervalIntegral.integral_sub hf.2.2.1 hg.2.2.1, intervalIntegral.integral_sub hf.2.2.2 hg.2.2.2]
-  ring
-
 theorem RI_const_mul (k : ℂ) (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) :
     RI (fun z => k * f z) x0 x1 y0 y1 = k * RI f x0 x1 y0 y1 := by
   unfold RI
@@ -231,7 +223,7 @@ theorem RI_pole {H : ℂ → ℂ} {V : Set ℂ} {a b c : ℝ} (ha : 0 < a) (hb :
     RI_const_mul, RI_inv ha hb hac, RI_eq_zero (hg.mono hR)]
   ring
 
-/-! ## Newman's analytic theorem, Mellin form -/
+/-!  Newman's analytic theorem, Mellin form -/
 
 /-- Truncated Mellin transform `∫_1^X a(x) x^{-z-1} dx`. -/
 noncomputable def GX (a : ℝ → ℝ) (X : ℝ) (z : ℂ) : ℂ :=
@@ -375,7 +367,7 @@ theorem GX_differentiable (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x|
 
 end analytic
 
-/-! ## Kernel estimates -/
+/-!  Kernel estimates -/
 
 /-- Newman's kernel numerator `X^z (1 + z^2/R^2)` with `L = log X`. -/
 noncomputable def KN (L R : ℝ) (z : ℂ) : ℂ := Complex.exp (z * L) * (1 + z ^ 2 / (R : ℂ) ^ 2)
@@ -446,7 +438,7 @@ theorem abs_mul_exp_le {x L : ℝ} (hx : x ≤ 0) (hL : 0 < L) :
   have h3 := Real.exp_pos (x * L)
   nlinarith
 
-/-! ## Newman's contour estimate -/
+/-!  Newman's contour estimate -/
 
 theorem ii_h {F : ℂ → ℂ} {S : Set ℂ} (hF : ContinuousOn F S) {c p q : ℝ}
     (h : ∀ x ∈ [[p, q]], (x : ℂ) + c * I ∈ S) :
@@ -793,7 +785,7 @@ theorem newman_real (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
 
 end newmanthm
 
-/-! ## Tauberian step: convergence of `∫ (S(x)/x - c)/x` forces `S(x)/x → c` -/
+/-!  Tauberian step: convergence of `∫ (S(x)/x - c)/x` forces `S(x)/x → c` -/
 
 section tauberian
 
@@ -945,7 +937,7 @@ theorem taub {S : ℝ → ℝ} {c l : ℝ} (hc : 0 < c) (hmono : Monotone S)
 
 end tauberian
 
-/-! ## Primes in arithmetic progressions and the Prime Number Theorem -/
+/-!  Primes in arithmetic progressions and the Prime Number Theorem -/
 
 section application
 
@@ -1120,7 +1112,7 @@ theorem tendsto_psiAP (b : ZMod q) (hb : IsUnit b) :
 
 end application
 
-/-! ## The Prime Number Theorem -/
+/-!  The Prime Number Theorem -/
 
 section pnt
 
@@ -1745,14 +1737,6 @@ lemma prod_inv_one_sub_inv_primesBelow_le (n : ℕ) :
     exact neg_log_one_sub_le_two_mul (by positivity) (one_div_le_one_div_of_le (by norm_num) hp2)
   linarith [sum_inv_primesBelow_le n]
 
-lemma prod_one_sub_inv_primesBelow_pos (n : ℕ) :
-    0 < ∏ p ∈ n.primesBelow, (1 - (1 : ℝ) / p) := by
-  apply Finset.prod_pos
-  intro p hp
-  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primesBelow hp).two_le
-  have : (1 : ℝ) / p ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hp2
-  linarith
-
 lemma one_le_prod_real {ι : Type*} (s : Finset ι) (f : ι → ℝ) (hf : ∀ i ∈ s, 1 ≤ f i) :
     1 ≤ ∏ i ∈ s, f i := by
   simpa using Finset.prod_le_prod (s := s) (f := fun _ => (1 : ℝ)) (g := f)
@@ -1864,14 +1848,6 @@ lemma prod_inv_one_sub_two_div_primes_le (n : ℕ) :
       ≤ (∏ p ∈ n.primesBelow, (1 - (1 : ℝ) / p)⁻¹) ^ 2 * Real.exp 2 :=
         mul_le_mul h1 h2 hprod2_nonneg (sq_nonneg _)
     _ = Real.exp 2 * (∏ p ∈ n.primesBelow, (1 - (1 : ℝ) / p)⁻¹) ^ 2 := mul_comm _ _
-
-lemma prod_primesBelow_eq_primorial (z : ℕ) (hz : 1 ≤ z) :
-    ∏ p ∈ z.primesBelow, p = primorial (z - 1) := by
-  rw [primorial_eq_prod_primesLE]
-  apply Finset.prod_congr _ (fun _ _ => rfl)
-  ext p
-  simp only [Nat.mem_primesBelow, Nat.mem_primesLE]
-  constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by omega, h2⟩
 
 lemma log_pow_le_const_mul_rpow {a δ : ℝ} (ha : 0 ≤ a) (hδ : 0 < δ) :
     ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → (Real.log (x + 10)) ^ a ≤ C * x ^ δ := by
@@ -3380,27 +3356,6 @@ lemma nextPrime_spec (p : ℕ) : p < nextPrime p ∧ (nextPrime p).Prime := by
 lemma nextPrime_le {p q : ℕ} (h : p < q) (hq : q.Prime) : nextPrime p ≤ q := by
   exact Nat.find_min' (Nat.exists_infinite_primes (p + 1)) ⟨by omega, hq⟩
 
-lemma nextPrime_eq_iff (p q : ℕ) : nextPrime p = q ↔
-    p < q ∧ q.Prime ∧ ∀ r, p < r → r < q → ¬ r.Prime := by
-  constructor
-  · rintro rfl
-    exact ⟨(nextPrime_spec p).1, (nextPrime_spec p).2,
-      fun r hr hlt hprime => (not_le_of_gt hlt) (nextPrime_le hr hprime)⟩
-  · rintro ⟨h, hq, hmin⟩
-    apply Nat.le_antisymm (nextPrime_le h hq)
-    by_contra hnot
-    exact hmin _ (nextPrime_spec p).1 (by omega) (nextPrime_spec p).2
-
-lemma gap_pos (p : ℕ) : 0 < nextPrime p - p := by
-  have := (nextPrime_spec p).1
-  omega
-
-lemma isTerm_prime {p : ℕ} (h : IsTerm p) : p.Prime := h.1
-
-lemma count_le_primes (x : ℕ) : Nat.count IsTerm x ≤ Nat.primeCounting' x := by
-  classical
-  exact Nat.count_mono_left fun _ _ h => h.1
-
 lemma count_partition (x : ℕ) :
     Nat.count IsTerm x + Nat.count (fun p => p.Prime ∧ ¬ IsTerm p) x =
       Nat.primeCounting' x := by
@@ -3415,33 +3370,6 @@ lemma count_partition (x : ℕ) :
       simp [ht, hp]
       omega
     · by_cases hp : x.Prime <;> simp [ht, hp] <;> omega
-
-lemma finite_gives_zero (hf : (Set.ofPred IsTerm).Finite) :
-    ∀ᶠ n : ℕ in atTop, a n = 0 := by
-  filter_upwards [eventually_ge_atTop (hf.toFinset.card + 1)] with n hn
-  unfold a
-  exact Nat.nth_of_card_le hf (by omega)
-
-lemma a_tendsto_iff_infinite :
-    Tendsto a atTop atTop ↔ (Set.ofPred IsTerm).Infinite := by
-  constructor
-  · intro ha hf
-    obtain ⟨n, hn, hlt⟩ := ((finite_gives_zero hf).and (ha.eventually_gt_atTop 0)).exists
-    omega
-  · intro hi
-    exact (Nat.nth_strictMono hi).tendsto_atTop.comp (tendsto_sub_atTop_nat 1)
-
-lemma prime_lower_bound (hi : (Set.ofPred IsTerm).Infinite) (n : ℕ) :
-    Nat.nth Nat.Prime (n - 1) ≤ a n := by
-  have hp : (a n).Prime := (Nat.nth_mem_of_infinite hi (n - 1)).1
-  have hc : Nat.count IsTerm (a n) = n - 1 := Nat.count_nth_of_infinite hi (n - 1)
-  have hle : n - 1 ≤ Nat.primeCounting' (a n) := by
-    rw [← hc]
-    exact count_le_primes _
-  calc
-    Nat.nth Nat.Prime (n - 1) ≤ Nat.nth Nat.Prime (Nat.primeCounting' (a n)) :=
-      Nat.nth_monotone Nat.infinite_setOfPred_prime hle
-    _ = a n := Nat.nth_count hp
 
 lemma density_of_exception_density
     (hbad : Tendsto
@@ -3461,18 +3389,6 @@ lemma density_of_exception_density
     exact_mod_cast count_partition x
   field_simp
   linarith
-
-lemma limit_requires_infinite
-    (h : Tendsto (fun n : ℕ => (a n : ℝ) / ((n : ℝ) * Real.log (n : ℝ)))
-      atTop (nhds 1)) : (Set.ofPred IsTerm).Infinite := by
-  intro hf
-  have hz : (fun n : ℕ => (a n : ℝ) / ((n : ℝ) * Real.log (n : ℝ)))
-      =ᶠ[atTop] (fun _ => (0 : ℝ)) := by
-    filter_upwards [finite_gives_zero hf] with n hn
-    simp [hn]
-  have hzero : Tendsto (fun n : ℕ => (a n : ℝ) / ((n : ℝ) * Real.log (n : ℝ)))
-      atTop (nhds 0) := tendsto_const_nhds.congr' hz.symm
-  exact zero_ne_one (tendsto_nhds_unique hzero h)
 
 end OMA.A106628Partial
 
@@ -3506,69 +3422,6 @@ lemma isTerm_iff_gap (p : ℕ) : IsTerm p ↔
   · simp only [IsTerm, hp, true_and, gap_dvd_minus_iff hp.one_le, gap_dvd_plus_iff]
   · simp [IsTerm, hp]
 
-lemma not_term_of_gap_one {p : ℕ} (hgap : nextPrime p - p = 1) : ¬ IsTerm p := by
-  intro ht
-  exact ht.2.1 (by simp [hgap])
-
-lemma gap_coprime (p : ℕ) (hp : p.Prime) : Nat.Coprime p (nextPrime p - p) := by
-  have hq := nextPrime_spec p
-  have hpq : Nat.Coprime p (nextPrime p) := hp.coprime_iff_not_dvd.mpr (by
-    intro h
-    have heq := (Nat.prime_dvd_prime_iff_eq hp hq.2).mp h
-    omega)
-  exact (Nat.coprime_sub_self_right hq.1.le).mpr hpq
-
-lemma nextPrime_two : nextPrime 2 = 3 := by
-  unfold nextPrime
-  rw [Nat.find_eq_iff]
-  decide
-
-lemma nextPrime_three : nextPrime 3 = 5 := by
-  unfold nextPrime
-  rw [Nat.find_eq_iff]
-  decide
-
-lemma not_term_two : ¬ IsTerm 2 := by
-  simp [IsTerm, nextPrime_two]
-
-lemma not_term_three : ¬ IsTerm 3 := by
-  simp [IsTerm, nextPrime_three]
-
-lemma term_gt_three {p : ℕ} (ht : IsTerm p) : 3 < p := by
-  have hp2 := ht.1.two_le
-  by_contra h
-  have hp : p = 2 ∨ p = 3 := by omega
-  rcases hp with rfl | rfl
-  · exact not_term_two ht
-  · exact not_term_three ht
-
-lemma gap_even {p : ℕ} (ht : IsTerm p) : (nextPrime p - p) % 2 = 0 := by
-  have hp := ht.1.eq_two_or_odd
-  have hq := (nextPrime_spec p).2.eq_two_or_odd
-  have hlt := (nextPrime_spec p).1
-  have hp3 := term_gt_three ht
-  omega
-
-lemma term_gap_at_least_eight {p : ℕ} (ht : IsTerm p) : 8 ≤ nextPrime p - p := by
-  have hp3 := term_gt_three ht
-  have hpodd := ht.1.eq_two_or_odd
-  have hmod3 : p % 3 ≠ 0 := by
-    intro h
-    have hd : 3 ∣ p := Nat.dvd_of_mod_eq_zero h
-    have heq := (Nat.prime_dvd_prime_iff_eq Nat.prime_three ht.1).mp hd
-    omega
-  have heven := gap_even ht
-  have hpos := (nextPrime_spec p).1
-  have hterm := (isTerm_iff_gap p).mp ht
-  simp only [Nat.dvd_iff_mod_eq_zero] at hterm
-  by_contra h
-  have hgaps : nextPrime p - p = 2 ∨ nextPrime p - p = 4 ∨ nextPrime p - p = 6 := by omega
-  have hmod6 := Nat.mod_lt p (by decide : 0 < 6)
-  have hmod62 := Nat.mod_mod_of_dvd p (by decide : 2 ∣ 6)
-  have hmod63 := Nat.mod_mod_of_dvd p (by decide : 3 ∣ 6)
-  have hp6 : p % 6 = 1 ∨ p % 6 = 5 := by omega
-  rcases hgaps with hg | hg | hg <;> rw [hg] at hterm <;> omega
-
 lemma nonterm_parameters {p : ℕ} (hp : p.Prime) (ht : ¬ IsTerm p) :
     ∃ d k : ℕ, 0 < d ∧ nextPrime p = p + d ∧
       ((p = d * k + 1 ∧ nextPrime p = d * (k + 1) + 1) ∨
@@ -3591,74 +3444,9 @@ lemma nonterm_parameters {p : ℕ} (hp : p.Prime) (ht : ¬ IsTerm p) :
     rw [Nat.mul_add, Nat.mul_one]
     omega
 
-def plusIndices (x d : ℕ) : Finset ℕ :=
-  (Finset.range ((x + 1) / d + 1)).filter
-    (fun k => (d * k + 1).Prime ∧ (d * (k + 1) + 1).Prime)
-
-def minusIndices (x d : ℕ) : Finset ℕ :=
-  (Finset.range ((x + 1) / d + 1)).filter
-    (fun k => (d * k - 1).Prime ∧ (d * (k + 1) - 1).Prime)
-
-def candidates (x d : ℕ) : Finset ℕ :=
-  (plusIndices x d).image (fun k => d * k + 1) ∪
-    (minusIndices x d).image (fun k => d * k - 1)
-
 noncomputable def smallBadPrimes (x T : ℕ) : Finset ℕ := by
   classical
   exact (Nat.primesLE x).filter (fun p => ¬ IsTerm p ∧ nextPrime p - p ≤ T)
-
-lemma smallBad_subset_candidates (x T : ℕ) :
-    smallBadPrimes x T ⊆ (Finset.Icc 1 T).biUnion (candidates x) := by
-  classical
-  intro p hp
-  obtain ⟨hpx, hnot, hgap⟩ : p ≤ x ∧ ¬ IsTerm p ∧ nextPrime p - p ≤ T := by
-    have h := Finset.mem_filter.mp hp
-    exact ⟨(Nat.mem_primesLE.mp h.1).1, h.2.1, h.2.2⟩
-  have hpprime := (Nat.mem_primesLE.mp (Finset.mem_filter.mp hp).1).2
-  obtain ⟨d, k, hd, hnext, hcases⟩ := nonterm_parameters hpprime hnot
-  have hdT : d ≤ T := by omega
-  apply Finset.mem_biUnion.mpr
-  refine ⟨d, Finset.mem_Icc.mpr ⟨by omega, hdT⟩, ?_⟩
-  have hqprime := (nextPrime_spec p).2
-  rcases hcases with ⟨hpk, hqk⟩ | ⟨hpk, hqk⟩
-  · apply Finset.mem_union.mpr
-    apply Or.inl
-    apply Finset.mem_image.mpr
-    refine ⟨k, ?_, hpk.symm⟩
-    apply Finset.mem_filter.mpr
-    constructor
-    · apply Finset.mem_range.mpr
-      have hmul : k * d ≤ x + 1 := by rw [Nat.mul_comm]; omega
-      have hk := (Nat.le_div_iff_mul_le hd).mpr hmul
-      omega
-    · exact ⟨hpk ▸ hpprime, hqk ▸ hqprime⟩
-  · apply Finset.mem_union.mpr
-    apply Or.inr
-    apply Finset.mem_image.mpr
-    have hpval : p = d * k - 1 := by omega
-    have hqval : nextPrime p = d * (k + 1) - 1 := by omega
-    refine ⟨k, ?_, hpval.symm⟩
-    apply Finset.mem_filter.mpr
-    constructor
-    · apply Finset.mem_range.mpr
-      have hmul : k * d ≤ x + 1 := by rw [Nat.mul_comm]; omega
-      have hk := (Nat.le_div_iff_mul_le hd).mpr hmul
-      omega
-    · exact ⟨hpval ▸ hpprime, hqval ▸ hqprime⟩
-
-lemma smallBad_count_bound (x T : ℕ) :
-    (smallBadPrimes x T).card ≤
-      ∑ d ∈ Finset.Icc 1 T, ((plusIndices x d).card + (minusIndices x d).card) := by
-  classical
-  calc
-    (smallBadPrimes x T).card ≤ ((Finset.Icc 1 T).biUnion (candidates x)).card :=
-      Finset.card_le_card (smallBad_subset_candidates x T)
-    _ ≤ ∑ d ∈ Finset.Icc 1 T, (candidates x d).card := Finset.card_biUnion_le
-    _ ≤ ∑ d ∈ Finset.Icc 1 T, ((plusIndices x d).card + (minusIndices x d).card) := by
-      apply Finset.sum_le_sum
-      intro d hd
-      apply (Finset.card_union_le _ _).trans
-      exact Nat.add_le_add Finset.card_image_le Finset.card_image_le
 
 end OMA.A106628Arithmetic
 
@@ -3744,37 +3532,6 @@ noncomputable def badPrimes (x : ℕ) : Finset ℕ := by
   classical
   exact (Nat.primesLE x).filter (fun p => ¬ IsTerm p)
 
-lemma exception_count_bound {x T : ℕ} (hx : x ≠ 0) (hT : 0 < T) :
-    (badPrimes x).card ≤
-      (∑ d ∈ Icc 1 T, ((plusIndices x d).card + (minusIndices x d).card)) +
-      (2 * x) / T := by
-  classical
-  let small := (badPrimes x).filter (fun p => nextPrime p - p ≤ T)
-  let large := (badPrimes x).filter (fun p => ¬ (nextPrime p - p ≤ T))
-  have hsplit : small.card + large.card = (badPrimes x).card :=
-    Finset.card_filter_add_card_filter_not _
-  have hsmall : small = smallBadPrimes x T := by
-    ext p
-    simp only [small, badPrimes, smallBadPrimes, Finset.mem_filter]
-    tauto
-  have hlarge_subset : large ⊆
-      (Nat.primesLE x).filter (fun p => T ≤ nextPrime p - p) := by
-    intro p hp
-    obtain ⟨hbad, hgap⟩ := Finset.mem_filter.mp hp
-    have hprime := (Finset.mem_filter.mp hbad).1
-    exact Finset.mem_filter.mpr ⟨hprime, by omega⟩
-  have hlarge : large.card ≤ (2 * x) / T := by
-    apply (Nat.le_div_iff_mul_le hT).mpr
-    calc
-      large.card * T ≤
-          ((Nat.primesLE x).filter (fun p => T ≤ nextPrime p - p)).card * T :=
-        Nat.mul_le_mul_right T (Finset.card_le_card hlarge_subset)
-      _ ≤ 2 * x := large_gap_count_bound_explicit hx T
-  rw [← hsplit]
-  apply Nat.add_le_add _ hlarge
-  rw [hsmall]
-  exact smallBad_count_bound x T
-
 end OMA.A106628Split
 
 
@@ -3782,139 +3539,6 @@ end OMA.A106628Split
 namespace OMA.A106628Weight
 
 open Finset
-
-lemma local_factor_le_sqrt {p : ℕ} (hp : 5 ≤ p) :
-    (p : ℝ) / ((p : ℝ) - 2) ≤ Real.sqrt (p : ℝ) := by
-  have hp5 : (5 : ℝ) ≤ p := by exact_mod_cast hp
-  have hden : (0 : ℝ) < (p : ℝ) - 2 := by linarith
-  have htwo : (p : ℝ) / ((p : ℝ) - 2) ≤ 2 := by
-    apply (div_le_iff₀ hden).mpr
-    linarith
-  have hsqrt : (2 : ℝ) ≤ Real.sqrt (p : ℝ) := by
-    have hnonneg : (0 : ℝ) ≤ p := by positivity
-    nlinarith [Real.sqrt_nonneg (p : ℝ), Real.sq_sqrt hnonneg]
-  exact htwo.trans hsqrt
-
-noncomputable def roughWeight (d : ℕ) : ℝ :=
-  3 * ∏ p ∈ d.primeFactors.filter (fun p => 5 ≤ p), (p : ℝ) / ((p : ℝ) - 2)
-
-lemma roughWeight_bound {d : ℕ} (hd : 0 < d) : roughWeight d ≤ 3 * Real.sqrt d := by
-  let s := d.primeFactors.filter (fun p => 5 ≤ p)
-  have hsub : s ⊆ d.primeFactors := Finset.filter_subset _ _
-  have hdiv : (∏ p ∈ s, p) ∣ d :=
-    (Finset.prod_dvd_prod_of_subset s d.primeFactors id hsub).trans
-      (Nat.prod_primeFactors_dvd d)
-  have hprod_nat : (∏ p ∈ s, p) ≤ d := Nat.le_of_dvd hd hdiv
-  have hprod : (∏ p ∈ s, (p : ℝ)) ≤ (d : ℝ) := by
-    have hh : ((∏ p ∈ s, p : ℕ) : ℝ) ≤ (d : ℝ) := Nat.cast_le.mpr hprod_nat
-    simpa only [Nat.cast_prod] using hh
-  have hlocal : (∏ p ∈ s, (p : ℝ) / ((p : ℝ) - 2)) ≤
-      ∏ p ∈ s, Real.sqrt (p : ℝ) := by
-    apply Finset.prod_le_prod
-    · intro p hp
-      have hp5 := (Finset.mem_filter.mp hp).2
-      have hp5real : (5 : ℝ) ≤ p := by exact_mod_cast hp5
-      apply div_nonneg (by positivity)
-      linarith
-    · intro p hp
-      exact local_factor_le_sqrt (Finset.mem_filter.mp hp).2
-  calc
-    roughWeight d = 3 * ∏ p ∈ s, (p : ℝ) / ((p : ℝ) - 2) := rfl
-    _ ≤ 3 * ∏ p ∈ s, Real.sqrt (p : ℝ) := by linarith
-    _ = 3 * Real.sqrt (∏ p ∈ s, (p : ℝ)) := by
-      rw [Real.sqrt_prod s (fun p _ => Nat.cast_nonneg p)]
-    _ ≤ 3 * Real.sqrt (d : ℝ) := by
-      have hsqrt := Real.sqrt_le_sqrt hprod
-      linarith
-
-noncomputable def singularWeight (d : ℕ) : ℝ :=
-  ∏ p ∈ d.primeFactors.filter (fun p => p ≠ 2), (p : ℝ) / ((p : ℝ) - 2)
-
-lemma singularWeight_le_roughWeight (d : ℕ) : singularWeight d ≤ roughWeight d := by
-  let s := d.primeFactors.filter (fun p => p ≠ 2)
-  let t := d.primeFactors.filter (fun p => 5 ≤ p)
-  have hsub : s ⊆ insert 3 t := by
-    intro p hp
-    obtain ⟨hpprime, hp2⟩ := Finset.mem_filter.mp hp
-    by_cases hp3 : p = 3
-    · exact Finset.mem_insert.mpr (Or.inl hp3)
-    · apply Finset.mem_insert.mpr
-      apply Or.inr
-      exact Finset.mem_filter.mpr ⟨hpprime,
-        (Nat.prime_of_mem_primeFactors hpprime).five_le_of_ne_two_of_ne_three hp2 hp3⟩
-  have hprod : (∏ p ∈ s, (p : ℝ) / ((p : ℝ) - 2)) ≤
-      ∏ p ∈ insert 3 t, (p : ℝ) / ((p : ℝ) - 2) := by
-    apply Finset.prod_le_prod_of_subset_of_one_le hsub
-    · intro p hp
-      obtain ⟨hpprime, hp2⟩ := Finset.mem_filter.mp hp
-      have hpge := (Nat.prime_of_mem_primeFactors hpprime).two_le
-      have hp3 : (3 : ℝ) ≤ p := by exact_mod_cast (show 3 ≤ p by omega)
-      apply div_nonneg (by positivity)
-      linarith
-    · intro p hp hnot
-      have hp3 : 3 ≤ p := by
-        rcases Finset.mem_insert.mp hp with rfl | hpt
-        · omega
-        · have h5 := (Finset.mem_filter.mp hpt).2
-          omega
-      have hp3real : (3 : ℝ) ≤ p := by exact_mod_cast hp3
-      apply (one_le_div (by linarith : (0 : ℝ) < (p : ℝ) - 2)).mpr
-      linarith
-  calc
-    singularWeight d = ∏ p ∈ s, (p : ℝ) / ((p : ℝ) - 2) := rfl
-    _ ≤ ∏ p ∈ insert 3 t, (p : ℝ) / ((p : ℝ) - 2) := hprod
-    _ = roughWeight d := by
-      rw [Finset.prod_insert (by simp [t])]
-      norm_num [roughWeight, t]
-
-lemma singularWeight_bound {d : ℕ} (hd : 0 < d) :
-    singularWeight d ≤ 3 * Real.sqrt d :=
-  (singularWeight_le_roughWeight d).trans (roughWeight_bound hd)
-
-lemma inv_sqrt_increment (n : ℕ) :
-    (1 : ℝ) / Real.sqrt (n + 1 : ℕ) ≤
-      2 * (Real.sqrt (n + 1 : ℕ) - Real.sqrt (n : ℝ)) := by
-  have ha : 0 < Real.sqrt (n + 1 : ℕ) := Real.sqrt_pos.mpr (by positivity)
-  apply (div_le_iff₀ ha).mpr
-  have hsq1 := Real.sq_sqrt (show (0 : ℝ) ≤ (n + 1 : ℕ) by positivity)
-  have hsq0 := Real.sq_sqrt (show (0 : ℝ) ≤ n by positivity)
-  have hdiff := sq_nonneg (Real.sqrt (n + 1 : ℕ) - Real.sqrt (n : ℝ))
-  simp only [Nat.cast_add, Nat.cast_one] at *
-  nlinarith
-
-lemma sum_inv_sqrt_bound (T : ℕ) :
-    (∑ k ∈ Finset.range T, (1 : ℝ) / Real.sqrt (k + 1 : ℕ)) ≤ 2 * Real.sqrt (T : ℝ) := by
-  induction T with
-  | zero => simp
-  | succ T ih =>
-    rw [Finset.sum_range_succ]
-    calc
-      _ ≤ 2 * Real.sqrt (T : ℝ) +
-          2 * (Real.sqrt (T + 1 : ℕ) - Real.sqrt (T : ℝ)) :=
-        add_le_add ih (inv_sqrt_increment T)
-      _ = 2 * Real.sqrt (T + 1 : ℕ) := by ring
-
-lemma singularWeight_div_bound {d : ℕ} (hd : 0 < d) :
-    singularWeight d / (d : ℝ) ≤ 3 / Real.sqrt d := by
-  have hdreal : (0 : ℝ) < d := by exact_mod_cast hd
-  have hsqrt : 0 < Real.sqrt d := Real.sqrt_pos.mpr hdreal
-  apply (div_le_div_iff₀ hdreal hsqrt).mpr
-  have hm := mul_le_mul_of_nonneg_right (singularWeight_bound hd) (Real.sqrt_nonneg (d : ℝ))
-  nlinarith [Real.sq_sqrt hdreal.le]
-
-lemma sum_singularWeight_div_bound (T : ℕ) :
-    (∑ k ∈ Finset.range T, singularWeight (k + 1) / (k + 1 : ℕ)) ≤
-      6 * Real.sqrt (T : ℝ) := by
-  calc
-    _ ≤ ∑ k ∈ Finset.range T, 3 * ((1 : ℝ) / Real.sqrt (k + 1 : ℕ)) := by
-      apply Finset.sum_le_sum
-      intro k hk
-      simpa only [mul_one_div] using singularWeight_div_bound (Nat.succ_pos k)
-    _ = 3 * (∑ k ∈ Finset.range T, (1 : ℝ) / Real.sqrt (k + 1 : ℕ)) := by
-      rw [Finset.mul_sum]
-    _ ≤ 3 * (2 * Real.sqrt (T : ℝ)) :=
-      mul_le_mul_of_nonneg_left (sum_inv_sqrt_bound T) (by norm_num)
-    _ = 6 * Real.sqrt (T : ℝ) := by ring
 
 end OMA.A106628Weight
 
@@ -4293,9 +3917,6 @@ namespace OMA.A106628Parameters
 open Filter
 
 def cutoff (C x : ℕ) : ℕ := C * (Nat.log 2 x + 1)
-
-lemma cutoff_pos {C : ℕ} (hC : 0 < C) (x : ℕ) : 0 < cutoff C x :=
-  Nat.mul_pos hC (by omega)
 
 lemma cutoff_ge (C x : ℕ) : C ≤ cutoff C x :=
   Nat.le_mul_of_pos_right C (by omega)

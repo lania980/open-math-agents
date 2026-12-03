@@ -10,7 +10,7 @@ import OMAStatements.S_oeis_a238822
 -- https://doi.org/10.5169/seals-37967
 
 /-!
-# Pairwise intersections in Howroyd's three chord directions
+ Pairwise intersections in Howroyd's three chord directions
 
 The vertices below are the actual intersection points on the three closed chords.
 The coordinates are expressed in an arbitrary rotated frame. The target predicate and
@@ -164,7 +164,7 @@ theorem triangle_iff {n : ℕ} (c0 c1 c2 : Chord n) (θ u v w : ℝ)
 
 end A238822Geometry
 
-/-! # The three actual cyclic chord families of A238822
+/-!  The three actual cyclic chord families of A238822
 
 Howroyd specifies each chord by a center and a radius modulo the polygon order.
 The theorem at the end uses the actual numbered vertices and closed chords of
@@ -324,7 +324,7 @@ theorem radial_triangle_iff {n : ℕ} (hn : 0 < n) (t : ℤ) (i j k : ℕ)
 end A238822Geometry
 
 /-!
-# Interior concurrence is impossible in the three equilateral directions for odd n
+ Interior concurrence is impossible in the three equilateral directions for odd n
 
 The argument specializes the conclusion of Heineken's odd-polygon theorem to the
 three chord directions needed here. Squaring a primitive root preserves its minimal
@@ -406,71 +406,9 @@ theorem odd_cosine_square_sum {n i j k : ℕ} (hn : 0 < n) (ho : Odd n)
       (2*Real.cos (angle n k))^2 = (6 : ℝ) := by exact_mod_cast hs
   nlinarith only [hr]
 
-private noncomputable def normSq (P : Point) := P.1^2 + P.2^2
-
-private theorem vertex_unit (n i : ℕ) : normSq (vertex n i) = 1 := by
-  simp only [normSq,vertex]
-  exact Real.cos_sq_add_sin_sq _
-
-private theorem frame_norm (θ : ℝ) (P : Point) : normSq (frame θ P) = normSq P := by
-  simpa [normSq,sqDist,frame] using frame_dist θ P (0,0)
-
-private theorem on_unit_segment {U V P : Point} (hU : normSq U = 1)
-    (hV : normSq V = 1) (hP : normSq P = 1) (hp : P ∈ segment ℝ U V) : P = U ∨ P = V := by
-  obtain ⟨a,b,_,_,hab,h⟩ := hp
-  subst P
-  change (a*U.1+b*V.1)^2+(a*U.2+b*V.2)^2 = 1 at hP
-  have identity : a*b*((U.1-V.1)^2+(U.2-V.2)^2) = 0 := by
-    calc
-      _ = (a*normSq U+b*normSq V)*(a+b)-((a*U.1+b*V.1)^2+(a*U.2+b*V.2)^2) := by unfold normSq; ring
-      _ = 0 := by rw [hU,hV,hP]; simp [hab]
-  rcases mul_eq_zero.mp identity with hab0 | d
-  · rcases mul_eq_zero.mp hab0 with h | h
-    · right; have hb : b = 1 := by linarith
-      simp [h,hb]
-    · left; have ha : a = 1 := by linarith
-      simp [ha,h]
-  · have dx : U.1 = V.1 := by nlinarith [sq_nonneg (U.2-V.2),sq_nonneg (U.1-V.1)]
-    have dy : U.2 = V.2 := by nlinarith [sq_nonneg (U.2-V.2),sq_nonneg (U.1-V.1)]
-    have hUV : U = V := Prod.ext dx dy
-    left; rw [hUV, ← add_smul,hab,one_smul]
-
-/-- A common point of three admissible equilateral-direction polygon chords is
-necessarily an actual polygon vertex whenever n is odd. -/
-theorem common_point_vertex {n : ℕ} (hn : 0 < n) (ho : Odd n) (t : ℤ)
-    (i j k : ℕ) (hi : 0 < i) (hj : 0 < j) (hk : 0 < k)
-    (hi' : 2*i < 3*n) (hj' : 2*j < 3*n) (hk' : 2*k < 3*n) (P : Point)
-    (h0 : P ∈ (radialChord n hn t i hi hi').carrier)
-    (h1 : P ∈ (radialChord n hn (t+n) j hj hj').carrier)
-    (h2 : P ∈ (radialChord n hn (t-n) k hk hk').carrier) :
-    P = vertex n (residue n hn (t-i)) ∨ P = vertex n (residue n hn (t+i)) := by
-  let θ := angle n t
-  let X := (frame θ P).1
-  let Y := (frame θ P).2
-  let u := Real.cos (angle n i)
-  let v := Real.cos (angle n j)
-  let w := Real.cos (angle n k)
-  have hX : X = u := radial_offset hn t hi hi' P h0
-  have hv : -X + Real.sqrt 3 * Y = 2*v := by
-    change -(frame (angle n t) P).1 + _ = _
-    rw [plus_third, ← angle_plus hn, radial_offset hn (t+n) hj hj' P h1]
-  have hw : -X - Real.sqrt 3 * Y = 2*w := by
-    change -(frame (angle n t) P).1 - _ = _
-    rw [minus_third, ← angle_minus hn, radial_offset hn (t-n) hk hk' P h2]
-  have hsum : u+v+w = 0 := by linarith
-  have hs : 2*(u^2+v^2+w^2) = 3 := odd_cosine_square_sum hn ho (by omega) (by omega) (by omega) hsum
-  have Q : X^2+Y^2 = 1 := by
-    rw [← hX, show v = (-X + Real.sqrt 3 * Y)/2 by linarith,
-      show w = (-X - Real.sqrt 3 * Y)/2 by linarith] at hs
-    ring_nf at hs
-    rw [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)] at hs
-    linarith
-  have hP : normSq P = 1 := (frame_norm θ P).symm.trans Q
-  exact on_unit_segment (vertex_unit n _) (vertex_unit n _) hP h0
-
 end A238822Geometry
 
-/-! # Counting the bounded pair sums in Lendvaj's odd-polygon problem -/
+/-!  Counting the bounded pair sums in Lendvaj's odd-polygon problem -/
 
 namespace A238822Parity
 
@@ -563,49 +501,13 @@ theorem zero_radius_iff {n i j k : ℕ} (h : Admissible n (i,j,k)) :
 
 end A238822Parity
 
-/-! # Removing the three zero-radius cases from the bounded radius count -/
+/-!  Removing the three zero-radius cases from the bounded radius count -/
 
 namespace A238822Parity
 
-def HasZero {n : ℕ} (r : Radii n) : Prop := r.val.1 = 0 ∨ r.val.2.1 = 0 ∨ r.val.2.2 = 0
-
-private def zeroRadius (n : ℕ) (k : Fin 3) : {r : Radii n // HasZero r} :=
-  if k = 0 then ⟨⟨(0,n,n), by unfold Admissible; dsimp; omega⟩, Or.inl rfl⟩
-  else if k = 1 then ⟨⟨(n,0,n), by unfold Admissible; dsimp; omega⟩, Or.inr (Or.inl rfl)⟩
-  else ⟨⟨(n,n,0), by unfold Admissible; dsimp; omega⟩, Or.inr (Or.inr rfl)⟩
-
-private def zeroIndex {n : ℕ} (r : {r : Radii n // HasZero r}) : Fin 3 :=
-  if r.val.val.1 = 0 then 0 else if r.val.val.2.1 = 0 then 1 else 2
-
-def zeroCases {n : ℕ} (hn : 0 < n) : Fin 3 ≃ {r : Radii n // HasZero r} where
-  toFun := zeroRadius n
-  invFun := zeroIndex
-  left_inv := by
-    intro k
-    fin_cases k <;> simp [zeroIndex, zeroRadius, hn.ne', Fin.isValue]
-  right_inv := by
-    rintro ⟨⟨⟨i,j,k⟩,h⟩,hz⟩
-    rcases (zero_radius_iff h).mp hz with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ <;>
-      apply Subtype.ext <;> apply Subtype.ext <;> simp [zeroIndex,zeroRadius,hn.ne']
-
-/-- For odd n the number of positive triples with all three pair sums in [n,2n],
-plus the three deleted triples, is half the cube of n+1. -/
-theorem count_positive_pair_sums {n : ℕ} (ho : Odd n) :
-    2 * (Nat.card {r : Radii n // ¬ HasZero r} + 3) = (n+1)^3 := by
-  classical
-  obtain ⟨m,hm⟩ := ho
-  have hn : n = 2*m+1 := by omega
-  subst n
-  have : Finite (Radii (2*m+1)) :=
-    Finite.of_equiv _ ((pairSums (2*m+1)).trans (boxParameters m)).symm
-  have h := Nat.card_congr (Equiv.sumCompl (@HasZero (2*m+1)))
-  rw [Nat.card_sum, ← Nat.card_congr (zeroCases (by omega : 0 < 2*m+1)), Nat.card_fin] at h
-  have original := count_pair_sums (n := 2*m+1) (by exact ⟨m,by ring⟩)
-  omega
-
 end A238822Parity
 
-/-! # When two of the closed radial chords intersect -/
+/-!  When two of the closed radial chords intersect -/
 
 namespace A238822Geometry
 open OMA.S_oeis_a238822
@@ -754,7 +656,7 @@ theorem adjacent_meet {n : ℕ} (hn : 0 < n) (t : ℤ) (i j : ℕ)
 
 end A238822Geometry
 
-/-! # Covering all odd-polygon chords by integer centers and positive radii -/
+/-!  Covering all odd-polygon chords by integer centers and positive radii -/
 
 namespace A238822Geometry
 open OMA.S_oeis_a238822
@@ -810,7 +712,7 @@ theorem chord_is_radial {n : ℕ} (hn : 0 < n) (ho : Odd n) (c : Chord n) :
 
 end A238822Geometry
 
-/-! # Directions of any two adjacent equilateral sides -/
+/-!  Directions of any two adjacent equilateral sides -/
 
 namespace A238822Geometry
 open OMA.S_oeis_a238822
@@ -888,7 +790,7 @@ theorem same_orientation {n : ℕ} (hn : 0 < n) (ho : Odd n) {s t : ℤ}
 
 end A238822Geometry
 
-/-! # Exact multiplicity of collapsed radius triples, including the three zero-radius cases -/
+/-!  Exact multiplicity of collapsed radius triples, including the three zero-radius cases -/
 
 namespace A238822Geometry
 open A238822Parity
@@ -1074,7 +976,7 @@ theorem count_noncollapsed {n : ℕ} (hn : 0 < n) (ho : Odd n) :
 
 end A238822Geometry
 
-/-! # Recovering and comparing the sides of the actual triangle point sets -/
+/-!  Recovering and comparing the sides of the actual triangle point sets -/
 
 namespace A238822Geometry
 open OMA.S_oeis_a238822 A238822Parity
@@ -1197,7 +1099,7 @@ theorem Supported.swap {n} {a b c : Chord n} {T : Finset Point} (h : Supported a
 
 end A238822Geometry
 
-/-! # Coding admissible noncollapsed triples by the triangle they support -/
+/-!  Coding admissible noncollapsed triples by the triangle they support -/
 
 namespace A238822Geometry
 open OMA.S_oeis_a238822 A238822Parity

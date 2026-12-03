@@ -29,107 +29,107 @@ theorem key (G Y2 Y3 : ℚ⟦X⟧)
     (hY3 : Y3 = G * G * G) :
     (6769090 * X ^ 4 + 35782496 * X ^ 5 - 741408768 * X ^ 6 + 425485824 * X ^ 7 + 386031616 * X ^ 8) * derivative ℚ (derivative ℚ (derivative ℚ (derivative ℚ G))) + (29125315 * X ^ 3 + 283783056 * X ^ 4 - 6638757376 * X ^ 5 + 888428032 * X ^ 6 + 3454566400 * X ^ 7) * derivative ℚ (derivative ℚ (derivative ℚ G)) + (6146865 * X ^ 2 + 446760480 * X ^ 3 - 13631578848 * X ^ 4 - 5256777696 * X ^ 5 + 7221742080 * X ^ 6) * derivative ℚ (derivative ℚ G) + (49602528 * X ^ 2 - 5365534512 * X ^ 3 - 6069672768 * X ^ 4 + 3049528320 * X ^ 5) * derivative ℚ G + (-141110640 * X ^ 2 - 218701272 * X ^ 3 + 52437120 * X ^ 4) * G =
       -54626922 * X ^ 2 + 4061664 * X ^ 3 := by
-  have d2 : derivative ℚ (2 : ℚ⟦X⟧) = 0 := dnum 2
-  have d5 : derivative ℚ (5 : ℚ⟦X⟧) = 0 := dnum 5
-  have d10 : derivative ℚ (10 : ℚ⟦X⟧) = 0 := dnum 10
-  have d12 : derivative ℚ (12 : ℚ⟦X⟧) = 0 := dnum 12
-  have d15 : derivative ℚ (15 : ℚ⟦X⟧) = 0 := dnum 15
-  have d20 : derivative ℚ (20 : ℚ⟦X⟧) = 0 := dnum 20
-  have d23 : derivative ℚ (23 : ℚ⟦X⟧) = 0 := dnum 23
-  have d24 : derivative ℚ (24 : ℚ⟦X⟧) = 0 := dnum 24
-  have d25 : derivative ℚ (25 : ℚ⟦X⟧) = 0 := dnum 25
-  have d28 : derivative ℚ (28 : ℚ⟦X⟧) = 0 := dnum 28
-  have d30 : derivative ℚ (30 : ℚ⟦X⟧) = 0 := dnum 30
-  have d32 : derivative ℚ (32 : ℚ⟦X⟧) = 0 := dnum 32
-  have d40 : derivative ℚ (40 : ℚ⟦X⟧) = 0 := dnum 40
-  have d48 : derivative ℚ (48 : ℚ⟦X⟧) = 0 := dnum 48
-  have d50 : derivative ℚ (50 : ℚ⟦X⟧) = 0 := dnum 50
-  have d56 : derivative ℚ (56 : ℚ⟦X⟧) = 0 := dnum 56
-  have d60 : derivative ℚ (60 : ℚ⟦X⟧) = 0 := dnum 60
-  have d64 : derivative ℚ (64 : ℚ⟦X⟧) = 0 := dnum 64
-  have d75 : derivative ℚ (75 : ℚ⟦X⟧) = 0 := dnum 75
-  have d92 : derivative ℚ (92 : ℚ⟦X⟧) = 0 := dnum 92
-  have d100 : derivative ℚ (100 : ℚ⟦X⟧) = 0 := dnum 100
-  have d112 : derivative ℚ (112 : ℚ⟦X⟧) = 0 := dnum 112
-  have d120 : derivative ℚ (120 : ℚ⟦X⟧) = 0 := dnum 120
-  have d128 : derivative ℚ (128 : ℚ⟦X⟧) = 0 := dnum 128
-  have d140 : derivative ℚ (140 : ℚ⟦X⟧) = 0 := dnum 140
-  have d144 : derivative ℚ (144 : ℚ⟦X⟧) = 0 := dnum 144
-  have d150 : derivative ℚ (150 : ℚ⟦X⟧) = 0 := dnum 150
-  have d160 : derivative ℚ (160 : ℚ⟦X⟧) = 0 := dnum 160
-  have d192 : derivative ℚ (192 : ℚ⟦X⟧) = 0 := dnum 192
-  have d200 : derivative ℚ (200 : ℚ⟦X⟧) = 0 := dnum 200
-  have d224 : derivative ℚ (224 : ℚ⟦X⟧) = 0 := dnum 224
-  have d240 : derivative ℚ (240 : ℚ⟦X⟧) = 0 := dnum 240
-  have d256 : derivative ℚ (256 : ℚ⟦X⟧) = 0 := dnum 256
-  have d276 : derivative ℚ (276 : ℚ⟦X⟧) = 0 := dnum 276
-  have d280 : derivative ℚ (280 : ℚ⟦X⟧) = 0 := dnum 280
-  have d288 : derivative ℚ (288 : ℚ⟦X⟧) = 0 := dnum 288
-  have d300 : derivative ℚ (300 : ℚ⟦X⟧) = 0 := dnum 300
-  have d336 : derivative ℚ (336 : ℚ⟦X⟧) = 0 := dnum 336
-  have d352 : derivative ℚ (352 : ℚ⟦X⟧) = 0 := dnum 352
-  have d384 : derivative ℚ (384 : ℚ⟦X⟧) = 0 := dnum 384
-  have d480 : derivative ℚ (480 : ℚ⟦X⟧) = 0 := dnum 480
-  have d512 : derivative ℚ (512 : ℚ⟦X⟧) = 0 := dnum 512
-  have d552 : derivative ℚ (552 : ℚ⟦X⟧) = 0 := dnum 552
-  have d560 : derivative ℚ (560 : ℚ⟦X⟧) = 0 := dnum 560
-  have d576 : derivative ℚ (576 : ℚ⟦X⟧) = 0 := dnum 576
-  have d640 : derivative ℚ (640 : ℚ⟦X⟧) = 0 := dnum 640
-  have d660 : derivative ℚ (660 : ℚ⟦X⟧) = 0 := dnum 660
-  have d720 : derivative ℚ (720 : ℚ⟦X⟧) = 0 := dnum 720
-  have d768 : derivative ℚ (768 : ℚ⟦X⟧) = 0 := dnum 768
-  have d876 : derivative ℚ (876 : ℚ⟦X⟧) = 0 := dnum 876
-  have d896 : derivative ℚ (896 : ℚ⟦X⟧) = 0 := dnum 896
-  have d960 : derivative ℚ (960 : ℚ⟦X⟧) = 0 := dnum 960
-  have d1000 : derivative ℚ (1000 : ℚ⟦X⟧) = 0 := dnum 1000
-  have d1120 : derivative ℚ (1120 : ℚ⟦X⟧) = 0 := dnum 1120
-  have d1152 : derivative ℚ (1152 : ℚ⟦X⟧) = 0 := dnum 1152
-  have d1200 : derivative ℚ (1200 : ℚ⟦X⟧) = 0 := dnum 1200
-  have d1344 : derivative ℚ (1344 : ℚ⟦X⟧) = 0 := dnum 1344
-  have d1440 : derivative ℚ (1440 : ℚ⟦X⟧) = 0 := dnum 1440
-  have d1536 : derivative ℚ (1536 : ℚ⟦X⟧) = 0 := dnum 1536
-  have d1680 : derivative ℚ (1680 : ℚ⟦X⟧) = 0 := dnum 1680
-  have d1728 : derivative ℚ (1728 : ℚ⟦X⟧) = 0 := dnum 1728
-  have d1760 : derivative ℚ (1760 : ℚ⟦X⟧) = 0 := dnum 1760
-  have d1792 : derivative ℚ (1792 : ℚ⟦X⟧) = 0 := dnum 1792
-  have d1920 : derivative ℚ (1920 : ℚ⟦X⟧) = 0 := dnum 1920
-  have d2048 : derivative ℚ (2048 : ℚ⟦X⟧) = 0 := dnum 2048
-  have d2240 : derivative ℚ (2240 : ℚ⟦X⟧) = 0 := dnum 2240
-  have d2304 : derivative ℚ (2304 : ℚ⟦X⟧) = 0 := dnum 2304
-  have d2352 : derivative ℚ (2352 : ℚ⟦X⟧) = 0 := dnum 2352
-  have d2880 : derivative ℚ (2880 : ℚ⟦X⟧) = 0 := dnum 2880
-  have d3072 : derivative ℚ (3072 : ℚ⟦X⟧) = 0 := dnum 3072
-  have d3360 : derivative ℚ (3360 : ℚ⟦X⟧) = 0 := dnum 3360
-  have d3584 : derivative ℚ (3584 : ℚ⟦X⟧) = 0 := dnum 3584
-  have d3840 : derivative ℚ (3840 : ℚ⟦X⟧) = 0 := dnum 3840
-  have d3960 : derivative ℚ (3960 : ℚ⟦X⟧) = 0 := dnum 3960
-  have d4000 : derivative ℚ (4000 : ℚ⟦X⟧) = 0 := dnum 4000
-  have d4032 : derivative ℚ (4032 : ℚ⟦X⟧) = 0 := dnum 4032
-  have d4096 : derivative ℚ (4096 : ℚ⟦X⟧) = 0 := dnum 4096
-  have d4800 : derivative ℚ (4800 : ℚ⟦X⟧) = 0 := dnum 4800
-  have d5256 : derivative ℚ (5256 : ℚ⟦X⟧) = 0 := dnum 5256
-  have d5376 : derivative ℚ (5376 : ℚ⟦X⟧) = 0 := dnum 5376
-  have d5760 : derivative ℚ (5760 : ℚ⟦X⟧) = 0 := dnum 5760
-  have d6720 : derivative ℚ (6720 : ℚ⟦X⟧) = 0 := dnum 6720
-  have d7040 : derivative ℚ (7040 : ℚ⟦X⟧) = 0 := dnum 7040
-  have d7200 : derivative ℚ (7200 : ℚ⟦X⟧) = 0 := dnum 7200
-  have d7680 : derivative ℚ (7680 : ℚ⟦X⟧) = 0 := dnum 7680
-  have d8064 : derivative ℚ (8064 : ℚ⟦X⟧) = 0 := dnum 8064
-  have d8640 : derivative ℚ (8640 : ℚ⟦X⟧) = 0 := dnum 8640
-  have d10752 : derivative ℚ (10752 : ℚ⟦X⟧) = 0 := dnum 10752
-  have d14112 : derivative ℚ (14112 : ℚ⟦X⟧) = 0 := dnum 14112
-  have d14336 : derivative ℚ (14336 : ℚ⟦X⟧) = 0 := dnum 14336
-  have d15360 : derivative ℚ (15360 : ℚ⟦X⟧) = 0 := dnum 15360
-  have d18432 : derivative ℚ (18432 : ℚ⟦X⟧) = 0 := dnum 18432
-  have d19800 : derivative ℚ (19800 : ℚ⟦X⟧) = 0 := dnum 19800
-  have d20160 : derivative ℚ (20160 : ℚ⟦X⟧) = 0 := dnum 20160
-  have d21120 : derivative ℚ (21120 : ℚ⟦X⟧) = 0 := dnum 21120
-  have d21504 : derivative ℚ (21504 : ℚ⟦X⟧) = 0 := dnum 21504
-  have d24192 : derivative ℚ (24192 : ℚ⟦X⟧) = 0 := dnum 24192
-  have d26280 : derivative ℚ (26280 : ℚ⟦X⟧) = 0 := dnum 26280
-  have d28672 : derivative ℚ (28672 : ℚ⟦X⟧) = 0 := dnum 28672
-  have d53760 : derivative ℚ (53760 : ℚ⟦X⟧) = 0 := dnum 53760
-  have d61440 : derivative ℚ (61440 : ℚ⟦X⟧) = 0 := dnum 61440
+  have d2 := dnum 2
+  have d5 := dnum 5
+  have d10 := dnum 10
+  have d12 := dnum 12
+  have d15 := dnum 15
+  have d20 := dnum 20
+  have d23 := dnum 23
+  have d24 := dnum 24
+  have d25 := dnum 25
+  have d28 := dnum 28
+  have d30 := dnum 30
+  have d32 := dnum 32
+  have d40 := dnum 40
+  have d48 := dnum 48
+  have d50 := dnum 50
+  have d56 := dnum 56
+  have d60 := dnum 60
+  have d64 := dnum 64
+  have d75 := dnum 75
+  have d92 := dnum 92
+  have d100 := dnum 100
+  have d112 := dnum 112
+  have d120 := dnum 120
+  have d128 := dnum 128
+  have d140 := dnum 140
+  have d144 := dnum 144
+  have d150 := dnum 150
+  have d160 := dnum 160
+  have d192 := dnum 192
+  have d200 := dnum 200
+  have d224 := dnum 224
+  have d240 := dnum 240
+  have d256 := dnum 256
+  have d276 := dnum 276
+  have d280 := dnum 280
+  have d288 := dnum 288
+  have d300 := dnum 300
+  have d336 := dnum 336
+  have d352 := dnum 352
+  have d384 := dnum 384
+  have d480 := dnum 480
+  have d512 := dnum 512
+  have d552 := dnum 552
+  have d560 := dnum 560
+  have d576 := dnum 576
+  have d640 := dnum 640
+  have d660 := dnum 660
+  have d720 := dnum 720
+  have d768 := dnum 768
+  have d876 := dnum 876
+  have d896 := dnum 896
+  have d960 := dnum 960
+  have d1000 := dnum 1000
+  have d1120 := dnum 1120
+  have d1152 := dnum 1152
+  have d1200 := dnum 1200
+  have d1344 := dnum 1344
+  have d1440 := dnum 1440
+  have d1536 := dnum 1536
+  have d1680 := dnum 1680
+  have d1728 := dnum 1728
+  have d1760 := dnum 1760
+  have d1792 := dnum 1792
+  have d1920 := dnum 1920
+  have d2048 := dnum 2048
+  have d2240 := dnum 2240
+  have d2304 := dnum 2304
+  have d2352 := dnum 2352
+  have d2880 := dnum 2880
+  have d3072 := dnum 3072
+  have d3360 := dnum 3360
+  have d3584 := dnum 3584
+  have d3840 := dnum 3840
+  have d3960 := dnum 3960
+  have d4000 := dnum 4000
+  have d4032 := dnum 4032
+  have d4096 := dnum 4096
+  have d4800 := dnum 4800
+  have d5256 := dnum 5256
+  have d5376 := dnum 5376
+  have d5760 := dnum 5760
+  have d6720 := dnum 6720
+  have d7040 := dnum 7040
+  have d7200 := dnum 7200
+  have d7680 := dnum 7680
+  have d8064 := dnum 8064
+  have d8640 := dnum 8640
+  have d10752 := dnum 10752
+  have d14112 := dnum 14112
+  have d14336 := dnum 14336
+  have d15360 := dnum 15360
+  have d18432 := dnum 18432
+  have d19800 := dnum 19800
+  have d20160 := dnum 20160
+  have d21120 := dnum 21120
+  have d21504 := dnum 21504
+  have d24192 := dnum 24192
+  have d26280 := dnum 26280
+  have d28672 := dnum 28672
+  have d53760 := dnum 53760
+  have d61440 := dnum 61440
   have dp4 : derivative ℚ (4 : ℚ⟦X⟧) = 0 := dnum 4
   have hp0 : (-1 : ℚ⟦X⟧) + (4 : ℚ⟦X⟧) * G + (-4 : ℚ⟦X⟧) * G * G + (1 : ℚ⟦X⟧) * G * G * G + (1 * X : ℚ⟦X⟧) * G * G * G * G = 0 := by linear_combination hP
   have hL1 : derivative ℚ ((-1 : ℚ⟦X⟧) + (4 : ℚ⟦X⟧) * G + (-4 : ℚ⟦X⟧) * G * G + (1 : ℚ⟦X⟧) * G * G * G + (1 * X : ℚ⟦X⟧) * G * G * G * G) =

@@ -501,40 +501,6 @@ lemma cube_five (g : ZMod p → ℝ) :
   exact Finset.sum_congr rfl fun t _ => cube_four _
 
 /-- `k = 4`: the `U^3` sum in the order `x, h₁, h₂, h₃`. -/
-theorem u3_lower (E : Finset (ZMod p))
-    (hfree : ¬ ∃ a d : ZMod p, d ≠ 0 ∧ ∀ i : ℕ, i < 4 → a + (i : ZMod p) * d ∈ E)
-    (α : ℝ) (hα : α = (E.card : ℝ) / (p : ℝ)) (f : ZMod p → ℝ)
-    (hf : f = fun x => (if x ∈ E then (1 : ℝ) else 0) - α)
-    (h2 : 2 ≤ α ^ 3 * (p : ℝ)) :
-    (p : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8 ≤
-      ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-  have hp4 : 4 ≤ p := prime_gt 4 3 E hfree α hα 3 (by norm_num) (by norm_num) h2
-  have key := cube_lower 2 hp4 E hfree α hα h2
-  rw [← hf] at key
-  have e : cube 3 f = ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-    rw [cube_three]
-    calc ∑ t₁ : ZMod p, ∑ t₂ : ZMod p, ∑ t₃ : ZMod p, ∑ x : ZMod p, dif t₃ (dif t₂ (dif t₁ f)) x
-        = ∑ t₁ : ZMod p, ∑ t₂ : ZMod p, ∑ x : ZMod p, ∑ t₃ : ZMod p, dif t₃ (dif t₂ (dif t₁ f)) x :=
-          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ t₁ : ZMod p, ∑ x : ZMod p, ∑ t₂ : ZMod p, ∑ t₃ : ZMod p, dif t₃ (dif t₂ (dif t₁ f)) x :=
-          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ x : ZMod p, ∑ t₁ : ZMod p, ∑ t₂ : ZMod p, ∑ t₃ : ZMod p, dif t₃ (dif t₂ (dif t₁ f)) x :=
-          Finset.sum_comm
-      _ = _ := by
-          refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun h₁ _ =>
-            Finset.sum_congr rfl fun h₂ _ => Finset.sum_congr rfl fun h₃ _ => ?_
-          simp only [dif]
-          ring_nf
-  rw [← e]
-  calc (p : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8
-      = (p : ℝ) ^ (2 + 2) * (α ^ (2 + 2) / (2 * (((2 : ℕ) : ℝ) + 2))) ^ (2 ^ (2 + 1)) := by norm_num
-    _ ≤ cube 3 f := key
-
-/-- `k = 5`: the `U^4` sum written out. -/
 theorem u4_lower (E : Finset (ZMod p))
     (hfree : ¬ ∃ a d : ZMod p, d ≠ 0 ∧ ∀ i : ℕ, i < 5 → a + (i : ZMod p) * d ∈ E)
     (α : ℝ) (hα : α = (E.card : ℝ) / (p : ℝ)) (f : ZMod p → ℝ)

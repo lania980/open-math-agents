@@ -33,19 +33,13 @@ theorem OMA.solution : type_of% @Erdos1085.erdos_1085.variants.lower_d4_lenz := 
   have hv (i : Fin n) (c : Fin d) :
       v i c = if c = a i then x i else if c = b i then y i else 0 := rfl
   have hnorm (i : Fin n) : ∑ c, (v i c) ^ 2 = 1 / 2 := by
-    have ht (c : Fin d) :
-        (v i c) ^ 2 = (if c = a i then x i ^ 2 else 0) + (if c = b i then y i ^ 2 else 0) := by
-      rw [hv]; by_cases h : c = a i
-      · subst c; simp [hab]
-      · by_cases h' : c = b i <;> simp [h, h', (hab i i).symm]
-    simp_rw [ht]; rw [Finset.sum_add_distrib]; simpa using hxy i
+    simpa [hv, ite_pow, Finset.sum_ite, Finset.filter_eq', (hab i i).symm] using hxy i
   have hinj : Function.Injective v := fun i j hij => by
     have hc := congrArg (fun z : ℝ^d => z (a i)) hij; rw [hv, hv, if_pos rfl] at hc
     by_cases h : a i = a j
     · rw [if_pos h] at hc
-      have hm := (div_eq_div_iff (by positivity) (by positivity)).mp hc
-      have hval : (i.val : ℝ) + 4 = j.val + 4 := by simpa [x] using hm.symm
-      exact Fin.ext (by exact_mod_cast add_right_cancel hval)
+      apply Fin.ext
+      simpa [x] using hc
     · rw [if_neg h, if_neg (hab i j)] at hc; exact ((hx i).ne' hc).elim
   have hdist (i j : Fin n) (h : (i : ℕ) % p ≠ (j : ℕ) % p) : dist (v i) (v j) = 1 := by
     have ht (c : Fin d) : (v i c - v j c) ^ 2 = (v i c) ^ 2 + (v j c) ^ 2 := by

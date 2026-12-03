@@ -1,21 +1,22 @@
 import OMAStatements.S_mo_44549
 import Mathlib
+open Nat Real Multiset
 
 open Polynomial
 
 private theorem cs_aux (t : Multiset ℝ) :
-    (t.sum) ^ 2 ≤ (Multiset.card t : ℝ) * (t.map (fun z => z ^ 2)).sum := by
+    (t.sum) ^ 2 ≤ (card t : ℝ) * (t.map (fun z => z ^ 2)).sum := by
   induction t using Multiset.induction_on with
   | empty => simp
   | cons z u ih =>
-    simp only [Multiset.sum_cons, Multiset.card_cons, Multiset.map_cons, Nat.cast_add, Nat.cast_one]
+    simp only [sum_cons, card_cons, map_cons, cast_add, cast_one]
     have hV : 0 ≤ (u.map (fun z => z ^ 2)).sum :=
-      Multiset.sum_nonneg (fun x hx => by
-        obtain ⟨y, -, rfl⟩ := Multiset.mem_map.1 hx; positivity)
-    have hk : (0:ℝ) ≤ Multiset.card u := by positivity
+      sum_nonneg (fun x hx => by
+        obtain ⟨y, -, rfl⟩ := mem_map.1 hx; positivity)
+    have hk : (0:ℝ) ≤ card u := by positivity
     set U := u.sum
     set V := (u.map (fun z => z ^ 2)).sum
-    set k : ℝ := (Multiset.card u : ℝ)
+    set k : ℝ := (card u : ℝ)
     rcases hk.lt_or_eq with hk0 | hk0
     · have h1 : 0 ≤ k * (k * z ^ 2 - 2 * z * U + V) := by nlinarith [sq_nonneg (k * z - U)]
       have h2 : 0 ≤ k * z ^ 2 - 2 * z * U + V := nonneg_of_mul_nonneg_right (by linarith) hk0
@@ -27,24 +28,24 @@ private theorem cs_aux (t : Multiset ℝ) :
 private theorem esymm_two (s : Multiset ℝ) :
     s.sum ^ 2 = (s.map (fun z => z ^ 2)).sum + 2 * s.esymm 2 := by
   induction s using Multiset.induction_on with
-  | empty => simp [Multiset.esymm, Multiset.powersetCard_eq_empty (n := 2) (s := (0 : Multiset ℝ)) (by simp)]
+  | empty => simp [esymm, powersetCard_eq_empty (n := 2) (s := (0 : Multiset ℝ)) (by simp)]
   | cons a s ih =>
     have h2 : (a ::ₘ s).esymm 2 = s.esymm 2 + a * s.esymm 1 := by
-      simp [Multiset.esymm, Multiset.powersetCard_cons, Multiset.prod_cons, Multiset.sum_map_mul_left]
+      simp [esymm, powersetCard_cons, prod_cons, sum_map_mul_left]
     have h1 : s.esymm 1 = s.sum := by
-      simp [Multiset.esymm, Multiset.powersetCard_one]
-    rw [h2, h1, Multiset.sum_cons, Multiset.map_cons, Multiset.sum_cons]
+      simp [esymm, powersetCard_one]
+    rw [h2, h1, sum_cons, map_cons, sum_cons]
     nlinarith [ih]
 
 private theorem samuelson (s : Multiset ℝ) (y : ℝ) (hy : y ∈ s) :
-    ((Multiset.card s : ℝ) * y - s.sum) ^ 2 ≤
-      ((Multiset.card s : ℝ) - 1) * ((Multiset.card s : ℝ) * (s.map (fun z => z ^ 2)).sum - s.sum ^ 2) := by
-  obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem hy
+    ((card s : ℝ) * y - s.sum) ^ 2 ≤
+      ((card s : ℝ) - 1) * ((card s : ℝ) * (s.map (fun z => z ^ 2)).sum - s.sum ^ 2) := by
+  obtain ⟨t, rfl⟩ := exists_cons_of_mem hy
   have hcs := cs_aux t
-  simp only [Multiset.sum_cons, Multiset.card_cons, Multiset.map_cons, Nat.cast_add, Nat.cast_one]
+  simp only [sum_cons, card_cons, map_cons, cast_add, cast_one]
   set T := t.sum
   set Q := (t.map (fun z => z ^ 2)).sum
-  set m : ℝ := (Multiset.card t : ℝ)
+  set m : ℝ := (card t : ℝ)
   have hm : (0:ℝ) ≤ m := by positivity
   nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ m + 1) (by linarith : (0:ℝ) ≤ m * Q - T ^ 2)]
 
@@ -58,11 +59,11 @@ private theorem mainX (n : ℕ) (hn : 2 ≤ n) (p : ℝ[X]) (hmon : p.Monic) (hd
     prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmon (by rw [hcard, hdeg])
   set s := p.roots with hs
   have ha : p.coeff (n - 1) = -s.sum := by
-    rw [← hp, Multiset.prod_X_sub_C_coeff s (by omega)]
+    rw [← hp, prod_X_sub_C_coeff s (by omega)]
     rw [hcard, show n - (n - 1) = 1 by omega]
-    simp [Multiset.esymm, Multiset.powersetCard_one]
+    simp [esymm, powersetCard_one]
   have hb : p.coeff (n - 2) = s.esymm 2 := by
-    rw [← hp, Multiset.prod_X_sub_C_coeff s (by omega)]
+    rw [← hp, prod_X_sub_C_coeff s (by omega)]
     rw [hcard, show n - (n - 2) = 2 by omega]
     simp
   have hsam := samuelson s x hx
@@ -83,9 +84,9 @@ private theorem mainX (n : ℕ) (hn : 2 ≤ n) (p : ℝ[X]) (hmon : p.Monic) (hd
     nlinarith [sq_nonneg ((n:ℝ) * x - S)]
   have hsq : Real.sqrt ((n * Q - S ^ 2) / (n - 1)) * (n - 1) = Real.sqrt ((n - 1) * (n * Q - S ^ 2)) := by
     rw [show (n - 1) * (n * Q - S ^ 2) = ((n * Q - S ^ 2) / (n - 1)) * ((n - 1) ^ 2) by field_simp]
-    rw [Real.sqrt_mul (div_nonneg hnn hpos.le), Real.sqrt_sq hpos.le]
+    rw [sqrt_mul (div_nonneg hnn hpos.le), sqrt_sq hpos.le]
   have habs : |(n:ℝ) * x - S| ≤ Real.sqrt ((n - 1) * (n * Q - S ^ 2)) :=
-    Real.abs_le_sqrt hsam
+    abs_le_sqrt hsam
   rw [abs_le] at habs
   have hn0 : (0:ℝ) < n := by linarith
   set R := Real.sqrt ((n * Q - S ^ 2) / (n - 1))

@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a308823
+import Mathlib
 
 /-!
 # A308823: Barker's recurrence
@@ -12,7 +13,6 @@ N3(r + 3) = N3(r) + N2(r) and N2(r + 1) + N2(r) = r + 2 with N2(r) = floor((r + 
 Barker's operator applied to S5 is an explicit integer combination of these relations.
 -/
 
-namespace PA308823
 
 theorem icc_range (m : ℕ) (f : ℕ → ℕ) :
     ∑ k ∈ Finset.Icc 1 m, f k = ∑ t ∈ Finset.range m, f (t + 1) := by
@@ -132,7 +132,9 @@ theorem H5_add (F G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (m : ℕ) :
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun t _ => H4L_add (F (t + 1)) (G (t + 1)) _ _
 
-theorem H3_zero (r k : ℕ) : H3 (fun _ _ _ => 0) r k = 0 := by simp [H3, I3]
+theorem H3_zero (r k : ℕ) : H3 (fun _ _ _ => 0) r k = 0 := by
+  unfold H3 I3
+  simp only [Finset.sum_const_zero]
 
 def N5 (m : ℕ) : ℕ := H5 (fun _ _ _ _ _ => 1) m
 
@@ -142,13 +144,25 @@ def N3 (r : ℕ) : ℕ := H3 (fun _ _ _ => 1) r 1
 
 def N2 (r : ℕ) : ℕ := (r + 2) / 2
 
-theorem relR5 (m : ℕ) : N5 (m + 5) = N5 m + N4 (m + 4) := by simp [N5, N4, H5_shift]
+theorem relR5 (m : ℕ) : N5 (m + 5) = N5 m + N4 (m + 4) := by
+  unfold N5 N4
+  rw [H5_shift]
 
-theorem relR4 (r : ℕ) : N4 (r + 4) = N4 r + N3 (r + 3) := by simp [N4, N3, H4L_peel]
+theorem relR4 (r : ℕ) : N4 (r + 4) = N4 r + N3 (r + 3) := by
+  unfold N4 N3
+  rw [H4L_peel]
 
-theorem relR3 (r : ℕ) : N3 (r + 3) = N3 r + N2 r := by simp [N3, N2, I3, H3_peel]
+theorem relR3 (r : ℕ) : N3 (r + 3) = N3 r + N2 r := by
+  unfold N3 N2
+  rw [H3_peel]
+  congr 1
+  unfold I3
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+  omega
 
-theorem relR2 (t : ℕ) : N2 (t + 1) + N2 t = t + 2 := by grind [N2]
+theorem relR2 (t : ℕ) : N2 (t + 1) + N2 t = t + 2 := by
+  unfold N2
+  omega
 
 def S5 (m : ℕ) : ℕ := H5 (fun l _ _ _ _ => l) m
 
@@ -156,78 +170,93 @@ theorem relS5 (m : ℕ) : S5 (m + 5) = S5 m + N5 m + N4 (m + 4) := by
   unfold S5 N5 N4
   rw [H5_shift, H5_add (fun l _ _ _ _ => l) (fun _ _ _ _ _ => 1)]
 
-theorem a_eq (n : ℕ) : OMA.S_oeis_a308823.a n = S5 n := by grind [OMA.S_oeis_a308823.a, S5, H5, H4L, H3, I3, icc_range, icc_range']
+theorem a_eq (n : ℕ) : OMA.S_oeis_a308823.a n = S5 n := by
+  unfold OMA.S_oeis_a308823.a S5 H5
+  rw [icc_range]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  unfold H4L
+  rw [icc_range']
+  refine Finset.sum_congr rfl fun s1 _ => ?_
+  unfold H3
+  rw [icc_range', show (n - (t + 1 + s1) - (t + 1)) / 3 + 1 - (t + 1 + s1) =
+    (n - (t + 1) - (t + 1 + s1)) / 3 + 1 - (t + 1 + s1) by omega]
+  refine Finset.sum_congr rfl fun s2 _ => ?_
+  unfold I3
+  rw [icc_range', show (n - (t + 1 + s1 + s2) - (t + 1 + s1) - (t + 1)) / 2 + 1 - (t + 1 + s1 + s2) =
+    (n - (t + 1) - (t + 1 + s1) - (t + 1 + s1 + s2)) / 2 + 1 - (t + 1 + s1 + s2) by omega]
 
-end PA308823
 
 set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a308823.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 20 := ⟨n - 20, by omega⟩
-  simp only [PA308823.a_eq]
+  simp only [a_eq]
   simp
-  have hR2_12 : (PA308823.N2 (m + 13) : ℤ) + PA308823.N2 (m + 12) = ((m : ℤ) + 12) + 2 := by
-    exact_mod_cast PA308823.relR2 (m + 12)
-  have hR2_13 : (PA308823.N2 (m + 14) : ℤ) + PA308823.N2 (m + 13) = ((m : ℤ) + 13) + 2 := by
-    exact_mod_cast PA308823.relR2 (m + 13)
-  have hR2_14 : (PA308823.N2 (m + 15) : ℤ) + PA308823.N2 (m + 14) = ((m : ℤ) + 14) + 2 := by
-    exact_mod_cast PA308823.relR2 (m + 14)
-  have hR3_12 : (PA308823.N3 (m + 15) : ℤ) = PA308823.N3 (m + 12) + PA308823.N2 (m + 12) := by
-    exact_mod_cast PA308823.relR3 (m + 12)
-  have hR3_13 : (PA308823.N3 (m + 16) : ℤ) = PA308823.N3 (m + 13) + PA308823.N2 (m + 13) := by
-    exact_mod_cast PA308823.relR3 (m + 13)
-  have hR3_14 : (PA308823.N3 (m + 17) : ℤ) = PA308823.N3 (m + 14) + PA308823.N2 (m + 14) := by
-    exact_mod_cast PA308823.relR3 (m + 14)
-  have hR3_15 : (PA308823.N3 (m + 18) : ℤ) = PA308823.N3 (m + 15) + PA308823.N2 (m + 15) := by
-    exact_mod_cast PA308823.relR3 (m + 15)
-  have hR4_9 : (PA308823.N4 (m + 13) : ℤ) = PA308823.N4 (m + 9) + PA308823.N3 (m + 12) := by
-    exact_mod_cast PA308823.relR4 (m + 9)
-  have hR4_10 : (PA308823.N4 (m + 14) : ℤ) = PA308823.N4 (m + 10) + PA308823.N3 (m + 13) := by
-    exact_mod_cast PA308823.relR4 (m + 10)
-  have hR4_11 : (PA308823.N4 (m + 15) : ℤ) = PA308823.N4 (m + 11) + PA308823.N3 (m + 14) := by
-    exact_mod_cast PA308823.relR4 (m + 11)
-  have hR4_13 : (PA308823.N4 (m + 17) : ℤ) = PA308823.N4 (m + 13) + PA308823.N3 (m + 16) := by
-    exact_mod_cast PA308823.relR4 (m + 13)
-  have hR4_14 : (PA308823.N4 (m + 18) : ℤ) = PA308823.N4 (m + 14) + PA308823.N3 (m + 17) := by
-    exact_mod_cast PA308823.relR4 (m + 14)
-  have hR4_15 : (PA308823.N4 (m + 19) : ℤ) = PA308823.N4 (m + 15) + PA308823.N3 (m + 18) := by
-    exact_mod_cast PA308823.relR4 (m + 15)
-  have hR5_0 : (PA308823.N5 (m + 5) : ℤ) = PA308823.N5 (m) + PA308823.N4 (m + 4) := by
-    exact_mod_cast PA308823.relR5 (m)
-  have hR5_1 : (PA308823.N5 (m + 6) : ℤ) = PA308823.N5 (m + 1) + PA308823.N4 (m + 5) := by
-    exact_mod_cast PA308823.relR5 (m + 1)
-  have hR5_2 : (PA308823.N5 (m + 7) : ℤ) = PA308823.N5 (m + 2) + PA308823.N4 (m + 6) := by
-    exact_mod_cast PA308823.relR5 (m + 2)
-  have hR5_5 : (PA308823.N5 (m + 10) : ℤ) = PA308823.N5 (m + 5) + PA308823.N4 (m + 9) := by
-    exact_mod_cast PA308823.relR5 (m + 5)
-  have hR5_8 : (PA308823.N5 (m + 13) : ℤ) = PA308823.N5 (m + 8) + PA308823.N4 (m + 12) := by
-    exact_mod_cast PA308823.relR5 (m + 8)
-  have hR5_9 : (PA308823.N5 (m + 14) : ℤ) = PA308823.N5 (m + 9) + PA308823.N4 (m + 13) := by
-    exact_mod_cast PA308823.relR5 (m + 9)
-  have hR5_10 : (PA308823.N5 (m + 15) : ℤ) = PA308823.N5 (m + 10) + PA308823.N4 (m + 14) := by
-    exact_mod_cast PA308823.relR5 (m + 10)
-  have hS5_0 : (PA308823.S5 (m + 5) : ℤ) = PA308823.S5 (m) + PA308823.N5 (m) + PA308823.N4 (m + 4) := by
-    exact_mod_cast PA308823.relS5 (m)
-  have hS5_1 : (PA308823.S5 (m + 6) : ℤ) = PA308823.S5 (m + 1) + PA308823.N5 (m + 1) + PA308823.N4 (m + 5) := by
-    exact_mod_cast PA308823.relS5 (m + 1)
-  have hS5_2 : (PA308823.S5 (m + 7) : ℤ) = PA308823.S5 (m + 2) + PA308823.N5 (m + 2) + PA308823.N4 (m + 6) := by
-    exact_mod_cast PA308823.relS5 (m + 2)
-  have hS5_5 : (PA308823.S5 (m + 10) : ℤ) = PA308823.S5 (m + 5) + PA308823.N5 (m + 5) + PA308823.N4 (m + 9) := by
-    exact_mod_cast PA308823.relS5 (m + 5)
-  have hS5_6 : (PA308823.S5 (m + 11) : ℤ) = PA308823.S5 (m + 6) + PA308823.N5 (m + 6) + PA308823.N4 (m + 10) := by
-    exact_mod_cast PA308823.relS5 (m + 6)
-  have hS5_7 : (PA308823.S5 (m + 12) : ℤ) = PA308823.S5 (m + 7) + PA308823.N5 (m + 7) + PA308823.N4 (m + 11) := by
-    exact_mod_cast PA308823.relS5 (m + 7)
-  have hS5_8 : (PA308823.S5 (m + 13) : ℤ) = PA308823.S5 (m + 8) + PA308823.N5 (m + 8) + PA308823.N4 (m + 12) := by
-    exact_mod_cast PA308823.relS5 (m + 8)
-  have hS5_9 : (PA308823.S5 (m + 14) : ℤ) = PA308823.S5 (m + 9) + PA308823.N5 (m + 9) + PA308823.N4 (m + 13) := by
-    exact_mod_cast PA308823.relS5 (m + 9)
-  have hS5_10 : (PA308823.S5 (m + 15) : ℤ) = PA308823.S5 (m + 10) + PA308823.N5 (m + 10) + PA308823.N4 (m + 14) := by
-    exact_mod_cast PA308823.relS5 (m + 10)
-  have hS5_13 : (PA308823.S5 (m + 18) : ℤ) = PA308823.S5 (m + 13) + PA308823.N5 (m + 13) + PA308823.N4 (m + 17) := by
-    exact_mod_cast PA308823.relS5 (m + 13)
-  have hS5_14 : (PA308823.S5 (m + 19) : ℤ) = PA308823.S5 (m + 14) + PA308823.N5 (m + 14) + PA308823.N4 (m + 18) := by
-    exact_mod_cast PA308823.relS5 (m + 14)
-  have hS5_15 : (PA308823.S5 (m + 20) : ℤ) = PA308823.S5 (m + 15) + PA308823.N5 (m + 15) + PA308823.N4 (m + 19) := by
-    exact_mod_cast PA308823.relS5 (m + 15)
-  omega
+  have hR2_12 : (N2 (m + 13) : ℤ) + N2 (m + 12) = ((m : ℤ) + 12) + 2 := by
+    exact_mod_cast relR2 (m + 12)
+  have hR2_13 : (N2 (m + 14) : ℤ) + N2 (m + 13) = ((m : ℤ) + 13) + 2 := by
+    exact_mod_cast relR2 (m + 13)
+  have hR2_14 : (N2 (m + 15) : ℤ) + N2 (m + 14) = ((m : ℤ) + 14) + 2 := by
+    exact_mod_cast relR2 (m + 14)
+  have hR3_12 : (N3 (m + 15) : ℤ) = N3 (m + 12) + N2 (m + 12) := by
+    exact_mod_cast relR3 (m + 12)
+  have hR3_13 : (N3 (m + 16) : ℤ) = N3 (m + 13) + N2 (m + 13) := by
+    exact_mod_cast relR3 (m + 13)
+  have hR3_14 : (N3 (m + 17) : ℤ) = N3 (m + 14) + N2 (m + 14) := by
+    exact_mod_cast relR3 (m + 14)
+  have hR3_15 : (N3 (m + 18) : ℤ) = N3 (m + 15) + N2 (m + 15) := by
+    exact_mod_cast relR3 (m + 15)
+  have hR4_9 : (N4 (m + 13) : ℤ) = N4 (m + 9) + N3 (m + 12) := by
+    exact_mod_cast relR4 (m + 9)
+  have hR4_10 : (N4 (m + 14) : ℤ) = N4 (m + 10) + N3 (m + 13) := by
+    exact_mod_cast relR4 (m + 10)
+  have hR4_11 : (N4 (m + 15) : ℤ) = N4 (m + 11) + N3 (m + 14) := by
+    exact_mod_cast relR4 (m + 11)
+  have hR4_13 : (N4 (m + 17) : ℤ) = N4 (m + 13) + N3 (m + 16) := by
+    exact_mod_cast relR4 (m + 13)
+  have hR4_14 : (N4 (m + 18) : ℤ) = N4 (m + 14) + N3 (m + 17) := by
+    exact_mod_cast relR4 (m + 14)
+  have hR4_15 : (N4 (m + 19) : ℤ) = N4 (m + 15) + N3 (m + 18) := by
+    exact_mod_cast relR4 (m + 15)
+  have hR5_0 : (N5 (m + 5) : ℤ) = N5 (m) + N4 (m + 4) := by
+    exact_mod_cast relR5 (m)
+  have hR5_1 : (N5 (m + 6) : ℤ) = N5 (m + 1) + N4 (m + 5) := by
+    exact_mod_cast relR5 (m + 1)
+  have hR5_2 : (N5 (m + 7) : ℤ) = N5 (m + 2) + N4 (m + 6) := by
+    exact_mod_cast relR5 (m + 2)
+  have hR5_5 : (N5 (m + 10) : ℤ) = N5 (m + 5) + N4 (m + 9) := by
+    exact_mod_cast relR5 (m + 5)
+  have hR5_8 : (N5 (m + 13) : ℤ) = N5 (m + 8) + N4 (m + 12) := by
+    exact_mod_cast relR5 (m + 8)
+  have hR5_9 : (N5 (m + 14) : ℤ) = N5 (m + 9) + N4 (m + 13) := by
+    exact_mod_cast relR5 (m + 9)
+  have hR5_10 : (N5 (m + 15) : ℤ) = N5 (m + 10) + N4 (m + 14) := by
+    exact_mod_cast relR5 (m + 10)
+  have hS5_0 : (S5 (m + 5) : ℤ) = S5 (m) + N5 (m) + N4 (m + 4) := by
+    exact_mod_cast relS5 (m)
+  have hS5_1 : (S5 (m + 6) : ℤ) = S5 (m + 1) + N5 (m + 1) + N4 (m + 5) := by
+    exact_mod_cast relS5 (m + 1)
+  have hS5_2 : (S5 (m + 7) : ℤ) = S5 (m + 2) + N5 (m + 2) + N4 (m + 6) := by
+    exact_mod_cast relS5 (m + 2)
+  have hS5_5 : (S5 (m + 10) : ℤ) = S5 (m + 5) + N5 (m + 5) + N4 (m + 9) := by
+    exact_mod_cast relS5 (m + 5)
+  have hS5_6 : (S5 (m + 11) : ℤ) = S5 (m + 6) + N5 (m + 6) + N4 (m + 10) := by
+    exact_mod_cast relS5 (m + 6)
+  have hS5_7 : (S5 (m + 12) : ℤ) = S5 (m + 7) + N5 (m + 7) + N4 (m + 11) := by
+    exact_mod_cast relS5 (m + 7)
+  have hS5_8 : (S5 (m + 13) : ℤ) = S5 (m + 8) + N5 (m + 8) + N4 (m + 12) := by
+    exact_mod_cast relS5 (m + 8)
+  have hS5_9 : (S5 (m + 14) : ℤ) = S5 (m + 9) + N5 (m + 9) + N4 (m + 13) := by
+    exact_mod_cast relS5 (m + 9)
+  have hS5_10 : (S5 (m + 15) : ℤ) = S5 (m + 10) + N5 (m + 10) + N4 (m + 14) := by
+    exact_mod_cast relS5 (m + 10)
+  have hS5_13 : (S5 (m + 18) : ℤ) = S5 (m + 13) + N5 (m + 13) + N4 (m + 17) := by
+    exact_mod_cast relS5 (m + 13)
+  have hS5_14 : (S5 (m + 19) : ℤ) = S5 (m + 14) + N5 (m + 14) + N4 (m + 18) := by
+    exact_mod_cast relS5 (m + 14)
+  have hS5_15 : (S5 (m + 20) : ℤ) = S5 (m + 15) + N5 (m + 15) + N4 (m + 19) := by
+    exact_mod_cast relS5 (m + 15)
+  linear_combination hR2_12 - 2*hR2_13 + hR2_14 + hR3_12 - hR3_13 - hR3_14 + hR3_15 - hR4_9 +
+    hR4_10 + hR4_11 - hR4_13 - hR4_14 + hR4_15 + hR5_0 - hR5_1 - hR5_2 + 2*hR5_5 - hR5_8 -
+    hR5_9 + hR5_10 - hS5_0 + hS5_1 + hS5_2 - hS5_5 - hS5_6 - hS5_7 + hS5_8 + hS5_9 + hS5_10 -
+    hS5_13 - hS5_14 + hS5_15

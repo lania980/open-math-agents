@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a398690
 
+open Finset PowerSeries
+
 /-!
 Proof of OEIS A398690 (palindromicity of Verlinde-number row numerators):
 1. Express `rowValue n k` as the `(n + 1)`-st Taylor coefficient of the rational
@@ -21,11 +23,11 @@ private lemma negOnePow_cast (k : ℕ) : ((k : ℤ).negOnePow : ℚ) = (-1 : ℚ
 
 private noncomputable def A_coeff (r : ℕ) : Polynomial ℚ :=
   Polynomial.C ((-1 : ℚ) ^ r / ((2 * r + 1).factorial : ℚ)) * Polynomial.X *
-    ∏ t ∈ Finset.range r, (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2))
+    ∏ t ∈ range r, (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2))
 
 private noncomputable def B_coeff (r : ℕ) : Polynomial ℚ :=
   Polynomial.C ((-1 : ℚ) ^ r / ((2 * r).factorial : ℚ)) *
-    ∏ t ∈ Finset.range r, (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2))
+    ∏ t ∈ range r, (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2))
 
 private lemma A_coeff_natDegree (r : ℕ) : (A_coeff r).natDegree ≤ 2 * r + 1 := by
   unfold A_coeff
@@ -34,14 +36,14 @@ private lemma A_coeff_natDegree (r : ℕ) : (A_coeff r).natDegree ≤ 2 * r + 1 
       1 := by
     refine le_trans Polynomial.natDegree_mul_le ?_
     rw [Polynomial.natDegree_C, Polynomial.natDegree_X]
-  have h2 : (∏ t ∈ Finset.range r,
+  have h2 : (∏ t ∈ range r,
       (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2))).natDegree ≤ 2 * r := by
     refine le_trans (Polynomial.natDegree_prod_le _ _) ?_
     calc
-      ∑ t ∈ Finset.range r,
+      ∑ t ∈ range r,
           (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2)).natDegree
-          ≤ ∑ _t ∈ Finset.range r, 2 := by
-            refine Finset.sum_le_sum fun t _ => ?_
+          ≤ ∑ _t ∈ range r, 2 := by
+            refine sum_le_sum fun t _ => ?_
             refine le_trans (Polynomial.natDegree_sub_le _ _) ?_
             rw [Polynomial.natDegree_X_pow, Polynomial.natDegree_C]
             norm_num
@@ -53,14 +55,14 @@ private lemma B_coeff_natDegree (r : ℕ) : (B_coeff r).natDegree ≤ 2 * r := b
   refine le_trans Polynomial.natDegree_mul_le ?_
   have h1 : (Polynomial.C ((-1 : ℚ) ^ r / ((2 * r).factorial : ℚ))).natDegree = 0 :=
     Polynomial.natDegree_C _
-  have h2 : (∏ t ∈ Finset.range r,
+  have h2 : (∏ t ∈ range r,
       (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2))).natDegree ≤ 2 * r := by
     refine le_trans (Polynomial.natDegree_prod_le _ _) ?_
     calc
-      ∑ t ∈ Finset.range r,
+      ∑ t ∈ range r,
           (Polynomial.X ^ 2 - Polynomial.C ((2 * (t : ℚ) + 1) ^ 2)).natDegree
-          ≤ ∑ _t ∈ Finset.range r, 2 := by
-            refine Finset.sum_le_sum fun t _ => ?_
+          ≤ ∑ _t ∈ range r, 2 := by
+            refine sum_le_sum fun t _ => ?_
             refine le_trans (Polynomial.natDegree_sub_le _ _) ?_
             rw [Polynomial.natDegree_X_pow, Polynomial.natDegree_C]
             norm_num
@@ -138,8 +140,8 @@ private lemma eval_zero_odd_T (k r : ℕ) :
       negOnePow_cast]
     unfold A_coeff
     simp only [pow_zero, mul_zero, zero_add, Nat.factorial_one,
-      Nat.cast_one, div_one, Polynomial.C_1, one_mul, Finset.range_zero,
-      Finset.prod_empty, mul_one, Polynomial.eval_X]
+      Nat.cast_one, div_one, Polynomial.C_1, one_mul, range_zero,
+      prod_empty, mul_one, Polynomial.eval_X]
     push_cast
     ring
   | succ r ih =>
@@ -150,7 +152,7 @@ private lemma eval_zero_odd_T (k r : ℕ) :
           ((2 * (k : ℚ) + 1) ^ 2 - (2 * (r : ℚ) + 1) ^ 2) *
           (A_coeff r).eval (2 * (k : ℚ) + 1) := by
       unfold A_coeff
-      rw [Finset.prod_range_succ]
+      rw [prod_range_succ]
       simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
         Polynomial.eval_sub, Polynomial.eval_pow]
       have hfac : ((2 * (r + 1) + 1).factorial : ℚ) =
@@ -296,13 +298,13 @@ private lemma prod_dvd_of_pairwise_coprime {ι : Type*} [DecidableEq ι]
   induction s using Finset.induction_on with
   | empty => simp
   | @insert a t hat ih =>
-    rw [Finset.prod_insert hat]
-    refine IsCoprime.mul_dvd ?_ (hdvd a (Finset.mem_insert_self a t))
-      (ih (fun i hi j hj hij => hcop (Finset.mem_insert_of_mem hi)
-        (Finset.mem_insert_of_mem hj) hij)
-        (fun i hi => hdvd i (Finset.mem_insert_of_mem hi)))
+    rw [prod_insert hat]
+    refine IsCoprime.mul_dvd ?_ (hdvd a (mem_insert_self a t))
+      (ih (fun i hi j hj hij => hcop (mem_insert_of_mem hi)
+        (mem_insert_of_mem hj) hij)
+        (fun i hi => hdvd i (mem_insert_of_mem hi)))
     exact IsCoprime.prod_right fun i hi =>
-      hcop (Finset.mem_insert_self a t) (Finset.mem_insert_of_mem hi)
+      hcop (mem_insert_self a t) (mem_insert_of_mem hi)
         fun h => hat (h ▸ hi)
 
 private lemma isCoprime_X_sub_C_of_ne {a b : ℝ} (hab : a ≠ b) :
@@ -317,15 +319,15 @@ private lemma isCoprime_X_sub_C_of_ne {a b : ℝ} (hab : a ≠ b) :
     _ = 1 := by rw [inv_mul_cancel₀ hne, Polynomial.C_1]
 
 private lemma monic_prod_sq_X_sub_C (g : ℕ → ℝ) (m : ℕ) :
-    (∏ j ∈ Finset.range m, (Polynomial.X - Polynomial.C (g j)) ^ 2).Monic :=
+    (∏ j ∈ range m, (Polynomial.X - Polynomial.C (g j)) ^ 2).Monic :=
   Polynomial.monic_prod_of_monic _ _ fun j _ => (Polynomial.monic_X_sub_C (g j)).pow 2
 
 private lemma natDegree_prod_sq_X_sub_C (g : ℕ → ℝ) (m : ℕ) :
-    (∏ j ∈ Finset.range m, (Polynomial.X - Polynomial.C (g j)) ^ 2).natDegree = 2 * m := by
+    (∏ j ∈ range m, (Polynomial.X - Polynomial.C (g j)) ^ 2).natDegree = 2 * m := by
   induction m with
-  | zero => rw [Finset.range_zero, Finset.prod_empty, Polynomial.natDegree_one, mul_zero]
+  | zero => rw [range_zero, prod_empty, Polynomial.natDegree_one, mul_zero]
   | succ m ih =>
-    rw [Finset.prod_range_succ,
+    rw [prod_range_succ,
       (monic_prod_sq_X_sub_C g m).natDegree_mul' ((Polynomial.monic_X_sub_C (g m)).pow 2).ne_zero,
       ih, (Polynomial.monic_X_sub_C (g m)).natDegree_pow, Polynomial.natDegree_X_sub_C]
     omega
@@ -459,10 +461,10 @@ private lemma eval_U_sVal {k j : ℕ} (hj : j < k) :
     Real.sin_int_mul_pi] at hu
   exact (mul_eq_zero.mp hu).resolve_right hsin_ne
 
-private lemma sVal_injOn (k : ℕ) : Set.InjOn (sVal k) (Finset.range (k + 1)) := by
+private lemma sVal_injOn (k : ℕ) : Set.InjOn (sVal k) (range (k + 1)) := by
   intro a ha b hb hab
-  have ha' : a ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
-  have hb' : b ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hb)
+  have ha' : a ≤ k := Nat.lt_succ_iff.mp (mem_range.mp ha)
+  have hb' : b ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hb)
   have hmem : ∀ x, x ≤ k → theta k x ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
     intro x hx
     unfold theta
@@ -495,30 +497,30 @@ private lemma sVal_injOn (k : ℕ) : Set.InjOn (sVal k) (Finset.range (k + 1)) :
   exact_mod_cast heq_r
 
 private lemma geo_mul_spec (a : ℝ) :
-    (1 - PowerSeries.C a * PowerSeries.X) *
+    (1 - C a * X) *
       PowerSeries.mk (fun m => if m = 0 then 0 else a ^ m) =
-      PowerSeries.C a * PowerSeries.X := by
+      C a * X := by
   ext m
   rcases m with _ | _ | m
-  · rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_mk, mul_assoc,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_X]
+  · rw [sub_mul, one_mul, map_sub, coeff_mk, mul_assoc,
+      coeff_C_mul, coeff_zero_X_mul, coeff_C_mul,
+      coeff_X]
     simp
-  · rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_mk, mul_assoc,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_X]
+  · rw [sub_mul, one_mul, map_sub, coeff_mk, mul_assoc,
+      coeff_C_mul, coeff_succ_X_mul, coeff_mk,
+      coeff_C_mul, coeff_X]
     simp
-  · rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_mk, mul_assoc,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk,
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_X]
+  · rw [sub_mul, one_mul, map_sub, coeff_mk, mul_assoc,
+      coeff_C_mul, coeff_succ_X_mul, coeff_mk,
+      coeff_C_mul, coeff_X]
     simp [pow_succ']
 
 private lemma rowValue_eq_sum_inv (n k : ℕ) :
     OMA.S_oeis_a398690.rowValue n k =
-      (∑ j ∈ Finset.range (2 * k + 1), (sVal k j)⁻¹ ^ (n + 1)) / (2 * (k : ℝ) + 1) := by
+      (∑ j ∈ range (2 * k + 1), (sVal k j)⁻¹ ^ (n + 1)) / (2 * (k : ℝ) + 1) := by
   unfold OMA.S_oeis_a398690.rowValue sVal theta
   congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine sum_congr rfl fun j _ => ?_
   have harg : (2 * (j : ℝ) + 1) * (2 * Real.pi) / (8 * (k : ℝ) + 4) =
       (2 * (j : ℝ) + 1) * Real.pi / (2 * (2 * (k : ℝ) + 1)) := by
     field_simp
@@ -534,36 +536,36 @@ private lemma chebyshev_series_identity (k : ℕ) :
     ((1 - Polynomial.C ((-1 : ℝ) ^ k) * Polynomial.Chebyshev.T ℝ (2 * (k : ℤ) + 1) :
         Polynomial ℝ) : PowerSeries ℝ) *
       PowerSeries.mk (fun m => if m = 0 then 0 else OMA.S_oeis_a398690.rowValue (m - 1) k) =
-      PowerSeries.C ((-1 : ℝ) ^ k) *
+      C ((-1 : ℝ) ^ k) *
         ((Polynomial.X * Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) :
           PowerSeries ℝ) := by
   let M : ℕ := 2 * k + 1
   let P_rev : Polynomial ℝ :=
-    ∏ j ∈ Finset.range M, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X)
+    ∏ j ∈ range M, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X)
   let D_poly : Polynomial ℝ :=
     (Polynomial.X - Polynomial.C (sVal k k)) *
-      ∏ j ∈ Finset.range k, (Polynomial.X - Polynomial.C (sVal k j)) ^ 2
+      ∏ j ∈ range k, (Polynomial.X - Polynomial.C (sVal k j)) ^ 2
   let Q_poly : Polynomial ℝ :=
     1 - Polynomial.C ((-1 : ℝ) ^ k) * Polynomial.Chebyshev.T ℝ (2 * (k : ℤ) + 1)
   have hP_split : P_rev =
       (1 - Polynomial.C (sVal k k)⁻¹ * Polynomial.X) *
-        ∏ j ∈ Finset.range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) ^ 2 := by
+        ∏ j ∈ range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) ^ 2 := by
     dsimp [P_rev, M]
-    rw [show 2 * k + 1 = k + 1 + k by omega, Finset.prod_range_add, Finset.prod_range_succ]
+    rw [show 2 * k + 1 = k + 1 + k by omega, prod_range_add, prod_range_succ]
     have htail :
-        (∏ i ∈ Finset.range k, (1 - Polynomial.C (sVal k (k + 1 + i))⁻¹ * Polynomial.X)) =
-          ∏ j ∈ Finset.range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) := by
-      refine Finset.prod_bij (fun i _ => k - 1 - i) (fun i hi => by
-        rw [Finset.mem_range] at hi ⊢; omega)
-        (fun i₁ hi₁ i₂ hi₂ h => by rw [Finset.mem_range] at hi₁ hi₂; omega)
-        (fun j hj => ⟨k - 1 - j, by rw [Finset.mem_range] at hj ⊢; omega, by
-          rw [Finset.mem_range] at hj; omega⟩)
+        (∏ i ∈ range k, (1 - Polynomial.C (sVal k (k + 1 + i))⁻¹ * Polynomial.X)) =
+          ∏ j ∈ range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) := by
+      refine prod_bij (fun i _ => k - 1 - i) (fun i hi => by
+        rw [mem_range] at hi ⊢; omega)
+        (fun i₁ hi₁ i₂ hi₂ h => by rw [mem_range] at hi₁ hi₂; omega)
+        (fun j hj => ⟨k - 1 - j, by rw [mem_range] at hj ⊢; omega, by
+          rw [mem_range] at hj; omega⟩)
         fun i hi => by
-          rw [Finset.mem_range] at hi
+          rw [mem_range] at hi
           rw [show k + 1 + i = 2 * k - (k - 1 - i) by omega, sVal_symm (by omega)]
     rw [htail]
     simp only [pow_two]
-    rw [Finset.prod_mul_distrib]
+    rw [prod_mul_distrib]
     ring
   have hfac : ∀ j, j ≤ k → 1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X =
       Polynomial.C (-(sVal k j)⁻¹) * (Polynomial.X - Polynomial.C (sVal k j)) := by
@@ -578,26 +580,26 @@ private lemma chebyshev_series_identity (k : ℕ) :
           rw [Polynomial.C_neg, Polynomial.C_mul]
           ring
   have hP_D : P_rev = Polynomial.C (-(sVal k k)⁻¹ *
-      ∏ j ∈ Finset.range k, (-(sVal k j)⁻¹) ^ 2) * D_poly := by
+      ∏ j ∈ range k, (-(sVal k j)⁻¹) ^ 2) * D_poly := by
     rw [hP_split, hfac k le_rfl]
     have hprod_eq :
-        ∏ j ∈ Finset.range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) ^ 2 =
-          Polynomial.C (∏ j ∈ Finset.range k, (-(sVal k j)⁻¹) ^ 2) *
-            ∏ j ∈ Finset.range k, (Polynomial.X - Polynomial.C (sVal k j)) ^ 2 := by
+        ∏ j ∈ range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) ^ 2 =
+          Polynomial.C (∏ j ∈ range k, (-(sVal k j)⁻¹) ^ 2) *
+            ∏ j ∈ range k, (Polynomial.X - Polynomial.C (sVal k j)) ^ 2 := by
       have hcon :
-          ∏ j ∈ Finset.range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) ^ 2 =
-            ∏ j ∈ Finset.range k,
+          ∏ j ∈ range k, (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) ^ 2 =
+            ∏ j ∈ range k,
               (Polynomial.C ((-(sVal k j)⁻¹) ^ 2) *
                 (Polynomial.X - Polynomial.C (sVal k j)) ^ 2) := by
-        refine Finset.prod_congr rfl fun j hj => ?_
-        rw [Finset.mem_range] at hj
+        refine prod_congr rfl fun j hj => ?_
+        rw [mem_range] at hj
         rw [hfac j (by omega), mul_pow, Polynomial.C_pow]
-      rw [hcon, Finset.prod_mul_distrib, map_prod]
+      rw [hcon, prod_mul_distrib, map_prod]
     rw [hprod_eq]
     dsimp [D_poly]
     have hc : Polynomial.C (-(sVal k k)⁻¹) *
-        Polynomial.C (∏ j ∈ Finset.range k, (-(sVal k j)⁻¹) ^ 2) =
-        Polynomial.C (-(sVal k k)⁻¹ * ∏ j ∈ Finset.range k, (-(sVal k j)⁻¹) ^ 2) :=
+        Polynomial.C (∏ j ∈ range k, (-(sVal k j)⁻¹) ^ 2) =
+        Polynomial.C (-(sVal k k)⁻¹ * ∏ j ∈ range k, (-(sVal k j)⁻¹) ^ 2) :=
       (Polynomial.C_mul).symm
     rw [← hc]
     ring
@@ -644,16 +646,16 @@ private lemma chebyshev_series_identity (k : ℕ) :
     ring
   have hdvd_k : (Polynomial.X - Polynomial.C (sVal k k)) ∣ Q_poly :=
     Polynomial.dvd_iff_isRoot.mpr (hQ_root k)
-  have hdvd_prod : (∏ j ∈ Finset.range k, (Polynomial.X - Polynomial.C (sVal k j)) ^ 2) ∣
+  have hdvd_prod : (∏ j ∈ range k, (Polynomial.X - Polynomial.C (sVal k j)) ^ 2) ∣
       Q_poly := by
     refine prod_dvd_of_pairwise_coprime _ _ _ ?_ ?_
     · intro a ha b hb hab
       have hs_ne : sVal k a ≠ sVal k b := fun heq =>
-        hab (sVal_injOn k (Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp ha)))
-          (Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp hb))) heq)
+        hab (sVal_injOn k (mem_range.mpr (Nat.lt_succ_of_lt (mem_range.mp ha)))
+          (mem_range.mpr (Nat.lt_succ_of_lt (mem_range.mp hb))) heq)
       exact ((isCoprime_X_sub_C_of_ne hs_ne).pow_left).pow_right
     · intro j hj
-      rw [Finset.mem_range] at hj
+      rw [mem_range] at hj
       obtain ⟨g, hg⟩ := Polynomial.dvd_iff_isRoot.mpr (hQ_root j)
       have hd := congrArg Polynomial.derivative hg
       have hx1 : Polynomial.derivative (Polynomial.X - Polynomial.C (sVal k j)) = 1 := by simp
@@ -671,10 +673,10 @@ private lemma chebyshev_series_identity (k : ℕ) :
     dsimp [D_poly]
     refine IsCoprime.mul_dvd ?_ hdvd_k hdvd_prod
     refine IsCoprime.prod_right fun j hj => ?_
-    rw [Finset.mem_range] at hj
+    rw [mem_range] at hj
     have hs_ne : sVal k k ≠ sVal k j := fun heq =>
-      (by omega : k ≠ j) (sVal_injOn k (Finset.mem_range.mpr (Nat.lt_succ_self k))
-        (Finset.mem_range.mpr (Nat.lt_succ_of_lt hj)) heq)
+      (by omega : k ≠ j) (sVal_injOn k (mem_range.mpr (Nat.lt_succ_self k))
+        (mem_range.mpr (Nat.lt_succ_of_lt hj)) heq)
     exact (isCoprime_X_sub_C_of_ne hs_ne).pow_right
   have hPQ : P_rev = Q_poly := by
     obtain ⟨q, hq⟩ := hdvd_D
@@ -694,7 +696,7 @@ private lemma chebyshev_series_identity (k : ℕ) :
     have hP0 : P_rev.eval 0 = 1 := by
       dsimp [P_rev]
       rw [Polynomial.eval_prod]
-      refine Finset.prod_eq_one fun j _ => ?_
+      refine prod_eq_one fun j _ => ?_
       simp
     have hQ0 : Q_poly.eval 0 = 1 := by
       dsimp [Q_poly]
@@ -704,11 +706,11 @@ private lemma chebyshev_series_identity (k : ℕ) :
     have hD0 : D_poly.eval 0 ≠ 0 := by
       dsimp [D_poly]
       rw [Polynomial.eval_mul, Polynomial.eval_prod]
-      refine mul_ne_zero ?_ (Finset.prod_ne_zero_iff.mpr fun j hj => ?_)
+      refine mul_ne_zero ?_ (prod_ne_zero_iff.mpr fun j hj => ?_)
       · simp [sVal_ne_zero (by omega : k < 2 * k + 1)]
-      · rw [Finset.mem_range] at hj
+      · rw [mem_range] at hj
         simp [sVal_ne_zero (by omega : j < 2 * k + 1)]
-    have h1 : (-(sVal k k)⁻¹ * ∏ j ∈ Finset.range k, (-(sVal k j)⁻¹) ^ 2) * D_poly.eval 0 =
+    have h1 : (-(sVal k k)⁻¹ * ∏ j ∈ range k, (-(sVal k j)⁻¹) ^ 2) * D_poly.eval 0 =
         q.coeff 0 * D_poly.eval 0 := by
       have hp := congrArg (Polynomial.eval 0) hP_D
       have hq' := congrArg (Polynomial.eval 0) hq
@@ -718,29 +720,29 @@ private lemma chebyshev_series_identity (k : ℕ) :
     have hcoeff_eq := mul_right_cancel₀ hD0 h1
     rw [hP_D, hq, hqc, hcoeff_eq, mul_comm]
   have hdP : Polynomial.derivative P_rev =
-      ∑ j ∈ Finset.range M, (-Polynomial.C (sVal k j)⁻¹) *
-        ∏ i ∈ (Finset.range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X) := by
+      ∑ j ∈ range M, (-Polynomial.C (sVal k j)⁻¹) *
+        ∏ i ∈ (range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X) := by
     dsimp [P_rev]
     rw [Polynomial.derivative_prod_finset]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine sum_congr rfl fun j _ => ?_
     have hd1 : Polynomial.derivative (1 - Polynomial.C (sVal k j)⁻¹ * Polynomial.X) =
         -Polynomial.C (sVal k j)⁻¹ := by
       simp
     rw [hd1]
     ring
   have hpoly_diff :
-      ∑ j ∈ Finset.range M, (Polynomial.C (sVal k j)⁻¹ * Polynomial.X) *
-          ∏ i ∈ (Finset.range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X) =
+      ∑ j ∈ range M, (Polynomial.C (sVal k j)⁻¹ * Polynomial.X) *
+          ∏ i ∈ (range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X) =
         Polynomial.C ((-1 : ℝ) ^ k * (M : ℝ)) *
           (Polynomial.X * Polynomial.Chebyshev.U ℝ (2 * (k : ℤ))) := by
     have hder := congrArg (fun p : Polynomial ℝ => -Polynomial.X * Polynomial.derivative p) hPQ
-    rw [hdP, hdQ_eq, Finset.mul_sum] at hder
+    rw [hdP, hdQ_eq, mul_sum] at hder
     calc
-      ∑ j ∈ Finset.range M, (Polynomial.C (sVal k j)⁻¹ * Polynomial.X) *
-          ∏ i ∈ (Finset.range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X)
-          = ∑ j ∈ Finset.range M, -Polynomial.X * ((-Polynomial.C (sVal k j)⁻¹) *
-              ∏ i ∈ (Finset.range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X)) := by
-            refine Finset.sum_congr rfl fun j _ => by ring
+      ∑ j ∈ range M, (Polynomial.C (sVal k j)⁻¹ * Polynomial.X) *
+          ∏ i ∈ (range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X)
+          = ∑ j ∈ range M, -Polynomial.X * ((-Polynomial.C (sVal k j)⁻¹) *
+              ∏ i ∈ (range M).erase j, (1 - Polynomial.C (sVal k i)⁻¹ * Polynomial.X)) := by
+            refine sum_congr rfl fun j _ => by ring
       _ = -Polynomial.X * (-Polynomial.C ((-1 : ℝ) ^ k * (M : ℝ)) *
             Polynomial.Chebyshev.U ℝ (2 * (k : ℤ))) := hder
       _ = Polynomial.C ((-1 : ℝ) ^ k * (M : ℝ)) *
@@ -750,18 +752,18 @@ private lemma chebyshev_series_identity (k : ℕ) :
     Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_C, Polynomial.coe_X] at hps_diff
   have hser_row :
       PowerSeries.mk (fun m => if m = 0 then 0 else OMA.S_oeis_a398690.rowValue (m - 1) k) =
-        PowerSeries.C ((M : ℝ)⁻¹) *
-          ∑ j ∈ Finset.range M, PowerSeries.mk (fun m => if m = 0 then 0 else (sVal k j)⁻¹ ^ m) := by
+        C ((M : ℝ)⁻¹) *
+          ∑ j ∈ range M, PowerSeries.mk (fun m => if m = 0 then 0 else (sVal k j)⁻¹ ^ m) := by
     ext m
     rcases m with _ | m
     · simp
-    · simp only [PowerSeries.coeff_mk, PowerSeries.coeff_C_mul, map_sum, Nat.add_eq_zero_iff,
+    · simp only [coeff_mk, coeff_C_mul, map_sum, Nat.add_eq_zero_iff,
         one_ne_zero, and_false, ite_false, Nat.add_one_sub_one, rowValue_eq_sum_inv, div_eq_mul_inv]
       dsimp [M]
       push_cast
       ring
   have hQ_ps : ((Q_poly : Polynomial ℝ) : PowerSeries ℝ) =
-      ∏ i ∈ Finset.range M, (1 - PowerSeries.C (sVal k i)⁻¹ * PowerSeries.X) := by
+      ∏ i ∈ range M, (1 - C (sVal k i)⁻¹ * X) := by
     rw [← hPQ]
     dsimp [P_rev]
     rw [← Polynomial.coeToPowerSeries.ringHom_apply]
@@ -769,63 +771,63 @@ private lemma chebyshev_series_identity (k : ℕ) :
       Polynomial.coe_C, Polynomial.coe_X]
   change ((Q_poly : Polynomial ℝ) : PowerSeries ℝ) *
       PowerSeries.mk (fun m => if m = 0 then 0 else OMA.S_oeis_a398690.rowValue (m - 1) k) =
-    PowerSeries.C ((-1 : ℝ) ^ k) *
+    C ((-1 : ℝ) ^ k) *
       ((Polynomial.X * Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) : PowerSeries ℝ)
   rw [hQ_ps, hser_row]
   have hM_ne : (M : ℝ) ≠ 0 := by positivity
   calc
-    (∏ i ∈ Finset.range M, (1 - PowerSeries.C (sVal k i)⁻¹ * PowerSeries.X)) *
-        (PowerSeries.C ((M : ℝ)⁻¹) *
-          ∑ j ∈ Finset.range M, PowerSeries.mk (fun m => if m = 0 then 0 else (sVal k j)⁻¹ ^ m))
-        = PowerSeries.C ((M : ℝ)⁻¹) *
-            ((∏ i ∈ Finset.range M, (1 - PowerSeries.C (sVal k i)⁻¹ * PowerSeries.X)) *
-              ∑ j ∈ Finset.range M,
+    (∏ i ∈ range M, (1 - C (sVal k i)⁻¹ * X)) *
+        (C ((M : ℝ)⁻¹) *
+          ∑ j ∈ range M, PowerSeries.mk (fun m => if m = 0 then 0 else (sVal k j)⁻¹ ^ m))
+        = C ((M : ℝ)⁻¹) *
+            ((∏ i ∈ range M, (1 - C (sVal k i)⁻¹ * X)) *
+              ∑ j ∈ range M,
                 PowerSeries.mk (fun m => if m = 0 then 0 else (sVal k j)⁻¹ ^ m)) := by
           rw [mul_left_comm]
-    _ = PowerSeries.C ((M : ℝ)⁻¹) *
-          ∑ j ∈ Finset.range M,
-            (∏ i ∈ Finset.range M, (1 - PowerSeries.C (sVal k i)⁻¹ * PowerSeries.X)) *
+    _ = C ((M : ℝ)⁻¹) *
+          ∑ j ∈ range M,
+            (∏ i ∈ range M, (1 - C (sVal k i)⁻¹ * X)) *
               PowerSeries.mk (fun m => if m = 0 then 0 else (sVal k j)⁻¹ ^ m) := by
-          rw [Finset.mul_sum]
-    _ = PowerSeries.C ((M : ℝ)⁻¹) *
-          ∑ j ∈ Finset.range M,
-            (PowerSeries.C (sVal k j)⁻¹ * PowerSeries.X) *
-              ∏ i ∈ (Finset.range M).erase j, (1 - PowerSeries.C (sVal k i)⁻¹ * PowerSeries.X) := by
+          rw [mul_sum]
+    _ = C ((M : ℝ)⁻¹) *
+          ∑ j ∈ range M,
+            (C (sVal k j)⁻¹ * X) *
+              ∏ i ∈ (range M).erase j, (1 - C (sVal k i)⁻¹ * X) := by
           congr 1
-          refine Finset.sum_congr rfl fun j hj => ?_
-          rw [← Finset.mul_prod_erase (Finset.range M)
-            (fun i => 1 - PowerSeries.C (sVal k i)⁻¹ * PowerSeries.X) hj,
-            mul_comm (1 - PowerSeries.C (sVal k j)⁻¹ * PowerSeries.X), mul_assoc, geo_mul_spec,
+          refine sum_congr rfl fun j hj => ?_
+          rw [← mul_prod_erase (range M)
+            (fun i => 1 - C (sVal k i)⁻¹ * X) hj,
+            mul_comm (1 - C (sVal k j)⁻¹ * X), mul_assoc, geo_mul_spec,
             mul_comm]
-    _ = PowerSeries.C ((M : ℝ)⁻¹) *
-          (PowerSeries.C ((-1 : ℝ) ^ k) * PowerSeries.C (M : ℝ) *
-            (PowerSeries.X *
+    _ = C ((M : ℝ)⁻¹) *
+          (C ((-1 : ℝ) ^ k) * C (M : ℝ) *
+            (X *
               ((Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) : PowerSeries ℝ))) := by
           rw [hps_diff]
-    _ = PowerSeries.C ((-1 : ℝ) ^ k) *
+    _ = C ((-1 : ℝ) ^ k) *
           ((Polynomial.X * Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) :
             PowerSeries ℝ) := by
           conv_rhs =>
             rw [← Polynomial.coeToPowerSeries.ringHom_apply, map_mul,
               Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_X]
-          have hMM : PowerSeries.C ((M : ℝ)⁻¹) *
-              (PowerSeries.C ((-1 : ℝ) ^ k) * PowerSeries.C (M : ℝ)) =
-              PowerSeries.C ((-1 : ℝ) ^ k) := by
+          have hMM : C ((M : ℝ)⁻¹) *
+              (C ((-1 : ℝ) ^ k) * C (M : ℝ)) =
+              C ((-1 : ℝ) ^ k) := by
             rw [← map_mul, ← map_mul]
             congr 1
             field_simp
           calc
-            PowerSeries.C ((M : ℝ)⁻¹) *
-                (PowerSeries.C ((-1 : ℝ) ^ k) * PowerSeries.C (M : ℝ) *
-                  (PowerSeries.X *
+            C ((M : ℝ)⁻¹) *
+                (C ((-1 : ℝ) ^ k) * C (M : ℝ) *
+                  (X *
                     ((Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) : PowerSeries ℝ)))
-                = (PowerSeries.C ((M : ℝ)⁻¹) *
-                    (PowerSeries.C ((-1 : ℝ) ^ k) * PowerSeries.C (M : ℝ))) *
-                    (PowerSeries.X *
+                = (C ((M : ℝ)⁻¹) *
+                    (C ((-1 : ℝ) ^ k) * C (M : ℝ))) *
+                    (X *
                       ((Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) :
                         PowerSeries ℝ)) := by ring
-            _ = PowerSeries.C ((-1 : ℝ) ^ k) *
-                  (PowerSeries.X *
+            _ = C ((-1 : ℝ) ^ k) *
+                  (X *
                     ((Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) : PowerSeries ℝ)) := by
                   rw [hMM]
 
@@ -836,22 +838,22 @@ private noncomputable def B_ser : PowerSeries (Polynomial ℚ) :=
   PowerSeries.mk fun d => if d % 2 = 1 then B_coeff (d / 2) else 0
 
 private noncomputable def G_ser : PowerSeries (Polynomial ℚ) :=
-  B_ser * PowerSeries.invOfUnit (1 - A_ser) 1
+  B_ser * invOfUnit (1 - A_ser) 1
 
-private lemma constantCoeff_one_sub_A_ser : PowerSeries.constantCoeff (1 - A_ser) = 1 := by
+private lemma constantCoeff_one_sub_A_ser : constantCoeff (1 - A_ser) = 1 := by
   rw [map_sub, map_one]
-  have h0 : PowerSeries.constantCoeff A_ser = 0 := by
-    rw [A_ser, PowerSeries.constantCoeff_mk]
+  have h0 : constantCoeff A_ser = 0 := by
+    rw [A_ser, constantCoeff_mk]
     simp
   rw [h0, sub_zero]
 
 private lemma one_sub_A_mul_G : (1 - A_ser) * G_ser = B_ser := by
   unfold G_ser
-  rw [mul_left_comm, PowerSeries.mul_invOfUnit (1 - A_ser) 1 (by
+  rw [mul_left_comm, mul_invOfUnit (1 - A_ser) 1 (by
     rw [constantCoeff_one_sub_A_ser, Units.val_one]), mul_one]
 
 private noncomputable def Q_poly (n : ℕ) : Polynomial ℚ :=
-  PowerSeries.coeff (n + 1) G_ser
+  coeff (n + 1) G_ser
 
 private lemma rowValue_eq_eval_Q (n k : ℕ) :
     OMA.S_oeis_a398690.rowValue n k =
@@ -865,13 +867,13 @@ private lemma rowValue_eq_eval_Q (n k : ℕ) :
     rw [Polynomial.hom_eval₂]
     congr 1
     simp only [map_add, map_mul, map_ofNat, map_natCast, map_one]
-  have hmap := congrArg (PowerSeries.map φ) one_sub_A_mul_G
+  have hmap := congrArg (map φ) one_sub_A_mul_G
   rw [map_mul, map_sub, map_one] at hmap
   have hA_map : A_ser.map φ =
       ((Polynomial.C ((-1 : ℝ) ^ k) * Polynomial.Chebyshev.T ℝ (2 * (k : ℤ) + 1) :
         Polynomial ℝ) : PowerSeries ℝ) := by
     ext d
-    rw [PowerSeries.coeff_map, A_ser, PowerSeries.coeff_mk, Polynomial.coeff_coe]
+    rw [coeff_map, A_ser, coeff_mk, Polynomial.coeff_coe]
     have hmapT : (Polynomial.C ((-1 : ℚ) ^ k) *
         Polynomial.Chebyshev.T ℚ (2 * (k : ℤ) + 1)).map (algebraMap ℚ ℝ) =
         Polynomial.C ((-1 : ℝ) ^ k) * Polynomial.Chebyshev.T ℝ (2 * (k : ℤ) + 1) := by
@@ -881,11 +883,11 @@ private lemma rowValue_eq_eval_Q (n k : ℕ) :
     · exact hφ_eval _
     · simp
   have hB_map : B_ser.map φ =
-      PowerSeries.C ((-1 : ℝ) ^ k) *
+      C ((-1 : ℝ) ^ k) *
         ((Polynomial.X * Polynomial.Chebyshev.U ℝ (2 * (k : ℤ)) : Polynomial ℝ) :
           PowerSeries ℝ) := by
     ext d
-    rw [PowerSeries.coeff_map, B_ser, PowerSeries.coeff_mk, PowerSeries.coeff_C_mul,
+    rw [coeff_map, B_ser, coeff_mk, coeff_C_mul,
       Polynomial.coeff_coe]
     have hmapU : (Polynomial.C ((-1 : ℚ) ^ k) *
         (Polynomial.X * Polynomial.Chebyshev.U ℚ (2 * (k : ℤ)))).map (algebraMap ℚ ℝ) =
@@ -908,56 +910,56 @@ private lemma rowValue_eq_eval_Q (n k : ℕ) :
     dsimp [D_ps]
     rw [hA_map, ← Polynomial.coeToPowerSeries.ringHom_apply,
       ← Polynomial.coeToPowerSeries.ringHom_apply, map_sub, map_one]
-  have hD_const : PowerSeries.constantCoeff D_ps = 1 := by
-    rw [← hD_sub, map_sub, map_one, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map]
-    have hA0 : PowerSeries.coeff 0 A_ser = 0 := by
-      rw [A_ser, PowerSeries.coeff_mk]
+  have hD_const : constantCoeff D_ps = 1 := by
+    rw [← hD_sub, map_sub, map_one, ← coeff_zero_eq_constantCoeff_apply,
+      coeff_map]
+    have hA0 : coeff 0 A_ser = 0 := by
+      rw [A_ser, coeff_mk]
       simp
     rw [hA0, map_zero, sub_zero]
   have hG_eq : G_ser.map φ =
       PowerSeries.mk (fun m => if m = 0 then 0 else OMA.S_oeis_a398690.rowValue (m - 1) k) := by
     rw [hD_sub, hB_map] at hmap
-    have h1 := congrArg (PowerSeries.invOfUnit D_ps 1 * ·) hmap
-    have h2 := congrArg (PowerSeries.invOfUnit D_ps 1 * ·) (chebyshev_series_identity k)
-    rw [← mul_assoc, PowerSeries.invOfUnit_mul D_ps 1 (by
+    have h1 := congrArg (invOfUnit D_ps 1 * ·) hmap
+    have h2 := congrArg (invOfUnit D_ps 1 * ·) (chebyshev_series_identity k)
+    rw [← mul_assoc, invOfUnit_mul D_ps 1 (by
       rw [hD_const, Units.val_one]), one_mul] at h1 h2
     exact h1.trans h2.symm
-  have hcoeff := congrArg (PowerSeries.coeff (n + 1)) hG_eq
-  rw [PowerSeries.coeff_map, PowerSeries.coeff_mk] at hcoeff
+  have hcoeff := congrArg (coeff (n + 1)) hG_eq
+  rw [coeff_map, coeff_mk] at hcoeff
   rw [show (if n + 1 = 0 then 0 else OMA.S_oeis_a398690.rowValue (n + 1 - 1) k) =
       OMA.S_oeis_a398690.rowValue n k by simp] at hcoeff
   simpa [Q_poly, φ] using hcoeff.symm
 
 private lemma Q_poly_rec (n : ℕ) :
-    Q_poly n = PowerSeries.coeff (n + 1) B_ser +
-      ∑ j ∈ Finset.range n, PowerSeries.coeff (n - j) A_ser * Q_poly j := by
-  have h0_B : PowerSeries.constantCoeff B_ser = 0 := by
-    rw [B_ser, PowerSeries.constantCoeff_mk]
+    Q_poly n = coeff (n + 1) B_ser +
+      ∑ j ∈ range n, coeff (n - j) A_ser * Q_poly j := by
+  have h0_B : constantCoeff B_ser = 0 := by
+    rw [B_ser, constantCoeff_mk]
     simp
-  have h0_G : PowerSeries.coeff 0 G_ser = 0 := by
-    have h0 := congrArg PowerSeries.constantCoeff one_sub_A_mul_G
+  have h0_G : coeff 0 G_ser = 0 := by
+    have h0 := congrArg constantCoeff one_sub_A_mul_G
     rw [map_mul, constantCoeff_one_sub_A_ser, one_mul, h0_B] at h0
-    rwa [PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  have h0_A : PowerSeries.coeff 0 A_ser = 0 := by
-    rw [A_ser, PowerSeries.coeff_mk]
+    rwa [coeff_zero_eq_constantCoeff_apply]
+  have h0_A : coeff 0 A_ser = 0 := by
+    rw [A_ser, coeff_mk]
     simp
-  have hc := congrArg (PowerSeries.coeff (n + 1)) one_sub_A_mul_G
+  have hc := congrArg (coeff (n + 1)) one_sub_A_mul_G
   rw [sub_mul, one_mul, map_sub] at hc
-  have hprod : PowerSeries.coeff (n + 1) (A_ser * G_ser) =
-      ∑ j ∈ Finset.range n, PowerSeries.coeff (n - j) A_ser * Q_poly j := by
-    rw [PowerSeries.coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => PowerSeries.coeff i A_ser * PowerSeries.coeff j G_ser) (n + 1),
-      Finset.sum_range_succ', h0_A, zero_mul, add_zero, Finset.sum_range_succ]
+  have hprod : coeff (n + 1) (A_ser * G_ser) =
+      ∑ j ∈ range n, coeff (n - j) A_ser * Q_poly j := by
+    rw [coeff_mul,
+      Nat.sum_antidiagonal_eq_sum_range_succ
+        (fun i j => coeff i A_ser * coeff j G_ser) (n + 1),
+      sum_range_succ', h0_A, zero_mul, add_zero, sum_range_succ]
     simp only [Nat.sub_self, h0_G, mul_zero, add_zero]
-    refine Finset.sum_bij (fun i _ => n - 1 - i)
-      (fun i hi => by rw [Finset.mem_range] at hi ⊢; omega)
-      (fun i₁ hi₁ i₂ hi₂ h => by rw [Finset.mem_range] at hi₁ hi₂; omega)
-      (fun j hj => ⟨n - 1 - j, by rw [Finset.mem_range] at hj ⊢; omega, by
-        rw [Finset.mem_range] at hj; omega⟩)
+    refine sum_bij (fun i _ => n - 1 - i)
+      (fun i hi => by rw [mem_range] at hi ⊢; omega)
+      (fun i₁ hi₁ i₂ hi₂ h => by rw [mem_range] at hi₁ hi₂; omega)
+      (fun j hj => ⟨n - 1 - j, by rw [mem_range] at hj ⊢; omega, by
+        rw [mem_range] at hj; omega⟩)
       fun i hi => by
-        rw [Finset.mem_range] at hi
+        rw [mem_range] at hi
         dsimp [Q_poly]
         rw [show n + 1 - (i + 1) = (n - 1 - i) + 1 by omega,
           show i + 1 = n - (n - 1 - i) by omega]
@@ -971,15 +973,15 @@ private lemma Q_poly_natDegree_and_comp : ∀ n : ℕ,
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rw [Q_poly_rec n]
-    have hB_deg : (PowerSeries.coeff (n + 1) B_ser).natDegree ≤ n := by
-      rw [B_ser, PowerSeries.coeff_mk]
+    have hB_deg : (coeff (n + 1) B_ser).natDegree ≤ n := by
+      rw [B_ser, coeff_mk]
       split_ifs with hn
       · have heven : 2 * ((n + 1) / 2) = n := by omega
         exact le_trans (B_coeff_natDegree _) (by omega)
       · simp
-    have hB_comp : (PowerSeries.coeff (n + 1) B_ser).comp (-Polynomial.X) =
-        Polynomial.C ((-1 : ℚ) ^ n) * PowerSeries.coeff (n + 1) B_ser := by
-      rw [B_ser, PowerSeries.coeff_mk]
+    have hB_comp : (coeff (n + 1) B_ser).comp (-Polynomial.X) =
+        Polynomial.C ((-1 : ℚ) ^ n) * coeff (n + 1) B_ser := by
+      rw [B_ser, coeff_mk]
       split_ifs with hn
       · have hev : (-1 : ℚ) ^ n = 1 := by
           have : ∃ r, n = 2 * r := ⟨n / 2, by omega⟩
@@ -988,25 +990,25 @@ private lemma Q_poly_natDegree_and_comp : ∀ n : ℕ,
           norm_num
         rw [B_coeff_comp_neg, hev, Polynomial.C_1, one_mul]
       · simp
-    have hterm_deg : ∀ j ∈ Finset.range n,
-        (PowerSeries.coeff (n - j) A_ser * Q_poly j).natDegree ≤ n := by
+    have hterm_deg : ∀ j ∈ range n,
+        (coeff (n - j) A_ser * Q_poly j).natDegree ≤ n := by
       intro j hj
-      rw [Finset.mem_range] at hj
+      rw [mem_range] at hj
       refine le_trans Polynomial.natDegree_mul_le ?_
-      have hA_deg : (PowerSeries.coeff (n - j) A_ser).natDegree ≤ n - j := by
-        rw [A_ser, PowerSeries.coeff_mk]
+      have hA_deg : (coeff (n - j) A_ser).natDegree ≤ n - j := by
+        rw [A_ser, coeff_mk]
         split_ifs with hnj
         · refine le_trans (A_coeff_natDegree _) (by omega)
         · simp
       have hQ_deg := (ih j hj).1
       omega
-    have hterm_comp : ∀ j ∈ Finset.range n,
-        (PowerSeries.coeff (n - j) A_ser * Q_poly j).comp (-Polynomial.X) =
-          Polynomial.C ((-1 : ℚ) ^ n) * (PowerSeries.coeff (n - j) A_ser * Q_poly j) := by
+    have hterm_comp : ∀ j ∈ range n,
+        (coeff (n - j) A_ser * Q_poly j).comp (-Polynomial.X) =
+          Polynomial.C ((-1 : ℚ) ^ n) * (coeff (n - j) A_ser * Q_poly j) := by
       intro j hj
-      rw [Finset.mem_range] at hj
+      rw [mem_range] at hj
       rw [Polynomial.mul_comp, (ih j hj).2]
-      rw [A_ser, PowerSeries.coeff_mk]
+      rw [A_ser, coeff_mk]
       split_ifs with hnj
       · have hodd : (-1 : ℚ) ^ (n - j) = -1 := by
           have : ∃ r, n - j = 2 * r + 1 := ⟨(n - j) / 2, by omega⟩
@@ -1024,9 +1026,9 @@ private lemma Q_poly_natDegree_and_comp : ∀ n : ℕ,
     · refine le_trans (Polynomial.natDegree_add_le _ _) (max_le hB_deg ?_)
       exact le_trans (Polynomial.natDegree_sum_le _ _)
         (Finset.sup_le fun j hj => hterm_deg j hj)
-    · rw [Polynomial.add_comp, hB_comp, Polynomial.sum_comp, mul_add, Finset.mul_sum]
+    · rw [Polynomial.add_comp, hB_comp, Polynomial.sum_comp, mul_add, mul_sum]
       congr 1
-      exact Finset.sum_congr rfl fun j hj => hterm_comp j hj
+      exact sum_congr rfl fun j hj => hterm_comp j hj
 
 private noncomputable def R_poly (n : ℕ) : Polynomial ℚ :=
   (Q_poly n).comp (2 * Polynomial.X + 1)
@@ -1077,11 +1079,11 @@ private lemma delta_natDegree_le {f : Polynomial ℚ} {d : ℕ} (hf : f.natDegre
         nth_rw 1 [hf_sum]
         simp only [Polynomial.sum_comp, Polynomial.mul_comp, Polynomial.C_comp,
           Polynomial.pow_comp, Polynomial.X_comp, Polynomial.finsetSum_coeff]
-        rw [Finset.sum_range_succ]
-        have hlt : ∑ i ∈ Finset.range (d + 1),
+        rw [sum_range_succ]
+        have hlt : ∑ i ∈ range (d + 1),
             (Polynomial.C (f.coeff i) * (Polynomial.X + 1) ^ i).coeff (d + 1) = 0 := by
-          refine Finset.sum_eq_zero fun i hi => ?_
-          rw [Finset.mem_range] at hi
+          refine sum_eq_zero fun i hi => ?_
+          rw [mem_range] at hi
           refine Polynomial.coeff_eq_zero_of_natDegree_lt ?_
           refine lt_of_le_of_lt Polynomial.natDegree_mul_le ?_
           have hpow : ((Polynomial.X + 1 : Polynomial ℚ) ^ i).natDegree ≤ i := by
@@ -1120,7 +1122,7 @@ private lemma iterate_delta_zero : ∀ d : ℕ, ∀ f : Polynomial ℚ,
 
 private lemma iterate_delta_eval (m : ℕ) : ∀ (f : Polynomial ℚ) (x : ℚ),
     (delta^[m] f).eval x =
-      ∑ i ∈ Finset.range (m + 1),
+      ∑ i ∈ range (m + 1),
         (-1 : ℚ) ^ (m - i) * (m.choose i : ℚ) * f.eval (x + (i : ℚ)) := by
   induction m with
   | zero =>
@@ -1130,37 +1132,37 @@ private lemma iterate_delta_eval (m : ℕ) : ∀ (f : Polynomial ℚ) (x : ℚ),
     intro f x
     rw [Function.iterate_succ_apply', delta, Polynomial.eval_sub, Polynomial.eval_comp,
       Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, ih f (x + 1), ih f x]
-    rw [Finset.sum_range_succ, Finset.sum_range_succ']
+    rw [sum_range_succ, sum_range_succ']
     simp only [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul,
       Nat.sub_zero, Nat.choose_zero_right, Nat.cast_zero, add_zero]
     have heq_arg : ∀ k : ℕ, x + 1 + (k : ℚ) = x + ((k + 1 : ℕ) : ℚ) := fun k => by
       push_cast; ring
     simp only [heq_arg]
     have hrhs :
-        ∑ i ∈ Finset.range (m + 2),
+        ∑ i ∈ range (m + 2),
             (-1 : ℚ) ^ (m + 1 - i) * ((m + 1).choose i : ℚ) * f.eval (x + (i : ℚ)) =
           f.eval (x + ((m + 1 : ℕ) : ℚ)) +
-            (∑ k ∈ Finset.range m,
+            (∑ k ∈ range m,
               (-1 : ℚ) ^ (m + 1 - (k + 1)) * ((m + 1).choose (k + 1) : ℚ) *
                 f.eval (x + ((k + 1 : ℕ) : ℚ))) +
             (-1 : ℚ) ^ (m + 1) * f.eval x := by
-      rw [Finset.sum_range_succ, Finset.sum_range_succ']
+      rw [sum_range_succ, sum_range_succ']
       simp only [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul,
         Nat.sub_zero, Nat.choose_zero_right, Nat.cast_zero, add_zero]
       ring
     rw [hrhs]
     have hmid :
-        (∑ k ∈ Finset.range m,
+        (∑ k ∈ range m,
             (-1 : ℚ) ^ (m - k) * (m.choose k : ℚ) * f.eval (x + ((k + 1 : ℕ) : ℚ))) -
-          ∑ k ∈ Finset.range m,
+          ∑ k ∈ range m,
             (-1 : ℚ) ^ (m - (k + 1)) * (m.choose (k + 1) : ℚ) *
               f.eval (x + ((k + 1 : ℕ) : ℚ)) =
-          ∑ k ∈ Finset.range m,
+          ∑ k ∈ range m,
             (-1 : ℚ) ^ (m + 1 - (k + 1)) * ((m + 1).choose (k + 1) : ℚ) *
               f.eval (x + ((k + 1 : ℕ) : ℚ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun k hk => ?_
-      rw [Finset.mem_range] at hk
+      rw [← sum_sub_distrib]
+      refine sum_congr rfl fun k hk => ?_
+      rw [mem_range] at hk
       rw [show m + 1 - (k + 1) = m - k by omega,
         show (m + 1).choose (k + 1) = m.choose k + m.choose (k + 1) from
           Nat.choose_succ_succ m k,
@@ -1172,45 +1174,45 @@ private lemma iterate_delta_eval (m : ℕ) : ∀ (f : Polynomial ℚ) (x : ℚ),
 
 private lemma iterate_delta_eval_rev (m : ℕ) (f : Polynomial ℚ) (x : ℚ) :
     (delta^[m] f).eval x =
-      ∑ r ∈ Finset.range (m + 1),
+      ∑ r ∈ range (m + 1),
         (-1 : ℚ) ^ r * (m.choose r : ℚ) * f.eval (x + ((m - r : ℕ) : ℚ)) := by
   rw [iterate_delta_eval m f x]
-  refine Finset.sum_bij (fun i _ => m - i)
-    (fun i hi => by rw [Finset.mem_range] at hi ⊢; omega)
-    (fun i₁ hi₁ i₂ hi₂ h => by rw [Finset.mem_range] at hi₁ hi₂; omega)
-    (fun r hr => ⟨m - r, by rw [Finset.mem_range] at hr ⊢; omega, by
-      rw [Finset.mem_range] at hr; omega⟩)
+  refine sum_bij (fun i _ => m - i)
+    (fun i hi => by rw [mem_range] at hi ⊢; omega)
+    (fun i₁ hi₁ i₂ hi₂ h => by rw [mem_range] at hi₁ hi₂; omega)
+    (fun r hr => ⟨m - r, by rw [mem_range] at hr ⊢; omega, by
+      rw [mem_range] at hr; omega⟩)
     fun i hi => by
-      rw [Finset.mem_range] at hi
+      rw [mem_range] at hi
       rw [show m - (m - i) = i by omega, Nat.choose_symm (by omega)]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a398690.main := by
   intro n j
-  have hzero : ∑ r ∈ Finset.range (n + 2),
+  have hzero : ∑ r ∈ range (n + 2),
       (-1 : ℚ) ^ r * ((n + 1).choose r : ℚ) * (R_poly n).eval ((j : ℚ) - (r : ℚ)) = 0 := by
     have h0 := congrArg (Polynomial.eval ((j : ℚ) - ((n + 1 : ℕ) : ℚ)))
       (iterate_delta_zero n (R_poly n) (R_poly_natDegree n))
     rw [iterate_delta_eval_rev, Polynomial.eval_zero] at h0
-    have hsum_eq : ∑ r ∈ Finset.range (n + 2),
+    have hsum_eq : ∑ r ∈ range (n + 2),
         (-1 : ℚ) ^ r * ((n + 1).choose r : ℚ) * (R_poly n).eval ((j : ℚ) - (r : ℚ)) =
-      ∑ r ∈ Finset.range (n + 1 + 1),
+      ∑ r ∈ range (n + 1 + 1),
         (-1 : ℚ) ^ r * ((n + 1).choose r : ℚ) *
           (R_poly n).eval ((j : ℚ) - ((n + 1 : ℕ) : ℚ) + ((n + 1 - r : ℕ) : ℚ)) := by
       rw [show n + 2 = n + 1 + 1 by rfl]
-      refine Finset.sum_congr rfl fun r hr => ?_
-      rw [Finset.mem_range] at hr
+      refine sum_congr rfl fun r hr => ?_
+      rw [mem_range] at hr
       congr 2
       rw [Nat.cast_sub (by omega)]
       ring
     exact hsum_eq.trans h0
   have hnum : ∀ n' j' : ℕ, OMA.S_oeis_a398690.numeratorCoeff n' j' =
-      algebraMap ℚ ℝ (∑ i ∈ Finset.range (j' + 1),
+      algebraMap ℚ ℝ (∑ i ∈ range (j' + 1),
         (-1 : ℚ) ^ i * ((n' + 1).choose i : ℚ) * (R_poly n').eval (j' - i : ℚ)) := by
     intro n' j'
     unfold OMA.S_oeis_a398690.numeratorCoeff
     rw [map_sum]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    rw [Finset.mem_range] at hi
+    refine sum_congr rfl fun i hi => ?_
+    rw [mem_range] at hi
     rw [rowValue_eq_eval_Q n' (j' - i)]
     have hev : (R_poly n').eval ((j' : ℚ) - (i : ℚ)) =
         (Q_poly n').eval (2 * ((j' - i : ℕ) : ℚ) + 1) := by
@@ -1230,31 +1232,31 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a398690.main := by
   by_cases hjn : j ≤ n
   · simp only [hjn, ite_true]
     rw [hnum n j, hnum n (n - j)]
-    have hsplit : Finset.range (n + 2) = Finset.range (j + 1) ∪ Finset.Ico (j + 1) (n + 2) := by
+    have hsplit : range (n + 2) = range (j + 1) ∪ Ico (j + 1) (n + 2) := by
       ext r
-      simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
+      simp only [mem_union, mem_range, mem_Ico]
       omega
-    have hdisj : Disjoint (Finset.range (j + 1)) (Finset.Ico (j + 1) (n + 2)) := by
-      rw [Finset.disjoint_left]
+    have hdisj : Disjoint (range (j + 1)) (Ico (j + 1) (n + 2)) := by
+      rw [disjoint_left]
       intro r hr1 hr2
-      rw [Finset.mem_range] at hr1
-      rw [Finset.mem_Ico] at hr2
+      rw [mem_range] at hr1
+      rw [mem_Ico] at hr2
       omega
-    rw [hsplit, Finset.sum_union hdisj] at hzero
+    rw [hsplit, sum_union hdisj] at hzero
     have htail :
-        ∑ r ∈ Finset.Ico (j + 1) (n + 2),
+        ∑ r ∈ Ico (j + 1) (n + 2),
             (-1 : ℚ) ^ r * ((n + 1).choose r : ℚ) * (R_poly n).eval ((j : ℚ) - (r : ℚ)) =
-          -∑ t ∈ Finset.range (n - j + 1),
+          -∑ t ∈ range (n - j + 1),
             (-1 : ℚ) ^ t * ((n + 1).choose t : ℚ) *
               (R_poly n).eval (((n - j : ℕ) : ℚ) - (t : ℚ)) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_bij (fun r _ => n + 1 - r)
-        (fun r hr => by rw [Finset.mem_Ico] at hr; rw [Finset.mem_range]; omega)
-        (fun r₁ hr₁ r₂ hr₂ h => by rw [Finset.mem_Ico] at hr₁ hr₂; omega)
-        (fun t ht => ⟨n + 1 - t, by rw [Finset.mem_range] at ht; rw [Finset.mem_Ico]; omega, by
-          rw [Finset.mem_range] at ht; omega⟩)
+      rw [← sum_neg_distrib]
+      refine sum_bij (fun r _ => n + 1 - r)
+        (fun r hr => by rw [mem_Ico] at hr; rw [mem_range]; omega)
+        (fun r₁ hr₁ r₂ hr₂ h => by rw [mem_Ico] at hr₁ hr₂; omega)
+        (fun t ht => ⟨n + 1 - t, by rw [mem_range] at ht; rw [mem_Ico]; omega, by
+          rw [mem_range] at ht; omega⟩)
         fun r hr => by
-          rw [Finset.mem_Ico] at hr
+          rw [mem_Ico] at hr
           have hsub : (j : ℚ) - (r : ℚ) =
               -(((n - j - (n + 1 - r) : ℕ) : ℚ)) - 1 := by
             rw [Nat.cast_sub (by omega : n + 1 - r ≤ n - j),
@@ -1284,33 +1286,33 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a398690.main := by
                 ring
     rw [htail] at hzero
     have heq :
-        ∑ i ∈ Finset.range (j + 1),
+        ∑ i ∈ range (j + 1),
             (-1 : ℚ) ^ i * ((n + 1).choose i : ℚ) * (R_poly n).eval ((j : ℚ) - (i : ℚ)) =
-          ∑ t ∈ Finset.range (n - j + 1),
+          ∑ t ∈ range (n - j + 1),
             (-1 : ℚ) ^ t * ((n + 1).choose t : ℚ) *
               (R_poly n).eval (((n - j : ℕ) : ℚ) - (t : ℚ)) := by
       linarith
     rw [heq]
   · simp only [hjn, ite_false]
     rw [hnum n j]
-    have hsplit : Finset.range (j + 1) = Finset.range (n + 2) ∪ Finset.Ico (n + 2) (j + 1) := by
+    have hsplit : range (j + 1) = range (n + 2) ∪ Ico (n + 2) (j + 1) := by
       ext r
-      simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
+      simp only [mem_union, mem_range, mem_Ico]
       omega
-    have hdisj : Disjoint (Finset.range (n + 2)) (Finset.Ico (n + 2) (j + 1)) := by
-      rw [Finset.disjoint_left]
+    have hdisj : Disjoint (range (n + 2)) (Ico (n + 2) (j + 1)) := by
+      rw [disjoint_left]
       intro r hr1 hr2
-      rw [Finset.mem_range] at hr1
-      rw [Finset.mem_Ico] at hr2
+      rw [mem_range] at hr1
+      rw [mem_Ico] at hr2
       omega
-    have htail0 : ∑ r ∈ Finset.Ico (n + 2) (j + 1),
+    have htail0 : ∑ r ∈ Ico (n + 2) (j + 1),
         (-1 : ℚ) ^ r * ((n + 1).choose r : ℚ) * (R_poly n).eval ((j : ℚ) - (r : ℚ)) = 0 := by
-      refine Finset.sum_eq_zero fun r hr => ?_
-      rw [Finset.mem_Ico] at hr
+      refine sum_eq_zero fun r hr => ?_
+      rw [mem_Ico] at hr
       rw [Nat.choose_eq_zero_of_lt (by omega : n + 1 < r)]
       simp
-    have hsum0 : ∑ i ∈ Finset.range (j + 1),
+    have hsum0 : ∑ i ∈ range (j + 1),
         (-1 : ℚ) ^ i * ((n + 1).choose i : ℚ) * (R_poly n).eval ((j : ℚ) - (i : ℚ)) = 0 := by
-      rw [hsplit, Finset.sum_union hdisj, htail0, add_zero]
+      rw [hsplit, sum_union hdisj, htail0, add_zero]
       exact hzero
     rw [hsum0, map_zero]

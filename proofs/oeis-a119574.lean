@@ -49,18 +49,6 @@ theorem hG : PowerSeries.mk a =
   rw [a_eq]
   ring
 
-theorem hD1 : d⁄dX ℚ K = K * K + X * K * d⁄dX ℚ K + X * K * d⁄dX ℚ K := by
-  have h := congrArg (d⁄dX ℚ) hK
-  rw [sq] at h
-  simp only [map_add, Derivation.leibniz, derivative_X, smul_eq_mul, derivative_one] at h
-  linear_combination -h
-
-theorem hD2 : d⁄dX ℚ (d⁄dX ℚ K) = 4 * K * d⁄dX ℚ K + 2 * X * (d⁄dX ℚ K) ^ 2 +
-    2 * X * K * d⁄dX ℚ (d⁄dX ℚ K) := by
-  have h := congrArg (d⁄dX ℚ) hD1
-  simp only [map_add, Derivation.leibniz, derivative_X, smul_eq_mul] at h
-  linear_combination h
-
 end OMA.A119574Proof
 
 open OMA.A119574Proof PowerSeries in
@@ -70,16 +58,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a119574.main := by
   obtain ⟨v, hv_def⟩ : ∃ v, v = X * d⁄dX ℚ u := ⟨_, rfl⟩
   have G := hG
   rw [← hu_def, ← hv_def] at G
-  have hDu : d⁄dX ℚ u = d⁄dX ℚ K + X * d⁄dX ℚ (d⁄dX ℚ K) := by
-    rw [hu_def]
-    simp only [Derivation.leibniz, derivative_X, smul_eq_mul]
-    ring
   have hu : u * (1 - 2 * X * K) = X * K ^ 2 := by
+    have h := congrArg (d⁄dX ℚ) hK
+    simp only [sq, map_add, Derivation.leibniz, derivative_X, smul_eq_mul, derivative_one] at h
     rw [hu_def]
-    linear_combination X * hD1
+    linear_combination -X * h
   have hv : v * (1 - 2 * X * K) = X * K ^ 2 + 4 * X * K * u + 2 * X * u ^ 2 := by
-    rw [hv_def, hDu, hu_def]
-    linear_combination X * hD1 + X ^ 2 * hD2
+    have h := congrArg (d⁄dX ℚ) hu
+    have d2 : d⁄dX ℚ (2 : ℚ⟦X⟧) = 0 := by rw [← map_ofNat (C (R := ℚ)) 2, derivative_C]
+    simp only [sq, map_sub, Derivation.leibniz, derivative_X, smul_eq_mul, derivative_one, d2] at h
+    rw [hv_def]
+    rw [hu_def] at h ⊢
+    linear_combination X * h
   rw [G]
   linear_combination (2 * X * (1 - 2 * X * K) ^ 2) * hv +
     (8 * X ^ 2 * K * (1 - 2 * X * K) + 4 * X ^ 2 * (u * (1 - 2 * X * K) + X * K ^ 2) +

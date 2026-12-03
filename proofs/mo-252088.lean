@@ -2,8 +2,6 @@ import OMAStatements.S_mo_252088
 import Mathlib
 
 open OMA.S_mo_252088 in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem OMA.solution : type_of% @OMA.S_mo_252088.main := by
   have h : ∀ n, 1 ≤ n → n ≤ 8 →
       OMA.S_mo_252088.a 2 n = (if n = 1 then 2 else 2 * OMA.S_mo_252088.a 2 (n - 1) -

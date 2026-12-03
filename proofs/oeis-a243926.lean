@@ -35,11 +35,9 @@ theorem R.s (h : R d x) : R d (-d / x) := by
   · exact h.elim fun n hn => ⟨n + 1, .inr ⟨x, ⟨hn, hx⟩, rfl⟩⟩
 
 theorem R.b (hd : d ≠ 0) (h : R d x) : R d (x - 1) := by
-  have hd' : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hd
+  have hd' : (d : ℚ) ≠ 0 := by exact_mod_cast hd
   rcases eq_or_ne x 0 with rfl | h0
-  · obtain ⟨e, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd
-    convert (m (d := e + 1)).a e using 1
-    push_cast; ring
+  · simpa [hd'] using ((z (d := d)).a d).s
   rcases eq_or_ne x 1 with rfl | h1
   · simpa using z
   rcases eq_or_ne x 2 with rfl | h2
@@ -49,15 +47,8 @@ theorem R.b (hd : d ≠ 0) (h : R d x) : R d (x - 1) := by
   have e1 : -(d : ℚ) / x + d = d * (x - 1) / x := by field_simp; ring
   have e2 : -(d : ℚ) / (d * (x - 1) / x) + (2 : ℕ) = (x - 2) / (x - 1) := by
     push_cast; field_simp; ring
-  have e3 : -(d : ℚ) / ((x - 2) / (x - 1)) + d = -d / (x - 2) := by field_simp; ring
-  have e4 : -(d : ℚ) / (-d / (x - 2)) + 1 = x - 1 := by field_simp; ring
-  have k1 := h.s.a d
-  rw [e1] at k1
-  have k2 := k1.s.a 2
-  rw [e2] at k2
-  have k3 := k2.s.a d
-  rw [e3] at k3
-  exact e4 ▸ k3.s.p
+  convert ((e2 ▸ (e1 ▸ h.s.a d).s.a 2).s.a d).s.p using 1
+  field_simp; ring
 
 theorem R.t (hd : d ≠ 0) (h : R d x) (q : ℤ) : R d (x + q) := by
   induction q using Int.induction_on with

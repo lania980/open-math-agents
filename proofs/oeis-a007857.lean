@@ -18,15 +18,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a007857.main := by
     ring
   have cstep (m : ℕ) : C (m + 1) = 2 * (2 * m + 1) * C m / (m + 1) := by
     apply (eq_div_iff (by positivity)).2
-    have h := m.succ_mul_centralBinom_succ
-    simp only [Nat.centralBinom, mul_add, mul_one] at h
-    qify at h
     dsimp [C]
-    linear_combination h
+    exact_mod_cast (by simpa [Nat.centralBinom, mul_comm] using m.succ_mul_centralBinom_succ)
   have closed (m : ℕ) : a (m + 1) = (2 * T m - C m) / (m + 1) := by simp [a, T, C]
   -- Rewrite each shifted binomial coefficient in terms of the two unshifted ones.
   simp [closed]
-  rw [tstep (k + 2), tstep (k + 1), tstep k, cstep (k + 2), cstep (k + 1), cstep k]
+  simp only [tstep, cstep]
   push_cast
   field_simp
   ring

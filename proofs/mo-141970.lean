@@ -37,8 +37,10 @@ lemma nonneg_of_mulVec_nonneg {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hZ : I
   have h4 := hk i (Finset.mem_univ i)
   linarith
 
-theorem solution : ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), A.IsSymm → IsZMatrix A →
-    (fun _ => (1 : ℝ)) ᵥ* A = (fun _ => 1) → IsNonsingularMMatrix A := by
+end OMA.P_mo_141970
+
+open OMA.S_mo_141970 Matrix OMA.P_mo_141970 in
+theorem OMA.solution : type_of% @OMA.S_mo_141970.main := by
   intro n A hS hZ h1
   have hrow := row_sum A hS h1
   have hdet : A.det ≠ 0 := by
@@ -65,7 +67,3 @@ theorem solution : ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), A.IsSymm → 
     simp [mulVec, dotProduct, Pi.single_apply]
   rw [e] at key
   exact key
-
-end OMA.P_mo_141970
-
-theorem OMA.solution : type_of% @OMA.S_mo_141970.main := OMA.P_mo_141970.solution

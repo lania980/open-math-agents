@@ -1,6 +1,5 @@
 import FormalConjectures.ErdosProblems.«878»
 open Erdos878 Finset
-set_option maxRecDepth 100000 in
 theorem OMA.solution : type_of% @Erdos878.erdos_878.parts.iii_all := by
   intro h
   let A : Finset ℕ := {125, 128, 189}

@@ -10,8 +10,6 @@ private def policy : Policy := fun history color =>
   else
     greedy stock history color
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_366646.main) := by
   intro h
   have comparison : ¬ expected policy stock 3 ≤ expected (greedy stock) stock 3 := by

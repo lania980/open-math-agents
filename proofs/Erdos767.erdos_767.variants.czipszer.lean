@@ -37,13 +37,8 @@ theorem OMA.solution : type_of% @Erdos767.erdos_767.variants.czipszer := by
           set q := p.takeUntil x hxp with hqdef
           have hqpath : q.IsPath := hp.takeUntil hxp
           have hqedge {y} (r : G.Walk u x) (hr : r.IsPath) (he : s(u, y) ∈ r.edges) : y = r.snd := by
-            cases r with
-            | nil => simp at he
-            | cons _ r =>
-              rw [Walk.cons_isPath_iff] at hr; rw [Walk.edges_cons, List.mem_cons] at he
-              rcases he with he | he
-              · rcases Sym2.eq_iff.1 he with ⟨-, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
-              · exact absurd (r.fst_mem_support_of_mem_edges he) hr.2
+            cases r <;> simp_all
+            grind [Walk.fst_mem_support_of_mem_edges]
           have hyq : ∀ y ∈ N, y ∈ q.support := fun y hy => by
             rw [hqdef, Walk.takeUntil_eq_take, Walk.support_copy, Walk.support_take, List.mem_take_iff_getElem]
             have hyl := List.idxOf_lt_length_iff.2 (hN y hy)
@@ -87,13 +82,8 @@ theorem OMA.solution : type_of% @Erdos767.erdos_767.variants.czipszer := by
             G.edgeFinset.filter (fun e => ∀ z ∈ e, z ∈ S.erase v) ∪ (S.filter (G.Adj v)).image (s(v, ·)) := by
           intro e he; induction e using Sym2.ind with
           | h a b =>
-            rw [Finset.mem_filter, mem_edgeFinset, mem_edgeSet] at he
-            have ha := he.2 a (Sym2.mem_mk_left a b); have hb := he.2 b (Sym2.mem_mk_right a b)
-            rw [Finset.mem_union, Finset.mem_filter, Finset.mem_image, mem_edgeFinset, mem_edgeSet]
-            by_cases hav : a = v; · subst hav; exact Or.inr ⟨b, Finset.mem_filter.2 ⟨hb, he.1⟩, rfl⟩
-            by_cases hbv : b = v; · subst hbv; exact Or.inr ⟨a, Finset.mem_filter.2 ⟨ha, he.1.symm⟩, Sym2.eq_swap⟩
-            exact Or.inl ⟨he.1, fun z hz => (Sym2.mem_iff.1 hz).elim
-              (fun h => h ▸ Finset.mem_erase.2 ⟨hav, ha⟩) (fun h => h ▸ Finset.mem_erase.2 ⟨hbv, hb⟩)⟩
+            simp at he ⊢
+            grind [SimpleGraph.adj_comm]
         have h1 := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
         have h2 := Finset.card_image_le (s := S.filter (G.Adj v)) (f := (s(v, ·)))
         have h3 := ih (S.erase v) (Finset.erase_ssubset hvS)

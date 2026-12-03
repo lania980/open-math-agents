@@ -277,27 +277,10 @@ private def stepCheck (t x y : ℕ) : Bool :=
      (tblSym t x (y + 1)).toNat + (tblSym t x (predAbs y)).toNat) ==
   tblSym (t + 1) x y
 
-private lemma tbl_step_0 : ∀ x : Fin 2, ∀ y : Fin 2, y.1 ≤ x.1 → x.1 + y.1 ≤ 1 → stepCheck 0 x.1 y.1 = true := by decide
-private lemma tbl_step_1 : ∀ x : Fin 3, ∀ y : Fin 3, y.1 ≤ x.1 → x.1 + y.1 ≤ 2 → stepCheck 1 x.1 y.1 = true := by decide
-private lemma tbl_step_2 : ∀ x : Fin 4, ∀ y : Fin 4, y.1 ≤ x.1 → x.1 + y.1 ≤ 3 → stepCheck 2 x.1 y.1 = true := by decide
-private lemma tbl_step_3 : ∀ x : Fin 5, ∀ y : Fin 5, y.1 ≤ x.1 → x.1 + y.1 ≤ 4 → stepCheck 3 x.1 y.1 = true := by decide
-private lemma tbl_step_4 : ∀ x : Fin 6, ∀ y : Fin 6, y.1 ≤ x.1 → x.1 + y.1 ≤ 5 → stepCheck 4 x.1 y.1 = true := by decide
-private lemma tbl_step_5 : ∀ x : Fin 7, ∀ y : Fin 7, y.1 ≤ x.1 → x.1 + y.1 ≤ 6 → stepCheck 5 x.1 y.1 = true := by decide
-private lemma tbl_step_6 : ∀ x : Fin 8, ∀ y : Fin 8, y.1 ≤ x.1 → x.1 + y.1 ≤ 7 → stepCheck 6 x.1 y.1 = true := by decide
-private lemma tbl_step_7 : ∀ x : Fin 9, ∀ y : Fin 9, y.1 ≤ x.1 → x.1 + y.1 ≤ 8 → stepCheck 7 x.1 y.1 = true := by decide
-private lemma tbl_step_8 : ∀ x : Fin 10, ∀ y : Fin 10, y.1 ≤ x.1 → x.1 + y.1 ≤ 9 → stepCheck 8 x.1 y.1 = true := by decide
-private lemma tbl_step_9 : ∀ x : Fin 11, ∀ y : Fin 11, y.1 ≤ x.1 → x.1 + y.1 ≤ 10 → stepCheck 9 x.1 y.1 = true := by decide
-private lemma tbl_step_10 : ∀ x : Fin 12, ∀ y : Fin 12, y.1 ≤ x.1 → x.1 + y.1 ≤ 11 → stepCheck 10 x.1 y.1 = true := by decide
-private lemma tbl_step_11 : ∀ x : Fin 13, ∀ y : Fin 13, y.1 ≤ x.1 → x.1 + y.1 ≤ 12 → stepCheck 11 x.1 y.1 = true := by decide
-private lemma tbl_step_12 : ∀ x : Fin 14, ∀ y : Fin 14, y.1 ≤ x.1 → x.1 + y.1 ≤ 13 → stepCheck 12 x.1 y.1 = true := by decide
-private lemma tbl_step_13 : ∀ x : Fin 15, ∀ y : Fin 15, y.1 ≤ x.1 → x.1 + y.1 ≤ 14 → stepCheck 13 x.1 y.1 = true := by decide
-private lemma tbl_step_14 : ∀ x : Fin 16, ∀ y : Fin 16, y.1 ≤ x.1 → x.1 + y.1 ≤ 15 → stepCheck 14 x.1 y.1 = true := by decide
-private lemma tbl_step_15 : ∀ x : Fin 17, ∀ y : Fin 17, y.1 ≤ x.1 → x.1 + y.1 ≤ 16 → stepCheck 15 x.1 y.1 = true := by decide
-private lemma tbl_step_16 : ∀ x : Fin 18, ∀ y : Fin 18, y.1 ≤ x.1 → x.1 + y.1 ≤ 17 → stepCheck 16 x.1 y.1 = true := by decide
-private lemma tbl_step_17 : ∀ x : Fin 19, ∀ y : Fin 19, y.1 ≤ x.1 → x.1 + y.1 ≤ 18 → stepCheck 17 x.1 y.1 = true := by decide
-private lemma tbl_step_18 : ∀ x : Fin 20, ∀ y : Fin 20, y.1 ≤ x.1 → x.1 + y.1 ≤ 19 → stepCheck 18 x.1 y.1 = true := by decide
-private lemma tbl_step_19 : ∀ x : Fin 21, ∀ y : Fin 21, y.1 ≤ x.1 → x.1 + y.1 ≤ 20 → stepCheck 19 x.1 y.1 = true := by decide
-private lemma tbl_step_20 : ∀ x : Fin 22, ∀ y : Fin 22, y.1 ≤ x.1 → x.1 + y.1 ≤ 21 → stepCheck 20 x.1 y.1 = true := by decide
+private lemma tbl_step_all (t : Fin 21) :
+    ∀ x : Fin 22, ∀ y : Fin 22, y.1 ≤ x.1 → x.1 + y.1 ≤ t.1 + 1 →
+      stepCheck t.1 x.1 y.1 = true := by
+  fin_cases t <;> decide
 
 private lemma tbl_step_nat (t x y : ℕ) (ht : t < 21) (hyx : y ≤ x) (hxy : x + y ≤ t + 1) :
     fastRule (tblSym t x y)
@@ -305,28 +288,7 @@ private lemma tbl_step_nat (t x y : ℕ) (ht : t < 21) (hyx : y ≤ x) (hxy : x 
        (tblSym t x (y + 1)).toNat + (tblSym t x (predAbs y)).toNat) =
     tblSym (t + 1) x y := by
   have hchk : stepCheck t x y = true := by
-    interval_cases t
-    · exact tbl_step_0 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_1 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_2 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_3 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_4 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_5 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_6 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_7 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_8 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_9 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_10 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_11 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_12 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_13 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_14 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_15 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_16 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_17 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_18 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_19 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
-    · exact tbl_step_20 ⟨x, by omega⟩ ⟨y, by omega⟩ hyx hxy
+    exact tbl_step_all ⟨t, ht⟩ ⟨x, by omega⟩ ⟨y, by omega⟩ hyx (by omega)
   simpa [stepCheck] using hchk
 
 private lemma cell_eq_tbl (t : ℕ) (ht : t ≤ 21) :

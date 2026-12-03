@@ -1099,253 +1099,277 @@ private theorem close {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (hP : ∀ p ∈ P
 
 -- Section 8. The certified search trees, one for each supplier q3.
 
-open T in
-set_option maxRecDepth 200000 in
+open T
+
+def tv0 := (s 103 (s 127 l l) (s 127 l l))
+
+def tv1 := (s 103 (s 127 (e (s 487 (s 823 (s 1279 l l) (s 1279 l l)) (s 823 (s 1279
+  l l) (s 1279 l l)))) (e (s 487 l l))) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l l))))
+
+def tv2 := (s 73 (s 127 l l) (s 127 l l))
+
+def tv3 := (s 127 (e (e l)) (e l))
+
+def tv4 := (s 127 (e (s 487 l l)) (e l))
+
+def tv5 := (s 151 (e l) (e l))
+
+def tv6 := (e (s 487 l l))
+
+def tv7 := (s 103 tv3 (s 127 (e l) (e l)))
+
+def tv8 := (e (s 31 (s 37 (s 61 tv2 (s 73 (s 127 l l) (s
+  127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))
+
+def tv9 := (s 2557 (e l) (e l))
+
+def tv10 := (s 1951 (s 2557 l l) (s 2557 l l))
+
+def tv11 := (s 1279 (s 1951 l l) (s 1459 l (s 1951 l l)))
+
+def tv12 := (s 127 (s 151 l l) l)
+
+def tv13 := (s 1459 (e l) (s 2539 l l))
+
+def tv14 := (s 1279 (e l) (s 1459 l (s 2539 l l)))
+
+def tv15 := (s 127 tv5 (s 151 l l))
+
+def tv16 := (s 1459 (e (s 2917 (e l) (e l))) (s 2539 (e l) (e l)))
+
+def tv17 := (s 61 (e l) (e l))
+
+def tv18 := (s 37 (e l) (e l))
+
+def tv19 := (s 73 tv1 (s 103 (s 127 (e (s
+  487 l l)) tv6) tv4))
+
+def tw0 := (s 103 (s 127 (e l) (e l)) (s 127 (e l) (e l)))
+
+def lw0 := [317, 19, 7, 3, 313, 157, 79]
+
+def lw1 := [311, 19, 7, 3, 313, 157, 79]
+
+def lw2 := [293, 19, 7, 3, 313, 157, 79]
+
+def lw3 := [281, 19, 7, 3, 313, 157, 79]
+
+def lw4 := [263, 19, 7, 3, 313, 157, 79]
+
+def lw5 := [257, 19, 7, 3, 313, 157, 79]
+
+def lw6 := [239, 19, 7, 3, 313, 157, 79]
+
+def lw7 := [227, 19, 7, 3, 313, 157, 79]
+
+def lw8 := [191, 19, 7, 3, 313, 157, 79]
+
+def lw9 := [173, 19, 7, 3, 313, 157, 79]
+
+def lw10 := [167, 19, 7, 3, 313, 157, 79]
+
+def lw11 := [137, 19, 7, 3, 313, 157, 79]
+
+def lw12 := [131, 19, 7, 3, 313, 157, 79]
+
+def lw13 := [113, 19, 7, 3, 313, 157, 79]
+
+def lw14 := [101, 19, 7, 3, 313, 157, 79]
+
 private def tree_101 : T :=
   (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1009 (e (s 2017 (e (e l)) (e (e l))))
   (s 1279 (e (s 2557 (e (s 5113 (s 8191 l l) (s 8191 l l))) (e l))) (s 1459 (e (s 2917 (e l) (e l))) (s 2539
-  (e l) (e l))))) (s 1009 (e (s 2017 (e l) (e l))) (s 1279 (e (s 2557 (e l) (e l))) (s 1459 (e l) (s 2539 l (e
+  (e l) (e l))))) (s 1009 (e (s 2017 (e l) (e l))) (s 1279 (e tv9) (s 1459 (e l) (s 2539 l (e
   l)))))) (s 823 (s 1009 (s 1951 (s 2017 (e l) (e l)) (s 2017 (e l) (e l))) (s 1279 (s 1951 (s 2557 (e l) (e
-  l)) (s 2557 (e l) (e l))) (s 1459 (s 1951 l l) (s 1951 (s 2539 l l) (s 2539 l l))))) (s 1009 (s 1951 l l) (s
-  1279 (s 1951 (s 2557 l l) (s 2557 l l)) (s 1459 (s 1951 l l) (s 1951 l l))))))) (e (s 487 (s 823 l l) (s 823
-  l l)))) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l l)))) (s 103 (s 127 (e (s 487 (s 739 l l) (s 739 l l)))
-  (e (s 487 l l))) (s 127 (e (s 487 l l)) (e (s 487 l l))))) (s 73 (s 103 (s 127 (e (e (s 619 l l))) (e (e
-  l))) (s 127 (e (e l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s 127 (e (e l)) (e l))))) (s 61 (s 103 (s 127
-  (s 151 (e l) (e l)) (s 151 (e l) (e l))) (s 127 (s 151 (e l) (e l)) (s 151 l l))) (s 103 (s 127 (s 151 (e l)
-  (e l)) l) (s 127 (s 151 l l) l)))) (s 37 (e (s 73 (s 103 (s 127 (e l) l) (s 127 l l)) (s 103 (s 127 l l) (s
-  127 l l)))) (e (s 103 l l))))) (e (s 31 (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s 127
-  l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  l)) tv9) (s 1459 (s 1951 l l) (s 1951 (s 2539 l l) (s 2539 l l))))) (s 1009 (s 1951 l l) (s
+  1279 tv10 (s 1459 (s 1951 l l) (s 1951 l l))))))) (e (s 487 (s 823 l l) (s 823
+  l l)))) (s 127 (e (s 487 (e l) (e l))) tv6)) (s 103 (s 127 (e (s 487 (s 739 l l) (s 739 l l)))
+  tv6) (s 127 tv6 tv6))) (s 73 (s 103 (s 127 (e (e (s 619 l l))) (e (e
+  l))) tv3) (s 103 tv3 tv3))) (s 61 (s 103 (s 127
+  tv5 tv5) tv15) (s 103 (s 127 (s 151 (e l)
+  (e l)) l) tv12))) (s 37 (e (s 73 (s 103 (s 127 (e l) l) (s 127 l l)) (s 103 (s 127 l l) (s
+  127 l l)))) (e (s 103 l l))))) (e (s 31 (s 37 (s 61 tv2 (s 73 (s 127 l l) (s 127
+  l l))) tv17) tv18))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_101 : chk tree_101
-    (Frame.mk [101, 19, 7, 3, 313, 157, 79] [11, 5] [101, 19, 7] (succProd [101, 19, 7, 3, 313, 157, 79]) ([101, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw14 [11, 5] [101, 19, 7] (succProd lw14) (lw14 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_113 : T :=
-  (e (s 13 (e (s 31 (e (s 61 (s 103 (s 127 (e l) l) (s 127 (e l) l)) (s 103 (s 127 l l) (s 127 l l)))) (e l)))
+  (e (s 13 (e (s 31 (e (s 61 (s 103 (s 127 (e l) l) (s 127 (e l) l)) tv0)) (e l)))
   (e (s 31 (e l) l))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_113 : chk tree_113
-    (Frame.mk [113, 19, 7, 3, 313, 157, 79] [11, 5] [113, 7] (succProd [113, 19, 7, 3, 313, 157, 79]) ([113, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw13 [11, 5] [113, 7] (succProd lw13) (lw13 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_131 : T :=
-  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 523 (s 823 (s 1279 (e (s 2557 (e l) (e l)))
-  (s 1459 (e (s 2917 (e l) (e l))) (s 2539 (e l) (e l)))) (s 1279 (e (s 2557 (e l) (e l))) (s 1459 (e l) (s
-  2539 l l)))) (s 823 (s 1279 (e l) (s 1459 (e l) (s 2539 l l))) (s 1279 (e l) (s 1459 l (s 2539 l l))))) (s
-  523 (s 823 (s 1279 (s 1951 (s 2557 l l) (s 2557 l l)) (s 1459 (s 1951 l l) (s 1951 (s 2539 l l) (s 2539 l
-  l)))) (s 1279 (s 1951 l l) (s 1459 l (s 1951 l l)))) (s 823 (s 1279 (s 1951 l l) (s 1459 l (s 1951 l l))) (s
+  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 523 (s 823 (s 1279 (e tv9)
+  tv16) (s 1279 (e tv9) (s 1459 (e l) (s
+  2539 l l)))) (s 823 (s 1279 (e l) tv13) tv14)) (s
+  523 (s 823 (s 1279 tv10 (s 1459 (s 1951 l l) (s 1951 (s 2539 l l) (s 2539 l
+  l)))) tv11) (s 823 tv11 (s
   1279 (s 1951 l l) (s 1459 l l)))))) (e (s 487 (s 523 (s 823 l l) (s 823 l l)) (s 523 (s 823 l l) (s 823 l
   l))))) (s 127 (e (s 487 (s 523 (s 1039 l l) (s 1039 l l)) (s 523 (s 1039 l l) (s 1039 l l)))) (e (s 487 l
   l)))) (s 103 (s 127 (e (s 487 (s 523 (s 739 l l) (s 739 l l)) (s 523 (s 739 l l) (s 739 l l)))) (e (s 487 l
-  l))) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e (e l))) (s 127 (e (e l)) (e l))) (s
-  103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l)) (s 151 (e l) (e
-  l))) (s 127 (s 151 (e l) (e l)) (s 151 l l))) (s 103 (s 127 (s 151 l l) l) (s 127 (s 151 l l) l)))) (s 37 (e
-  (s 73 (s 103 (s 127 l l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e (s 103 l l))))) (e (s 31 (s 37 (s
-  61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s 127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  l))) tv4)) (s 73 (s 103 (s 127 (e (e l)) (e (e l))) tv3) (s
+  103 tv3 (s 127 (e l) (e l))))) (s 61 (s 103 (s 127 tv5 (s 151 (e l) (e
+  l))) tv15) (s 103 tv12 tv12))) (s 37 (e
+  (s 73 tv0 tv0)) (e (s 103 l l))))) (e (s 31 (s 37 (s
+  61 tv2 tv2) tv17) tv18))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_131 : chk tree_131
-    (Frame.mk [131, 19, 7, 3, 313, 157, 79] [11, 5] [131, 19, 7] (succProd [131, 19, 7, 3, 313, 157, 79]) ([131, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw12 [11, 5] [131, 19, 7] (succProd lw12) (lw12 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_137 : T :=
   (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 547 (s 823 (s 1093 (s 1279 (e (s 2557 (e (s
-  5113 (s 8191 l l) (s 8191 l l))) (e l))) (s 1459 (e (s 2917 (e l) (e l))) (s 2539 (e l) (e l)))) (s 1279 (e
-  (s 2557 (e l) (e l))) (s 1459 (e l) (s 2539 l (e l))))) (s 1093 (s 1279 (e (s 2557 (e l) (e l))) (s 1459 (e
-  l) (s 2539 l (e l)))) (s 1279 (e (s 2557 (e l) (e l))) (s 1459 (e l) (s 2539 l l))))) (s 823 (s 1279 (e l)
-  (s 1459 (e l) (s 2539 l l))) (s 1279 (e l) (s 1459 l (s 2539 l l))))) (s 547 (s 823 (s 1093 (s 1279 (s 1951
-  (s 2557 (e l) (e l)) (s 2557 (e l) (e l))) (s 1459 (s 1951 (s 2917 l l) (s 2917 l l)) (s 1951 (s 2539 l l)
-  (s 2539 l l)))) (s 1279 (s 1951 (s 2557 l l) (s 2557 l l)) (s 1459 (s 1951 l l) (s 1951 l l)))) (s 1093 (s
-  1279 (s 1951 (s 2557 l l) (s 2557 l l)) (s 1459 l (s 1951 l l))) (s 1279 (s 1951 l l) (s 1459 l (s 1951 l
-  l))))) (s 823 (s 1279 (s 1951 l l) (s 1459 l (s 1951 l l))) (s 1279 (s 1951 l l) (s 1459 l l)))))) (e (s 487
+  5113 (s 8191 l l) (s 8191 l l))) (e l))) tv16) (s 1279 (e
+  tv9) (s 1459 (e l) (s 2539 l (e l))))) (s 1093 (s 1279 (e tv9) (s 1459 (e
+  l) (s 2539 l (e l)))) (s 1279 (e tv9) tv13))) (s 823 (s 1279 (e l)
+  tv13) tv14)) (s 547 (s 823 (s 1093 (s 1279 (s 1951
+  tv9 tv9) (s 1459 (s 1951 (s 2917 l l) (s 2917 l l)) (s 1951 (s 2539 l l)
+  (s 2539 l l)))) (s 1279 tv10 (s 1459 (s 1951 l l) (s 1951 l l)))) (s 1093 (s
+  1279 tv10 (s 1459 l (s 1951 l l))) (s 1279 (s 1951 l l) (s 1459 l (s 1951 l
+  l))))) (s 823 tv11 (s 1279 (s 1951 l l) (s 1459 l l)))))) (e (s 487
   (s 547 (s 823 l l) (s 823 l l)) (s 547 (s 823 l l) (s 823 l l))))) (s 127 (e (s 487 (s 547 (s 1039 l l) (s
-  1039 l l)) (s 547 (s 1039 l l) (s 1039 l l)))) (e (s 487 l l)))) (s 103 (s 127 (e (s 487 (s 547 l l) (s 547
-  l l))) (e (s 487 l l))) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e (e l))) (s 127 (e
-  (e l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l))
-  (s 151 l l)) (s 127 (s 151 (e l) (e l)) (s 151 l l))) (s 103 (s 127 (s 151 l l) l) (s 127 (s 151 l l) l))))
-  (s 37 (e (s 73 (s 103 (s 127 l l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e (s 103 l l))))) (e (s 31
-  (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s 127 l l))) (s 61 (e l) (e l))) (s 37 (e l)
+  1039 l l)) (s 547 (s 1039 l l) (s 1039 l l)))) tv6)) (s 103 (s 127 (e (s 487 (s 547 l l) (s 547
+  l l))) tv6) tv4)) (s 73 (s 103 (s 127 (e (e l)) (e (e l))) (s 127 (e
+  (e l)) (e l))) tv7)) (s 61 (s 103 (s 127 tv5
+  (s 151 l l)) tv15) (s 103 tv12 tv12)))
+  (s 37 (e (s 73 tv0 tv0)) (e (s 103 l l))))) (e (s 31
+  (s 37 (s 61 tv2 tv2) tv17) (s 37 (e l)
   (e l))))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_137 : chk tree_137
-    (Frame.mk [137, 19, 7, 3, 313, 157, 79] [11, 5] [137, 19, 7] (succProd [137, 19, 7, 3, 313, 157, 79]) ([137, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw11 [11, 5] [137, 19, 7] (succProd lw11) (lw11 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_167 : T :=
   (e (e (s 31 (s 37 (s 61 l l) (s 61 l l)) l)))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_167 : chk tree_167
-    (Frame.mk [167, 19, 7, 3, 313, 157, 79] [11, 5] [167, 19] (succProd [167, 19, 7, 3, 313, 157, 79]) ([167, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw10 [11, 5] [167, 19] (succProd lw10) (lw10 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_173 : T :=
   (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 691 (s 823 (s 1279 (s 1381 (s 2557 (e l) (e
-  l)) (s 2557 l l)) (s 1381 (s 1459 (e l) (s 2539 l l)) (s 1459 (e l) (s 2539 l l)))) (s 1279 (s 1381 (s 2557
+  l)) (s 2557 l l)) (s 1381 tv13 tv13)) (s 1279 (s 1381 (s 2557
   l l) (s 2557 l l)) (s 1381 (s 1459 l (s 2539 l l)) (s 1459 l (s 2539 l l))))) (s 823 (s 1279 (e l) (s 1459 l
   (s 2539 l l))) (s 1279 (e l) (s 1459 l l)))) (s 691 (s 823 (s 1279 (s 1381 (s 1951 l l) (s 1951 l l)) (s
   1381 (s 1459 l (s 1951 l l)) (s 1459 l l))) (s 1279 l l)) (s 823 (s 1279 l l) (s 1279 l l))))) (e (s 487 (s
-  691 l l) (s 691 l l)))) (s 127 (e (s 487 (s 691 l l) (s 691 l l))) (e (s 487 l l)))) (s 103 (s 127 (e (s 487
-  (s 691 l l) (s 691 l l))) (e (s 487 l l))) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e
-  (e l))) (s 127 (e (e l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s 127
-  (s 151 (e l) (e l)) (s 151 l l)) (s 127 (s 151 (e l) (e l)) (s 151 l l))) (s 103 (s 127 (s 151 l l) l) (s
-  127 l l)))) (s 37 (e (s 73 (s 103 (s 127 l l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e (s 103 l
-  l))))) (e (s 31 (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s 127 l l))) (s 61 (e l) (e
-  l))) (s 37 (e l) (e l))))))
+  691 l l) (s 691 l l)))) (s 127 (e (s 487 (s 691 l l) (s 691 l l))) tv6)) (s 103 (s 127 (e (s 487
+  (s 691 l l) (s 691 l l))) tv6) tv4)) (s 73 (s 103 (s 127 (e (e l)) (e
+  (e l))) tv3) tv7)) (s 61 (s 103 (s 127
+  tv5 (s 151 l l)) tv15) (s 103 tv12 (s
+  127 l l)))) (s 37 (e (s 73 tv0 tv0)) (e (s 103 l
+  l))))) (e (s 31 (s 37 (s 61 tv2 tv2) (s 61 (e l) (e
+  l))) tv18))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_173 : chk tree_173
-    (Frame.mk [173, 19, 7, 3, 313, 157, 79] [11, 5] [173, 19, 7] (succProd [173, 19, 7, 3, 313, 157, 79]) ([173, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw9 [11, 5] [173, 19, 7] (succProd lw9) (lw9 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_191 : T :=
-  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1279 (e l) (s 1459 l (s 2539 l l))) (s
+  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 tv14 (s
   1279 (e l) (s 1459 l l))) (s 823 (s 1279 l l) (s 1279 l l)))) (e (s 487 (s 823 l l) (s 823 l l)))) (s 127 (e
-  (s 487 (e l) (e l))) (e (s 487 l l)))) (s 103 (s 127 (e (s 487 l l)) (e (s 487 l l))) (s 127 (e (s 487 l l))
-  (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e (e l))) (s 127 (e (e l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s
-  127 (e l) (e l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l)) (s 151 l l)) (s 127 (s 151 (e l) (e l)) l)) (s
-  103 (s 127 (s 151 l l) l) (s 127 l l)))) (s 37 (e (s 73 (s 103 (s 127 l l) (s 127 l l)) (s 103 (s 127 l l)
-  (s 127 l l)))) (e (s 103 l l))))) (e (s 31 (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s
-  127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  (s 487 (e l) (e l))) tv6)) (s 103 (s 127 tv6 tv6) (s 127 tv6
+  (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e (e l))) tv3) (s 103 tv3 (s
+  127 (e l) (e l))))) (s 61 (s 103 tv15 (s 127 tv5 l)) (s
+  103 tv12 (s 127 l l)))) (s 37 (e (s 73 tv0 (s 103 (s 127 l l)
+  (s 127 l l)))) (e (s 103 l l))))) tv8))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_191 : chk tree_191
-    (Frame.mk [191, 19, 7, 3, 313, 157, 79] [11, 5] [191, 19, 7] (succProd [191, 19, 7, 3, 313, 157, 79]) ([191, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw8 [11, 5] [191, 19, 7] (succProd lw8) (lw8 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_227 : T :=
-  (e (s 13 (e (s 31 (e (s 61 (s 103 (s 127 (e l) l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e l))) (e
+  (e (s 13 (e (s 31 (e (s 61 (s 103 (s 127 (e l) l) (s 127 l l)) tv0)) (e l))) (e
   (s 31 (e l) l))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_227 : chk tree_227
-    (Frame.mk [227, 19, 7, 3, 313, 157, 79] [11, 5] [227, 7] (succProd [227, 19, 7, 3, 313, 157, 79]) ([227, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw7 [11, 5] [227, 7] (succProd lw7) (lw7 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_239 : T :=
   (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (e l) (e l)) (s 823 l l))) (e (s 487 l
-  l))) (s 127 (e (s 487 l l)) (e l))) (s 103 (s 127 (e (s 487 l l)) (e l)) (s 127 (e (s 487 l l)) (e l)))) (s
-  73 (s 103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e l))) (s 103 (s 127 (e l) l) (s 127 (e l) l)))) (s 61 (s
-  103 (s 127 (s 151 l l) l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (s 37 (e l) (e l)))) (e (s 31 (s 37
+  l))) tv4) (s 103 tv4 tv4)) (s
+  73 tv7 (s 103 (s 127 (e l) l) (s 127 (e l) l)))) (s 61 (s
+  103 tv12 (s 127 l l)) tv0)) tv18)) (e (s 31 (s 37
   (s 61 l l) (s 61 l l)) l))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_239 : chk tree_239
-    (Frame.mk [239, 19, 7, 3, 313, 157, 79] [11, 5] [239, 19, 7] (succProd [239, 19, 7, 3, 313, 157, 79]) ([239, 19, 7, 3, 313, 157, 79] : List ℕ).prod 0 5) = true := by
+    (Frame.mk lw6 [11, 5] [239, 19, 7] (succProd lw6) (lw6 : List ℕ).prod 0 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_257 : T :=
-  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1279 l l) (s 1279 l l)) (s 823 (s 1279
-  l l) (s 1279 l l)))) (e (s 487 l l))) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l l)))) (s 103 (s 127 (e (s
-  487 l l)) (e (s 487 l l))) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e l)) (s 127 (e (e
-  l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l)) (s
-  151 l l)) (s 127 (s 151 (e l) (e l)) l)) (s 103 (s 127 l l) (s 127 l l)))) (s 37 (e (s 73 (s 103 (s 127 l l)
-  (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e l)))) (e (s 31 (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l))
-  (s 73 (s 127 l l) (s 127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  (e (s 13 (e (s 31 (s 37 (s 61 tv19 (s 73 (s 103 tv3 (s 127 (e (e
+  l)) (e l))) tv7)) (s 61 (s 103 (s 127 tv5 (s
+  151 l l)) (s 127 tv5 l)) tv0)) (s 37 (e (s 73 (s 103 (s 127 l l)
+  (s 127 l l)) tv0)) (e l)))) (e (s 31 (s 37 (s 61 tv2
+  tv2) tv17) tv18))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_257 : chk tree_257
-    (Frame.mk [257, 19, 7, 3, 313, 157, 79] [11, 5] [257, 19, 7] (succProd [257, 19, 7, 3, 313, 157, 79]) ([257, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw5 [11, 5] [257, 19, 7] (succProd lw5) (lw5 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_263 : T :=
   (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1051 (s 1279 l l) (s 1279 l l)) (s
-  1051 (s 1279 l l) (s 1279 l l))) (s 823 (s 1051 l l) (s 1051 l l)))) (e (s 487 l l))) (s 127 (e (s 487 (e l)
-  (e l))) (e (s 487 l l)))) (s 103 (s 127 (e (s 487 l l)) (e (s 487 l l))) (s 127 (e (s 487 l l)) (e l)))) (s
-  73 (s 103 (s 127 (e (e l)) (e l)) (s 127 (e (e l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e
-  l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l)) l) (s 127 (s 151 (e l) (e l)) l)) (s 103 (s 127 l l) (s 127 l
-  l)))) (s 37 (e (s 73 (s 103 (s 127 l l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e l)))) (e (s 31 (s
-  37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s 127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e
+  1051 (s 1279 l l) (s 1279 l l))) (s 823 (s 1051 l l) (s 1051 l l)))) tv6) (s 127 (e (s 487 (e l)
+  (e l))) tv6)) (s 103 (s 127 tv6 tv6) tv4)) (s
+  73 (s 103 tv3 tv3) (s 103 tv3 (s 127 (e l) (e
+  l))))) (s 61 (s 103 (s 127 tv5 l) (s 127 tv5 l)) (s 103 (s 127 l l) (s 127 l
+  l)))) (s 37 (e (s 73 tv0 tv0)) (e l)))) (e (s 31 (s
+  37 (s 61 tv2 tv2) tv17) (s 37 (e l) (e
   l))))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_263 : chk tree_263
-    (Frame.mk [263, 19, 7, 3, 313, 157, 79] [11, 5] [263, 19, 7] (succProd [263, 19, 7, 3, 313, 157, 79]) ([263, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw4 [11, 5] [263, 19, 7] (succProd lw4) (lw4 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_281 : T :=
   (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1123 (s 1279 l l) (s 1279 l l)) (s
-  1123 l l)) (s 823 (s 1123 l l) (s 1123 l l)))) (e (s 487 l l))) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l
-  l)))) (s 103 (s 127 (e (s 487 l l)) (e (s 487 l l))) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e
-  (e l)) (e l)) (s 127 (e (e l)) (e l))) (s 103 (s 127 (e (e l)) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s
-  127 (s 151 (e l) (e l)) l) (s 127 (s 151 (e l) (e l)) l)) (s 103 (s 127 l l) (s 127 l l)))) (s 37 (e (s 73
-  (s 103 (s 127 l l) (s 127 l l)) (s 103 (s 127 l l) (s 127 l l)))) (e l)))) (e (s 31 (s 37 (s 61 (s 73 (s 127
-  l l) (s 127 l l)) (s 73 (s 127 l l) (s 127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  1123 l l)) (s 823 (s 1123 l l) (s 1123 l l)))) tv6) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l
+  l)))) (s 103 (s 127 tv6 tv6) tv4)) (s 73 (s 103 (s 127 (e
+  (e l)) (e l)) tv3) tv7)) (s 61 (s 103 (s
+  127 tv5 l) (s 127 tv5 l)) tv0)) (s 37 (e (s 73
+  tv0 tv0)) (e l)))) (e (s 31 (s 37 (s 61 (s 73 (s 127
+  l l) (s 127 l l)) tv2) tv17) tv18))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_281 : chk tree_281
-    (Frame.mk [281, 19, 7, 3, 313, 157, 79] [11, 5] [281, 19, 7] (succProd [281, 19, 7, 3, 313, 157, 79]) ([281, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw3 [11, 5] [281, 19, 7] (succProd lw3) (lw3 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_293 : T :=
   (e (e (s 31 (s 37 (s 61 l l) (s 61 l l)) l)))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_293 : chk tree_293
-    (Frame.mk [293, 19, 7, 3, 313, 157, 79] [11, 5] [293, 19] (succProd [293, 19, 7, 3, 313, 157, 79]) ([293, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw2 [11, 5] [293, 19] (succProd lw2) (lw2 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_311 : T :=
-  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1279 l l) (s 1279 l l)) (s 823 (s 1279
-  l l) (s 1279 l l)))) (e (s 487 l l))) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l l)))) (s 103 (s 127 (e (s
-  487 l l)) (e (s 487 l l))) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e l)) (s 127 (e (e
-  l)) (e l))) (s 103 (s 127 (e l) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l)) l) (s
-  127 (s 151 (e l) (e l)) l)) (s 103 (s 127 l l) (s 127 l l)))) (s 37 (e (s 73 (s 103 (s 127 l l) (s 127 l l))
-  (s 103 (s 127 l l) (s 127 l l)))) (e l)))) (e (s 31 (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127
-  l l) (s 127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  (e (s 13 (e (s 31 (s 37 (s 61 tv19 (s 73 (s 103 tv3 (s 127 (e (e
+  l)) (e l))) tw0)) (s 61 (s 103 (s 127 tv5 l) (s
+  127 tv5 l)) tv0)) (s 37 (e (s 73 tv0
+  tv0)) (e l)))) (e (s 31 (s 37 (s 61 tv2 (s 73 (s 127
+  l l) (s 127 l l))) tv17) tv18))))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_311 : chk tree_311
-    (Frame.mk [311, 19, 7, 3, 313, 157, 79] [11, 5] [311, 19, 7] (succProd [311, 19, 7, 3, 313, 157, 79]) ([311, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw1 [11, 5] [311, 19, 7] (succProd lw1) (lw1 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
-open T in
-set_option maxRecDepth 200000 in
 private def tree_317 : T :=
-  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 (s 103 (s 127 (e (s 487 (s 823 (s 1279 l l) (s 1279 l l)) (s 823 (s 1279
-  l l) (s 1279 l l)))) (e (s 487 l l))) (s 127 (e (s 487 (e l) (e l))) (e (s 487 l l)))) (s 103 (s 127 (e (s
-  487 l l)) (e l)) (s 127 (e (s 487 l l)) (e l)))) (s 73 (s 103 (s 127 (e (e l)) (e l)) (s 127 (e (e l)) (e
-  l))) (s 103 (s 127 (e l) (e l)) (s 127 (e l) (e l))))) (s 61 (s 103 (s 127 (s 151 (e l) (e l)) l) (s 127 (s
-  151 (e l) (e l)) l)) (s 103 (s 127 l l) (s 127 l l)))) (s 37 (e (s 73 (s 103 (s 127 l l) (s 127 l l)) (s 103
-  (s 127 l l) (s 127 l l)))) (e l)))) (e (s 31 (s 37 (s 61 (s 73 (s 127 l l) (s 127 l l)) (s 73 (s 127 l l) (s
-  127 l l))) (s 61 (e l) (e l))) (s 37 (e l) (e l))))))
+  (e (s 13 (e (s 31 (s 37 (s 61 (s 73 tv1 (s 103 (s 127 (e (s
+  487 l l)) (e l)) tv4)) (s 73 (s 103 tv3 (s 127 (e (e l)) (e
+  l))) tw0)) (s 61 (s 103 (s 127 tv5 l) (s 127 (s
+  151 (e l) (e l)) l)) tv0)) (s 37 (e (s 73 tv0 (s 103
+  (s 127 l l) (s 127 l l)))) (e l)))) tv8))
 
-set_option maxHeartbeats 400000000 in
 private theorem ok_317 : chk tree_317
-    (Frame.mk [317, 19, 7, 3, 313, 157, 79] [11, 5] [317, 19, 7] (succProd [317, 19, 7, 3, 313, 157, 79]) ([317, 19, 7, 3, 313, 157, 79] : List ℕ).prod 1 5) = true := by
+    (Frame.mk lw0 [11, 5] [317, 19, 7] (succProd lw0) (lw0 : List ℕ).prod 1 5) = true := by
   decide +kernel
 
 -- Section 9. The step proof.
-
 theorem step_proof : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H2_R2.H4 := by
   refine ⟨127, fun n hn hS he h4 h1202 _ _ hforced _ h19 hq => ?_⟩
   exfalso

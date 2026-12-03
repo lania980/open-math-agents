@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_452919
 import Mathlib
-
+open OMA.S_mo_452919
 /-!
 A three-vertex counterexample to MathOverflow 452919, using the loops permitted
 by the registered Digraph statement. Its edges contain the directed three-cycle
@@ -28,7 +28,7 @@ instance decAdj : DecidableRel G.Adj := fun i j => inferInstanceAs (Decidable (M
 def pth (u v : Fin 3) : List (Fin 3) :=
   if u = v then [v] else if u = v + 1 then [v,u] else [v,v+1,u]
 
-theorem edges : ∀ u v : Fin 3, G.Adj u v → OMA.S_mo_452919.EdgeOnCycle G u v := by
+theorem edges : ∀ u v : Fin 3, G.Adj u v → EdgeOnCycle G u v := by
   intro u v h
   refine ⟨pth u v, ?_⟩
   revert u v
@@ -36,19 +36,19 @@ theorem edges : ∀ u v : Fin 3, G.Adj u v → OMA.S_mo_452919.EdgeOnCycle G u v
 
 theorem not_diag [DecidableRel G.Adj] (P : Matrix (Fin 3) (Fin 3) ℂ) (d : Fin 3 → ℂ)
     (hP : IsUnit P.det)
-    (h : OMA.S_mo_452919.adjMatrix G * P = P * Matrix.diagonal d) : False := by
-  let A := OMA.S_mo_452919.adjMatrix G
+    (h : adjMatrix G * P = P * diagonal d) : False := by
+  let A := adjMatrix G
   let x : Fin 3 → ℂ := ![1, -1, 0]
   let y : Fin 3 → ℂ := ![-1, -1, 1]
   have ⟨hx, hy⟩ : A *ᵥ x = y ∧ A *ᵥ y = 0 := by
     constructor <;> funext i <;> fin_cases i <;>
-      norm_num [A, OMA.S_mo_452919.adjMatrix, G, M, x, y, mulVec, dotProduct,
+      norm_num [A, adjMatrix, G, M, x, y, mulVec, dotProduct,
         Fin.sum_univ_three, cons_val_two]
   have hmap (v : Fin 3 → ℂ) : A *ᵥ (P *ᵥ v) = P *ᵥ (fun i => d i * v i) := by
-    rw [Matrix.mulVec_mulVec, h, ← Matrix.mulVec_mulVec]
-    exact congrArg P.mulVec (funext (Matrix.mulVec_diagonal d v))
-  have hunit : IsUnit P := (Matrix.isUnit_iff_isUnit_det P).mpr hP
-  obtain ⟨z, hz⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr hunit x
+    rw [mulVec_mulVec, h, ← mulVec_mulVec]
+    exact congrArg P.mulVec (funext (mulVec_diagonal d v))
+  have hunit : IsUnit P := (isUnit_iff_isUnit_det P).mpr hP
+  obtain ⟨z, hz⟩ := mulVec_surjective_iff_isUnit.mpr hunit x
   let t : Fin 3 → ℂ := fun i => d i * z i
   have ht : P *ᵥ t = y := by
     change P *ᵥ (fun i => d i * z i) = y
@@ -56,7 +56,7 @@ theorem not_diag [DecidableRel G.Adj] (P : Matrix (Fin 3) (Fin 3) ℂ) (d : Fin 
   have hnull : P *ᵥ (fun i => d i * t i) = 0 := by
     rw [← hmap, ht, hy]
   have hzero : (fun i => d i * t i) = 0 :=
-    Matrix.mulVec_injective_iff_isUnit.mpr hunit (hnull.trans (Matrix.mulVec_zero P).symm)
+    mulVec_injective_iff_isUnit.mpr hunit (hnull.trans (mulVec_zero P).symm)
   have ht0 : t = 0 := by
     funext i
     rcases mul_eq_zero.mp (congrFun hzero i) with hdi | hti

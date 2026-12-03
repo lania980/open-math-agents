@@ -61,9 +61,6 @@ lemma colouringDiscrepancy_le_iff {A : Matrix m n ℝ} {χ : n → ℝ} {C : ℝ
   rw [colouringDiscrepancy, pi_norm_le_iff_of_nonneg hC]
   simp [Matrix.mulVec, dotProduct, Real.norm_eq_abs]
 
-lemma colouringDiscrepancy_nonneg (A : Matrix m n ℝ) (χ : n → ℝ) :
-    0 ≤ colouringDiscrepancy A χ := norm_nonneg _
-
 lemma colouringDiscrepancy_add_le (A B : Matrix m n ℝ) (χ : n → ℝ) :
     colouringDiscrepancy (A + B) χ ≤ colouringDiscrepancy A χ + colouringDiscrepancy B χ := by
   simpa [colouringDiscrepancy, add_mulVec] using norm_add_le (A *ᵥ χ) (B *ᵥ χ)
@@ -275,12 +272,6 @@ noncomputable def tvDist (P Q : E →₀ ℝ) : ℝ := 2⁻¹ * (P - Q).sum fun 
 noncomputable def overlap (P Q : E →₀ ℝ) : ℝ := mass (P ⊓ Q)
 
 noncomputable def shiftDist [AddCommGroup E] (P : E →₀ ℝ) (u : E) : ℝ := tvDist P (tr u P)
-
-lemma tvDist_nonneg (P Q : E →₀ ℝ) : 0 ≤ tvDist P Q := by
-  rw [tvDist]
-  refine mul_nonneg (by norm_num) (Finset.sum_nonneg ?_)
-  intros
-  exact abs_nonneg _
 
 lemma tvDist_eq_sum {P Q : E →₀ ℝ} {s : Finset E} (hP : P.support ⊆ s) (hQ : Q.support ⊆ s) :
     tvDist P Q = 2⁻¹ * ∑ x ∈ s, |P x - Q x| := by
@@ -1290,83 +1281,6 @@ end Komlos
 end
 
 end
-
-section
-
-section
-
-namespace Hypergraph
-
-open Komlos Finset
-
-variable {α : Type*} {H : Hypergraph α}
-
-lemma edgeSet_finite (hV : V(H).Finite) : E(H).Finite :=
-  hV.finite_subsets.subset edgeSet_subset_powerset_vertexSet
-
-open Classical in
-
-noncomputable def incidenceMatrix (H : Hypergraph α) (hV : V(H).Finite) :
-    Matrix (edgeSet_finite hV).toFinset hV.toFinset ℝ :=
-  Matrix.of fun e x ↦ if (x : α) ∈ (e : Set α) then 1 else 0
-
-open Classical in
-lemma incidenceMatrix_apply (hV : V(H).Finite) (e : (edgeSet_finite hV).toFinset)
-    (x : hV.toFinset) :
-    H.incidenceMatrix hV e x = if (x : α) ∈ (e : Set α) then 1 else 0 := rfl
-
-lemma sum_incidenceMatrix_sq (hV : V(H).Finite) (x : hV.toFinset) :
-    ∑ e, H.incidenceMatrix hV e x ^ 2 = {e ∈ E(H) | (x : α) ∈ e}.ncard := by
-  classical
-  calc ∑ e, H.incidenceMatrix hV e x ^ 2
-      = ∑ e ∈ (edgeSet_finite hV).toFinset, if (x : α) ∈ e then (1 : ℝ) else 0 := by
-        refine Eq.trans ?_ (sum_coe_sort _ _)
-        congr with e
-        simp [incidenceMatrix_apply]
-    _ = {e ∈ E(H) | (x : α) ∈ e}.ncard := by
-        rw [sum_boole, ← Set.ncard_coe_finset, coe_filter]
-        simp
-
-theorem discrepancy_incidenceMatrix_le {t : ℕ} (hV : V(H).Finite)
-    (hdeg : ∀ x ∈ V(H), {e ∈ E(H) | x ∈ e}.ncard ≤ t) :
-    discrepancy (H.incidenceMatrix hV) ≤ 36 * Real.sqrt t := by
-  apply discrepancy_le_of_forall_sum_sq_le _ (Real.sqrt_nonneg _)
-  intro x
-  rw [Real.sq_sqrt (Nat.cast_nonneg _), sum_incidenceMatrix_sq]
-  exact_mod_cast hdeg x (hV.mem_toFinset.1 x.2)
-
-theorem exists_isColouring_forall_abs_finsum_le {t : ℕ} (hV : V(H).Finite)
-    (hdeg : ∀ x ∈ V(H), {e ∈ E(H) | x ∈ e}.ncard ≤ t) :
-    ∃ χ : α → ℝ, IsColouring χ ∧ ∀ e ∈ E(H), |∑ᶠ x ∈ e, χ x| ≤ 36 * Real.sqrt t := by
-  classical
-  obtain ⟨ε, hε, hbd⟩ := discrepancy_le_iff.1 (discrepancy_incidenceMatrix_le hV hdeg)
-  rw [colouringDiscrepancy_le_iff (by positivity)] at hbd
-  let χ : α → ℝ := fun x ↦ if hx : x ∈ V(H) then ε ⟨x, hV.mem_toFinset.2 hx⟩ else 1
-  refine ⟨χ, ?_, ?_⟩
-  · intro x
-    by_cases hx : x ∈ V(H)
-    · simpa only [χ, hx, ↓reduceDIte] using hε _
-    · simp [χ, hx]
-  · intro e he
-    refine le_of_eq_of_le ?_ (hbd ⟨e, (edgeSet_finite hV).mem_toFinset.2 he⟩)
-    rw [finsum_mem_eq_sum_of_subset χ (t := hV.toFinset.filter (· ∈ e)) ?_
-      (by simp), sum_filter, ← sum_coe_sort]
-    · congr 1
-      congr with i
-      simp [incidenceMatrix_apply, χ, hV.mem_toFinset.1 i.2]
-    · intro x hx
-      simpa using ⟨subset_vertexSet_of_mem_edgeSet he hx.1, hx.1⟩
-
-end Hypergraph
-
-end
-
-end
-
-section
-
-end
-
 
 theorem OMA.solution : type_of% @OMA.S_wpc_komlos_conjecture.main := by
   refine ⟨36, fun m n v hv => ?_⟩

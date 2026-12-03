@@ -1,31 +1,4 @@
 import OMAStatements.S_oeis_a398329
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SumIntegralExpDecay
-import Mathlib.Data.Finset.Prod
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # The A398329 asymptotic ratio
@@ -105,19 +78,9 @@ theorem phase_add (x y : ℝ) : phase (x + y) = phase x * phase y := by
 @[simp] theorem norm_phase (x : ℝ) : ‖phase x‖ = 1 := by
   simp [phase, Complex.norm_exp]
 
-theorem phase_sub (x y : ℝ) : phase (x - y) = phase x * phase (-y) := by
-  simpa [sub_eq_add_neg] using phase_add x (-y)
-
 theorem norm_phase_sub_one_le (x : ℝ) : ‖phase x - 1‖ ≤ |x| := by
   simpa [phase, Real.norm_eq_abs] using
     (Real.norm_exp_I_mul_ofReal_sub_one_le (x := x))
-
-theorem norm_phase_sub_phase_le (x y : ℝ) : ‖phase x - phase y‖ ≤ |x - y| := by
-  have h : phase x - phase y = phase y * (phase (x - y) - 1) := by
-    rw [mul_sub, ← phase_add]
-    congr 1 <;> congr 1 <;> ring
-  rw [h, norm_mul, norm_phase, one_mul]
-  exact norm_phase_sub_one_le _
 
 theorem q_pos (l : ℝ) (v : Vec) : 0 < q l v := Real.exp_pos _
 
@@ -169,13 +132,6 @@ theorem norm_charProd_le_one (s : Finset Vec) (l : ℝ) (t : Freq) :
     ‖charProd s l t‖ ≤ 1 := by
   rw [charProd, norm_prod]
   exact Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun v _ => norm_factor_le_one l v t)
-
-theorem norm_centeredProd_le_one (s : Finset Vec) (l : ℝ) (t : Freq) :
-    ‖centeredProd s l t‖ ≤ 1 := by simpa using norm_charProd_le_one s l t
-
-theorem dot_smul (v : Vec) (c : ℝ) (t : Freq) : dot v (c • t) = c * dot v t := by
-  simp only [dot, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  ring
 
 @[simp] theorem phase_re (x : ℝ) : (phase x).re = Real.cos x := by
   simp [phase, Complex.exp_re]
@@ -292,18 +248,6 @@ theorem p_unitX (l : ℝ) : p l (1,0) = Real.exp (-l) / (1 + Real.exp (-l)) := b
 theorem p_unitY (l : ℝ) : p l (0,1) = Real.exp (-l) / (1 + Real.exp (-l)) := by
   simp only [p, q_unitY]
 
-theorem meanX_one_eq_two (n : ℕ) (hn : 1 ≤ n) (l : ℝ) :
-    meanX (parts 1 n) l =
-      Real.exp (-l) / (1 + Real.exp (-l)) + meanX (parts 2 n) l := by
-  rw [parts_one_eq_insert n hn]
-  simp [meanX, unitX_not_mem_parts_two, unitY_not_mem_parts_two, p_unitX]
-
-theorem meanY_one_eq_two (n : ℕ) (hn : 1 ≤ n) (l : ℝ) :
-    meanY (parts 1 n) l =
-      Real.exp (-l) / (1 + Real.exp (-l)) + meanY (parts 2 n) l := by
-  rw [parts_one_eq_insert n hn]
-  simp [meanY, unitX_not_mem_parts_two, unitY_not_mem_parts_two, p_unitY]
-
 theorem charProd_one_eq_two (n : ℕ) (hn : 1 ≤ n) (l : ℝ) (t : Freq) :
     charProd (parts 1 n) l t =
       factor l (1,0) t * factor l (0,1) t * charProd (parts 2 n) l t := by
@@ -344,12 +288,6 @@ theorem factor_continuous (l : ℝ) (v : Vec) : Continuous (factor l v) := by
 theorem charProd_continuous (s : Finset Vec) (l : ℝ) : Continuous (charProd s l) := by
   unfold charProd
   exact continuous_finsetProd _ fun v _ => factor_continuous l v
-
-theorem centeredAt_continuous (n : ℕ) (s : Finset Vec) (l : ℝ) :
-    Continuous (centeredAt n s l) := by
-  unfold centeredAt
-  exact (phase_continuous.comp (continuous_const.mul
-    (continuous_fst.add continuous_snd))).mul (charProd_continuous s l)
 
 theorem phase_int_integral (k : ℤ) :
     (∫ t in -Real.pi..Real.pi, phase ((k : ℝ) * t)) =
@@ -853,10 +791,6 @@ theorem centeredAt_tilt_eq_centeredProd (n : ℕ) (hn : 2 ≤ n) (t : Freq) :
     centeredAt n (parts 1 n) (tilt n) t = centeredProd (parts 1 n) (tilt n) t :=
   centeredAt_eq_centeredProd_of_mean n (parts 1 n) (tilt n)
     (meanX_tilt n hn) (meanY_tilt n hn) t
-
-theorem partition_mass_pos (s : Finset Vec) (l : ℝ) :
-    0 < ∏ v ∈ s, (1 + q l v) := by
-  exact prod_pos (fun v _ => by positivity [q_pos l v])
 
 theorem partition_mass_one_eq_two (n : ℕ) (hn : 1 ≤ n) (l : ℝ) :
     (∏ v ∈ parts 1 n, (1 + q l v)) =
@@ -1551,7 +1485,6 @@ theorem norm_phase_taylor_le_small (x : ℝ) (hx : |x| ≤ 1) :
     have hm := mul_le_mul_of_nonneg_left he (pow_nonneg (abs_nonneg x) 3)
     simpa [mul_comm] using hm)
 
-
 theorem norm_phase_taylor_le (x : ℝ) :
     ‖phase x - (1 + Complex.I * (x : ℂ) - (x : ℂ)^2 / 2)‖ ≤
       taylorConst * |x|^3 := by
@@ -1762,14 +1695,6 @@ theorem norm_centeredProd_sub_gaussian_le (s : Finset Vec) (l : ℝ) (t : Freq) 
         intro v hv
         ring
 
-theorem quadratic_nonneg (s : Finset Vec) (l : ℝ) (t : Freq) :
-    0 ≤ quadratic s l t := by
-  unfold quadratic
-  apply Finset.sum_nonneg
-  intro v hv
-  exact mul_nonneg (mul_nonneg (p_nonneg l v) (sub_nonneg.mpr (p_le_one l v)))
-    (sq_nonneg _)
-
 theorem quadratic_le_moment (s : Finset Vec) (l : ℝ) (t : Freq) :
     quadratic s l t ≤ moment s l 2 * (radius t)^2 := by
   unfold quadratic moment
@@ -1836,8 +1761,6 @@ theorem radius_sq_le (u : Freq) : (radius u)^2 ≤ 2*(u.1^2+u.2^2) := by
 noncomputable def lowerGaussian (u : Freq) : ℝ :=
   Real.exp (-momentConst 2 * (u.1^2+u.2^2))
 
-theorem lowerGaussian_pos (u : Freq) : 0 < lowerGaussian u := Real.exp_pos _
-
 theorem lowerGaussian_le_gaussian_re (a n : ℕ) {l : ℝ} (hl : 0 < l)
     (hl1 : l ≤ 1) (u : Freq) :
     lowerGaussian u ≤ (gaussian (parts a n) l (l^2 • u)).re := by
@@ -1859,22 +1782,6 @@ theorem scaled_gaussian_error_tendsto (a : ℕ) (l : ℕ → ℝ)
   apply squeeze_zero_norm' _ hlim
   filter_upwards [hl, hl0.eventually (gt_mem_nhds (by norm_num : (0 : ℝ)<1))] with n hn hn1
   exact scaled_gaussian_error_le a n hn hn1.le u
-
-theorem scaled_negative_part_tendsto (a : ℕ) (l : ℕ → ℝ)
-    (hl : ∀ᶠ n in atTop, 0 < l n) (hl0 : Tendsto l atTop (𝓝 0)) (u : Freq) :
-    Tendsto (fun n => max 0 (lowerGaussian u -
-      (centeredProd (parts a n) (l n) ((l n)^2 • u)).re)) atTop (𝓝 0) := by
-  have hlim := (scaled_gaussian_error_tendsto a l hl hl0 u).norm
-  simp only [norm_zero] at hlim
-  apply squeeze_zero' (Filter.Eventually.of_forall fun n => le_max_left _ _) _ hlim
-  filter_upwards [hl, hl0.eventually (gt_mem_nhds (by norm_num : (0 : ℝ)<1))] with n hn hn1
-  apply max_le (norm_nonneg _)
-  have hG := lowerGaussian_le_gaussian_re a n hn hn1.le u
-  have hR := Complex.re_le_norm
-    (gaussian (parts a n) (l n) ((l n)^2 • u) -
-      centeredProd (parts a n) (l n) ((l n)^2 • u))
-  rw [Complex.sub_re, norm_sub_rev] at hR
-  linarith
 
 end OEISA398329Proof
 
@@ -2123,10 +2030,6 @@ theorem coreRadius_pos (n : ℕ) : 0 < coreRadius n := by
   unfold coreRadius
   exact div_pos (by norm_num) (tilt_pos n)
 
-theorem fullRadius_pos (n : ℕ) : 0 < fullRadius n := by
-  unfold fullRadius
-  exact div_pos Real.pi_pos (sq_pos_of_pos (tilt_pos n))
-
 theorem coreRadius_tendsto : Tendsto coreRadius atTop atTop := by
   change Tendsto (fun n => 32 / tilt n) atTop atTop
   simpa only [div_eq_mul_inv, Pi.inv_apply] using
@@ -2352,11 +2255,6 @@ theorem count_asymptotic_of_scaled_integral_ratio
   convert hratio using 1
   funext n
   rfl
-
-theorem count_asymptotic :
-    Asymptotics.IsEquivalent atTop (fun n : ℕ => (count (parts 2 n) n : ℝ))
-      (fun n : ℕ => (count (parts 1 n) n : ℝ) / 4) :=
-  count_asymptotic_of_scaled_integral_ratio scaledIntegral_ratio_tendsto
 
 end OEISA398329Proof
 

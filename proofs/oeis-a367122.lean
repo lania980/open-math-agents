@@ -178,35 +178,6 @@ lemma crossings_count (n : ℕ) :
   rw [he, card_biUnion hd] at hh
   simpa [crossings, card_powersetCard, hB, point_card, add_comm] using hh
 
-lemma choose_two_rat (m : ℕ) : (m.choose 2 : ℚ) = (m:ℚ)*((m:ℚ)-1)/2 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [Nat.choose_succ_succ]
-    simp only [Nat.choose_one_right, Nat.cast_add, Nat.cast_succ]
-    rw [ih]
-    ring
-
-lemma choose_three_rat (m : ℕ) :
-    (m.choose 3 : ℚ) = (m:ℚ)*((m:ℚ)-1)*((m:ℚ)-2)/6 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [Nat.choose_succ_succ]
-    simp only [Nat.cast_add, Nat.cast_succ]
-    rw [ih, choose_two_rat]
-    ring
-
-lemma choose_four_rat (m : ℕ) :
-    (m.choose 4 : ℚ) = (m:ℚ)*((m:ℚ)-1)*((m:ℚ)-2)*((m:ℚ)-3)/24 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [Nat.choose_succ_succ]
-    simp only [Nat.cast_add, Nat.cast_succ]
-    rw [ih, choose_three_rat]
-    ring
-
 lemma result (n : ℕ) :
     (a n : ℚ) = 17 * (n : ℚ)^4 + 38 * (n : ℚ)^3 +
       37 * (n : ℚ)^2 + 24 * (n : ℚ) + 8 := by
@@ -215,9 +186,7 @@ lemma result (n : ℕ) :
   have hx : ((crossings n).card : ℚ) +
       4 * (((n+2).choose 4 : ℚ) + ((n+2).choose 3 : ℚ) * (3*(n:ℚ)+2)) =
       ((4*n+4).choose 4 : ℚ) := by exact_mod_cast crossings_count n
-  rw [choose_two_rat, choose_two_rat] at hd
-  rw [choose_four_rat, choose_four_rat, choose_three_rat] at hx
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hd hx
+  norm_num [Nat.cast_choose_eq_descPochhammer_div, descPochhammer_succ_right] at hd hx
   simp only [a, point_card, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
   nlinarith
 

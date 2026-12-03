@@ -82,12 +82,6 @@ theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pot v i) (hb : ∃ i, b = po
 theorem exists_F (v : V) : ∃ i, F v = pot v i :=
   max_ex (max_ex (max_ex (max_ex (max_ex (⟨0, rfl⟩) ⟨1, rfl⟩) ⟨2, rfl⟩) ⟨3, rfl⟩) ⟨4, rfl⟩) ⟨5, rfl⟩
 
-/-- A statement about every vertex class follows from the statements about each class. -/
-theorem cls (P : Fin 10 → Prop) (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5) (h6 : P 6) (h7 : P 7) (h8 : P 8) (h9 : P 9) : ∀ s, P s := by
-  intro s
-  fin_cases s
-  exacts [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9]
-
 /-- The change of the potential of facet j along the edge e. -/
 def dl (e : Fin 10 × Fin 10 × ℤ × ℤ) (j : Fin 6) : ℤ := Ac j * e.2.2.1 + Bc j * e.2.2.2 + Cc e.2.1 j - Cc e.1 j
 
@@ -1553,13 +1547,6 @@ theorem b_shift (n : ℕ) (hn : 1 ≤ n) : b (n + 10) = b n + 1 * dv (n - 1) := 
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 10)]
   ring
 
-/-- b on the residue class of 1 + j mod 10. -/
-theorem b_res (k j : ℕ) (hj : j < 10) : b (10 * k + (1 + j)) = dv j * k + tblV j := by
-  rw [b, if_neg (show ¬ (10 * k + (1 + j) < 1) by omega),
-    show 10 * k + (1 + j) - 1 = j + 10 * k by omega, dv, dv, Nat.add_mul_mod_self_left,
-    Nat.add_mul_div_left _ _ (by norm_num : 0 < 10), Nat.mod_eq_of_lt hj, Nat.div_eq_of_lt hj]
-  ring
-
 /-- The window at n = 5 + r: every piece length is nonnegative, the closed form agrees with b, and
 the growth over 10 terms agrees with the steps. -/
 noncomputable def periodR (r : ℕ) : Bool :=
@@ -1806,86 +1793,6 @@ theorem a_eq_b (n : ℕ) : a n = b n := by
     rw [S_eq_b n h] at h1
     exact_mod_cast h1
 
-def dconst_baseK : PLift (∀ r : ℕ, r < 10 → dtabV r = 46) :=
-  ⟨by decide +kernel⟩
-
-theorem dconst_base : ∀ r : ℕ, r < 10 → dtabV r = 46 := dconst_baseK.down
-
-theorem dv_const : ∀ t : ℕ, dv t = 46 := by
-  intro t
-  rw [dv]
-  exact dconst_base _ (Nat.mod_lt _ (by norm_num))
-
-/-- The step a(n + 10) = a(n) + 46 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 10) = a n + 46 := by
-  rw [a_eq_b, a_eq_b, b_step n hn, dv_const]
-
-/-! The steps and the values on one period, by the kernel in pieces of 8 residues, and the closed form
-per residue on each piece. -/
-
-def closedK0 : PLift (dv 0 = 46 ∧ tblV 0 = 4 ∧ dv 1 = 46 ∧ tblV 1 = 9 ∧ dv 2 = 46 ∧ tblV 2 = 13 ∧ dv 3 = 46 ∧ tblV 3 = 18 ∧ dv 4 = 46 ∧ tblV 4 = 23 ∧ dv 5 = 46 ∧ tblV 5 = 28 ∧ dv 6 = 46 ∧ tblV 6 = 33 ∧ dv 7 = 46 ∧ tblV 7 = 37) :=
-  ⟨by decide +kernel⟩
-
-def closedK1 : PLift (dv 8 = 46 ∧ tblV 8 = 42 ∧ dv 9 = 46 ∧ tblV 9 = 46) :=
-  ⟨by decide +kernel⟩
-
-theorem a_closed0 (k : ℕ) :
-    a (10 * k + 1) = 46 * k + 4 ∧
-    a (10 * k + 2) = 46 * k + 9 ∧
-    a (10 * k + 3) = 46 * k + 13 ∧
-    a (10 * k + 4) = 46 * k + 18 ∧
-    a (10 * k + 5) = 46 * k + 23 ∧
-    a (10 * k + 6) = 46 * k + 28 ∧
-    a (10 * k + 7) = 46 * k + 33 ∧
-    a (10 * k + 8) = 46 * k + 37 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15⟩ := closedK0.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 10 * k + 1 = 10 * k + (1 + 0) from rfl, b_res k 0 (by decide), c0, c1]
-  · rw [show 10 * k + 2 = 10 * k + (1 + 1) from rfl, b_res k 1 (by decide), c2, c3]
-  · rw [show 10 * k + 3 = 10 * k + (1 + 2) from rfl, b_res k 2 (by decide), c4, c5]
-  · rw [show 10 * k + 4 = 10 * k + (1 + 3) from rfl, b_res k 3 (by decide), c6, c7]
-  · rw [show 10 * k + 5 = 10 * k + (1 + 4) from rfl, b_res k 4 (by decide), c8, c9]
-  · rw [show 10 * k + 6 = 10 * k + (1 + 5) from rfl, b_res k 5 (by decide), c10, c11]
-  · rw [show 10 * k + 7 = 10 * k + (1 + 6) from rfl, b_res k 6 (by decide), c12, c13]
-  · rw [show 10 * k + 8 = 10 * k + (1 + 7) from rfl, b_res k 7 (by decide), c14, c15]
-
-theorem a_closed1 (k : ℕ) :
-    a (10 * k + 9) = 46 * k + 42 ∧
-    a (10 * k + 10) = 46 * k + 46 := by
-  obtain ⟨c16, c17, c18, c19⟩ := closedK1.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_⟩
-  · rw [show 10 * k + 9 = 10 * k + (1 + 8) from rfl, b_res k 8 (by decide), c16, c17]
-  · rw [show 10 * k + 10 = 10 * k + (1 + 9) from rfl, b_res k 9 (by decide), c18, c19]
-
-/-- The closed form per residue of n mod 10, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (10 * k + 1) = 46 * k + 4 ∧
-    a (10 * k + 2) = 46 * k + 9 ∧
-    a (10 * k + 3) = 46 * k + 13 ∧
-    a (10 * k + 4) = 46 * k + 18 ∧
-    a (10 * k + 5) = 46 * k + 23 ∧
-    a (10 * k + 6) = 46 * k + 28 ∧
-    a (10 * k + 7) = 46 * k + 33 ∧
-    a (10 * k + 8) = 46 * k + 37 ∧
-    a (10 * k + 9) = 46 * k + 42 ∧
-    a (10 * k + 10) = 46 * k + 46 := by
-  obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7⟩ := a_closed0 k
-  obtain ⟨x8, x9⟩ := a_closed1 k
-  exact ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8, x9⟩
-
-def controlsK : PLift ((List.range 50).map b = [1, 4, 9, 13, 18, 23, 28, 33, 37, 42, 46, 50, 55, 59, 64, 69, 74, 79, 83, 88, 92, 96, 101, 105, 110, 115, 120, 125, 129, 134, 138, 142, 147, 151, 156, 161, 166, 171, 175, 180, 184, 188, 193, 197, 202, 207, 212, 217, 221, 226]) :=
-  ⟨by decide +kernel⟩
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 4, 9, 13, 18, 23, 28, 33, 37, 42, 46, 50, 55, 59, 64, 69, 74, 79, 83, 88, 92, 96, 101, 105, 110, 115, 120, 125, 129, 134, 138, 142, 147, 151, 156, 161, 166, 171, 175, 180, 184, 188, 193, 197, 202, 207, 212, 217, 221, 226] := by
-  rw [show a = b from funext a_eq_b]
-  exact controlsK.down
-
-/-! The steps satisfy the recurrence, on one period of the residues (negative terms moved across). -/
-
 def drec_baseK : PLift (∀ t : ℕ, t < 10 → dv (t + 10) + 2 * dv (t + 8) + 2 * dv (t + 6) + 2 * dv (t + 4) + 2 * dv (t + 2) + dv (t + 0) = 2 * dv (t + 9) + 2 * dv (t + 7) + 2 * dv (t + 5) + 2 * dv (t + 3) + 2 * dv (t + 1)) :=
   ⟨by decide +kernel⟩
 
@@ -2022,8 +1929,7 @@ theorem gf_low (n : ℕ) (hn : n < 11) :
   have h := (allR_iff _ _).1 gfK.down n hn
   rw [Nat.beq_eq] at h
   have hq := congrArg (Nat.cast : ℕ → ℚ) h
-  simp only [gfL, gfR, Nat.add_eq, Nat.mul_eq, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
-    Nat.cast_zero, cast_bk, cast_ind] at hq
+  simp only [gfL, gfR, Nat.add_eq, Nat.mul_eq, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, cast_bk, cast_ind] at hq
   linarith
 
 /-- The coefficient identity of the g.f. from 11 on, from the recurrence. -/
@@ -2065,40 +1971,12 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) ^ 2 * (X ^ 4 - X ^
 end Count
 
 open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) ^ 2 * (X ^ 4 - X ^ 3 + X ^ 2 - X + 1) * (X ^ 4 + X ^ 3 + X ^ 2 + X + 1)) =
-      X ^ 10 + 2 * X ^ 9 + 3 * X ^ 8 + X ^ 7 + 4 * X ^ 6 + X ^ 5 + 4 * X ^ 4 + X ^ 3 + 3 * X ^ 2 + 2 * X + 1 := Count.gf
-
-/-- The recurrence. -/
-theorem recur : ∀ n : ℕ, 10 < n → (a n : ℤ) = 2 * a (n - 1) - 2 * a (n - 2) + 2 * a (n - 3) - 2 * a (n - 4) + 2 * a (n - 5) - 2 * a (n - 6) + 2 * a (n - 7) - 2 * a (n - 8) + 2 * a (n - 9) - a (n - 10) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 4, 9, 13, 18, 23, 28, 33, 37, 42, 46, 50, 55, 59, 64, 69, 74, 79, 83, 88, 92, 96, 101, 105, 110, 115, 120, 125, 129, 134, 138, 142, 147, 151, 156, 161, 166, 171, 175, 180, 184, 188, 193, 197, 202, 207, 212, 217, 221, 226] := Count.controls
-
-/-- The step a(n + 10) = a(n) + 46 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 10) = a n + 46 := Count.a_step n hn
-
-/-- The closed form per residue of n mod 10, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (10 * k + 1) = 46 * k + 4 ∧
-    a (10 * k + 2) = 46 * k + 9 ∧
-    a (10 * k + 3) = 46 * k + 13 ∧
-    a (10 * k + 4) = 46 * k + 18 ∧
-    a (10 * k + 5) = 46 * k + 23 ∧
-    a (10 * k + 6) = 46 * k + 28 ∧
-    a (10 * k + 7) = 46 * k + 33 ∧
-    a (10 * k + 8) = 46 * k + 37 ∧
-    a (10 * k + 9) = 46 * k + 42 ∧
-    a (10 * k + 10) = 46 * k + 46 := Count.a_closed k
-
-open PowerSeries in
 /-- main of the statement, word for word. -/
 theorem conjecture :
     PowerSeries.mk (fun n => (a n : ℚ)) * ((X - 1) ^ 2 * (X ^ 4 - X ^ 3 + X ^ 2 - X + 1) * (X ^ 4 + X ^ 3 + X ^ 2 + X + 1)) =
       X ^ 10 + 2 * X ^ 9 + 3 * X ^ 8 + X ^ 7 + 4 * X ^ 6 + X ^ 5 + 4 * X ^ 4 + X ^ 3 + 3 * X ^ 2 + 2 * X + 1 ∧
     ∀ n : ℕ, 10 < n → (a n : ℤ) = 2 * a (n - 1) - 2 * a (n - 2) + 2 * a (n - 3) - 2 * a (n - 4) + 2 * a (n - 5) - 2 * a (n - 6) + 2 * a (n - 7) - 2 * a (n - 8) + 2 * a (n - 9) - a (n - 10) :=
-  ⟨gf, recur⟩
+  ⟨Count.gf, Count.recur⟩
 
 end OMA.S_oeis_a312948
 

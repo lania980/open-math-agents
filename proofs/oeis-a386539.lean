@@ -11,8 +11,6 @@ This proof combines the two area calculations into one strict comparison.
 
 open OMA.S_oeis_a386539
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 2000000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a386539.main) := by
   intro h
   let v : List Point :=

@@ -3,8 +3,6 @@ import Mathlib
 
 open OMA.S_oeis_a088201
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a088201.main) := by
   intro h
   have hq : lq 7673 = 7670 := by unfold lq; decide +kernel

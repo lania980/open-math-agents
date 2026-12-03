@@ -9,3 +9,6 @@ watchdog 2026-12-02T19:07:03Z
 watchdog 2026-12-02T19:25:54Z
 watchdog 2026-12-02T23:07:56Z
 watchdog 2026-12-03T00:10:13Z
+successor 2026-12-03T13:02:03Z: run 46778001868 (8fdcfeb) ends ~13:30-13:47, no backlog run queued
+watchdog restart 2026-12-03T13:47:16Z: merger-state 13:26, last merge 13:33, run 46778001868 at its end
+watchdog restart 2026-12-03T14:10:19Z

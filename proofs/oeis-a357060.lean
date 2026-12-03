@@ -22,13 +22,7 @@ lemma crossPairs_card (n : ℕ) : (crossPairs n).card = 8 * n.choose 2 := by
   simp [hc]
 
 lemma choose_two_rat (m : ℕ) : (m.choose 2 : ℚ) = (m:ℚ)*((m:ℚ)-1)/2 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [Nat.choose_succ_succ]
-    simp only [Nat.choose_one_right, Nat.cast_add, Nat.cast_succ]
-    rw [ih]
-    ring
+  exact Nat.cast_choose_two ℚ m
 
 lemma result (n : ℕ) (h : simple n) : a n = 4*n^2+4 := by
   have hi : ((crossPairs n).image (intersection n)).card = (crossPairs n).card :=
@@ -72,10 +66,7 @@ lemma odd_not_simple (k : ℕ) (hk : 2 ≤ k) : ¬ simple (2*k+1) := by
        ring_nf at hd1 hd2 ⊢
        field_simp [hd1, hd2, hd3]
        ring)
-  have hne : c ≠ d := by
-    intro he
-    have he' := congrArg (fun x : PairIndex (2*k+1) => x.1.1) he
-    norm_num [c,d] at he'
+  have hne : c ≠ d := fun h => zero_ne_one (congrArg (fun x => x.1.1) h)
   intro h
   exact hne (h hc hd hloc)
 

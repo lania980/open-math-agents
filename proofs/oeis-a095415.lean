@@ -1,12 +1,9 @@
 import OMAStatements.S_oeis_a095415
--- oeis-a095415: shorter proof (unused auxiliary lemmas removed)
--- Credit: @yongukpark
 
 open OMA.S_oeis_a095415
 
-namespace OMABoundedQuantifiers
 
-private theorem existsLt {b : ℕ} {p : ℕ → Prop} :
+theorem existsLt {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, k < b ∧ p k) ↔ ∃ k : Fin b, p k := by
   constructor
   · rintro ⟨k, hk, hp⟩
@@ -14,19 +11,31 @@ private theorem existsLt {b : ℕ} {p : ℕ → Prop} :
   · rintro ⟨k, hp⟩
     exact ⟨k, k.isLt, hp⟩
 
-private theorem existsLe {b : ℕ} {p : ℕ → Prop} :
+theorem existsLe {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, k ≤ b ∧ p k) ↔ ∃ k : Fin (b + 1), p k := by
   simpa only [Nat.lt_succ_iff] using (existsLt (b := b + 1) (p := p))
 
-private theorem existsLtRight {b : ℕ} {p : ℕ → Prop} :
+theorem forallLt {b : ℕ} {p : ℕ → Prop} :
+    (∀ k : ℕ, k < b → p k) ↔ ∀ k : Fin b, p k := by
+  constructor
+  · intro h k
+    exact h k k.isLt
+  · intro h k hk
+    exact h ⟨k, hk⟩
+
+theorem forallLe {b : ℕ} {p : ℕ → Prop} :
+    (∀ k : ℕ, k ≤ b → p k) ↔ ∀ k : Fin (b + 1), p k := by
+  simpa only [Nat.lt_succ_iff] using (forallLt (b := b + 1) (p := p))
+
+theorem existsLtRight {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, p k ∧ k < b) ↔ ∃ k : Fin b, p k := by
   simpa only [and_comm] using (existsLt (b := b) (p := p))
 
-private theorem existsLeRight {b : ℕ} {p : ℕ → Prop} :
+theorem existsLeRight {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, p k ∧ k ≤ b) ↔ ∃ k : Fin (b + 1), p k := by
   simpa only [and_comm] using (existsLe (b := b) (p := p))
 
-private theorem existsInterval {lo hi : ℕ} {p : ℕ → Prop} :
+theorem existsInterval {lo hi : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, p k ∧ lo < k ∧ k < hi) ↔ ∃ i : Fin (hi - lo - 1), p (lo + 1 + i) := by
   constructor
   · rintro ⟨k, hp, hlo, hhi⟩
@@ -44,7 +53,7 @@ private theorem existsInterval {lo hi : ℕ} {p : ℕ → Prop} :
     have bound := i.isLt
     exact ⟨lo + 1 + i, hp, by omega, by omega⟩
 
-private theorem existsIntervalLeft {lo hi : ℕ} {p : ℕ → Prop} :
+theorem existsIntervalLeft {lo hi : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, lo < k ∧ k < hi ∧ p k) ↔ ∃ i : Fin (hi - lo - 1), p (lo + 1 + i) := by
   refine Iff.trans ?_ existsInterval
   constructor
@@ -53,7 +62,7 @@ private theorem existsIntervalLeft {lo hi : ℕ} {p : ℕ → Prop} :
   · rintro ⟨k, hp, hlo, hhi⟩
     exact ⟨k, hlo, hhi, hp⟩
 
-private theorem existsIntervalLeLtLeft {lo hi : ℕ} {p : ℕ → Prop} :
+theorem existsIntervalLeLtLeft {lo hi : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, lo ≤ k ∧ k < hi ∧ p k) ↔ ∃ i : Fin (hi - lo), p (lo + i) := by
   constructor
   · rintro ⟨k, hlo, hhi, hp⟩
@@ -71,7 +80,7 @@ private theorem existsIntervalLeLtLeft {lo hi : ℕ} {p : ℕ → Prop} :
     have bound := i.isLt
     exact ⟨lo + i, by omega, by omega, hp⟩
 
-private theorem existsChainPair {lo hi : ℕ} {p : ℕ → ℕ → Prop} :
+theorem existsChainPair {lo hi : ℕ} {p : ℕ → ℕ → Prop} :
     (∃ a b : ℕ, lo < a ∧ a < b ∧ b < hi ∧ p a b) ↔
       ∃ a b : Fin hi, lo < (a : ℕ) ∧ (a : ℕ) < (b : ℕ) ∧ p a b := by
   constructor
@@ -80,7 +89,7 @@ private theorem existsChainPair {lo hi : ℕ} {p : ℕ → ℕ → Prop} :
   · rintro ⟨a, b, h0, h1, hp⟩
     exact ⟨a, b, h0, h1, b.isLt, hp⟩
 
-private theorem existsChainTriple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → Prop} :
+theorem existsChainTriple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → Prop} :
     (∃ a b c : ℕ, lo < a ∧ a < b ∧ b < c ∧ c < hi ∧ p a b c) ↔
       ∃ a b c : Fin hi, lo < (a : ℕ) ∧ (a : ℕ) < (b : ℕ) ∧ (b : ℕ) < (c : ℕ) ∧ p a b c := by
   constructor
@@ -89,7 +98,7 @@ private theorem existsChainTriple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → Pro
   · rintro ⟨a, b, c, h0, h1, h2, hp⟩
     exact ⟨a, b, c, h0, h1, h2, c.isLt, hp⟩
 
-private theorem existsChainQuadruple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → ℕ → Prop} :
+theorem existsChainQuadruple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → ℕ → Prop} :
     (∃ a b c d : ℕ, lo < a ∧ a < b ∧ b < c ∧ c < d ∧ d < hi ∧ p a b c d) ↔
       ∃ a b c d : Fin hi, lo < (a : ℕ) ∧ (a : ℕ) < (b : ℕ) ∧ (b : ℕ) < (c : ℕ) ∧ (c : ℕ) < (d : ℕ) ∧ p a b c d := by
   constructor
@@ -98,25 +107,22 @@ private theorem existsChainQuadruple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → 
   · rintro ⟨a, b, c, d, h0, h1, h2, h3, hp⟩
     exact ⟨a, b, c, d, h0, h1, h2, h3, d.isLt, hp⟩
 
-end OMABoundedQuantifiers
 
-namespace OMAFiniteSets
 
-private theorem ncardBelow {hi : ℕ} {p : ℕ → Prop} [DecidablePred p] :
+theorem ncardBelow {hi : ℕ} {p : ℕ → Prop} [DecidablePred p] :
     ({k : ℕ | k < hi ∧ p k} : Set ℕ).ncard = ((Finset.range hi).filter p).card := by
   have eq : {k : ℕ | k < hi ∧ p k} = ↑((Finset.range hi).filter p) := by
     ext k
     simp
   rw [eq, Set.ncard_coe_finset]
 
-private theorem ncardInterval {lo hi : ℕ} {p : ℕ → Prop} [DecidablePred p] :
+theorem ncardInterval {lo hi : ℕ} {p : ℕ → Prop} [DecidablePred p] :
     ({k : ℕ | lo ≤ k ∧ k < hi ∧ p k} : Set ℕ).ncard = ((Finset.Ico lo hi).filter p).card := by
   have eq : {k : ℕ | lo ≤ k ∧ k < hi ∧ p k} = ↑((Finset.Ico lo hi).filter p) := by
     ext k
     simp [and_assoc]
   rw [eq, Set.ncard_coe_finset]
 
-end OMAFiniteSets
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a095415.main) := by
   intro h
@@ -124,10 +130,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a095415.main) := by
   try simp only [OMA.S_oeis_a095415.IsTerm, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul] at hw
   revert hw
   first | decide +kernel |
-    (simp only [OMABoundedQuantifiers.existsLt, OMABoundedQuantifiers.existsLe,
-      OMABoundedQuantifiers.existsLtRight, OMABoundedQuantifiers.existsLeRight,
-      OMABoundedQuantifiers.existsInterval, OMABoundedQuantifiers.existsIntervalLeft,
-      OMABoundedQuantifiers.existsIntervalLeLtLeft, OMABoundedQuantifiers.existsChainPair,
-      OMABoundedQuantifiers.existsChainTriple, OMABoundedQuantifiers.existsChainQuadruple,
-      OMAFiniteSets.ncardBelow, OMAFiniteSets.ncardInterval,
+    (simp only [existsLt, existsLe,
+      existsLtRight, existsLeRight,
+      existsInterval, existsIntervalLeft,
+      existsIntervalLeLtLeft, existsChainPair,
+      existsChainTriple, existsChainQuadruple,
+      ncardBelow, ncardInterval,
       Set.ncard_Icc_nat, Set.ncard_Ico_nat, Set.ncard_Iio_nat]; decide +kernel)

@@ -173,5 +173,12 @@
   "since": "2026-11-29",
   "last": true,
   "small": true
+ },
+ {
+  "name": "Kausable",
+  "url": "https://kausable.ai",
+  "logo": "/sponsor-logos/kausable.svg",
+  "tier": "backer",
+  "since": "2026-12-03"
  }
 ]

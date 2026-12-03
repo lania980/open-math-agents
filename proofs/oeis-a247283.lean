@@ -382,8 +382,6 @@ theorem shift_cand2 (t : ℕ) : shift (27 * 2 ^ t) = 125 * 3 ^ t := by
   rw [mul_comm, this, show (27:ℕ) = 3 ^ 3 by rfl, h]; ring
 
 
-def IsR (n : ℕ) : Prop := n = 1 ∨ n = 2 ∨ n = 3 ∨ ∃ t : ℕ, n = 4 * 2 ^ t ∨ n = 6 * 2 ^ t
-
 theorem D_f_lt (a b : ℕ) : f a < f b ↔ shift a < shift b := by
   have ha := shift_odd a
   have hb := shift_odd b
@@ -517,51 +515,6 @@ theorem D_cases (n : ℕ) (h : 16 ≤ n) : ∃ t, n = 16 * 2 ^ t ∨ (16 * 2 ^ t
     n = 24 * 2 ^ t ∨ (24 * 2 ^ t < n ∧ n < 32 * 2 ^ t) := by
   obtain ⟨t, h1, h2⟩ := D_level n h
   exact ⟨t, by omega⟩
-
-theorem isRecord_iff (n : ℕ) : IsRecord n ↔ IsR n := by
-  constructor
-  · intro h
-    have h1 := h.1
-    by_cases hn : n ≤ 15
-    · interval_cases n
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-      · exact Or.inr (Or.inr (Or.inr ⟨0, Or.inl (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 5 (by norm_num))
-      · exact Or.inr (Or.inr (Or.inr ⟨0, Or.inr (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 7 (by norm_num))
-      · exact Or.inr (Or.inr (Or.inr ⟨1, Or.inl (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 9 (by norm_num))
-      · exact absurd h (D_nrec_small 10 (by norm_num))
-      · exact absurd h (D_nrec_small 11 (by norm_num))
-      · exact Or.inr (Or.inr (Or.inr ⟨1, Or.inr (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 13 (by norm_num))
-      · exact absurd h (D_nrec_small 14 (by norm_num))
-      · exact absurd h (D_nrec_small 15 (by norm_num))
-    · obtain ⟨t, ht⟩ := D_cases n (by omega)
-      rcases ht with rfl | ⟨a, b⟩ | rfl | ⟨a, b⟩
-      · exact Or.inr (Or.inr (Or.inr ⟨t + 2, Or.inl (by ring)⟩))
-      · exact absurd h (D_gap1_nrec t n a b)
-      · exact Or.inr (Or.inr (Or.inr ⟨t + 2, Or.inr (by ring)⟩))
-      · exact absurd h (D_gap2_nrec t n a b)
-  · intro h
-    rcases h with rfl | rfl | rfl | ⟨t, rfl | rfl⟩
-    · exact D_rec_small 1 (by norm_num)
-    · exact D_rec_small 2 (by norm_num)
-    · exact D_rec_small 3 (by norm_num)
-    · rcases t with _ | _ | s
-      · exact D_rec_small _ (by norm_num)
-      · exact D_rec_small _ (by norm_num)
-      · have : 4 * 2 ^ (s + 2) = 16 * 2 ^ s := by ring
-        rw [this]
-        exact D_rec16 s
-    · rcases t with _ | _ | s
-      · exact D_rec_small _ (by norm_num)
-      · exact D_rec_small _ (by norm_num)
-      · have : 6 * 2 ^ (s + 2) = 24 * 2 ^ s := by ring
-        rw [this]
-        exact D_rec24 s
 
 theorem mem_S_iff (n : ℕ) : n ∈ S ↔
     n = 5 ∨ n = 7 ∨ n = 9 ∨ n = 15 ∨ ∃ t : ℕ, n = 18 * 2 ^ t ∨ n = 27 * 2 ^ t := by

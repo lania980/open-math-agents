@@ -14,7 +14,7 @@ open Set hiding range
 /-! Binary deletion capacity, following Dobrushin: the block mutual informations are
 subadditive, so Fekete's lemma supplies the limit of the normalized sequence. -/
 
-def chanWeight (d : ℝ) (n m : ℕ) : ℝ := d ^ (n - m) * (1 - d) ^ m
+def q4 (d : ℝ) (n m : ℕ) : ℝ := d ^ (n - m) * (1 - d) ^ m
 
 def IsSurv {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) (m : ℕ) (y : Fin m → Bool) : Prop :=
   ∃ h : S.card = m, ∀ i, x (S.orderEmbOfFin h i) = y i
@@ -23,27 +23,27 @@ noncomputable instance {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) (m : 
     (y : Fin m → Bool) : Decidable (IsSurv x S m y) :=
   Classical.propDecidable _
 
-def OutLen (k : ℕ) : Type := Σ j : Fin (k + 1), Fin j.1 → Bool
+def q1 (k : ℕ) : Type := Σ j : Fin (k + 1), Fin j.1 → Bool
 
-instance {k : ℕ} : Fintype (OutLen k) := by
-  unfold OutLen
+instance {k : ℕ} : Fintype (q1 k) := by
+  unfold q1
   infer_instance
 
-instance {k : ℕ} : DecidableEq (OutLen k) := by
-  unfold OutLen
+instance {k : ℕ} : DecidableEq (q1 k) := by
+  unfold q1
   infer_instance
 
-def outOf {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) : OutLen n :=
+def outOf {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) : q1 n :=
   ⟨⟨S.card, Nat.lt_succ_of_le (by simpa [Fintype.card_fin] using S.card_le_univ)⟩,
     survivingSubseq x S rfl⟩
 
-def outProbO {k : ℕ} (d : ℝ) (x : Fin k → Bool) (o : OutLen k) : ℝ :=
+def q0 {k : ℕ} (d : ℝ) (x : Fin k → Bool) (o : q1 k) : ℝ :=
   outProb d x o.1.1 o.2
 
-def outLawO {k : ℕ} (d : ℝ) (p : (Fin k → Bool) → ℝ) (o : OutLen k) : ℝ :=
+def q2 {k : ℕ} (d : ℝ) (p : (Fin k → Bool) → ℝ) (o : q1 k) : ℝ :=
   outLaw d p o.1.1 o.2
 
-def concatOut {m n : ℕ} (y1 : OutLen m) (y2 : OutLen n) : OutLen (m + n) :=
+def concatOut {m n : ℕ} (y1 : q1 m) (y2 : q1 n) : q1 (m + n) :=
   ⟨⟨y1.1.1 + y2.1.1, by have h1 := y1.1.2; have h2 := y2.1.2; omega⟩, Fin.append y1.2 y2.2⟩
 
 def miNat {n : ℕ} (d : ℝ) (p : (Fin n → Bool) → ℝ) : ℝ :=
@@ -51,7 +51,7 @@ def miNat {n : ℕ} (d : ℝ) (p : (Fin n → Bool) → ℝ) : ℝ :=
     p x * outProb d x m y * Real.log (outProb d x m y / outLaw d p m y)
 
 def miNatOut {k : ℕ} (d : ℝ) (p : (Fin k → Bool) → ℝ) : ℝ :=
-  ∑ x, ∑ o : OutLen k, p x * outProbO d x o * Real.log (outProbO d x o / outLawO d p o)
+  ∑ x, ∑ o : q1 k, p x * q0 d x o * Real.log (q0 d x o / q2 d p o)
 
 def blockSup (d : ℝ) (n : ℕ) : ℝ := sSup (mutualInfoValues d n)
 
@@ -98,13 +98,13 @@ def margLeft (m n : ℕ) (p : (Fin (m + n) → Bool) → ℝ) (x1 : Fin m → Bo
 def margRight (m n : ℕ) (p : (Fin (m + n) → Bool) → ℝ) (x2 : Fin n → Bool) : ℝ :=
   ∑ x1 : Fin m → Bool, p (Fin.append x1 x2)
 
-def pairLaw (m n : ℕ) (d : ℝ) (p : (Fin (m + n) → Bool) → ℝ) (y1 : OutLen m) (y2 : OutLen n) : ℝ :=
-  ∑ x1, ∑ x2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2
+def pairLaw (m n : ℕ) (d : ℝ) (p : (Fin (m + n) → Bool) → ℝ) (y1 : q1 m) (y2 : q1 n) : ℝ :=
+  ∑ x1, ∑ x2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2
 
 lemma card_finset_le {k : ℕ} (S : Finset (Fin k)) : S.card ≤ k := by
   simpa [Fintype.card_fin] using S.card_le_univ
 
-lemma OutLen.ext {k : ℕ} {a b : OutLen k} (hlen : a.1.1 = b.1.1)
+lemma q1.ext {k : ℕ} {a b : q1 k} (hlen : a.1.1 = b.1.1)
     (hstr : ∀ i : Fin a.1.1, a.2 i = b.2 (Fin.cast hlen i)) : a = b := by
   rcases a with ⟨⟨na, ha⟩, sa⟩
   rcases b with ⟨⟨nb, hb⟩, sb⟩
@@ -118,24 +118,24 @@ lemma OutLen.ext {k : ℕ} {a b : OutLen k} (hlen : a.1.1 = b.1.1)
 
 lemma outProb_eq_ite {n : ℕ} (d : ℝ) (x : Fin n → Bool) (m : ℕ) (y : Fin m → Bool) :
     outProb d x m y =
-      ∑ S : Finset (Fin n), if IsSurv x S m y then chanWeight d n m else 0 := by
+      ∑ S : Finset (Fin n), if IsSurv x S m y then q4 d n m else 0 := by
   classical
   simp only [outProb]
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun S _ => ?_
   by_cases h : ∃ hcard : S.card = m, ∀ i : Fin m, x (S.orderEmbOfFin hcard i) = y i
-  · simp [h, IsSurv, chanWeight]
-  · simp [h, IsSurv, chanWeight]
+  · simp [h, IsSurv, q4]
+  · simp [h, IsSurv, q4]
 
 lemma sum_chanWeight (d : ℝ) (n : ℕ) :
-    ∑ S : Finset (Fin n), chanWeight d n S.card = 1 := by
+    ∑ S : Finset (Fin n), q4 d n S.card = 1 := by
   have h := Fintype.prod_add (fun _ : Fin n => (1 - d : ℝ)) (fun _ => d)
   simp only [sub_add_cancel, Finset.prod_const_one] at h
   calc
-    ∑ S : Finset (Fin n), chanWeight d n S.card =
+    ∑ S : Finset (Fin n), q4 d n S.card =
         ∑ t : Finset (Fin n), (∏ a ∈ t, (1 - d)) * ∏ a ∈ tᶜ, d := by
       refine Finset.sum_congr rfl fun t _ => ?_
-      rw [chanWeight, Finset.prod_const, Finset.prod_const, Finset.card_compl, Fintype.card_fin,
+      rw [q4, Finset.prod_const, Finset.prod_const, Finset.card_compl, Fintype.card_fin,
         mul_comm]
     _ = 1 := h.symm
 
@@ -174,21 +174,21 @@ lemma sum_outProb_eq_one' {n : ℕ} (d : ℝ) (x : Fin n → Bool) :
   simp_rw [outProb_eq_ite]
   have hinner : ∀ m,
       (∑ y : Fin m → Bool, ∑ S : Finset (Fin n),
-        if IsSurv x S m y then chanWeight d n m else (0 : ℝ)) =
+        if IsSurv x S m y then q4 d n m else (0 : ℝ)) =
       (∑ S : Finset (Fin n), ∑ y : Fin m → Bool,
-        if IsSurv x S m y then chanWeight d n m else (0 : ℝ)) :=
+        if IsSurv x S m y then q4 d n m else (0 : ℝ)) :=
     fun _ => Finset.sum_comm
   simp_rw [hinner]
   rw [Finset.sum_comm]
   calc
     (∑ S : Finset (Fin n), ∑ m ∈ Finset.range (n + 1), ∑ y : Fin m → Bool,
-        if IsSurv x S m y then chanWeight d n m else (0 : ℝ)) =
-        ∑ S : Finset (Fin n), chanWeight d n S.card := by
+        if IsSurv x S m y then q4 d n m else (0 : ℝ)) =
+        ∑ S : Finset (Fin n), q4 d n S.card := by
           refine Finset.sum_congr rfl fun S _ => ?_
-          rw [sum_unique_surv x S (fun m _ => chanWeight d n m)]
+          rw [sum_unique_surv x S (fun m _ => q4 d n m)]
     _ = 1 := sum_chanWeight d n
 
-lemma outProb_nonneg {n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (x : Fin n → Bool) (m : ℕ)
+lemma q3 {n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (x : Fin n → Bool) (m : ℕ)
     (y : Fin m → Bool) : 0 ≤ outProb d x m y := by
   rw [outProb]
   exact Finset.sum_nonneg fun _ _ =>
@@ -197,7 +197,7 @@ lemma outProb_nonneg {n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (x : Fi
 lemma outLaw_nonneg {n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {p : (Fin n → Bool) → ℝ}
     (hp : ∀ x, 0 ≤ p x) (m : ℕ) (y : Fin m → Bool) : 0 ≤ outLaw d p m y := by
   rw [outLaw]
-  exact Finset.sum_nonneg fun x _ => mul_nonneg (hp x) (outProb_nonneg hd0 hd1 x m y)
+  exact Finset.sum_nonneg fun x _ => mul_nonneg (hp x) (q3 hd0 hd1 x m y)
 
 lemma sum_outLaw_eq_one {n : ℕ} (d : ℝ) {p : (Fin n → Bool) → ℝ} (hp : IsPMF p) :
     ∑ m ∈ Finset.range (n + 1), ∑ y : Fin m → Bool, outLaw d p m y = 1 := by
@@ -213,23 +213,23 @@ lemma sum_outLaw_eq_one {n : ℕ} (d : ℝ) {p : (Fin n → Bool) → ℝ} (hp :
 
 lemma sum_outLen {k : ℕ} (φ : ∀ m : ℕ, (Fin m → Bool) → ℝ) :
     ∑ m ∈ Finset.range (k + 1), ∑ y : Fin m → Bool, φ m y =
-      ∑ o : OutLen k, φ o.1.1 o.2 := by
+      ∑ o : q1 k, φ o.1.1 o.2 := by
   classical
   rw [← Fin.sum_univ_eq_sum_range (fun m => ∑ y : Fin m → Bool, φ m y) (k + 1)]
   have hsig := Fintype.sum_sigma (fun o : (Σ j : Fin (k + 1), Fin j.1 → Bool) => φ o.1.1 o.2)
-  simpa [OutLen] using hsig.symm
+  simpa [q1] using hsig.symm
 
 lemma sum_outProbO_eq_one {k : ℕ} (d : ℝ) (x : Fin k → Bool) :
-    ∑ o : OutLen k, outProbO d x o = 1 := by
+    ∑ o : q1 k, q0 d x o = 1 := by
   have h := sum_outLen (k := k) (fun m y => outProb d x m y)
-  change ∑ o : OutLen k, outProb d x o.1.1 o.2 = 1
+  change ∑ o : q1 k, outProb d x o.1.1 o.2 = 1
   rw [← h]
   exact sum_outProb_eq_one' d x
 
 lemma sum_outLawO_eq_one {k : ℕ} (d : ℝ) {p : (Fin k → Bool) → ℝ} (hp : IsPMF p) :
-    ∑ o : OutLen k, outLawO d p o = 1 := by
+    ∑ o : q1 k, q2 d p o = 1 := by
   have h := sum_outLen (k := k) (fun m y => outLaw d p m y)
-  change ∑ o : OutLen k, outLaw d p o.1.1 o.2 = 1
+  change ∑ o : q1 k, outLaw d p o.1.1 o.2 = 1
   rw [← h]
   exact sum_outLaw_eq_one d hp
 
@@ -247,7 +247,7 @@ lemma miNat_eq_out' {k : ℕ} (d : ℝ) (p : (Fin k → Bool) → ℝ) : miNat d
     Real.log (outProb d x m y / outLaw d p m y))
   rw [h]
   rw [Finset.sum_comm]
-  simp only [outProbO, outLawO]
+  simp only [q0, q2]
 
 lemma mul_log_ge_sub {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) : a - b ≤ a * Real.log (a / b) := by
   have hb0 : b ≠ 0 := hb.ne'
@@ -405,18 +405,18 @@ lemma miTerm_ge {n : ℕ} {d : ℝ} {p : (Fin n → Bool) → ℝ} (hp : IsPMF p
       mul_nonneg (hp.1 x) (outLaw_nonneg hd0 hd1 hp.1 m y)
     linarith
   · have ha0 : 0 < p x * outProb d x m y :=
-      lt_of_le_of_ne (mul_nonneg (hp.1 x) (outProb_nonneg hd0 hd1 x m y)) (Ne.symm ha)
+      lt_of_le_of_ne (mul_nonneg (hp.1 x) (q3 hd0 hd1 x m y)) (Ne.symm ha)
     have hpx : 0 < p x := by
       rcases mul_pos_iff.mp ha0 with ⟨hp0, ho0⟩ | ⟨hp0, ho0⟩
       · exact hp0
-      · exact absurd ho0 (not_lt_of_ge (outProb_nonneg hd0 hd1 x m y))
+      · exact absurd ho0 (not_lt_of_ge (q3 hd0 hd1 x m y))
     have ho0 : 0 < outProb d x m y := by
       rcases mul_pos_iff.mp ha0 with ⟨_, ho⟩ | ⟨_, ho⟩
       · exact ho
-      · exact absurd ho (not_lt_of_ge (outProb_nonneg hd0 hd1 x m y))
+      · exact absurd ho (not_lt_of_ge (q3 hd0 hd1 x m y))
     have hlaw_ge : p x * outProb d x m y ≤ outLaw d p m y := by
       have hnn : ∀ x' ∈ (univ : Finset (Fin n → Bool)), 0 ≤ p x' * outProb d x' m y :=
-        fun x' _ => mul_nonneg (hp.1 x') (outProb_nonneg hd0 hd1 x' m y)
+        fun x' _ => mul_nonneg (hp.1 x') (q3 hd0 hd1 x' m y)
       simpa [outLaw] using Finset.single_le_sum hnn (Finset.mem_univ x)
     have hlaw0 : 0 < outLaw d p m y := lt_of_lt_of_le ha0 hlaw_ge
     have hden : 0 < p x * outLaw d p m y := mul_pos hpx hlaw0
@@ -465,10 +465,10 @@ lemma miTerm_le {n : ℕ} {d : ℝ} {p : (Fin n → Bool) → ℝ} (hp : IsPMF p
   · simp [ho]
   · have hpx0 : 0 < p x := lt_of_le_of_ne (hp.1 x) (Ne.symm hpx)
     have ho0 : 0 < outProb d x m y :=
-      lt_of_le_of_ne (outProb_nonneg hd0 hd1 x m y) (Ne.symm ho)
+      lt_of_le_of_ne (q3 hd0 hd1 x m y) (Ne.symm ho)
     have hlaw_ge : p x * outProb d x m y ≤ outLaw d p m y := by
       have hnn : ∀ x' ∈ (univ : Finset (Fin n → Bool)), 0 ≤ p x' * outProb d x' m y :=
-        fun x' _ => mul_nonneg (hp.1 x') (outProb_nonneg hd0 hd1 x' m y)
+        fun x' _ => mul_nonneg (hp.1 x') (q3 hd0 hd1 x' m y)
       simpa [outLaw] using Finset.single_le_sum hnn (Finset.mem_univ x)
     have hlaw0 : 0 < outLaw d p m y := lt_of_lt_of_le (mul_pos hpx0 ho0) hlaw_ge
     have hratio : outProb d x m y / outLaw d p m y ≤ (p x)⁻¹ := by
@@ -579,12 +579,6 @@ lemma le_blockSup {n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {p : (Fin 
 lemma blockSup_nonneg {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (n : ℕ) : 0 ≤ blockSup d n := by
   exact le_trans (mutualInfo_nonneg (pointMass_isPMF n) hd0 hd1)
     (le_blockSup hd0 hd1 (pointMass_isPMF n))
-
-lemma blockSup_le {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (n : ℕ) : blockSup d n ≤ (n : ℝ) := by
-  apply csSup_le (values_nonempty d n)
-  intro r hr
-  rcases hr with ⟨p, hp, rfl⟩
-  exact mutualInfo_le_n hp hd0 hd1
 
 lemma appendEquiv_apply (m n : ℕ) (x1 : Fin m → Bool) (x2 : Fin n → Bool) :
     appendEquiv m n (x1, x2) = Fin.append x1 x2 := by
@@ -760,11 +754,11 @@ lemma surv_join {m n : ℕ} (x1 : Fin m → Bool) (x2 : Fin n → Bool) (S1 : Fi
     rw [hie, joinEnum_right, Fin.append_right, Fin.append_right]
     simp [survivingSubseq]
 
-lemma isSurv_outOf_iff {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) (y : OutLen n) :
+lemma isSurv_outOf_iff {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) (y : q1 n) :
     IsSurv x S y.1.1 y.2 ↔ outOf x S = y := by
   constructor
   · rintro ⟨hcard, hpt⟩
-    refine OutLen.ext ?hlen ?hstr
+    refine q1.ext ?hlen ?hstr
     case hlen =>
       simpa [outOf] using hcard
     case hstr =>
@@ -778,12 +772,12 @@ lemma isSurv_outOf_iff {n : ℕ} (x : Fin n → Bool) (S : Finset (Fin n)) (y : 
     exact ⟨rfl, fun _ => rfl⟩
 
 lemma isSurv_join_iff {m n : ℕ} (x1 : Fin m → Bool) (x2 : Fin n → Bool) (S1 : Finset (Fin m))
-    (S2 : Finset (Fin n)) (y : OutLen (m + n)) :
+    (S2 : Finset (Fin n)) (y : q1 (m + n)) :
     IsSurv (Fin.append x1 x2) (subsetJoin S1 S2) y.1.1 y.2 ↔
       concatOut (outOf x1 S1) (outOf x2 S2) = y := by
   have heq : concatOut (outOf x1 S1) (outOf x2 S2) =
       outOf (Fin.append x1 x2) (subsetJoin S1 S2) := by
-    refine OutLen.ext ?_ ?_
+    refine q1.ext ?_ ?_
     · simp [concatOut, outOf, card_subsetJoin]
     · intro i
       change Fin.append (survivingSubseq x1 S1 rfl) (survivingSubseq x2 S2 rfl) i =
@@ -800,20 +794,20 @@ lemma isSurv_join_iff {m n : ℕ} (x1 : Fin m → Bool) (x2 : Fin n → Bool) (S
     exact (isSurv_outOf_iff (Fin.append x1 x2) (subsetJoin S1 S2) y).2 h
 
 lemma chanWeight_add (d : ℝ) {m n c1 c2 : ℕ} (hc1 : c1 ≤ m) (hc2 : c2 ≤ n) :
-    chanWeight d (m + n) (c1 + c2) = chanWeight d m c1 * chanWeight d n c2 := by
-  unfold chanWeight
+    q4 d (m + n) (c1 + c2) = q4 d m c1 * q4 d n c2 := by
+  unfold q4
   have h : (m + n) - (c1 + c2) = (m - c1) + (n - c2) := by omega
   rw [h, pow_add, pow_add]
   ring
 
-lemma outProbO_eq_sum {n : ℕ} (d : ℝ) (x : Fin n → Bool) (y : OutLen n) :
-    outProbO d x y = ∑ S : Finset (Fin n), if outOf x S = y then chanWeight d n S.card else 0 := by
+lemma outProbO_eq_sum {n : ℕ} (d : ℝ) (x : Fin n → Bool) (y : q1 n) :
+    q0 d x y = ∑ S : Finset (Fin n), if outOf x S = y then q4 d n S.card else 0 := by
   classical
-  rw [outProbO, outProb_eq_ite]
+  rw [q0, outProb_eq_ite]
   refine Finset.sum_congr rfl fun S _ => ?_
   by_cases h : outOf x S = y
   · have hs : IsSurv x S y.1.1 y.2 := (isSurv_outOf_iff x S y).2 h
-    have hc : S.card = y.1.1 := by simpa [outOf] using congrArg (fun o : OutLen n => o.1.1) h
+    have hc : S.card = y.1.1 := by simpa [outOf] using congrArg (fun o : q1 n => o.1.1) h
     simp [h, hs, hc]
   · have hs : ¬ IsSurv x S y.1.1 y.2 := by
       intro hs
@@ -881,12 +875,12 @@ lemma sum4_sub {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fin
   rw [h3, Finset.sum_sub_distrib]
 
 lemma indicator_fiber {m n : ℕ} (d : ℝ) (x1 : Fin m → Bool) (x2 : Fin n → Bool)
-    (S1 : Finset (Fin m)) (S2 : Finset (Fin n)) (y : OutLen (m + n)) :
-    (∑ y1 : OutLen m, ∑ y2 : OutLen n,
+    (S1 : Finset (Fin m)) (S2 : Finset (Fin n)) (y : q1 (m + n)) :
+    (∑ y1 : q1 m, ∑ y2 : q1 n,
         if concatOut y1 y2 = y ∧ outOf x1 S1 = y1 ∧ outOf x2 S2 = y2 then
-          chanWeight d m S1.card * chanWeight d n S2.card else 0) =
+          q4 d m S1.card * q4 d n S2.card else 0) =
       (if concatOut (outOf x1 S1) (outOf x2 S2) = y then
-        chanWeight d m S1.card * chanWeight d n S2.card else 0) := by
+        q4 d m S1.card * q4 d n S2.card else 0) := by
   classical
   rw [Finset.sum_eq_single (outOf x1 S1)]
   · rw [Finset.sum_eq_single (outOf x2 S2)]
@@ -908,25 +902,25 @@ lemma indicator_fiber {m n : ℕ} (d : ℝ) (x1 : Fin m → Bool) (x2 : Fin n �
 
 set_option maxHeartbeats 1000000 in
 lemma outProbO_concat {m n : ℕ} (d : ℝ) (x1 : Fin m → Bool) (x2 : Fin n → Bool)
-    (y : OutLen (m + n)) :
-    outProbO d (Fin.append x1 x2) y =
-      ∑ y1 : OutLen m, ∑ y2 : OutLen n,
-        if concatOut y1 y2 = y then outProbO d x1 y1 * outProbO d x2 y2 else 0 := by
+    (y : q1 (m + n)) :
+    q0 d (Fin.append x1 x2) y =
+      ∑ y1 : q1 m, ∑ y2 : q1 n,
+        if concatOut y1 y2 = y then q0 d x1 y1 * q0 d x2 y2 else 0 := by
   classical
-  rw [outProbO, outProb_eq_ite]
+  rw [q0, outProb_eq_ite]
   have hre := sum_over_join (m := m) (n := n) fun S =>
-    if IsSurv (Fin.append x1 x2) S y.1.1 y.2 then chanWeight d (m + n) y.1.1 else 0
+    if IsSurv (Fin.append x1 x2) S y.1.1 y.2 then q4 d (m + n) y.1.1 else 0
   rw [hre]
   have hstep : (∑ S1 : Finset (Fin m), ∑ S2 : Finset (Fin n),
       if IsSurv (Fin.append x1 x2) (subsetJoin S1 S2) y.1.1 y.2 then
-        chanWeight d (m + n) y.1.1 else 0) =
+        q4 d (m + n) y.1.1 else 0) =
       (∑ S1, ∑ S2, if concatOut (outOf x1 S1) (outOf x2 S2) = y then
-        chanWeight d m S1.card * chanWeight d n S2.card else 0) := by
+        q4 d m S1.card * q4 d n S2.card else 0) := by
     refine Finset.sum_congr rfl fun S1 _ => Finset.sum_congr rfl fun S2 _ => ?_
     by_cases hc : concatOut (outOf x1 S1) (outOf x2 S2) = y
     · have hs := (isSurv_join_iff x1 x2 S1 S2 y).2 hc
       have hlen : S1.card + S2.card = y.1.1 := by
-        have := congrArg (fun o : OutLen (m + n) => o.1.1) hc
+        have := congrArg (fun o : q1 (m + n) => o.1.1) hc
         simpa [concatOut, outOf] using this
       simp [hc, hs, ← hlen, chanWeight_add d (card_finset_le S1) (card_finset_le S2)]
     · have hs : ¬ IsSurv (Fin.append x1 x2) (subsetJoin S1 S2) y.1.1 y.2 := by
@@ -935,29 +929,29 @@ lemma outProbO_concat {m n : ℕ} (d : ℝ) (x1 : Fin m → Bool) (x2 : Fin n �
       simp [hc, hs]
   rw [hstep]
   -- expand the product of output probabilities back into subset sums
-  have hprod : (∑ y1 : OutLen m, ∑ y2 : OutLen n,
-      if concatOut y1 y2 = y then outProbO d x1 y1 * outProbO d x2 y2 else 0) =
+  have hprod : (∑ y1 : q1 m, ∑ y2 : q1 n,
+      if concatOut y1 y2 = y then q0 d x1 y1 * q0 d x2 y2 else 0) =
       (∑ y1, ∑ y2, ∑ S1 : Finset (Fin m), ∑ S2 : Finset (Fin n),
         if concatOut y1 y2 = y ∧ outOf x1 S1 = y1 ∧ outOf x2 S2 = y2 then
-          chanWeight d m S1.card * chanWeight d n S2.card else 0) := by
+          q4 d m S1.card * q4 d n S2.card else 0) := by
     simp_rw [outProbO_eq_sum]
     refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun y2 _ => ?_
     by_cases hc : concatOut y1 y2 = y
     · simp only [hc, if_true, true_and]
       calc
-        (∑ S1, if outOf x1 S1 = y1 then chanWeight d m S1.card else 0) *
-            (∑ S2, if outOf x2 S2 = y2 then chanWeight d n S2.card else 0) =
-            ∑ S2, (∑ S1, if outOf x1 S1 = y1 then chanWeight d m S1.card else 0) *
-              (if outOf x2 S2 = y2 then chanWeight d n S2.card else 0) := by
+        (∑ S1, if outOf x1 S1 = y1 then q4 d m S1.card else 0) *
+            (∑ S2, if outOf x2 S2 = y2 then q4 d n S2.card else 0) =
+            ∑ S2, (∑ S1, if outOf x1 S1 = y1 then q4 d m S1.card else 0) *
+              (if outOf x2 S2 = y2 then q4 d n S2.card else 0) := by
           rw [Finset.mul_sum]
-        _ = ∑ S2, ∑ S1, (if outOf x1 S1 = y1 then chanWeight d m S1.card else 0) *
-              (if outOf x2 S2 = y2 then chanWeight d n S2.card else 0) := by
+        _ = ∑ S2, ∑ S1, (if outOf x1 S1 = y1 then q4 d m S1.card else 0) *
+              (if outOf x2 S2 = y2 then q4 d n S2.card else 0) := by
           simp_rw [Finset.sum_mul]
-        _ = ∑ S1, ∑ S2, (if outOf x1 S1 = y1 then chanWeight d m S1.card else 0) *
-              (if outOf x2 S2 = y2 then chanWeight d n S2.card else 0) := by
+        _ = ∑ S1, ∑ S2, (if outOf x1 S1 = y1 then q4 d m S1.card else 0) *
+              (if outOf x2 S2 = y2 then q4 d n S2.card else 0) := by
           rw [Finset.sum_comm]
         _ = ∑ S1, ∑ S2, if outOf x1 S1 = y1 ∧ outOf x2 S2 = y2 then
-              chanWeight d m S1.card * chanWeight d n S2.card else 0 := by
+              q4 d m S1.card * q4 d n S2.card else 0 := by
           refine Finset.sum_congr rfl fun S1 _ => Finset.sum_congr rfl fun S2 _ => ?_
           by_cases h1 : outOf x1 S1 = y1
           · by_cases h2 : outOf x2 S2 = y2
@@ -970,57 +964,57 @@ lemma outProbO_concat {m n : ℕ} (d : ℝ) (x1 : Fin m → Bool) (x2 : Fin n �
   simpa using (indicator_fiber d x1 x2 S1 S2 y).symm
 
 lemma fiber_pairLaw {m n : ℕ} (d : ℝ) {p : (Fin (m + n) → Bool) → ℝ} (hp : IsPMF p)
-    (y : OutLen (m + n)) :
-    (∑ y1 : OutLen m, ∑ y2 : OutLen n, if concatOut y1 y2 = y then pairLaw m n d p y1 y2 else 0) =
-      outLawO d p y := by
+    (y : q1 (m + n)) :
+    (∑ y1 : q1 m, ∑ y2 : q1 n, if concatOut y1 y2 = y then pairLaw m n d p y1 y2 else 0) =
+      q2 d p y := by
   classical
-  simp_rw [pairLaw, outLawO]
+  simp_rw [pairLaw, q2]
   calc
     (∑ y1, ∑ y2, if concatOut y1 y2 = y then
-        ∑ x1, ∑ x2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 else 0) =
+        ∑ x1, ∑ x2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 else 0) =
         (∑ y1, ∑ y2, ∑ x1, ∑ x2, if concatOut y1 y2 = y then
-          p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 else 0) := by
+          p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 else 0) := by
       refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun y2 _ => ?_
       by_cases hc : concatOut y1 y2 = y
       · simp [hc]
       · simp [hc, Finset.sum_const_zero]
     _ = (∑ x1, ∑ x2, ∑ y1, ∑ y2, if concatOut y1 y2 = y then
-          p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 else 0) := by
+          p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 else 0) := by
       simpa using sum4_reorder fun y1 y2 x1 x2 =>
-        if concatOut y1 y2 = y then p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 else 0
-    _ = ∑ x1, ∑ x2, p (Fin.append x1 x2) * outProbO d (Fin.append x1 x2) y := by
+        if concatOut y1 y2 = y then p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 else 0
+    _ = ∑ x1, ∑ x2, p (Fin.append x1 x2) * q0 d (Fin.append x1 x2) y := by
       refine Finset.sum_congr rfl fun x1 _ => Finset.sum_congr rfl fun x2 _ => ?_
       rw [outProbO_concat]
       have hpull : ∀ y1 y2,
           (if concatOut y1 y2 = y then
-            p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 else 0) =
+            p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 else 0) =
           p (Fin.append x1 x2) *
-            (if concatOut y1 y2 = y then outProbO d x1 y1 * outProbO d x2 y2 else 0) := by
+            (if concatOut y1 y2 = y then q0 d x1 y1 * q0 d x2 y2 else 0) := by
         intro y1 y2
         by_cases hc : concatOut y1 y2 = y
         · simp [hc, mul_assoc]
         · simp [hc]
       simp_rw [hpull, ← Finset.mul_sum]
-    _ = ∑ x, p x * outProbO d x y := by
-      simpa using sum_append m n fun x => p x * outProbO d x y
+    _ = ∑ x, p x * q0 d x y := by
+      simpa using sum_append m n fun x => p x * q0 d x y
 
 lemma mi_input_le_pair {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
     {p : (Fin (m + n) → Bool) → ℝ} (hp : IsPMF p) (x1 : Fin m → Bool) (x2 : Fin n → Bool) :
-    ∑ y : OutLen (m + n), p (Fin.append x1 x2) * outProbO d (Fin.append x1 x2) y *
-        Real.log (outProbO d (Fin.append x1 x2) y / outLawO d p y) ≤
-      ∑ y1 : OutLen m, ∑ y2 : OutLen n,
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) := by
+    ∑ y : q1 (m + n), p (Fin.append x1 x2) * q0 d (Fin.append x1 x2) y *
+        Real.log (q0 d (Fin.append x1 x2) y / q2 d p y) ≤
+      ∑ y1 : q1 m, ∑ y2 : q1 n,
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) := by
   classical
   set px := p (Fin.append x1 x2)
   by_cases hpx : px = 0
-  · have hL : ∑ y, px * outProbO d (Fin.append x1 x2) y *
-        Real.log (outProbO d (Fin.append x1 x2) y / outLawO d p y) = 0 := by
+  · have hL : ∑ y, px * q0 d (Fin.append x1 x2) y *
+        Real.log (q0 d (Fin.append x1 x2) y / q2 d p y) = 0 := by
       apply Finset.sum_eq_zero
       intro y _
       simp [hpx]
-    have hR : ∑ y1, ∑ y2, px * outProbO d x1 y1 * outProbO d x2 y2 *
-        Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) = 0 := by
+    have hR : ∑ y1, ∑ y2, px * q0 d x1 y1 * q0 d x2 y2 *
+        Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) = 0 := by
       apply Finset.sum_eq_zero
       intro y1 _
       apply Finset.sum_eq_zero
@@ -1028,41 +1022,41 @@ lemma mi_input_le_pair {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
       simp [hpx]
     rw [hL, hR]
   · have hpx0 : 0 < px := lt_of_le_of_ne (hp.1 _) (Ne.symm hpx)
-    let a : OutLen m × OutLen n → ℝ := fun q => outProbO d x1 q.1 * outProbO d x2 q.2
-    let b : OutLen m × OutLen n → ℝ := fun q => pairLaw m n d p q.1 q.2
+    let a : q1 m × q1 n → ℝ := fun q => q0 d x1 q.1 * q0 d x2 q.2
+    let b : q1 m × q1 n → ℝ := fun q => pairLaw m n d p q.1 q.2
     have ha : ∀ i, 0 ≤ a i := fun i =>
-      mul_nonneg (outProb_nonneg hd0 hd1 _ _ _) (outProb_nonneg hd0 hd1 _ _ _)
+      mul_nonneg (q3 hd0 hd1 _ _ _) (q3 hd0 hd1 _ _ _)
     have hb : ∀ i, 0 ≤ b i := by
       intro i
       unfold b pairLaw
       exact Finset.sum_nonneg fun x1' _ => Finset.sum_nonneg fun x2' _ =>
-        mul_nonneg (mul_nonneg (hp.1 _) (outProb_nonneg hd0 hd1 _ _ _))
-          (outProb_nonneg hd0 hd1 _ _ _)
+        mul_nonneg (mul_nonneg (hp.1 _) (q3 hd0 hd1 _ _ _))
+          (q3 hd0 hd1 _ _ _)
     have hpos : ∀ i, 0 < a i → 0 < b i := by
       intro i hi
       have hnn : ∀ x1' ∈ Finset.univ, ∀ x2' ∈ Finset.univ,
-          0 ≤ p (Fin.append x1' x2') * outProbO d x1' i.1 * outProbO d x2' i.2 :=
-        fun x1' _ x2' _ => mul_nonneg (mul_nonneg (hp.1 _) (outProb_nonneg hd0 hd1 _ _ _))
-          (outProb_nonneg hd0 hd1 _ _ _)
+          0 ≤ p (Fin.append x1' x2') * q0 d x1' i.1 * q0 d x2' i.2 :=
+        fun x1' _ x2' _ => mul_nonneg (mul_nonneg (hp.1 _) (q3 hd0 hd1 _ _ _))
+          (q3 hd0 hd1 _ _ _)
       have hinner := Finset.single_le_sum
         (fun x2' hx => hnn x1 (Finset.mem_univ _) x2' hx) (Finset.mem_univ x2)
       have hsum_nonneg : ∀ x1' ∈ Finset.univ,
-          0 ≤ ∑ x2', p (Fin.append x1' x2') * outProbO d x1' i.1 * outProbO d x2' i.2 :=
+          0 ≤ ∑ x2', p (Fin.append x1' x2') * q0 d x1' i.1 * q0 d x2' i.2 :=
         fun x1' _ => Finset.sum_nonneg fun x2' hx => hnn x1' (Finset.mem_univ _) x2' hx
       have houter := Finset.single_le_sum hsum_nonneg (Finset.mem_univ x1)
       have hpxa : px * a i =
-          p (Fin.append x1 x2) * outProbO d x1 i.1 * outProbO d x2 i.2 := by
+          p (Fin.append x1 x2) * q0 d x1 i.1 * q0 d x2 i.2 := by
         simp [px, a, mul_assoc]
       have hle : px * a i ≤ b i := by
         rw [hpxa]
         exact hinner.trans (by simpa [b, pairLaw] using houter)
       exact lt_of_lt_of_le (mul_pos hpx0 hi) hle
-    have hpush := logSum_push (fun q : OutLen m × OutLen n => concatOut q.1 q.2) a b ha hb hpos
+    have hpush := logSum_push (fun q : q1 m × q1 n => concatOut q.1 q.2) a b ha hb hpos
     have hA : ∀ z, (∑ i, if concatOut i.1 i.2 = z then a i else 0) =
-        outProbO d (Fin.append x1 x2) z := by
+        q0 d (Fin.append x1 x2) z := by
       intro z
       rw [outProbO_concat, Fintype.sum_prod_type]
-    have hB : ∀ z, (∑ i, if concatOut i.1 i.2 = z then b i else 0) = outLawO d p z := by
+    have hB : ∀ z, (∑ i, if concatOut i.1 i.2 = z then b i else 0) = q2 d p z := by
       intro z
       rw [← fiber_pairLaw d hp z, Fintype.sum_prod_type]
     simp_rw [hA, hB] at hpush
@@ -1073,19 +1067,19 @@ lemma mi_input_le_pair {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
 
 lemma kl_nonneg {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
     {p : (Fin (m + n) → Bool) → ℝ} (hp : IsPMF p) :
-    0 ≤ ∑ y1 : OutLen m, ∑ y2 : OutLen n, pairLaw m n d p y1 y2 *
+    0 ≤ ∑ y1 : q1 m, ∑ y2 : q1 n, pairLaw m n d p y1 y2 *
       Real.log (pairLaw m n d p y1 y2 /
-        (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) := by
+        (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) := by
   classical
-  let L1 : OutLen m → ℝ := outLawO d (margLeft m n p)
-  let L2 : OutLen n → ℝ := outLawO d (margRight m n p)
-  let Q : OutLen m → OutLen n → ℝ := pairLaw m n d p
+  let L1 : q1 m → ℝ := q2 d (margLeft m n p)
+  let L2 : q1 n → ℝ := q2 d (margRight m n p)
+  let Q : q1 m → q1 n → ℝ := pairLaw m n d p
   have hQ : ∀ y1 y2, 0 ≤ Q y1 y2 := by
     intro y1 y2
     unfold Q pairLaw
     exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
-      mul_nonneg (mul_nonneg (hp.1 _) (outProb_nonneg hd0 hd1 _ _ _))
-        (outProb_nonneg hd0 hd1 _ _ _)
+      mul_nonneg (mul_nonneg (hp.1 _) (q3 hd0 hd1 _ _ _))
+        (q3 hd0 hd1 _ _ _)
   have hL1 : ∀ y1, 0 ≤ L1 y1 := fun y1 =>
     outLaw_nonneg hd0 hd1 (margLeft_isPMF hp).1 _ _
   have hL2 : ∀ y2, 0 ≤ L2 y2 := fun y2 =>
@@ -1105,24 +1099,24 @@ lemma kl_nonneg {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
           unfold Q L1
           simp_rw [pairLaw]
           have hreorder :
-              (∑ y2' : OutLen n, ∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool,
-                  p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2') =
-              (∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool, ∑ y2' : OutLen n,
-                  p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2') := by
+              (∑ y2' : q1 n, ∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool,
+                  p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2') =
+              (∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool, ∑ y2' : q1 n,
+                  p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2') := by
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun _ _ => Finset.sum_comm
           rw [hreorder]
-          have hRHS : outLawO d (margLeft m n p) y1 =
+          have hRHS : q2 d (margLeft m n p) y1 =
               ∑ x1 : Fin m → Bool, (∑ x2 : Fin n → Bool, p (Fin.append x1 x2)) *
-                outProbO d x1 y1 := by
-            unfold outLawO outLaw margLeft outProbO
+                q0 d x1 y1 := by
+            unfold q2 outLaw margLeft q0
             rfl
           rw [hRHS]
           refine Finset.sum_congr rfl fun x1 (_ : x1 ∈ Finset.univ) => ?_
           have hpull : ∀ x2 : Fin n → Bool,
-              (∑ y2' : OutLen n, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2') =
-                p (Fin.append x1 x2) * outProbO d x1 y1 *
-                  ∑ y2' : OutLen n, outProbO d x2 y2' := by
+              (∑ y2' : q1 n, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2') =
+                p (Fin.append x1 x2) * q0 d x1 y1 *
+                  ∑ y2' : q1 n, q0 d x2 y2' := by
             intro x2
             rw [← Finset.mul_sum]
           simp_rw [hpull, sum_outProbO_eq_one d, mul_one]
@@ -1135,39 +1129,39 @@ lemma kl_nonneg {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
           unfold Q L2
           simp_rw [pairLaw]
           have hreorder :
-              (∑ y1' : OutLen m, ∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool,
-                  p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2) =
-              (∑ x2 : Fin n → Bool, ∑ x1 : Fin m → Bool, ∑ y1' : OutLen m,
-                  p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2) := by
+              (∑ y1' : q1 m, ∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool,
+                  p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2) =
+              (∑ x2 : Fin n → Bool, ∑ x1 : Fin m → Bool, ∑ y1' : q1 m,
+                  p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2) := by
             calc
-              ∑ y1' : OutLen m, ∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool,
-                  p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2 =
-                  ∑ x1 : Fin m → Bool, ∑ y1' : OutLen m, ∑ x2 : Fin n → Bool,
-                    p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2 :=
+              ∑ y1' : q1 m, ∑ x1 : Fin m → Bool, ∑ x2 : Fin n → Bool,
+                  p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2 =
+                  ∑ x1 : Fin m → Bool, ∑ y1' : q1 m, ∑ x2 : Fin n → Bool,
+                    p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2 :=
                 Finset.sum_comm
               _ = ∑ x1, ∑ x2, ∑ y1',
-                    p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2 := by
+                    p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2 := by
                 refine Finset.sum_congr rfl fun _ _ => Finset.sum_comm
               _ = ∑ x2, ∑ x1, ∑ y1',
-                    p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2 :=
+                    p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2 :=
                 Finset.sum_comm
           rw [hreorder]
-          have hRHS : outLawO d (margRight m n p) y2 =
+          have hRHS : q2 d (margRight m n p) y2 =
               ∑ x2 : Fin n → Bool, (∑ x1 : Fin m → Bool, p (Fin.append x1 x2)) *
-                outProbO d x2 y2 := by
-            unfold outLawO outLaw margRight outProbO
+                q0 d x2 y2 := by
+            unfold q2 outLaw margRight q0
             rfl
           rw [hRHS]
           refine Finset.sum_congr rfl fun x2 (_ : x2 ∈ Finset.univ) => ?_
           have hpull : ∀ x1 : Fin m → Bool,
-              (∑ y1' : OutLen m, p (Fin.append x1 x2) * outProbO d x1 y1' * outProbO d x2 y2) =
-                (∑ y1' : OutLen m, p (Fin.append x1 x2) * outProbO d x1 y1') *
-                  outProbO d x2 y2 := by
+              (∑ y1' : q1 m, p (Fin.append x1 x2) * q0 d x1 y1' * q0 d x2 y2) =
+                (∑ y1' : q1 m, p (Fin.append x1 x2) * q0 d x1 y1') *
+                  q0 d x2 y2 := by
             intro x1
             rw [← Finset.sum_mul]
           simp_rw [hpull]
           have hinner : ∀ x1 : Fin m → Bool,
-              (∑ y1' : OutLen m, p (Fin.append x1 x2) * outProbO d x1 y1') =
+              (∑ y1' : q1 m, p (Fin.append x1 x2) * q0 d x1 y1') =
                 p (Fin.append x1 x2) := by
             intro x1
             rw [← Finset.mul_sum, sum_outProbO_eq_one d, mul_one]
@@ -1180,10 +1174,10 @@ lemma kl_nonneg {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
     have hQs : ∑ y1, ∑ y2, Q y1 y2 = 1 := by
       simp_rw [Q, pairLaw]
       calc
-        ∑ y1, ∑ y2, ∑ x1, ∑ x2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 =
+        ∑ y1, ∑ y2, ∑ x1, ∑ x2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 =
             ∑ x1, ∑ x2, p (Fin.append x1 x2) := by
           rw [sum4_reorder (fun y1 y2 x1 x2 =>
-            p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2)]
+            p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2)]
           refine Finset.sum_congr rfl fun x1 _ => Finset.sum_congr rfl fun x2 _ => ?_
           simp_rw [mul_assoc, ← Finset.mul_sum, ← Finset.sum_mul, sum_outProbO_eq_one d, mul_one]
         _ = 1 := by simpa using (sum_append m n p).trans hp.2
@@ -1198,13 +1192,13 @@ lemma kl_nonneg {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
           rw [← Finset.mul_sum]
         _ = 1 := by simp only [h2s, mul_one, h1s]
     rw [hQs, hLs, sub_self]
-  have hle : 0 ≤ ∑ y1 : OutLen m, ∑ y2 : OutLen n,
+  have hle : 0 ≤ ∑ y1 : q1 m, ∑ y2 : q1 n,
       Q y1 y2 * Real.log (Q y1 y2 / (L1 y1 * L2 y2)) := by
-    have hdiff : ∑ y1 : OutLen m, ∑ y2 : OutLen n, (Q y1 y2 - L1 y1 * L2 y2) ≤
-        ∑ y1 : OutLen m, ∑ y2 : OutLen n,
+    have hdiff : ∑ y1 : q1 m, ∑ y2 : q1 n, (Q y1 y2 - L1 y1 * L2 y2) ≤
+        ∑ y1 : q1 m, ∑ y2 : q1 n,
           Q y1 y2 * Real.log (Q y1 y2 / (L1 y1 * L2 y2)) := by
-      refine Finset.sum_le_sum fun y1 (_ : y1 ∈ (Finset.univ : Finset (OutLen m))) => ?_
-      refine Finset.sum_le_sum fun y2 (_ : y2 ∈ (Finset.univ : Finset (OutLen n))) =>
+      refine Finset.sum_le_sum fun y1 (_ : y1 ∈ (Finset.univ : Finset (q1 m))) => ?_
+      refine Finset.sum_le_sum fun y2 (_ : y2 ∈ (Finset.univ : Finset (q1 n))) =>
         hterm y1 y2
     rwa [hsumdiff] at hdiff
   exact hle
@@ -1215,77 +1209,77 @@ direction is the log-sum inequality already recorded in `mi_input_le_pair` and `
 
 lemma miNat_le_pair {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
     {p : (Fin (m + n) → Bool) → ℝ} (hp : IsPMF p) :
-    miNat d p ≤ ∑ x1, ∑ x2, ∑ y1 : OutLen m, ∑ y2 : OutLen n,
-      p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-        Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) := by
+    miNat d p ≤ ∑ x1, ∑ x2, ∑ y1 : q1 m, ∑ y2 : q1 n,
+      p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+        Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) := by
   rw [miNat_eq_out']
   unfold miNatOut
   calc
-    ∑ x, ∑ o, p x * outProbO d x o * Real.log (outProbO d x o / outLawO d p o) =
-        ∑ x1, ∑ x2, ∑ y, p (Fin.append x1 x2) * outProbO d (Fin.append x1 x2) y *
-          Real.log (outProbO d (Fin.append x1 x2) y / outLawO d p y) := by
-      rw [← sum_append m n fun x => ∑ o, p x * outProbO d x o *
-        Real.log (outProbO d x o / outLawO d p o)]
-    _ ≤ ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) := by
+    ∑ x, ∑ o, p x * q0 d x o * Real.log (q0 d x o / q2 d p o) =
+        ∑ x1, ∑ x2, ∑ y, p (Fin.append x1 x2) * q0 d (Fin.append x1 x2) y *
+          Real.log (q0 d (Fin.append x1 x2) y / q2 d p y) := by
+      rw [← sum_append m n fun x => ∑ o, p x * q0 d x o *
+        Real.log (q0 d x o / q2 d p o)]
+    _ ≤ ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) := by
       refine Finset.sum_le_sum fun x1 _ => Finset.sum_le_sum fun x2 _ => ?_
       simpa using mi_input_le_pair hd0 hd1 hp x1 x2
 
 lemma pair_split {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
     {p : (Fin (m + n) → Bool) → ℝ} (hp : IsPMF p) (x1 : Fin m → Bool) (x2 : Fin n → Bool)
-    (y1 : OutLen m) (y2 : OutLen n) :
-    p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-        Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) =
-      p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) +
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) -
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+    (y1 : q1 m) (y2 : q1 n) :
+    p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+        Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) =
+      p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) +
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) -
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
           Real.log (pairLaw m n d p y1 y2 /
-            (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) := by
+            (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) := by
   classical
   set px := p (Fin.append x1 x2)
-  set P1 := outProbO d x1 y1
-  set P2 := outProbO d x2 y2
+  set P1 := q0 d x1 y1
+  set P2 := q0 d x2 y2
   set Q := pairLaw m n d p y1 y2
-  set A := outLawO d (margLeft m n p) y1
-  set B := outLawO d (margRight m n p) y2
+  set A := q2 d (margLeft m n p) y1
+  set B := q2 d (margRight m n p) y2
   by_cases h0 : px * P1 * P2 = 0
   · simp [h0, px, P1, P2, Q, A, B]
   · have hpos : 0 < px * P1 * P2 :=
-      lt_of_le_of_ne (mul_nonneg (mul_nonneg (hp.1 _) (outProb_nonneg hd0 hd1 _ _ _))
-        (outProb_nonneg hd0 hd1 _ _ _)) (Ne.symm h0)
+      lt_of_le_of_ne (mul_nonneg (mul_nonneg (hp.1 _) (q3 hd0 hd1 _ _ _))
+        (q3 hd0 hd1 _ _ _)) (Ne.symm h0)
     have hpx : 0 < px := by
       by_contra h
       have : px = 0 := le_antisymm (le_of_not_gt h) (hp.1 _)
       simp [this, px] at h0
     have hP1 : 0 < P1 := by
-      have hnn := outProb_nonneg hd0 hd1 x1 y1.1.1 y1.2
+      have hnn := q3 hd0 hd1 x1 y1.1.1 y1.2
       by_contra h
       have : P1 = 0 := le_antisymm (le_of_not_gt h) hnn
       simp [this] at h0
     have hP2 : 0 < P2 := by
-      have hnn := outProb_nonneg hd0 hd1 x2 y2.1.1 y2.2
+      have hnn := q3 hd0 hd1 x2 y2.1.1 y2.2
       by_contra h
       have : P2 = 0 := le_antisymm (le_of_not_gt h) hnn
       simp [this, mul_zero] at h0
     have hQ : 0 < Q := by
       have hnn : ∀ a ∈ (univ : Finset (Fin m → Bool)), ∀ b ∈ (univ : Finset (Fin n → Bool)),
-          0 ≤ p (Fin.append a b) * outProbO d a y1 * outProbO d b y2 :=
-        fun a _ b _ => mul_nonneg (mul_nonneg (hp.1 _) (outProb_nonneg hd0 hd1 _ _ _))
-          (outProb_nonneg hd0 hd1 _ _ _)
+          0 ≤ p (Fin.append a b) * q0 d a y1 * q0 d b y2 :=
+        fun a _ b _ => mul_nonneg (mul_nonneg (hp.1 _) (q3 hd0 hd1 _ _ _))
+          (q3 hd0 hd1 _ _ _)
       have h1 := Finset.single_le_sum (fun b hb => hnn x1 (Finset.mem_univ _) b hb) (Finset.mem_univ x2)
-      have h2 : (∑ b, p (Fin.append x1 b) * outProbO d x1 y1 * outProbO d b y2) ≤ Q := by
+      have h2 : (∑ b, p (Fin.append x1 b) * q0 d x1 y1 * q0 d b y2) ≤ Q := by
         have hnn1 : ∀ a ∈ (univ : Finset (Fin m → Bool)),
-            0 ≤ ∑ b, p (Fin.append a b) * outProbO d a y1 * outProbO d b y2 :=
+            0 ≤ ∑ b, p (Fin.append a b) * q0 d a y1 * q0 d b y2 :=
           fun a _ => Finset.sum_nonneg fun b _ =>
-            mul_nonneg (mul_nonneg (hp.1 _) (outProb_nonneg hd0 hd1 _ _ _))
-              (outProb_nonneg hd0 hd1 _ _ _)
+            mul_nonneg (mul_nonneg (hp.1 _) (q3 hd0 hd1 _ _ _))
+              (q3 hd0 hd1 _ _ _)
         simpa [Q, pairLaw] using Finset.single_le_sum hnn1 (Finset.mem_univ x1)
       exact lt_of_lt_of_le hpos (h1.trans h2)
     have hA : 0 < A := by
-      have hnn : ∀ a ∈ (univ : Finset (Fin m → Bool)), 0 ≤ margLeft m n p a * outProbO d a y1 :=
-        fun a _ => mul_nonneg ((margLeft_isPMF hp).1 a) (outProb_nonneg hd0 hd1 _ _ _)
+      have hnn : ∀ a ∈ (univ : Finset (Fin m → Bool)), 0 ≤ margLeft m n p a * q0 d a y1 :=
+        fun a _ => mul_nonneg ((margLeft_isPMF hp).1 a) (q3 hd0 hd1 _ _ _)
       have hle : margLeft m n p x1 * P1 ≤ A := by
         unfold A P1
         exact Finset.single_le_sum hnn (Finset.mem_univ x1)
@@ -1295,8 +1289,8 @@ lemma pair_split {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
         simpa [margLeft, px] using Finset.single_le_sum hnn2 (Finset.mem_univ x2)
       exact lt_of_lt_of_le (mul_pos (lt_of_lt_of_le hpx hmarg) hP1) hle
     have hB : 0 < B := by
-      have hnn : ∀ b ∈ (univ : Finset (Fin n → Bool)), 0 ≤ margRight m n p b * outProbO d b y2 :=
-        fun b _ => mul_nonneg ((margRight_isPMF hp).1 b) (outProb_nonneg hd0 hd1 _ _ _)
+      have hnn : ∀ b ∈ (univ : Finset (Fin n → Bool)), 0 ≤ margRight m n p b * q0 d b y2 :=
+        fun b _ => mul_nonneg ((margRight_isPMF hp).1 b) (q3 hd0 hd1 _ _ _)
       have hle : margRight m n p x2 * P2 ≤ B := by
         unfold B P2
         exact Finset.single_le_sum hnn (Finset.mem_univ x2)
@@ -1320,116 +1314,116 @@ lemma miNat_subadd {m n : ℕ} {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
     miNat d p ≤ miNat d (margLeft m n p) + miNat d (margRight m n p) := by
   classical
   have hpair := miNat_le_pair hd0 hd1 hp
-  have hsplit : ∑ x1, ∑ x2, ∑ y1 : OutLen m, ∑ y2 : OutLen n,
-      p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-        Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) =
-      (∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1)) +
-        (∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2)) -
-        (∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+  have hsplit : ∑ x1, ∑ x2, ∑ y1 : q1 m, ∑ y2 : q1 n,
+      p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+        Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) =
+      (∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1)) +
+        (∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2)) -
+        (∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
           Real.log (pairLaw m n d p y1 y2 /
-            (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2))) := by
+            (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2))) := by
     have hmid :
         ∑ x1, ∑ x2, ∑ y1, ∑ y2,
-            p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-              Real.log (outProbO d x1 y1 * outProbO d x2 y2 / pairLaw m n d p y1 y2) =
+            p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+              Real.log (q0 d x1 y1 * q0 d x2 y2 / pairLaw m n d p y1 y2) =
         ∑ x1, ∑ x2, ∑ y1, ∑ y2,
-          (p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-              Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) +
-            p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-              Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) -
-            p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+          (p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+              Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) +
+            p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+              Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) -
+            p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
               Real.log (pairLaw m n d p y1 y2 /
-                (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2))) := by
+                (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2))) := by
       refine Finset.sum_congr rfl fun x1 _ => Finset.sum_congr rfl fun x2 _ =>
         Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun y2 _ =>
           pair_split hd0 hd1 hp x1 x2 y1 y2
     rw [hmid]
     have hsub := sum4_sub
-      (fun x1 x2 (y1 : OutLen m) (y2 : OutLen n) =>
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-            Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) +
-          p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-            Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2))
-      (fun x1 x2 (y1 : OutLen m) (y2 : OutLen n) =>
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+      (fun x1 x2 (y1 : q1 m) (y2 : q1 n) =>
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+            Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) +
+          p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+            Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2))
+      (fun x1 x2 (y1 : q1 m) (y2 : q1 n) =>
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
           Real.log (pairLaw m n d p y1 y2 /
-            (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)))
+            (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)))
     rw [hsub]
     have hadd := sum4_add
-      (fun x1 x2 (y1 : OutLen m) (y2 : OutLen n) =>
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1))
-      (fun x1 x2 (y1 : OutLen m) (y2 : OutLen n) =>
-        p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2))
+      (fun x1 x2 (y1 : q1 m) (y2 : q1 n) =>
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1))
+      (fun x1 x2 (y1 : q1 m) (y2 : q1 n) =>
+        p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2))
     rw [hadd]
   rw [hsplit] at hpair
   -- first sum is miNat of the left marginal
-  have h1 : ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-      Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) =
+  have h1 : ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+      Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) =
       miNat d (margLeft m n p) := by
     rw [miNat_eq_out']
     unfold miNatOut
     calc
-      ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) =
-          ∑ x1, ∑ y1, ∑ x2, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-            Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) := by
+      ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) =
+          ∑ x1, ∑ y1, ∑ x2, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+            Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) := by
         refine Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ x1, ∑ y1, margLeft m n p x1 * outProbO d x1 y1 *
-            Real.log (outProbO d x1 y1 / outLawO d (margLeft m n p) y1) := by
+      _ = ∑ x1, ∑ y1, margLeft m n p x1 * q0 d x1 y1 *
+            Real.log (q0 d x1 y1 / q2 d (margLeft m n p) y1) := by
         refine Finset.sum_congr rfl fun x1 _ => Finset.sum_congr rfl fun y1 _ => ?_
         simp_rw [← Finset.sum_mul, ← Finset.mul_sum, sum_outProbO_eq_one d, mul_one,
           ← Finset.sum_mul]
         simp only [margLeft, mul_assoc]
-  have h2 : ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-      Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) =
+  have h2 : ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+      Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) =
       miNat d (margRight m n p) := by
     rw [miNat_eq_out']
     unfold miNatOut
     calc
-      ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-          Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) =
-          ∑ x2, ∑ y2, ∑ x1, ∑ y1, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-            Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) := by
+      ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+          Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) =
+          ∑ x2, ∑ y2, ∑ x1, ∑ y1, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+            Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) := by
         calc
-          ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-              Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) =
-              ∑ x2, ∑ x1, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-                Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) := Finset.sum_comm
-          _ = ∑ x2, ∑ x1, ∑ y2, ∑ y1, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-                Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) := by
+          ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+              Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) =
+              ∑ x2, ∑ x1, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+                Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) := Finset.sum_comm
+          _ = ∑ x2, ∑ x1, ∑ y2, ∑ y1, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+                Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) := by
             refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-          _ = ∑ x2, ∑ y2, ∑ x1, ∑ y1, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
-                Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) := by
+          _ = ∑ x2, ∑ y2, ∑ x1, ∑ y1, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
+                Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) := by
             refine Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ x2, ∑ y2, margRight m n p x2 * outProbO d x2 y2 *
-            Real.log (outProbO d x2 y2 / outLawO d (margRight m n p) y2) := by
+      _ = ∑ x2, ∑ y2, margRight m n p x2 * q0 d x2 y2 *
+            Real.log (q0 d x2 y2 / q2 d (margRight m n p) y2) := by
         refine Finset.sum_congr rfl fun x2 _ => Finset.sum_congr rfl fun y2 _ => ?_
         simp_rw [← Finset.sum_mul, ← Finset.mul_sum, sum_outProbO_eq_one d, mul_one]
         simp only [margRight, mul_assoc]
-  have h3 : ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+  have h3 : ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
       Real.log (pairLaw m n d p y1 y2 /
-        (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) =
+        (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) =
       ∑ y1, ∑ y2, pairLaw m n d p y1 y2 *
         Real.log (pairLaw m n d p y1 y2 /
-          (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) := by
+          (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) := by
     calc
-      ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+      ∑ x1, ∑ x2, ∑ y1, ∑ y2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
           Real.log (pairLaw m n d p y1 y2 /
-            (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) =
-          ∑ y1, ∑ y2, ∑ x1, ∑ x2, p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+            (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) =
+          ∑ y1, ∑ y2, ∑ x1, ∑ x2, p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
             Real.log (pairLaw m n d p y1 y2 /
-              (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) := by
+              (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) := by
         simpa using (sum4_reorder fun y1 y2 x1 x2 =>
-          p (Fin.append x1 x2) * outProbO d x1 y1 * outProbO d x2 y2 *
+          p (Fin.append x1 x2) * q0 d x1 y1 * q0 d x2 y2 *
             Real.log (pairLaw m n d p y1 y2 /
-              (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2))).symm
+              (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2))).symm
       _ = ∑ y1, ∑ y2, pairLaw m n d p y1 y2 *
             Real.log (pairLaw m n d p y1 y2 /
-              (outLawO d (margLeft m n p) y1 * outLawO d (margRight m n p) y2)) := by
+              (q2 d (margLeft m n p) y1 * q2 d (margRight m n p) y2)) := by
         refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun y2 _ => ?_
         simp_rw [← Finset.sum_mul]
         rw [pairLaw]

@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_293821
 import Mathlib
-
+open Finset
 -- Problem: mo-293821, the recursion a(n) = a(2^k - n) + k (n - 2^(k-1)) for 2^(k-1) < n <= 2^k
 -- with a(0) = a(1) = 0 counts the 1's in the binary expansions of 0, ..., n - 1.
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
@@ -41,44 +41,44 @@ theorem OMA.solution : type_of% @OMA.S_mo_293821.main := by
       have h6 : i % 2 ≤ 1 := by omega
       omega
   have L3 : ∀ k m : ℕ, m ≤ 2 ^ k →
-      ∑ i ∈ Finset.range m, (Nat.digits 2 i).sum +
-        ∑ i ∈ Finset.range m, (Nat.digits 2 (2 ^ k - 1 - i)).sum = k * m := by
+      ∑ i ∈ range m, (Nat.digits 2 i).sum +
+        ∑ i ∈ range m, (Nat.digits 2 (2 ^ k - 1 - i)).sum = k * m := by
     intro k m hm
-    rw [← Finset.sum_add_distrib,
-      Finset.sum_congr rfl
-        (fun i hi => L2 k i (lt_of_lt_of_le (Finset.mem_range.mp hi) hm))]
+    rw [← sum_add_distrib,
+      sum_congr rfl
+        (fun i hi => L2 k i (lt_of_lt_of_le (mem_range.mp hi) hm))]
     simp [mul_comm]
   have hpow2 : ∀ k : ℕ, 1 ≤ k → 2 ^ k = 2 * 2 ^ (k - 1) := by
     intro k hk
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     simp [pow_succ, mul_comm]
   have hS : ∀ k n : ℕ, 1 ≤ k → 2 ^ (k - 1) < n → n ≤ 2 ^ k →
-      ∑ i ∈ Finset.range n, (Nat.digits 2 i).sum =
-        ∑ i ∈ Finset.range (2 ^ k - n), (Nat.digits 2 i).sum + k * (n - 2 ^ (k - 1)) := by
+      ∑ i ∈ range n, (Nat.digits 2 i).sum =
+        ∑ i ∈ range (2 ^ k - n), (Nat.digits 2 i).sum + k * (n - 2 ^ (k - 1)) := by
     intro k n hk hlt hle
     obtain ⟨m, hm⟩ : ∃ m, 2 ^ k = n + m := ⟨2 ^ k - n, by omega⟩
     have hsub : 2 ^ k - n = m := by omega
     rw [hsub]
     have hpow := hpow2 k hk
-    have hrefl : ∑ j ∈ Finset.range (2 ^ k), (Nat.digits 2 (2 ^ k - 1 - j)).sum =
-        ∑ j ∈ Finset.range (2 ^ k), (Nat.digits 2 j).sum :=
-      Finset.sum_range_reflect (fun i => (Nat.digits 2 i).sum) (2 ^ k)
+    have hrefl : ∑ j ∈ range (2 ^ k), (Nat.digits 2 (2 ^ k - 1 - j)).sum =
+        ∑ j ∈ range (2 ^ k), (Nat.digits 2 j).sum :=
+      sum_range_reflect (fun i => (Nat.digits 2 i).sum) (2 ^ k)
     have htot := L3 k (2 ^ k) le_rfl
     rw [hrefl] at htot
-    have hC : ∑ i ∈ Finset.range (2 ^ k), (Nat.digits 2 i).sum =
-        ∑ i ∈ Finset.range n, (Nat.digits 2 i).sum +
-          ∑ j ∈ Finset.range m, (Nat.digits 2 (n + j)).sum := by
+    have hC : ∑ i ∈ range (2 ^ k), (Nat.digits 2 i).sum =
+        ∑ i ∈ range n, (Nat.digits 2 i).sum +
+          ∑ j ∈ range m, (Nat.digits 2 (n + j)).sum := by
       rw [hm]
-      exact Finset.sum_range_add (fun i => (Nat.digits 2 i).sum) n m
-    have hrefl2 : ∑ j ∈ Finset.range m, (Nat.digits 2 (n + (m - 1 - j))).sum =
-        ∑ j ∈ Finset.range m, (Nat.digits 2 (n + j)).sum :=
-      Finset.sum_range_reflect (fun j => (Nat.digits 2 (n + j)).sum) m
-    have hT : ∑ j ∈ Finset.range m, (Nat.digits 2 (n + j)).sum =
-        ∑ j ∈ Finset.range m, (Nat.digits 2 (2 ^ k - 1 - j)).sum := by
+      exact sum_range_add (fun i => (Nat.digits 2 i).sum) n m
+    have hrefl2 : ∑ j ∈ range m, (Nat.digits 2 (n + (m - 1 - j))).sum =
+        ∑ j ∈ range m, (Nat.digits 2 (n + j)).sum :=
+      sum_range_reflect (fun j => (Nat.digits 2 (n + j)).sum) m
+    have hT : ∑ j ∈ range m, (Nat.digits 2 (n + j)).sum =
+        ∑ j ∈ range m, (Nat.digits 2 (2 ^ k - 1 - j)).sum := by
       rw [← hrefl2]
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro j hj
-      have hj' := Finset.mem_range.mp hj
+      have hj' := mem_range.mp hj
       have hidx : n + (m - 1 - j) = 2 ^ k - 1 - j := by omega
       rw [hidx]
     have hB := L3 k m (by omega)
@@ -90,7 +90,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_293821.main := by
       ring
     rw [hnd]
     linarith
-  have key : ∀ n : ℕ, a n = ∑ i ∈ Finset.range n, (Nat.digits 2 i).sum := by
+  have key : ∀ n : ℕ, a n = ∑ i ∈ range n, (Nat.digits 2 i).sum := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>

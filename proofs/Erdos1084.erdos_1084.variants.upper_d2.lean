@@ -1,96 +1,72 @@
 import FormalConjectures.ErdosProblems.«1084»
 
-open Real Finset
+/-!
+Split the directions of the plane into six half-open sectors of 60 degrees. Two unit vectors in one sector are
+at distance `< 1`, so each point has at most one neighbour in each sector. Three sectors (no two opposite) see every
+unit edge once, so `E ≤ 3n - d₀ - d₁ - d₂`, with `d j` the number of points with no incoming edge in sector `j`.
+The edges of one sector split the points into `d j` chains. A chain of sector 0 and a chain of sector 1 meet in at
+most one point, hence `n ≤ d₀ d₁` and `E ≤ 3n - 2√n`. The plane uses coordinates with
+`dist² = x² + xy + y²`, so no angles are needed.
 
-def C (x y : ℂ) := x.re * y.im - x.im * y.re
+Reused from the earlier proof (which had no author names): reduction by `ciSup_le'` and `Nat.le_floor`;
+comparison of `unitDistNum` with a set of edges by unfolding `sym2` and `Quot.out`; the separation fact by
+`edist_dist`; injectivity counting (`card_le_card_of_forall_subsingleton`); and the general idea of following
+neighbours in two directions to deficient end points that determine the start (there: straight rays in regular
+hexagons, giving `n ≤ (7 d)²`). The sectors, the chains and `n ≤ d₀ d₁` are new here and replace the angle analysis.
+-/
 
-theorem L {u v : ℂ} (a b c d : ℕ) (h : C u v ≠ 0) (e : ((a : ℂ) - b) * u = (c - d) * v) : a = b := by
-  simp [Complex.ext_iff] at e
-  exact_mod_cast mul_left_cancel₀ h (by unfold C; linear_combination v.im * e.1 - v.re * e.2 : C u v * a = C u v * b)
+open Finset Relation
 
-theorem A (S : Finset α) (u : α → ℂ) (n : ∀ a ∈ S, ‖u a‖ = 1)
-    (h : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → 1 ≤ ‖u a - u b‖) :
-    #S ≤ 6 ∧ (#S = 6 → (∀ a ∈ S, ∃ b ∈ S, u b = -u a) ∧ ∃ a ∈ S, ∃ b ∈ S, C (u a) (u b) ≠ 0) := by
-  have := pi_pos
-  have c a (ε : a ∈ S) : (u a).re = cos (u a).arg ∧ (u a).im = sin (u a).arg := by
-    simp [← Complex.norm_mul_cos_arg, ← Complex.norm_mul_sin_arg, n a ε]
-  set s := S.image (u · |>.arg)
-  have κ : #s = #S := card_image_of_injOn fun a ε b δ e => not_not.1 fun H => not_lt.2 (h a ε b δ H) (by simp [Complex.ext_norm_arg ((n a ε).trans (n b δ).symm) e])
-  have γ : ∀ x ∈ s, ∀ y ∈ s, x < y → |y - x - π| ≤ π - π / 3 := by
-    simp only [s, forall_mem_image]
-    intro a ε b δ l
-    by_contra! H
-    have x := cos_lt_cos_of_nonneg_of_le_pi (by linarith) (abs_le.2 ⟨by linarith, by linarith [(u a).neg_pi_lt_arg, (u b).arg_le_pi]⟩) H
-    have y := Complex.sq_norm (u a - u b)
-    simp [cos_sub, Complex.normSq_apply, c a ε, c b δ] at x y
-    nlinarith [h a ε b δ (l.ne <| · ▸ rfl), sin_sq_add_cos_sq (u a).arg, sin_sq_add_cos_sq (u b).arg]
-  have τ {k} (i j : Fin k) {g : Fin k ↪o ℝ} (m : ∀ i, g i ∈ s) (l : i < j := by decide) := abs_sub_le_iff.1 (γ _ (m i) _ (m j) (g.strictMono l))
-  refine ⟨?_, fun e => ?_⟩
-  · by_contra! H
-    have m := s.orderEmbOfCardLe_mem (by omega : 7 ≤ #s)
-    linarith [(τ 0 1 m).2, (τ 1 2 m).2, (τ 2 3 m).2, (τ 3 4 m).2, (τ 4 5 m).2, (τ 5 6 m).2, (τ 0 6 m).1]
-  rw [← κ] at e
-  have r := s.range_orderEmbOfFin e
-  have m := s.orderEmbOfFin_mem e
-  set g := s.orderEmbOfFin e
-  have := (τ 0 1 m).2
-  have := (τ 1 2 m).2
-  have := (τ 2 3 m).2
-  have := (τ 3 4 m).2
-  have := (τ 4 5 m).2
-  have := (τ 0 5 m).1
-  have q (i : Fin 6) : g (i + 3) = g i + π ∨ g (i + 3) = g i - π := by
-    fin_cases i <;> simp <;> first | left; linarith | right; linarith
-  simp [s] at m
-  refine ⟨fun a ε => ?_, ?_⟩
-  · obtain ⟨i, ι⟩ := r.ge (mem_image_of_mem _ ε)
-    obtain ⟨b, δ, f⟩ := m (i + 3)
-    exact ⟨b, δ, by rcases q i with h | h <;> simp [Complex.ext_iff, c a ε, c b δ, f, ← ι, h]⟩
-  obtain ⟨a, ε, f⟩ := m 0
-  obtain ⟨b, δ, f'⟩ := m 1
-  refine ⟨a, ε, b, δ, ne_of_gt ?_⟩
-  simp [C, c a ε, c b δ, f, f']
-  linarith [sin_sub (g 1) (g 0), sin_pos_of_pos_of_lt_pi (x := g 1 - g 0) (by linarith) (by linarith)]
-
+set_option maxHeartbeats 999999 in
 theorem OMA.solution : type_of% @Erdos1084.erdos_1084.variants.upper_d2 := by
-  refine ⟨1 / 28, by norm_num, fun n ν => ?_⟩
-  suffices Erdos1084.f 2 n ≤ ⌊(3 * n - √n / 14 : ℝ)⌋₊ by linarith [(Nat.le_floor_iff (by linarith [sqrt_le_self_iff.2 (.inr (Nat.one_le_cast.2 ν))])).1 this, sqrt_pos.2 (Nat.cast_pos.2 ν)]
-  refine ciSup_le' fun S => ciSup_le' fun o => ciSup_le' fun w => Nat.le_floor ?_
-  subst o
-  let G : SimpleGraph S := { Adj x y := dist x.1 y.1 = 1, symm := ⟨fun _ _ => (dist_comm ..).trans⟩ }
-  let e := Complex.orthonormalBasisOneI.repr.symm
-  let p (a : S) := e a
-  have N a := A (G.neighborFinset a) (p a - p ·) (fun b δ => by simpa [p, ← dist_eq_norm, G] using δ) fun b _ c _ h => by
-    simpa [p, ← dist_eq_norm, edist_dist] using w c.2 b.2 (mt Subtype.ext h.symm)
-  set B : Finset S := {a | ¬ G.degree a = 6} with β
-  let Q := B.sigma (G.neighborFinset ·)
-  let R a (q : Σ _ : S, S) := ∃ k : ℕ, p q.1 = p a + k * (p q.1 - p q.2)
-  have T a b (h : b ∈ G.neighborFinset a) : ∃ q ∈ Q, R a q ∧ p q.1 - p q.2 = p a - p b := by
+  classical
+  refine ⟨1, one_pos, fun n ν => ?_⟩
+  have i := Real.one_le_sqrt.2 (Nat.one_le_cast.2 ν)
+  have o := Real.sq_sqrt n.cast_nonneg
+  suffices Erdos1084.f 2 n ≤ ⌊(3 * n - 2 * √n : ℝ)⌋₊ by linarith [(Nat.le_floor_iff (by nlinarith)).1 this]
+  refine ciSup_le' fun S => ciSup_le' fun c => ciSup_le' fun w => Nat.le_floor ?_
+  subst c
+  let p (a : S) : ℝ := a.1 1 / √3 - a.1 0
+  let q (a : S) : ℝ := a.1 1 / √3 + a.1 0
+  let X (j : Fin 3) a := ![p a + q a, p a, -q a] j
+  let Y (j : Fin 3) a := ![-p a, q a, p a + q a] j
+  have d j a b : dist a.1 b.1 ^ 2 = (X j a - X j b) ^ 2 + (X j a - X j b) * (Y j a - Y j b) + (Y j a - Y j b) ^ 2 := by
+    fin_cases j <;> simp [X, Y, p, q, EuclideanSpace.dist_sq_eq, Real.dist_eq] <;> ring_nf <;> norm_num <;> ring
+  have v a : Y 0 a = -X 1 a ∧ X 2 a = -Y 1 a ∧ Y 2 a = X 0 a ∧ X 0 a = X 1 a + Y 1 a := by simp [X, Y, p, q]
+  clear_value X Y
+  let r j a b := dist a.1 b.1 = 1 ∧ X j a ≤ X j b ∧ Y j a < Y j b
+  have k {j a b x y} (h : r j a b) (g : r j x y) : a = x ↔ b = y := by
+    have W {x y} (z : ¬x = y) := (one_le_pow₀ (n := 2) (by simpa [edist_dist] using w x.2 y.2 (mt Subtype.ext z))).trans_eq (d j x y)
+    have q {x y} (h : r j x y) : 1 ≤ X j y - X j x + Y j y - Y j x := by nlinarith [h.2, h.1 ▸ d j x y]
+    have := q h
+    have := q g
+    have := h.1 ▸ d j a b
+    have := g.1 ▸ d j x y
+    constructor <;> rintro rfl <;> by_contra z <;> nlinarith [W z, h.2, g.2]
+  choose δ ρ μ using fun j a => Set.exists_min_image {d | ReflTransGen (r j) d a} (Y j) (Set.toFinite _) ⟨a, .refl⟩
+  have m j a b : ¬r j b (δ j a) := fun l => (μ j a b (.head l (ρ j a))).not_gt l.2.2
+  have e {j a b} (h : ReflTransGen (r j) a b) : a = b ∨ X j a ≤ X j b ∧ Y j a < Y j b := by
+    induction h <;> grind
+  let D j : Finset S := {b | ∀ a, ¬ r j a b}
+  have : #S ≤ #(D 0 ×ˢ D 1) := by
+    rw [← card_attach]
+    refine card_le_card_of_injOn (fun a => (δ 0 a, δ 1 a)) (by simp [D, Set.MapsTo, m]) fun a _ b _ h => ?_
+    have T j (h : δ j a = δ j b) := (ReflTransGen.total_of_right_unique (r := r j) (fun _ _ _ h g => (k h g).1 rfl) (ρ j a) (h ▸ ρ j b)).imp e e
+    have := T 0 (Prod.mk.inj h).1
+    have := T 1 (Prod.mk.inj h).2
+    grind
+  have t x y (h : dist x.1 y.1 = 1) : ∃ j, r j x y ∨ r j y x := by
     by_contra! H
-    have (k : ℕ) : ∃ x y, x ∈ G.neighborFinset y ∧ p y - p x = p a - p b ∧ p y = p a + k * (p a - p b) :=
-      Nat.rec ⟨b, a, h, rfl, by simp⟩ (fun k ⟨x, y, m, ρ, σ⟩ => let ⟨z, φ, f⟩ := ((N y).2 (not_not.1 fun c => H ⟨y, x⟩ (by simpa [Q, B, m] using c) ⟨k, ρ ▸ σ⟩ ρ)).1 x m; ⟨y, z, by simpa [G.adj_comm] using φ, by linear_combination ρ - f, by push_cast; linear_combination σ + ρ - f⟩) k
-    choose x y _ _ σ using this
-    exact not_injective_infinite_finite y fun i j m => by
-      have := σ j
-      rw [← m, σ] at this
-      simpa [p, sub_eq_zero, G.ne_of_adj ((G.mem_neighborFinset ..).1 h)] using this
-  have : #Bᶜ ≤ #(Q ×ˢ Q) := card_le_card_of_forall_subsingleton (fun a q => R a q.1 ∧ R a q.2 ∧ C (p q.1.1 - p q.1.2) (p q.2.1 - p q.2.2) ≠ 0) (fun a ε => by
-      obtain ⟨b, δ, c, κ, Ω⟩ := ((N a).2 (by simpa [B] using ε)).2
-      obtain ⟨q, χ, ψ, ρ⟩ := T a b δ
-      obtain ⟨q', χ', ω, ρ'⟩ := T a c κ
-      exact ⟨(q, q'), mem_product.2 ⟨χ, χ'⟩, ψ, ω, ρ ▸ ρ' ▸ Ω⟩) fun q _ => by
-    rintro a ⟨_, ⟨k, ξ⟩, ⟨l, z⟩, Ω⟩ a' ⟨_, ⟨k', ζ⟩, ⟨l', η⟩, _⟩
-    obtain rfl := L k k' l l' Ω (by linear_combination ζ - ξ - η + z)
-    exact Subtype.ext (e.injective (by linear_combination ζ - ξ))
-  have t : #Q ≤ #B * 6 := by rw [card_sigma]; exact sum_le_card_nsmul _ _ _ fun b _ => (N b).1
-  have : #Bᶜ + #B = #S := (card_compl_add_card B).trans (by simp)
-  have : unitDistNum S ≤ #G.edgeFinset := card_le_card_of_surjOn (Sym2.map Subtype.val) fun k ψ => by
+    simp only [r, h, dist_comm y.1 x.1, true_and] at H
+    grind [H 0, H 1, H 2, d 0 x y, v x, v y]
+  have : unitDistNum S ≤ #(univ.sigma fun j => (D j)ᶜ) := card_le_card_of_forall_subsingleton (fun k q => ∃ a, r q.1 a q.2 ∧ s(a.1, q.2.1) = k) (fun k ψ => by
     obtain ⟨μ, ρ⟩ := mem_filter.1 ψ
-    obtain ⟨x, y⟩ := mk_mem_sym2_iff.1 ((Quot.out_eq k).symm ▸ μ)
-    exact ⟨s(⟨_, x⟩, ⟨_, y⟩), G.mem_edgeFinset.2 ρ, Quot.out_eq k⟩
-  have z := sum_le_card_nsmul univ (fun a => G.degree a + if ¬ G.degree a = 6 then 1 else 0) 6 fun a _ => by
-    have : G.degree a ≤ 6 := (N a).1
-    split <;> omega
-  rw [sum_add_distrib, ← card_filter, G.sum_degrees_eq_twice_card_edges, card_univ, Fintype.card_coe, smul_eq_mul, ← β] at z
-  linarith [(sqrt_le_left (by positivity)).2 (by norm_cast; nlinarith [t, Nat.le_mul_self #B, card_product Q Q] : (#S : ℝ) ≤ (7 * #B) ^ 2), (by norm_cast; omega : (2 * unitDistNum S + #B : ℝ) ≤ 6 * #S)]
-
+    have Q := Quot.out_eq k
+    obtain ⟨x, y⟩ := mk_mem_sym2_iff.1 (Q.symm ▸ μ)
+    obtain ⟨j, h | h⟩ := t ⟨_, x⟩ ⟨_, y⟩ ρ <;> exact ⟨⟨j, _⟩, by simp [D]; exact ⟨_, by assumption, h⟩, _, h, by first | exact Q | exact Sym2.eq_swap.trans Q⟩) fun q _ => by
+    rintro _ ⟨_, a, h, rfl⟩ _ ⟨_, b, g, rfl⟩
+    rw [(k h g).2 rfl]
+  rw [card_sigma, Fin.sum_univ_three] at this
+  have U j := (card_add_card_compl (D j)).trans (Fintype.card_coe S)
+  rify [card_product] at *
+  nlinarith [U 0, U 1, U 2, sq_nonneg (#(D 0) - #(D 1) : ℝ)]

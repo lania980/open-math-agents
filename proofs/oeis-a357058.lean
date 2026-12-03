@@ -21,16 +21,6 @@ lemma crossPairs_card (n : ℕ) : (crossPairs n).card = 8 * n.choose 2 := by
   have hc : ((univ : Finset (Fin 4 × Fin 4)).filter fun p => p.1=p.2 ∨ p.1=p.2+1).card = 8 := by decide
   simp [hc]
 
-lemma choose_two_rat (m : ℕ) : (m.choose 2 : ℚ) = (m:ℚ)*((m:ℚ)-1)/2 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [Nat.choose_succ_succ]
-    simp only [Nat.choose_one_right, Nat.cast_add, Nat.cast_succ]
-    rw [ih]
-    ring
-
-
 lemma cuts_card (n : ℕ) (h : simple n) (e : Label n) :
     (cuts n e).card = ((crossPairs n).filter (incident e)).card := by
   apply card_image_iff.mpr
@@ -66,7 +56,7 @@ lemma edges_count (n : ℕ) (h : simple n) : numEdges n = 8*n^2+4 := by
   rw [incidences, crossPairs_card]
   simp only [sum_const, card_univ, smul_eq_mul, mul_one, Fintype.card_sum,
     Fintype.card_prod, Fintype.card_fin]
-  have hh := choose_two_rat n
+  have hh := Nat.cast_choose_two ℚ n
   have hr : (4 + 4*n + (4*n + 2*(8*n.choose 2)) : ℚ) = 8*(n:ℚ)^2+4 := by
     nlinarith
   exact_mod_cast hr
@@ -76,7 +66,7 @@ lemma vertices_count (n : ℕ) (h : simple n) : numVertices n = 4*n^2+4 := by
     card_image_iff.mpr h
   rw [numVertices, hi, crossPairs_card]
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-  have hh := choose_two_rat n
+  have hh := Nat.cast_choose_two ℚ n
   have hr : (4 + 4*n + 8*n.choose 2 : ℚ) = 4*(n:ℚ)^2+4 := by
     nlinarith
   exact_mod_cast hr
@@ -117,10 +107,7 @@ lemma odd_not_simple (k : ℕ) (hk : 2 ≤ k) : ¬ simple (2*k+1) := by
        ring_nf at hd1 hd2 ⊢
        field_simp [hd1, hd2, hd3]
        ring)
-  have hne : c ≠ d := by
-    intro he
-    have he' := congrArg (fun x : PairIndex (2*k+1) => x.1.1) he
-    norm_num [c,d] at he'
+  have hne : c ≠ d := fun h => zero_ne_one (congrArg (fun x => x.1.1) h)
   intro h
   exact hne (h hc hd hloc)
 

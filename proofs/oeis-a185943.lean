@@ -15,10 +15,7 @@ open PowerSeries
 open OMA.S_oeis_a185943 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a185943.main := by
   have hinv : ((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ = mk 1 := by
-    have h0 : constantCoeff ((1 : PowerSeries ℚ) - PowerSeries.X) ≠ 0 := by
-      simp
-    exact ((eq_inv_iff_mul_eq_one h0).mpr
-      (mk_one_mul_one_sub_eq_one ℚ)).symm
+    exact ((eq_inv_iff_mul_eq_one (by simp)).mpr (mk_one_mul_one_sub_eq_one ℚ)).symm
   have psum : ∀ (F : PowerSeries ℚ) (n : ℕ),
       coeff n (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ * F) =
         ∑ k ∈ Finset.range (n + 1), coeff k F := by
@@ -30,11 +27,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185943.main := by
       coeff n (((1 : PowerSeries ℚ) - PowerSeries.X)⁻¹ ^ 2 * F) =
         ∑ m ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (m + 1), coeff k F := by
     intro F n
-    rw [sq, mul_assoc, psum]
-    exact Finset.sum_congr rfl (fun m _ => psum F m)
-  have hC : ∀ k : ℕ, coeff k catGF = (catalan k : ℚ) := by
-    intro k
-    rw [catGF, coeff_mk]
+    simp_rw [sq, mul_assoc, psum]
+  have hC (k : ℕ) : coeff k catGF = (catalan k : ℚ) := coeff_mk _ _
   have hCC : ∀ k : ℕ, coeff k (catGF * catGF) = (catalan (k + 1) : ℚ) := by
     intro k
     rw [coeff_mul, catalan_succ', Nat.cast_sum]

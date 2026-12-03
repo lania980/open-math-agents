@@ -97,15 +97,11 @@ theorem g_inj {n : ℕ} {s t : Finset (ℕ × ℕ)} (hs : s ∈ cells n) (ht : t
 theorem rot_injOn {n : ℕ} {s t : Finset (ℕ × ℕ)} (hs : s ∈ cells n) (ht : t ∈ cells n) :
     Set.InjOn (rot n) ((s : Set (ℕ × ℕ)) ∪ (t : Set (ℕ × ℕ))) := by
   intro v hv w hw hvw
-  have bv : v.1 + v.2 ≤ n := by
-    rcases hv with hv | hv
-    · exact cell_bound hs (mem_coe.1 hv)
-    · exact cell_bound ht (mem_coe.1 hv)
-  have bw : w.1 + w.2 ≤ n := by
-    rcases hw with hw | hw
-    · exact cell_bound hs (mem_coe.1 hw)
-    · exact cell_bound ht (mem_coe.1 hw)
-  rw [← rot3 bv, ← rot3 bw, hvw]
+  have b : ∀ x ∈ (s : Set (ℕ × ℕ)) ∪ (t : Set (ℕ × ℕ)), x.1 + x.2 ≤ n := by
+    rintro x (hx | hx)
+    · exact cell_bound hs (mem_coe.1 hx)
+    · exact cell_bound ht (mem_coe.1 hx)
+  rw [← rot3 (b v hv), ← rot3 (b w hw), hvw]
 
 theorem rot_disj {n : ℕ} {s t : Finset (ℕ × ℕ)} (hs : s ∈ cells n) (ht : t ∈ cells n)
     (h : Disjoint s t) : Disjoint (s.image (rot n)) (t.image (rot n)) := by
@@ -383,12 +379,6 @@ theorem meet_iff {p q : ℕ × ℕ × ℕ} (hp : p.1 < 2) (hq : q.1 < 2) :
   · rw [disjoint_comm, meet_ud, rel_symm]
   · exact meet_dd a b i j
 
-end OMA.P397732
-
-namespace OMA.P397732
-
-open OMA.S_oeis_a397732 Finset
-
 /-! ## Generic counting -/
 
 theorem six_count {β : Type*} [DecidableEq β] (S : Finset β) (D : β → β → Prop) [DecidableRel D]
@@ -439,10 +429,7 @@ theorem six_count {β : Type*} [DecidableEq β] (S : Finset β) (D : β → β �
         · exact ⟨⟨⟨hc, ha, hb⟩, dca, dcb, dab⟩, by rw [e1, e2]⟩
         · exact ⟨⟨⟨hc, hb, ha⟩, dcb, dca, dba⟩, by rw [e1, e2, e1]⟩
     rw [e]
-    have h1 := hab.symm
-    have h2 := hac.symm
-    have h3 := hbc.symm
-    simp [card_insert_of_notMem, hab, hac, hbc, h1, h2, h3]
+    simp [card_insert_of_notMem, hab, hac, hbc, hab.symm, hac.symm, hbc.symm]
   · intro p hp
     simp only [coe_filter, Set.mem_ofPred_eq, mem_coe, mem_filter, mem_product,
       mem_powersetCard] at hp ⊢
@@ -498,12 +485,6 @@ theorem fib_sum {α : Type*} (Q : Finset α) (h : α → ℕ) (g : ℕ → ℤ) 
   rw [sum_congr rfl (g := fun _ => g m) (fun q hq => by rw [(mem_filter.1 hq).2]), sum_const,
     nsmul_eq_mul]
 
-end OMA.P397732
-
-namespace OMA.P397732
-
-open OMA.S_oeis_a397732 Finset
-
 /-! ## Neighbourhoods through offsets -/
 
 def Off (k : ℕ) : Finset (ℕ × ℕ × ℕ) :=
@@ -518,7 +499,7 @@ instance (n : ℕ) (p o : ℕ × ℕ × ℕ) : Decidable (Val n p o) := by unfol
 
 theorem mem_Off {k : ℕ} {o : ℕ × ℕ × ℕ} :
     o ∈ Off k ↔ (o.1 < 2 ∧ o.2.1 < 3 ∧ o.2.2 < 3) ∧ Rel (k, 1, 1) o := by
-  rw [Off, mem_filter, mem_product, mem_product, mem_range, mem_range, mem_range]
+  simp only [Off, mem_filter, mem_product, mem_range]
 
 theorem enum {n : ℕ} {p : ℕ × ℕ × ℕ} (hp : p ∈ Ix n) (F : ℕ × ℕ × ℕ → ℤ) :
     ∑ q ∈ Ix n, (if Rel p q then F q else 0) =
@@ -606,8 +587,7 @@ theorem region (n k : ℕ) (hk : k < 2) (o1 o2 : ℕ × ℕ × ℕ) :
     ext ⟨k', i, j⟩
     obtain ⟨a1, b1, c1⟩ := o1
     obtain ⟨a2, b2, c2⟩ := o2
-    simp only [mem_filter, mem_image, mem_Ix, mem_product, mem_range, Prod.exists,
-      Prod.mk.injEq]
+    simp only [mem_filter, mem_image, mem_Ix, mem_product, mem_range, Prod.exists, Prod.mk.injEq]
     simp only [Val]
     constructor
     · rintro ⟨⟨h1, h2⟩, rfl, h3, h4⟩
@@ -633,12 +613,6 @@ theorem core (n k : ℕ) (hk : k < 2) (Q : Finset ((ℕ × ℕ × ℕ) × (ℕ �
   rw [sum_boole, filter_filter, tw]
   have := region n k hk q.1 q.2
   exact_mod_cast this
-
-end OMA.P397732
-
-namespace OMA.P397732
-
-open OMA.S_oeis_a397732 Finset
 
 /-! ## The number of admissible triples -/
 
@@ -677,52 +651,49 @@ theorem fib_eval {α : Type*} (Q : Finset α) (h : α → ℕ) (g : ℕ → ℤ)
   apply sum_congr rfl; intro m hm
   rw [hc m (mem_range.1 hm)]
 
-set_option maxRecDepth 100000 in
 theorem s1_0 (n : ℕ) : ∑ o ∈ Off 0, tw n (par 0 o o) = tw n 0 + 9 * tw n 1 + 3 * tw n 2 := by
   rw [fib_eval (Off 0) (fun o => par 0 o o) (tw n) 4 (fun m => [1, 9, 3, 0].getD m 0)
     (by decide) (by decide)]
   simp [sum_range_succ]
 
-set_option maxRecDepth 100000 in
 theorem s1_1 (n : ℕ) : ∑ o ∈ Off 1, tw n (par 1 o o) = 4 * tw n 1 + 9 * tw n 2 := by
   rw [fib_eval (Off 1) (fun o => par 1 o o) (tw n) 4 (fun m => [0, 4, 9, 0].getD m 0)
     (by decide) (by decide)]
   simp [sum_range_succ]
 
-set_option maxRecDepth 100000 in
+set_option maxRecDepth 99999 in
 theorem s2_0 (n : ℕ) : ∑ q ∈ Off 0 ×ˢ Off 0, tw n (par 0 q.1 q.2) =
     tw n 0 + 45 * tw n 1 + 99 * tw n 2 + 24 * tw n 3 := by
   rw [fib_eval (Off 0 ×ˢ Off 0) (fun q => par 0 q.1 q.2) (tw n) 4
     (fun m => [1, 45, 99, 24].getD m 0) (by decide) (by decide)]
   simp [sum_range_succ]
 
-set_option maxRecDepth 100000 in
+set_option maxRecDepth 99999 in
 theorem s2_1 (n : ℕ) : ∑ q ∈ Off 1 ×ˢ Off 1, tw n (par 1 q.1 q.2) =
     16 * tw n 1 + 99 * tw n 2 + 54 * tw n 3 := by
   rw [fib_eval (Off 1 ×ˢ Off 1) (fun q => par 1 q.1 q.2) (tw n) 4
     (fun m => [0, 16, 99, 54].getD m 0) (by decide) (by decide)]
   simp [sum_range_succ]
 
-set_option maxRecDepth 100000 in
 theorem s3_0 (n : ℕ) : ∑ q ∈ (Off 0 ×ˢ Off 0).filter (fun q => Rel q.1 q.2), tw n (par 0 q.1 q.2) =
     tw n 0 + 45 * tw n 1 + 57 * tw n 2 := by
   rw [fib_eval ((Off 0 ×ˢ Off 0).filter (fun q => Rel q.1 q.2)) (fun q => par 0 q.1 q.2) (tw n) 4
     (fun m => [1, 45, 57, 0].getD m 0) (by decide) (by decide)]
   simp [sum_range_succ]
 
-set_option maxRecDepth 100000 in
 theorem s3_1 (n : ℕ) : ∑ q ∈ (Off 1 ×ˢ Off 1).filter (fun q => Rel q.1 q.2), tw n (par 1 q.1 q.2) =
     16 * tw n 1 + 81 * tw n 2 + 6 * tw n 3 := by
   rw [fib_eval ((Off 1 ×ˢ Off 1).filter (fun q => Rel q.1 q.2)) (fun q => par 1 q.1 q.2) (tw n) 4
     (fun m => [0, 16, 81, 6].getD m 0) (by decide) (by decide)]
   simp [sum_range_succ]
 
+
 theorem I1_eq (n : ℕ) : 2 * ∑ p ∈ Ix n, ∑ q ∈ Ix n, iz p q = tw n 0 + 13 * tw n 1 + 12 * tw n 2 := by
   have h1 : ∀ p ∈ Ix n, ∑ q ∈ Ix n, iz p q =
       ∑ o ∈ Off p.1, (if Val n p o then (1 : ℤ) else 0) := fun p hp => enum hp (fun _ => 1)
   rw [sum_congr rfl h1, split2, mul_sum]
   simp only [sum_range_succ, range_zero, sum_empty, zero_add]
-  rw [core1 n 0 (by norm_num), core1 n 1 (by norm_num), s1_0, s1_1]
+  rw [core1 n 0 (by omega), core1 n 1 (by omega), s1_0, s1_1]
   ring
 
 theorem I2_eq (n : ℕ) : 2 * ∑ p ∈ Ix n, (∑ q ∈ Ix n, iz p q) ^ 2 =
@@ -737,7 +708,7 @@ theorem I2_eq (n : ℕ) : 2 * ∑ p ∈ Ix n, (∑ q ∈ Ix n, iz p q) ^ 2 =
     split_ifs <;> simp_all
   rw [sum_congr rfl h1, split2 n (fun k => Off k ×ˢ Off k), mul_sum]
   simp only [sum_range_succ, range_zero, sum_empty, zero_add]
-  rw [core n 0 (by norm_num), core n 1 (by norm_num), s2_0, s2_1]
+  rw [core n 0 (by omega), core n 1 (by omega), s2_0, s2_1]
   ring
 
 theorem I3_pt {n : ℕ} {p : ℕ × ℕ × ℕ} (hp : p ∈ Ix n) :
@@ -773,7 +744,7 @@ theorem I3_eq (n : ℕ) : 2 * ∑ p ∈ Ix n, ∑ q ∈ Ix n, ∑ r ∈ Ix n, iz
   rw [sum_congr rfl (fun p hp => I3_pt hp),
     split2 n (fun k => (Off k ×ˢ Off k).filter (fun q => Rel q.1 q.2)), mul_sum]
   simp only [sum_range_succ, range_zero, sum_empty, zero_add]
-  rw [core n 0 (by norm_num), core n 1 (by norm_num), s3_0, s3_1]
+  rw [core n 0 (by omega), core n 1 (by omega), s3_0, s3_1]
   ring
 
 theorem V_eq (n : ℕ) : 2 * ((Ix n).card : ℤ) = tw n 0 + tw n 1 := by
@@ -789,15 +760,13 @@ theorem V_eq (n : ℕ) : 2 * ((Ix n).card : ℤ) = tw n 0 + tw n 1 := by
     simp only [Val]
     constructor
     · intro h; refine ⟨h, ?_, ?_⟩ <;> omega
-    · exact fun h => h.1
-  have h0 := region n 0 (by norm_num) (0, 1, 1) (0, 1, 1)
-  have h1 := region n 1 (by norm_num) (1, 1, 1) (1, 1, 1)
-  rw [← e 0 (by norm_num)] at h0
-  rw [← e 1 (by norm_num)] at h1
-  have p0 : par 0 (0, 1, 1) (0, 1, 1) = 0 := by decide
-  have p1 : par 1 (1, 1, 1) (1, 1, 1) = 1 := by decide
-  rw [p0] at h0
-  rw [p1] at h1
+    · exact And.left
+  have h0 := region n 0 (by omega) (0, 1, 1) (0, 1, 1)
+  have h1 := region n 1 (by omega) (1, 1, 1) (1, 1, 1)
+  rw [← e 0 (by omega)] at h0
+  rw [← e 1 (by omega)] at h1
+  rw [show par 0 (0, 1, 1) (0, 1, 1) = 0 by rfl] at h0
+  rw [show par 1 (1, 1, 1) (1, 1, 1) = 1 by rfl] at h1
   simp only [tw]
   exact_mod_cast congrArg₂ (· + ·) h0 h1
 
@@ -835,31 +804,16 @@ theorem N_formula (n : ℕ) : 12 * ((triples n).card : ℤ) =
     apply sum_congr rfl; intro q hq
     rw [sum_image (cl_injOn n)]
     apply sum_congr rfl; intro r hr
-    have hp' := (mem_Ix.1 hp).1
-    have hq' := (mem_Ix.1 hq).1
-    have hr' := (mem_Ix.1 hr).1
-    have e1 : iz p q = if Disjoint (cl p) (cl q) then 0 else 1 := by
-      unfold iz
-      by_cases h : Disjoint (cl p) (cl q)
-      · have h' : ¬ Rel p q := fun hr => (meet_iff hp' hq').2 hr h
-        simp [h, h']
-      · have h' : Rel p q := (meet_iff hp' hq').1 h
-        simp [h, h']
-    have e2 : iz p r = if Disjoint (cl p) (cl r) then 0 else 1 := by
-      unfold iz
-      by_cases h : Disjoint (cl p) (cl r)
-      · have h' : ¬ Rel p r := fun hr => (meet_iff hp' hr').2 hr h
-        simp [h, h']
-      · have h' : Rel p r := (meet_iff hp' hr').1 h
-        simp [h, h']
-    have e3 : iz q r = if Disjoint (cl q) (cl r) then 0 else 1 := by
-      unfold iz
-      by_cases h : Disjoint (cl q) (cl r)
-      · have h' : ¬ Rel q r := fun hr => (meet_iff hq' hr').2 hr h
-        simp [h, h']
-      · have h' : Rel q r := (meet_iff hq' hr').1 h
-        simp [h, h']
-    rw [e1, e2, e3]
+    have key : ∀ a b, a ∈ Ix n → b ∈ Ix n → iz a b = if Disjoint (cl a) (cl b) then 0 else 1 := by
+      intro a b ha hb
+      have ha' := (mem_Ix.1 ha).1
+      have hb' := (mem_Ix.1 hb).1
+      by_cases h : Disjoint (cl a) (cl b)
+      · have h' : ¬ Rel a b := fun hr => (meet_iff ha' hb').2 hr h
+        simp [iz, h, h']
+      · have h' : Rel a b := (meet_iff ha' hb').1 h
+        simp [iz, h, h']
+    rw [key p q hp hq, key p r hp hr, key q r hq hr]
     by_cases a1 : Disjoint (cl p) (cl q) <;> by_cases a2 : Disjoint (cl p) (cl r) <;>
       by_cases a3 : Disjoint (cl q) (cl r) <;> simp [a1, a2, a3]
   rw [sum_congr rfl key, expand3 (Ix n) iz iz_symm]
@@ -867,12 +821,6 @@ theorem N_formula (n : ℕ) : 12 * ((triples n).card : ℤ) =
   have q2 := I2_eq n
   have q3 := I3_eq n
   linear_combination (-3) * ((Ix n).card : ℤ) * q1 + 3 * q2 - q3
-
-end OMA.P397732
-
-namespace OMA.P397732
-
-open OMA.S_oeis_a397732 Finset
 
 /-! ## Rotation-fixed triples -/
 
@@ -964,10 +912,7 @@ theorem cellsD_card (n : ℕ) : (cellsD n).card + ((Ix n).filter (fun p => p.1 =
     (t := range 2) (f := Prod.fst) (fun p hp => mem_range.2 (mem_Ix.1 (mem_filter.1 (mem_coe.1 hp)).1).1)
   simp only [sum_range_succ, range_zero, sum_empty, zero_add, filter_filter] at h4
   rw [cellsD]
-  rw [filter_congr (s := Ix n) (q := fun p => p.1 = 0 ∧ Rel p (rotI n p))
-      (p := fun p => Rel p (rotI n p) ∧ p.1 = 0) (fun p _ => and_comm),
-    filter_congr (s := Ix n) (q := fun p => p.1 = 1 ∧ Rel p (rotI n p))
-      (p := fun p => Rel p (rotI n p) ∧ p.1 = 1) (fun p _ => and_comm)] at h4
+  simp only [and_comm] at h4
   omega
 
 theorem fixed_eq (n : ℕ) : (triples n).filter (fun X => rotSet n X = X) =
@@ -1042,12 +987,6 @@ theorem a_formula (n : ℕ) : 9 * a n = 3 * (triples n).card + 2 * (cellsD n).ca
   rw [h0, zero_add] at hC1
   omega
 
-end OMA.P397732
-
-namespace OMA.P397732
-
-open OMA.S_oeis_a397732 Finset
-
 /-! ## Closed form and generating function -/
 
 /-- The closed form of 36 a(n) for n ≥ 2. -/
@@ -1059,15 +998,14 @@ theorem a_closed (m : ℕ) : 36 * (a (m + 2) : ℤ) = cf (m + 2) := by
   have hN := N_formula (m + 2)
   have hV := V_eq (m + 2)
   have hD := cellsD_card (m + 2)
-  have hc0 := ci_count (m + 2) 0 (by norm_num)
-  have hc1 := ci_count (m + 2) 1 (by norm_num)
+  have hc0 := ci_count (m + 2) 0 (by omega)
+  have hc1 := ci_count (m + 2) 1 (by omega)
   rw [if_neg (by omega)] at hc0 hc1
   have t0 := tw_eq (m + 2) 0 (by omega)
   have t1 := tw_eq (m + 2) 1 (by omega)
   have t2 := tw_eq (m + 2) 2 (by omega)
   have t3 := tw_eq (m + 2) 3 (by omega)
-  rw [t0, t1, t2, t3] at hN
-  rw [t0, t1] at hV
+  simp only [t0, t1, t2, t3] at hN hV
   push_cast at hN hV
   have hV' : ((Ix (m + 2)).card : ℤ) = ((m : ℤ) + 2) ^ 2 := by linarith
   rw [hV'] at hN
@@ -1078,29 +1016,16 @@ theorem a_closed (m : ℕ) : 36 * (a (m + 2) : ℤ) = cf (m + 2) := by
   rw [hV'] at hD'
   unfold cf
   push_cast
-  rcases (by omega : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2) with h | h | h
-  · rw [if_neg (by omega)] at hc0
-    rw [if_pos (by omega)] at hc1
+  rcases (by omega : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2) with h | h | h <;>
+    split_ifs at hc0 hc1 <;> try omega
+  all_goals
     rw [hc0, hc1] at hD'
-    rw [if_neg (by omega)]
-    push_cast at hD'
-    linear_combination 4 * hA' + hN + 8 * hD'
-  · rw [if_neg (by omega)] at hc0
-    rw [if_neg (by omega)] at hc1
-    rw [hc0, hc1] at hD'
-    rw [if_pos (by omega)]
-    push_cast at hD'
-    linear_combination 4 * hA' + hN + 8 * hD'
-  · rw [if_pos (by omega)] at hc0
-    rw [if_neg (by omega)] at hc1
-    rw [hc0, hc1] at hD'
-    rw [if_neg (by omega)]
+    split_ifs <;> try omega
     push_cast at hD'
     linear_combination 4 * hA' + hN + 8 * hD'
 
-theorem psi (m k r : ℕ) (h : m % 3 = r) :
-    (if (m + k) % 3 = 0 then (48 : ℤ) else 32) = if (r + k) % 3 = 0 then 48 else 32 := by
-  rw [show (m + k) % 3 = (r + k) % 3 by omega]
+theorem psi (m k r : ℕ) (h : m % 3 = r) : (m + k) % 3 = (r + k) % 3 := by
+  omega
 
 theorem cf_rec (m : ℕ) : cf (m + 10) - 6 * cf (m + 9) + 15 * cf (m + 8) - 21 * cf (m + 7) +
     21 * cf (m + 6) - 21 * cf (m + 5) + 21 * cf (m + 4) - 15 * cf (m + 3) + 6 * cf (m + 2) -
@@ -1121,7 +1046,8 @@ theorem a_val (m v : ℕ) (h : cf (m + 2) = 36 * (v : ℤ)) : a (m + 2) = v := b
   rw [h] at this
   omega
 
-open PowerSeries in
+open PowerSeries
+
 theorem coeff_term (b : ℕ → ℤ) (c : ℤ) (j n : ℕ) :
     coeff n (PowerSeries.mk b * (C c * X ^ j)) = if j ≤ n then b (n - j) * c else 0 := by
   rw [← mul_assoc, coeff_mul_X_pow']
@@ -1129,26 +1055,19 @@ theorem coeff_term (b : ℕ → ℤ) (c : ℤ) (j n : ℕ) :
   · rw [coeff_mul_C, coeff_mk]
   · rfl
 
-open PowerSeries in
 theorem gf_b : PowerSeries.mk (fun n => (a (n + 2) : ℤ)) * (C (1 : ℤ) * X ^ 0 +
     C (-6 : ℤ) * X ^ 1 + C (15 : ℤ) * X ^ 2 + C (-21 : ℤ) * X ^ 3 + C (21 : ℤ) * X ^ 4 +
     C (-21 : ℤ) * X ^ 5 + C (21 : ℤ) * X ^ 6 + C (-15 : ℤ) * X ^ 7 + C (6 : ℤ) * X ^ 8 +
     C (-1 : ℤ) * X ^ 9) = C (0 : ℤ) * X ^ 0 + C (2 : ℤ) * X ^ 1 + C (18 : ℤ) * X ^ 2 +
     C (78 : ℤ) * X ^ 3 + C (56 : ℤ) * X ^ 4 + C (6 : ℤ) * X ^ 5 + C (-42 : ℤ) * X ^ 6 +
     C (-10 : ℤ) * X ^ 7 + C (12 : ℤ) * X ^ 8 := by
-  have v2 : a 2 = 0 := a_val 0 0 (by norm_num [cf])
-  have v3 : a 3 = 2 := a_val 1 2 (by norm_num [cf])
-  have v4 : a 4 = 30 := a_val 2 30 (by norm_num [cf])
-  have v5 : a 5 = 228 := a_val 3 228 (by norm_num [cf])
-  have v6 : a 6 = 1016 := a_val 4 1016 (by norm_num [cf])
-  have v7 : a 7 = 3270 := a_val 5 3270 (by norm_num [cf])
-  have v8 : a 8 = 8538 := a_val 6 8538 (by norm_num [cf])
-  have v9 : a 9 = 19304 := a_val 7 19304 (by norm_num [cf])
-  have v10 : a 10 = 39288 := a_val 8 39288 (by norm_num [cf])
+  have v : ∀ k < 9, a (k + 2) = [0, 2, 30, 228, 1016, 3270, 8538, 19304, 39288].getD k 0 := by
+    intro k hk
+    interval_cases k <;> exact a_val _ _ (by decide)
   ext n
   simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
   rcases lt_or_ge n 9 with h | h
-  · interval_cases n <;> norm_num [v2, v3, v4, v5, v6, v7, v8, v9, v10]
+  · interval_cases n <;> simp [v]
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h
     have h0 := a_closed k
     have h1 := a_closed (k + 1)
@@ -1168,7 +1087,6 @@ theorem gf_b : PowerSeries.mk (fun n => (a (n + 2) : ℤ)) * (C (1 : ℤ) * X ^ 
     linear_combination h9 - 6 * h8 + 15 * h7 - 21 * h6 + 21 * h5 - 21 * h4 + 21 * h3 -
       15 * h2 + 6 * h1 - h0 + hr
 
-open PowerSeries in
 theorem main_proof : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 + X + X ^ 2) * (1 - X) ^ 7) =
       2 * X ^ 3 * (1 + 9 * X + 39 * X ^ 2 + 28 * X ^ 3 + 3 * X ^ 4 - 21 * X ^ 5 - 5 * X ^ 6 +
         6 * X ^ 7) := by

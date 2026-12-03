@@ -5,7 +5,7 @@ namespace OMA.S_oeis_a302178
 
 
 
-/-! ### Free walks and the reflection principle -/
+/-!  Free walks and the reflection principle -/
 
 /-- The ±1 sequences of length k with sum -u. -/
 def bin1 : ℕ → ℤ → ℤ
@@ -78,30 +78,10 @@ lemma AB_neg_one (k : ℕ) (y : ℤ) : AB k (-1) y = 0 := by
     show (-1 : ℤ) + 2 = 1 by norm_num]
   ring
 
-/-! ### Back to the origin: only even lengths of the x, y part -/
+/-!  Back to the origin: only even lengths of the x, y part -/
 
 /-- The 2D walks of type ab of length 2i: C(2i, i)^2 - C(2i, i+1)^2 = Cat(i) C(2i+1, i). -/
 def w (i : ℕ) : ℤ := ((2 * i).choose i : ℤ) ^ 2 - ((2 * i).choose (i + 1) : ℤ) ^ 2
-
-lemma AB_even (i : ℕ) : AB (2 * i) 0 0 = w i := by
-  have h0 : bin1 (2 * i) 0 = (2 * i).choose i := by
-    have := bin1_choose (2 * i) i
-    rwa [show ((2 * i : ℕ) : ℤ) - 2 * (i : ℤ) = 0 by push_cast; ring] at this
-  have h2 : bin1 (2 * i) 2 = (2 * i).choose (i + 1) := by
-    have := bin1_choose (2 * i) (i + 1)
-    rwa [show ((2 * i : ℕ) : ℤ) - 2 * ((i + 1 : ℕ) : ℤ) = -2 by push_cast; ring, bin1_neg] at this
-  simp only [AB, P, w, add_zero, sub_zero, zero_add, h0, h2]
-  ring
-
-lemma AB_odd (i : ℕ) : AB (2 * i + 1) 0 0 = 0 := by
-  have h0 : bin1 (2 * i + 1) 0 = 0 := by
-    have := bin1_odd (2 * i + 1) i
-    rwa [show ((2 * i + 1 : ℕ) : ℤ) - 2 * (i : ℤ) - 1 = 0 by push_cast; ring] at this
-  have h2 : bin1 (2 * i + 1) 2 = 0 := by
-    have := bin1_odd (2 * i + 1) (i - 1)
-    rwa [show ((2 * i + 1 : ℕ) : ℤ) - 2 * ((i : ℤ) - 1) - 1 = 2 by push_cast; ring] at this
-  simp only [AB, P, add_zero, sub_zero, zero_add, h0, h2]
-  ring
 
 lemma sum_even (g : ℕ → ℤ) (hg : ∀ i, g (2 * i + 1) = 0) :
     ∀ N : ℕ, ∑ k ∈ Finset.range (2 * N), g k = ∑ i ∈ Finset.range N, g (2 * i)
@@ -110,7 +90,7 @@ lemma sum_even (g : ℕ → ℤ) (hg : ∀ i, g (2 * i + 1) = 0) :
     rw [show 2 * (N + 1) = 2 * N + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ, sum_even g hg N,
       hg, add_zero, Finset.sum_range_succ]
 
-/-! ### The quadrant: reflection in x = -1 and in y = -1 -/
+/-!  The quadrant: reflection in x = -1 and in y = -1 -/
 
 lemma AB_neg (k : ℕ) (h y : ℤ) : AB k h (-y) = AB k h y := by
   simp only [AB, P]
@@ -174,7 +154,7 @@ lemma QQ_odd (i : ℕ) : QQ (2 * i + 1) 0 0 = 0 := by
   rw [e, h0, h2]
   ring
 
-/-! ### Walks from any start: the first-step recursion -/
+/-!  Walks from any start: the first-step recursion -/
 
 lemma pt_zero {n : ℕ} (w : Fin n → Fin 6) : pt w 0 = 0 := by
   simp [pt]
@@ -236,7 +216,7 @@ lemma cnt_succ (N : ℕ) (h y z : ℤ) (hh : 0 ≤ h) (hy : 0 ≤ y) :
   simp [step]
   ring_nf
 
-/-! ### The z-steps: a binomial transform weighted by the ±1 walks back to 0 -/
+/-!  The z-steps: a binomial transform weighted by the ±1 walks back to 0 -/
 
 /-- The z-steps form a ±1 walk from z back to 0, placed among the N steps. -/
 def Tb (N : ℕ) (f : ℕ → ℤ) (z : ℤ) : ℤ :=
@@ -305,7 +285,7 @@ theorem cnt_eq (N : ℕ) : ∀ h y z : ℤ, -1 ≤ h → -1 ≤ y → (cnt N h y
       ih h (y + 1) z hh (by omega), ih h (y - 1) z hh (by omega), ih h y (z + 1) hh hy, ih h y (z - 1) hh hy,
       Tb_succ, hs]
 
-/-! ### The sum -/
+/-!  The sum -/
 
 /-- The summand: 2k steps on the x and y axes (a quadrant walk of type aa back to the origin) and 2n - 2k
 z-steps (a ±1 walk back to 0), interleaved. -/
@@ -332,7 +312,7 @@ theorem a_eq_S (n : ℕ) : (a n : ℤ) = S n := by
     push_cast [Nat.cast_sub (show 2 * i ≤ 2 * n by omega), Nat.cast_sub (show i ≤ n by omega)]; ring] at hb
   rw [QQ_even, hb, F]
 
-/-! ### Shift relations -/
+/-!  Shift relations -/
 
 lemma q_mul (i : ℕ) : q i * (((i : ℤ) + 1) ^ 2 * ((i : ℤ) + 2)) = 2 * (2 * i + 1) * ((2 * i).choose i : ℤ) ^ 2 := by
   have h1 := Nat.choose_succ_right_eq (2 * i) i
@@ -466,7 +446,7 @@ lemma Fk (n k : ℕ) : F n (k + 1) * ((2 * (k : ℤ) + 2) * (((k : ℤ) + 2) * (
       rw [h0, h1]
       ring
 
-/-! ### The order-2 operator M, an order-3 telescoper, and its certificate -/
+/-!  The order-2 operator M, an order-3 telescoper, and its certificate -/
 
 /-- The order-2 operator of the sum at n = m: M(m) = p0 S(m) + p1 S(m+1) + p2 S(m+2). -/
 def p0 (m : ℕ) : ℤ := 36 * ((m : ℤ) + 1) * ((m : ℤ) + 4) * (2 * m + 1) * (2 * m + 3)
@@ -545,7 +525,7 @@ theorem rec_T (m : ℕ) : t0 m * S m + t1 m * S (m + 1) + t2 m * S (m + 2) + t3 
       Finset.sum_range_sub (G m), g0, g1, sub_zero]
   exact_mod_cast hq
 
-/-! ### M annihilates the sum, and Mathar's operator is a left multiple of M -/
+/-!  M annihilates the sum, and Mathar's operator is a left multiple of M -/
 
 /-- M at m. -/
 def e (m : ℕ) : ℤ := p0 m * S m + p1 m * S (m + 1) + p2 m * S (m + 2)
@@ -588,7 +568,7 @@ theorem L_eq_zero (m : ℕ) : Lm m = 0 := by
   have hne : ((m : ℤ) + 4) ≠ 0 := by positivity
   exact (mul_eq_zero.1 h).resolve_left hne
 
-/-! ### The recurrence -/
+/-!  The recurrence -/
 
 /-- Mathar's recurrence, for every n ≥ 3. -/
 theorem conjecture :
@@ -605,18 +585,6 @@ theorem conjecture :
   simp only [Lm, c0, c1, c2, c3] at h
   push_cast
   linear_combination h
-
-/-- Controls: the entry's data a(0..18). -/
-theorem controls :
-    a 0 = 1 ∧ a 1 = 4 ∧ a 2 = 40 ∧ a 3 = 570 ∧ a 4 = 9898 ∧ a 5 = 195216 ∧ a 6 = 4209084 ∧ a 7 =
-    96941130 ∧ a 8 = 2349133930 ∧ a 9 = 59272544760 ∧ a 10 = 1545550116240 ∧ a 11 = 41416083787260 ∧
-    a 12 = 1135679731004700 ∧ a 13 = 31760915181412800 ∧ a 14 = 903492759037272480 ∧ a 15 =
-    26086451983000501410 ∧ a 16 = 763124703525758894490 ∧ a 17 = 22585374873810849150600 ∧ a 18 =
-    675419388009799152812400 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    rw [← Int.natCast_inj, a_eq_S]
-    decide +kernel
 
 end OMA.S_oeis_a302178
 

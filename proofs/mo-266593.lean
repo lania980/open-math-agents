@@ -6,13 +6,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_266593.main := by
   classical
   let t : R := Polynomial.X
   let W : WeierstrassCurve.Affine R := ⟨0,0,0,1,t^2⟩
-  refine ⟨W,0,t,0,-t, ?_, ?_, ?_⟩
-  · rw [WeierstrassCurve.map_Δ]
+  have good : (W.map sp).Δ ≠ 0 := by
+    norm_num [W, Affine.map, WeierstrassCurve.map, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
+      WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈, t, sp]
+  refine ⟨W,0,t,0,-t, ?_, good, ?_⟩
+  · rw [WeierstrassCurve.map_Δ] at good ⊢
     apply (map_ne_zero_iff _ (RatFunc.algebraMap_injective K)).2
-    intro e
-    have := congrArg sp e
-    norm_num [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈, t, sp] at this
-  · norm_num [W, Affine.map, WeierstrassCurve.map, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈, t, sp]
+    exact fun h => good (by rw [h, map_zero])
   · have ns {L : Type} [Field L] (f : R →+* L) : (W.map f).Nonsingular (f 0) (f t) ∧ (W.map f).Nonsingular (f 0) (f (-t)) := by
       simp [Affine.nonsingular_iff, Affine.equation_iff, W, Affine.map, WeierstrassCurve.map]
     refine ⟨(ns gen).1,(ns gen).2,(ns sp).1,(ns sp).2, ?_, ?_⟩

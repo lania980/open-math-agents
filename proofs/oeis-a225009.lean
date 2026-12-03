@@ -664,65 +664,12 @@ theorem a225_closed (k : ℕ) : a k = 1 + 28 * k + 182 * k.choose 2 + 532 * k.ch
     Nat.choose_zero_right, Nat.choose_one_right]
   ring
 
-theorem choose2_q (m : ℕ) : (m.choose 2 : ℚ) = m * (m - 1) / 2 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, Nat.choose_one_right]
-    push_cast
-    ring
-
-theorem choose3_q (m : ℕ) : (m.choose 3 : ℚ) = m * (m - 1) * (m - 2) / 6 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, choose2_q]
-    push_cast
-    ring
-
-theorem choose4_q (m : ℕ) : (m.choose 4 : ℚ) = m * (m - 1) * (m - 2) * (m - 3) / 24 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, choose3_q]
-    push_cast
-    ring
-
-theorem choose5_q (m : ℕ) :
-    (m.choose 5 : ℚ) = m * (m - 1) * (m - 2) * (m - 3) * (m - 4) / 120 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, choose4_q]
-    push_cast
-    ring
-
-theorem choose6_q (m : ℕ) :
-    (m.choose 6 : ℚ) = m * (m - 1) * (m - 2) * (m - 3) * (m - 4) * (m - 5) / 720 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, choose5_q]
-    push_cast
-    ring
-
-theorem choose7_q (m : ℕ) : (m.choose 7 : ℚ) =
-    m * (m - 1) * (m - 2) * (m - 3) * (m - 4) * (m - 5) * (m - 6) / 5040 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, choose6_q]
-    push_cast
-    ring
-
 /-- Hardin's polynomial, for every `n` (also `n = 0`). -/
 theorem a225_closedQ (n : ℕ) : (a n : ℚ) =
     (4 / 315) * (n : ℚ) ^ 7 + (1 / 5) * (n : ℚ) ^ 6 + (58 / 45) * (n : ℚ) ^ 5 +
       (35 / 8) * (n : ℚ) ^ 4 + (1507 / 180) * (n : ℚ) ^ 3 + (357 / 40) * (n : ℚ) ^ 2 +
       (2027 / 420) * (n : ℚ) + 1 := by
-  rw [a225_closed]
-  push_cast
-  rw [choose2_q, choose3_q, choose4_q, choose5_q, choose6_q, choose7_q]
+  norm_num [a225_closed, Nat.cast_choose_eq_descPochhammer_div, descPochhammer_succ_right]
   ring
 
 theorem a225_recurrence (n : ℕ) (hn : 9 ≤ n) :

@@ -452,36 +452,6 @@ lemma a_rec' (m : ℕ) : (a (m + 3) : ℚ) + 90 * a (m + 1) = 35 * a (m + 2) := 
   rw [show m + 2 + 1 = m + 3 from rfl, show m + 1 + 1 = m + 2 from rfl] at h
   exact_mod_cast h
 
-/-- Controls: the entry's data a(1..12). -/
-theorem controls : a 1 = 25 ∧ a 2 = 785 ∧ a 3 = 25225 ∧ a 4 = 812225 ∧ a 5 = 26157625 ∧
-    a 6 = 842416625 ∧ a 7 = 27130395625 ∧ a 8 = 873746350625 ∧ a 9 = 28139386665625 ∧
-    a 10 = 906241361740625 ∧ a 11 = 29185902861015625 ∧ a 12 = 939944877578890625 := by
-  have q : ∀ m : ℕ, a (m + 3) + 90 * a (m + 1) = 35 * a (m + 2) := fun m => by
-    have h := a_rec m
-    rw [show m + 2 + 1 = m + 3 from rfl, show m + 1 + 1 = m + 2 from rfl] at h
-    exact h
-  have h3 : a 3 = 25225 := by
-    have h := q 0; norm_num [a1, a2] at h; generalize a 3 = x at h ⊢; omega
-  have h4 : a 4 = 812225 := by
-    have h := q 1; norm_num [a2, h3] at h; generalize a 4 = x at h ⊢; omega
-  have h5 : a 5 = 26157625 := by
-    have h := q 2; norm_num [h3, h4] at h; generalize a 5 = x at h ⊢; omega
-  have h6 : a 6 = 842416625 := by
-    have h := q 3; norm_num [h4, h5] at h; generalize a 6 = x at h ⊢; omega
-  have h7 : a 7 = 27130395625 := by
-    have h := q 4; norm_num [h5, h6] at h; generalize a 7 = x at h ⊢; omega
-  have h8 : a 8 = 873746350625 := by
-    have h := q 5; norm_num [h6, h7] at h; generalize a 8 = x at h ⊢; omega
-  have h9 : a 9 = 28139386665625 := by
-    have h := q 6; norm_num [h7, h8] at h; generalize a 9 = x at h ⊢; omega
-  have h10 : a 10 = 906241361740625 := by
-    have h := q 7; norm_num [h8, h9] at h; generalize a 10 = x at h ⊢; omega
-  have h11 : a 11 = 29185902861015625 := by
-    have h := q 8; norm_num [h9, h10] at h; generalize a 11 = x at h ⊢; omega
-  have h12 : a 12 = 939944877578890625 := by
-    have h := q 9; norm_num [h10, h11] at h; generalize a 12 = x at h ⊢; omega
-  exact ⟨a1, a2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = 5x(5 - 18x)/(1 - 35x + 90x^2). -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
     (1 - 35 * X + 90 * X ^ 2) = 5 * X * (5 - 18 * X) := by

@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a200873
+import Mathlib.RingTheory.Polynomial.Pochhammer
 
 namespace OMA.S_oeis_a200873
 
@@ -130,46 +131,6 @@ theorem pc_succ (j : ℕ) : pc P j = ∑ v : Fin j, pcs P j v := by
 
 end Head
 
-lemma ch2 (n : ℕ) : ((n + 1).choose 2 : ℚ) = (n + 1) * n / 2 := by
-  induction n with
-  | zero => simp [Nat.choose]
-  | succ m ih =>
-    have h : (m + 1 + 1).choose 2 = (m + 1).choose 1 + (m + 1).choose 2 :=
-      Nat.choose_succ_succ' (m + 1) 1
-    rw [h, Nat.cast_add, ih, Nat.choose_one_right]
-    push_cast
-    ring
-
-lemma ch3 (n : ℕ) : ((n + 1).choose 3 : ℚ) = (n + 1) * n * (n - 1) / 6 := by
-  induction n with
-  | zero => simp [Nat.choose]
-  | succ m ih =>
-    have h : (m + 1 + 1).choose 3 = (m + 1).choose 2 + (m + 1).choose 3 :=
-      Nat.choose_succ_succ' (m + 1) 2
-    rw [h, Nat.cast_add, ih, ch2]
-    push_cast
-    ring
-
-lemma ch4 (n : ℕ) : ((n + 1).choose 4 : ℚ) = (n + 1) * n * (n - 1) * (n - 2) / 24 := by
-  induction n with
-  | zero => simp [Nat.choose]
-  | succ m ih =>
-    have h : (m + 1 + 1).choose 4 = (m + 1).choose 3 + (m + 1).choose 4 :=
-      Nat.choose_succ_succ' (m + 1) 3
-    rw [h, Nat.cast_add, ih, ch3]
-    push_cast
-    ring
-
-lemma ch5 (n : ℕ) : ((n + 1).choose 5 : ℚ) = (n + 1) * n * (n - 1) * (n - 2) * (n - 3) / 120 := by
-  induction n with
-  | zero => simp [Nat.choose]
-  | succ m ih =>
-    have h : (m + 1 + 1).choose 5 = (m + 1).choose 4 + (m + 1).choose 5 :=
-      Nat.choose_succ_succ' (m + 1) 4
-    rw [h, Nat.cast_add, ih, ch4]
-    push_cast
-    ring
-
 lemma hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin 5 → Fin m),
     good (fun i => e₁ (g i)) ↔ good (fun i => e₂ (g i)) := by
   intro m e₁ e₂ g
@@ -220,8 +181,8 @@ lemma a_eq (n : ℕ) : (a n : ℚ) =
   obtain ⟨p0, p1, p2, p3, p4, p5⟩ := pcv
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, p0, p1, p2, p3, p4, p5]
   push_cast
-  simp only [ch2, ch3, ch4, ch5]
-  simp
+  simp only [Nat.cast_choose_eq_descPochhammer_div]
+  norm_num [descPochhammer_succ_right]
   ring
 
 lemma values : a 1 = 16 ∧ a 2 = 77 ∧ a 3 = 236 ∧ a 4 = 567 ∧ a 5 = 1168 ∧ a 6 = 2163 := by

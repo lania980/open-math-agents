@@ -22,9 +22,6 @@ namespace OMA.A119370Proof
 
 open PowerSeries
 
-lemma L_constant : constantCoeff L = 0 := by
-  simp [L, PowerSeries.constantCoeff_mk]
-
 lemma exp_constant {R : Type*} [CommRing R] [Algebra ℚ R]
     {f : PowerSeries R} (hf : constantCoeff f = 0) :
     constantCoeff (subst f (exp R)) = 1 := by
@@ -41,25 +38,6 @@ lemma exp_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
     {f : PowerSeries R} (hf : constantCoeff f = 0) :
     derivative R (subst f (exp R)) = derivative R f * subst f (exp R) := by
   rw [derivative_subst (HasSubst.of_constantCoeff_zero' hf), derivative_exp, mul_comm]
-
-lemma ode_unique {R : Type*} [CommRing R] [IsAddTorsionFree R]
-    {F G M : PowerSeries R} (hc : constantCoeff F = constantCoeff G)
-    (hF : derivative R F = M * F) (hG : derivative R G = M * G) : F = G := by
-  ext n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    cases n with
-    | zero => simpa using hc
-    | succ n =>
-      have hm : coeff n (M * F) = coeff n (M * G) := by
-        simp only [coeff_mul]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hp' : p.1 + p.2 = n := by simpa using hp
-        rw [ih p.2 (by omega)]
-      rw [← hF, ← hG, coeff_derivative, coeff_derivative] at hm
-      rw [← Nat.cast_succ, mul_comm, ← nsmul_eq_mul, mul_comm, ← nsmul_eq_mul] at hm
-      exact (smul_right_inj (Nat.succ_ne_zero n)).mp hm
 
 lemma equation_unique {A B : PowerSeries ℚ}
     (hA : A = 1 + X * A ^ 2 + X ^ 2 * (A ^ 2 - A))
@@ -181,11 +159,6 @@ lemma exponential_quadratic (u : R) (G f : PowerSeries R)
 
 end Parameter
 
-
-
-
-
-
 noncomputable def P (n : ℕ) : Polynomial ℚ :=
   ∑ k ∈ Finset.range (n + 1), Polynomial.monomial k ((n.choose k : ℚ) ^ 2)
 
@@ -233,7 +206,6 @@ lemma P_rec (n : ℕ) :
     | succ k =>
       simp only [Polynomial.coeff_X_mul, Polynomial.coeff_X_pow_mul, P_coeff]
       exact choose_square_rec n k
-
 
 open PowerSeries OMA.S_oeis_a119370
 

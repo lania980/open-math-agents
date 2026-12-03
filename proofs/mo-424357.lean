@@ -20,17 +20,9 @@ def K : Term := .lam (.var 1)
 /-- The counterexample `M M`. -/
 def T : Term := .app M M
 
-lemma step_T : Step T (.app K T) := by
-  have h := Step.beta B M
-  have e : inst B M = .app K T := rfl
-  rw [e] at h
-  exact h
+lemma step_T : Step T (.app K T) := Step.beta B M
 
-lemma step_KT : Step (.app K T) (.var 0) := by
-  have h := Step.beta (.var 1) T
-  have e : inst (.var 1) T = .var 0 := rfl
-  rw [e] at h
-  exact h
+lemma step_KT : Step (.app K T) (.var 0) := Step.beta (.var 1) T
 
 /-- The infinite reduction sequence `T, K T, K (K T), ...`. -/
 def f : ℕ → Term
@@ -57,12 +49,7 @@ lemma normal_var (n : ℕ) : IsNormal (.var n) := by
   intro u h
   cases h
 
-lemma normal_K : IsNormal K := by
-  intro u h
-  cases h with
-  | lam h' => cases h'
-
-lemma normal_K2 : IsNormal K2 := by
+lemma normal_lam_var (n : ℕ) : IsNormal (.lam (.var n)) := by
   intro u h
   cases h with
   | lam h' => cases h'
@@ -73,13 +60,7 @@ lemma normal_xx : IsNormal (.app (.var 0) (.var 0)) := by
   | appL _ h' => cases h'
   | appR _ h' => cases h'
 
-lemma normal_lam1 : IsNormal (.lam (.var 1)) := normal_K
-
-lemma step_B : Step B (.var 1) := by
-  have h := Step.beta (.var 2) (.app (.var 0) (.var 0))
-  have e : inst (.var 2) (.app (.var 0) (.var 0)) = .var 1 := rfl
-  rw [e] at h
-  exact h
+lemma step_B : Step B (.var 1) := Step.beta (.var 2) (.app (.var 0) (.var 0))
 
 lemma wn_normal (t : Term) (h : IsNormal t) : WeaklyNormalizing t :=
   ⟨t, Relation.ReflTransGen.refl, h⟩
@@ -89,7 +70,7 @@ lemma wn_T : WeaklyNormalizing T :=
     normal_var 0⟩
 
 lemma wn_M : WeaklyNormalizing M :=
-  ⟨.lam (.var 1), Relation.ReflTransGen.single (Step.lam step_B), normal_lam1⟩
+  ⟨.lam (.var 1), Relation.ReflTransGen.single (Step.lam step_B), normal_lam_var 1⟩
 
 lemma wn_B : WeaklyNormalizing B :=
   ⟨.var 1, Relation.ReflTransGen.single step_B, normal_var 1⟩
@@ -102,7 +83,7 @@ lemma all_wn : ∀ s ∈ subterms T, WeaklyNormalizing s := by
     | exact wn_T
     | exact wn_M
     | exact wn_B
-    | exact wn_normal _ normal_K2
+    | exact wn_normal _ (normal_lam_var _)
     | exact wn_normal _ normal_xx
     | exact wn_normal _ (normal_var _)
 

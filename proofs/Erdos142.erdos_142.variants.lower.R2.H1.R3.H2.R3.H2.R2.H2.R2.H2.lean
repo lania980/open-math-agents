@@ -176,27 +176,7 @@ lemma rot3 (T : ZMod p → ZMod p → ZMod p → ℝ) :
         Finset.sum_congr rfl (fun a _ => Finset.sum_comm)
     _ = ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, T a b x := Finset.sum_comm
 
-lemma rot4 (T : ZMod p → ZMod p → ZMod p → ZMod p → ℝ) :
-    ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ c : ZMod p, T x a b c
-      = ∑ c : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p, T x a b c := by
-  calc ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ c : ZMod p, T x a b c
-      = ∑ x : ZMod p, ∑ a : ZMod p, ∑ c : ZMod p, ∑ b : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun a _ => Finset.sum_comm))
-    _ = ∑ x : ZMod p, ∑ c : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_comm)
-    _ = ∑ c : ZMod p, ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, T x a b c := Finset.sum_comm
-    _ = ∑ c : ZMod p, ∑ a : ZMod p, ∑ x : ZMod p, ∑ b : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun c _ => Finset.sum_comm)
-    _ = ∑ c : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun c _ => Finset.sum_congr rfl (fun a _ => Finset.sum_comm))
 
-lemma dbound (g : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) (h x : ZMod p) : |g x * g (x + h)| ≤ 1 := by
-  rw [abs_mul]
-  exact mul_le_one₀ (hg x) (abs_nonneg _) (hg _)
-
-/-- The form used by the steps: the sum over a, b, x of the product of G at x, x + a, x + b,
-x + b + a is at most p times the square of one Fourier coefficient of G, written with the
-exponential exp(2 pi i (x xi).val / p). -/
 theorem core2 (G : ZMod p → ℝ) (hG : ∀ x, |G x| ≤ 1) :
     ∃ ξ : ZMod p,
       ∑ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p, (G x * G (x + a)) * (G (x + b) * G (x + b + a))

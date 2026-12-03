@@ -6,11 +6,11 @@ import OMAReductions.R_UnionClosed_union_closed_R2
 Ported and specialized from `FranklBlockAndD2.lean` (Paper #4, `three_block_monotone_uc_half`,
 constant unit-weight specialization `z ≡ 1`).
 
-1. **Part A**: Telescoping binomial balance `balInt n k = k * C(n,k) - (k+1) * C(n,k+1)` gives
-   `∑_{k = c}^{n} balInt n k = c * C(n,c) ≥ n` for all `1 ≤ c ≤ n`.
+1. **Part A**: Telescoping binomial balance `u n k = k * C(n,k) - (k+1) * C(n,k+1)` gives
+   `∑_{k = c}^{n} u n k = c * C(n,c) ≥ n` for all `1 ≤ c ≤ n`.
    By self-union propagation, any 1D fiber with a positive active point `k ≥ 1` has positive-part
    balance `≥ n`, so the whole fiber `[0, n]` has balance `≥ 0` (and `≥ n` if `S 0 = false`).
-2. **Part B**: Three-block fiber dominance (`block0Bal_nonneg_of_fiber_cover` and
+2. **Part B**: Three-block fiber dominance (`o` and
    `three_block_uc_half_any`): for every non-trivial union-closed support on `n0 × n1 × n2`
    (including 1-block and 2-block degenerate cases where some `n_r = 0`), at least one active
    block `r` satisfies `1 ≤ n_r` and `0 ≤ block_r_Bal`.
@@ -18,13 +18,13 @@ constant unit-weight specialization `z ≡ 1`).
    yielding `∃ i ∈ B_r, (1/2 : ℚ) * |A| ≤ freq(i)`.
 -/
 
-namespace OMA.FranklThreeBlock
+namespace e
 
 open Finset
 
 /- ### Part A: Binomial Absorption, Telescoping Balance, and 1D Fiber Lower Bound -/
 
-private theorem succ_mul_choose :
+private theorem C :
     ∀ n k : ℕ, k ≤ n → (k + 1) * n.choose (k + 1) = (n - k) * n.choose k
   | 0, 0, _ => by simp
   | 0, _ + 1, h => by omega
@@ -34,8 +34,8 @@ private theorem succ_mul_choose :
       · subst hkn
         rw [Nat.choose_eq_zero_of_lt (by omega : k + 1 < k + 2)]
         simp
-      · have ih1 := succ_mul_choose n k (by omega)
-        have ih2 := succ_mul_choose n (k + 1) (by omega)
+      · have ih1 := C n k (by omega)
+        have ih2 := C n (k + 1) (by omega)
         rw [Nat.choose_succ_succ n (k + 1)]
         have hsplit : (k + 2) * (n.choose (k + 1) + n.choose (k + 2))
             = (k + 1) * n.choose (k + 1) + n.choose (k + 1) + (k + 2) * n.choose (k + 2) := by
@@ -46,7 +46,7 @@ private theorem succ_mul_choose :
         rw [h2, h1, Nat.choose_succ_succ n k]
         ring
 
-private theorem mul_choose_eq_n_mul (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n) :
+private theorem L (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n) :
     c * n.choose c = n * (n - 1).choose (c - 1) := by
   cases n with
   | zero => omega
@@ -58,7 +58,7 @@ private theorem mul_choose_eq_n_mul (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n) 
           by_cases hkm : k = m
           · subst hkm
             simp
-          · have hsub := succ_mul_choose m k (by omega)
+          · have hsub := C m k (by omega)
             rw [Nat.choose_succ_succ m k]
             have heq : (k + 1) * (m.choose k + m.choose (k + 1))
                 = (k + 1) * m.choose k + (k + 1) * m.choose (k + 1) := by ring
@@ -68,22 +68,22 @@ private theorem mul_choose_eq_n_mul (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n) 
                 ((k + 1) + (m - k)) * m.choose k := by ring
             rw [htot, hadd]
 
-private theorem n_le_c_mul_choose (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n) :
+private theorem N (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n) :
     n ≤ c * n.choose c := by
-  rw [mul_choose_eq_n_mul n c hc1 hcn]
+  rw [L n c hc1 hcn]
   have hpos : 1 ≤ (n - 1).choose (c - 1) := Nat.succ_le_of_lt (Nat.choose_pos (by omega))
   simpa using Nat.mul_le_mul_left n hpos
 
-private def balInt (n k : ℕ) : ℤ :=
+private def u (n k : ℕ) : ℤ :=
   (2 * (k : ℤ) - (n : ℤ)) * (n.choose k : ℤ)
 
-private theorem balInt_zero (n : ℕ) : balInt n 0 = -(n : ℤ) := by
-  simp [balInt]
+private theorem P (n : ℕ) : u n 0 = -(n : ℤ) := by
+  simp [u]
 
-private theorem balInt_telescope (n k : ℕ) (hk : k ≤ n) :
-    balInt n k = (k : ℤ) * (n.choose k : ℤ) - ((k + 1 : ℕ) : ℤ) * (n.choose (k + 1) : ℤ) := by
-  unfold balInt
-  have h := succ_mul_choose n k hk
+private theorem O (n k : ℕ) (hk : k ≤ n) :
+    u n k = (k : ℤ) * (n.choose k : ℤ) - ((k + 1 : ℕ) : ℤ) * (n.choose (k + 1) : ℤ) := by
+  unfold u
+  have h := C n k hk
   have hI : ((k + 1 : ℕ) : ℤ) * (n.choose (k + 1) : ℤ) = ((n - k : ℕ) : ℤ) * (n.choose k : ℤ) := by
     exact_mod_cast h
   rw [hI]
@@ -91,76 +91,76 @@ private theorem balInt_telescope (n k : ℕ) (hk : k ≤ n) :
   rw [hsub]
   ring
 
-private theorem sum_Ico_balInt (n c d : ℕ) (hcd : c + d ≤ n + 1) :
-    ∑ k ∈ Finset.Ico c (c + d), balInt n k =
+private theorem Q (n c d : ℕ) (hcd : c + d ≤ n + 1) :
+    ∑ k ∈ Finset.Ico c (c + d), u n k =
       (c : ℤ) * (n.choose c : ℤ) - ((c + d : ℕ) : ℤ) * (n.choose (c + d) : ℤ) := by
   induction d with
   | zero => simp
   | succ d ih =>
       have hadd : c + (d + 1) = (c + d) + 1 := by omega
-      rw [hadd, Finset.sum_Ico_succ_top (by omega), ih (by omega), balInt_telescope n (c + d) (by omega)]
+      rw [hadd, Finset.sum_Ico_succ_top (by omega), ih (by omega), O n (c + d) (by omega)]
       ring
 
-private theorem telescoping_upper_interval_bal (n c : ℕ) (hc : c ≤ n + 1) :
-    ∑ k ∈ Finset.Ico c (n + 1), balInt n k = (c : ℤ) * (n.choose c : ℤ) := by
+private theorem E (n c : ℕ) (hc : c ≤ n + 1) :
+    ∑ k ∈ Finset.Ico c (n + 1), u n k = (c : ℤ) * (n.choose c : ℤ) := by
   have heq : n + 1 = c + (n + 1 - c) := by omega
-  rw [heq, sum_Ico_balInt n c (n + 1 - c) (by omega)]
+  rw [heq, Q n c (n + 1 - c) (by omega)]
   have htop : c + (n + 1 - c) = n + 1 := by omega
   rw [htop, Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n)]
   simp
 
-private def fiberBal (n : ℕ) (inS : ℕ → Bool) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1), if inS k = true then balInt n k else 0
+private def w (n : ℕ) (inS : ℕ → Bool) : ℤ :=
+  ∑ k ∈ Finset.range (n + 1), if inS k = true then u n k else 0
 
-private theorem fiberBal_split_zero (n : ℕ) (inS : ℕ → Bool) :
-    fiberBal n inS =
-      (if inS 0 = true then balInt n 0 else 0) +
-        ∑ k ∈ Finset.Ico 1 (n + 1), if inS k = true then balInt n k else 0 := by
-  unfold fiberBal
+private theorem z (n : ℕ) (inS : ℕ → Bool) :
+    w n inS =
+      (if inS 0 = true then u n 0 else 0) +
+        ∑ k ∈ Finset.Ico 1 (n + 1), if inS k = true then u n k else 0 := by
+  unfold w
   rw [Finset.range_eq_Ico, ← Finset.sum_Ico_consecutive _ (Nat.zero_le 1) (Nat.succ_pos n)]
-  have h0 : ∑ k ∈ Finset.Ico 0 1, (if inS k = true then balInt n k else 0) =
-      if inS 0 = true then balInt n 0 else 0 := by
+  have h0 : ∑ k ∈ Finset.Ico 0 1, (if inS k = true then u n k else 0) =
+      if inS 0 = true then u n 0 else 0 := by
     simp
   rw [h0]
 
-private theorem fiberBal_pos_part_ge (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n)
+private theorem K (n c : ℕ) (hc1 : 1 ≤ c) (hcn : c ≤ n)
     (inS : ℕ → Bool)
     (hZeroBelow : ∀ k, 1 ≤ k → k < c → inS k = false)
     (hTrueAbove : ∀ k, c ≤ k → k ≤ n → inS k = true) :
-    (n : ℤ) ≤ ∑ k ∈ Finset.Ico 1 (n + 1), if inS k = true then balInt n k else 0 := by
+    (n : ℤ) ≤ ∑ k ∈ Finset.Ico 1 (n + 1), if inS k = true then u n k else 0 := by
   rw [← Finset.sum_Ico_consecutive _ hc1 (by omega : c ≤ n + 1)]
-  have hL : ∑ k ∈ Finset.Ico 1 c, (if inS k = true then balInt n k else 0) = 0 := by
+  have hL : ∑ k ∈ Finset.Ico 1 c, (if inS k = true then u n k else 0) = 0 := by
     apply Finset.sum_eq_zero
     intro k hk
     rw [Finset.mem_Ico] at hk
     rw [hZeroBelow k hk.1 hk.2]
     simp
-  have hR : ∑ k ∈ Finset.Ico c (n + 1), (if inS k = true then balInt n k else 0) =
-      ∑ k ∈ Finset.Ico c (n + 1), balInt n k := by
+  have hR : ∑ k ∈ Finset.Ico c (n + 1), (if inS k = true then u n k else 0) =
+      ∑ k ∈ Finset.Ico c (n + 1), u n k := by
     apply Finset.sum_congr rfl
     intro k hk
     rw [Finset.mem_Ico] at hk
     rw [hTrueAbove k hk.1 (by omega)]
     simp
-  rw [hL, zero_add, hR, telescoping_upper_interval_bal n c (by omega)]
-  have hnat := n_le_c_mul_choose n c hc1 hcn
+  rw [hL, zero_add, hR, E n c (by omega)]
+  have hnat := N n c hc1 hcn
   exact_mod_cast hnat
 
-private def findMinPos (inS : ℕ → Bool) : ℕ → ℕ → ℕ
+private def F (inS : ℕ → Bool) : ℕ → ℕ → ℕ
   | _, 0 => 0
-  | c, len + 1 => if inS c = true then c else findMinPos inS (c + 1) len
+  | c, len + 1 => if inS c = true then c else F inS (c + 1) len
 
-private theorem findMinPos_spec (inS : ℕ → Bool) (n : ℕ) :
+private theorem G (inS : ℕ → Bool) (n : ℕ) :
     ∀ len c : ℕ, 1 ≤ c → c + len = n + 1 →
       (∃ k, c ≤ k ∧ k ≤ n ∧ inS k = true) →
-      let m := findMinPos inS c len
+      let m := F inS c len
       c ≤ m ∧ m ≤ n ∧ inS m = true ∧ (∀ j, c ≤ j → j < m → inS j = false) := by
   intro len
   induction len with
   | zero => intro c _ h1 ⟨k, hk1, hk2, _⟩; omega
   | succ r ih =>
       intro c hc1 hlen ⟨k, hk1, hk2, hkS⟩
-      unfold findMinPos
+      unfold F
       cases hSc : inS c with
       | true =>
           simp only [↓reduceIte]
@@ -178,7 +178,7 @@ private theorem findMinPos_spec (inS : ℕ → Bool) (n : ℕ) :
           · subst heq; exact hSc
           · exact hRec.2.2.2 j (by omega) hj2
 
-private theorem self_union_propagate (n : ℕ) (inS : ℕ → Bool)
+private theorem t (n : ℕ) (inS : ℕ → Bool)
     (hStep : ∀ k, 1 ≤ k → k < n → inS k = true → inS (k + 1) = true) :
     ∀ c k, 1 ≤ c → c ≤ k → k ≤ n → inS c = true → inS k = true := by
   intro c k hc1 hck hkn hSc
@@ -191,47 +191,47 @@ private theorem self_union_propagate (n : ℕ) (inS : ℕ → Bool)
 
 /- ### Part B: Three-Block Fiber Dominance and Balance Non-Negativity -/
 
-private def block0Bal (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) : ℤ :=
+private def s (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) : ℤ :=
   ∑ k1 ∈ Finset.range (n1 + 1), ∑ k2 ∈ Finset.range (n2 + 1),
-    ((n1.choose k1 * n2.choose k2 : ℕ) : ℤ) * fiberBal n0 (fun k0 => S k0 k1 k2)
+    ((n1.choose k1 * n2.choose k2 : ℕ) : ℤ) * w n0 (fun k0 => S k0 k1 k2)
 
-private def block1Bal (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) : ℤ :=
+private def R (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) : ℤ :=
   ∑ k0 ∈ Finset.range (n0 + 1), ∑ k2 ∈ Finset.range (n2 + 1),
-    ((n0.choose k0 * n2.choose k2 : ℕ) : ℤ) * fiberBal n1 (fun k1 => S k0 k1 k2)
+    ((n0.choose k0 * n2.choose k2 : ℕ) : ℤ) * w n1 (fun k1 => S k0 k1 k2)
 
-private def block2Bal (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) : ℤ :=
+private def T (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) : ℤ :=
   ∑ k0 ∈ Finset.range (n0 + 1), ∑ k1 ∈ Finset.range (n1 + 1),
-    ((n0.choose k0 * n1.choose k1 : ℕ) : ℤ) * fiberBal n2 (fun k2 => S k0 k1 k2)
+    ((n0.choose k0 * n1.choose k1 : ℕ) : ℤ) * w n2 (fun k2 => S k0 k1 k2)
 
 private theorem block1Bal_eq_perm (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) :
-    block1Bal n0 n1 n2 S = block0Bal n1 n0 n2 (fun k1 k0 k2 => S k0 k1 k2) := rfl
+    R n0 n1 n2 S = s n1 n0 n2 (fun k1 k0 k2 => S k0 k1 k2) := rfl
 
 private theorem block2Bal_eq_perm (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool) :
-    block2Bal n0 n1 n2 S = block0Bal n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2) := rfl
+    T n0 n1 n2 S = s n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2) := rfl
 
-private theorem fiber_pos_implies_ge_n (n0 : ℕ) (f : ℕ → Bool)
+private theorem D (n0 : ℕ) (f : ℕ → Bool)
     (hStep : ∀ k, 1 ≤ k → k < n0 → f k = true → f (k + 1) = true)
     (hHasPos : ∃ k, 1 ≤ k ∧ k ≤ n0 ∧ f k = true) :
-    (n0 : ℤ) ≤ ∑ k ∈ Finset.Ico 1 (n0 + 1), if f k = true then balInt n0 k else 0 := by
-  have hSpec := findMinPos_spec f n0 n0 1 (le_refl 1) (by omega) hHasPos
-  let c := findMinPos f 1 n0
+    (n0 : ℤ) ≤ ∑ k ∈ Finset.Ico 1 (n0 + 1), if f k = true then u n0 k else 0 := by
+  have hSpec := G f n0 n0 1 (le_refl 1) (by omega) hHasPos
+  let c := F f 1 n0
   have hAbove : ∀ k, c ≤ k → k ≤ n0 → f k = true := fun k hck hkn =>
-    self_union_propagate n0 f hStep c k hSpec.1 hck hkn hSpec.2.2.1
-  exact fiberBal_pos_part_ge n0 c hSpec.1 hSpec.2.1 f hSpec.2.2.2 hAbove
+    t n0 f hStep c k hSpec.1 hck hkn hSpec.2.2.1
+  exact K n0 c hSpec.1 hSpec.2.1 f hSpec.2.2.2 hAbove
 
-private theorem fiber_nonneg_of_pos_or_false (n0 : ℕ) (f : ℕ → Bool)
+private theorem q (n0 : ℕ) (f : ℕ → Bool)
     (hStep : ∀ k, 1 ≤ k → k < n0 → f k = true → f (k + 1) = true)
     (hCase : f 0 = false ∨ ∃ k, 1 ≤ k ∧ k ≤ n0 ∧ f k = true) :
-    0 ≤ fiberBal n0 f := by
-  rw [fiberBal_split_zero]
+    0 ≤ w n0 f := by
+  rw [z]
   by_cases hHasPos : ∃ k, 1 ≤ k ∧ k ≤ n0 ∧ f k = true
-  · have hPos := fiber_pos_implies_ge_n n0 f hStep hHasPos
-    cases h0 : f 0 <;> simp [balInt_zero] <;> linarith
+  · have hPos := D n0 f hStep hHasPos
+    cases h0 : f 0 <;> simp [P] <;> linarith
   · have h0f : f 0 = false := by
       rcases hCase with hf | hex
       · exact hf
       · exact False.elim (hHasPos hex)
-    have hRest0 : ∑ k ∈ Finset.Ico 1 (n0 + 1), (if f k = true then balInt n0 k else 0) = 0 := by
+    have hRest0 : ∑ k ∈ Finset.Ico 1 (n0 + 1), (if f k = true then u n0 k else 0) = 0 := by
       apply Finset.sum_eq_zero
       intro k hk
       rw [Finset.mem_Ico] at hk
@@ -242,7 +242,7 @@ private theorem fiber_nonneg_of_pos_or_false (n0 : ℕ) (f : ℕ → Bool)
       simp [hfk]
     simp [h0f, hRest0]
 
-private theorem sum_2d_pair_cancel (M1 M2 k1s k2s : ℕ) (v : ℤ)
+private theorem M (M1 M2 k1s k2s : ℕ) (v : ℤ)
     (h01 : 0 < M1) (h02 : 0 < M2) (hk1 : k1s < M1) (hk2 : k2s < M2) (hnz : 1 ≤ k1s ∨ 1 ≤ k2s) :
     ∑ k1 ∈ Finset.range M1, ∑ k2 ∈ Finset.range M2,
       (if k1 = 0 ∧ k2 = 0 then -v else if k1 = k1s ∧ k2 = k2s then v else 0) = 0 := by
@@ -278,7 +278,7 @@ private theorem sum_2d_pair_cancel (M1 M2 k1s k2s : ℕ) (v : ℤ)
   rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
   simp [h01, hk1]
 
-private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool)
+private theorem o (n0 n1 n2 : ℕ) (S : ℕ → ℕ → ℕ → Bool)
     (hStep0 : ∀ k0 k1 k2, 1 ≤ k0 → k0 < n0 → k1 ≤ n1 → k2 ≤ n2 →
       S k0 k1 k2 = true → S (k0 + 1) k1 k2 = true)
     (hCoverNonzero : ∀ k1 k2, k1 ≤ n1 → k2 ≤ n2 → (1 ≤ k1 ∨ 1 ≤ k2) →
@@ -287,9 +287,9 @@ private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → �
       (∃ k0, 1 ≤ k0 ∧ k0 ≤ n0 ∧ S k0 0 0 = true) ∨
       (∃ k0 k1 k2, 1 ≤ k0 ∧ k0 ≤ n0 ∧ k1 ≤ n1 ∧ k2 ≤ n2 ∧ (1 ≤ k1 ∨ 1 ≤ k2) ∧
         S 0 k1 k2 = false ∧ S k0 k1 k2 = true)) :
-    0 ≤ block0Bal n0 n1 n2 S := by
+    0 ≤ s n0 n1 n2 S := by
   by_cases hOrigOK : S 0 0 0 = false ∨ ∃ k0, 1 ≤ k0 ∧ k0 ≤ n0 ∧ S k0 0 0 = true
-  · unfold block0Bal
+  · unfold s
     apply Finset.sum_nonneg
     intro k1 hk1
     apply Finset.sum_nonneg
@@ -298,9 +298,9 @@ private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → �
     refine mul_nonneg (Int.natCast_nonneg _) ?_
     by_cases h00 : k1 = 0 ∧ k2 = 0
     · rw [h00.1, h00.2]
-      exact fiber_nonneg_of_pos_or_false n0 (fun k0 => S k0 0 0)
+      exact q n0 (fun k0 => S k0 0 0)
         (fun k0 h1 hlt => hStep0 k0 0 0 h1 hlt (Nat.zero_le _) (Nat.zero_le _)) hOrigOK
-    · apply fiber_nonneg_of_pos_or_false n0 (fun k0 => S k0 k1 k2)
+    · apply q n0 (fun k0 => S k0 k1 k2)
         (fun k0 h1 hlt => hStep0 k0 k1 k2 h1 hlt (by omega) (by omega))
       cases hS0 : S 0 k1 k2 with
       | false => exact Or.inl rfl
@@ -312,10 +312,10 @@ private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → �
     have hNoPos00 : ¬ ∃ k0, 1 ≤ k0 ∧ k0 ≤ n0 ∧ S k0 0 0 = true := fun hex => hOrigOK (Or.inr hex)
     rcases hOriginCancel hS000 with hPos00 | ⟨k0s, k1s, k2s, hk0s1, hk0sn, hk1sn, hk2sn, hnzs, hS0s, hS1s⟩
     · exact False.elim (hNoPos00 hPos00)
-    · have hBal00 : ((n1.choose 0 * n2.choose 0 : ℕ) : ℤ) * fiberBal n0 (fun k0 => S k0 0 0) = -(n0 : ℤ) := by
+    · have hBal00 : ((n1.choose 0 * n2.choose 0 : ℕ) : ℤ) * w n0 (fun k0 => S k0 0 0) = -(n0 : ℤ) := by
         rw [Nat.choose_zero_right, Nat.choose_zero_right, Nat.mul_one]
-        rw [fiberBal_split_zero]
-        have hRest0 : ∑ k0 ∈ Finset.Ico 1 (n0 + 1), (if S k0 0 0 = true then balInt n0 k0 else 0) = 0 := by
+        rw [z]
+        have hRest0 : ∑ k0 ∈ Finset.Ico 1 (n0 + 1), (if S k0 0 0 = true then u n0 k0 else 0) = 0 := by
           apply Finset.sum_eq_zero
           intro k0 hk0
           rw [Finset.mem_Ico] at hk0
@@ -324,13 +324,13 @@ private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → �
             | false => rfl
             | true => exact False.elim (hNoPos00 ⟨k0, hk0.1, by omega, hSk⟩)
           simp [hf]
-        simp [hS000, balInt_zero, hRest0]
+        simp [hS000, P, hRest0]
       have hBalStar : (n0 : ℤ) ≤
-          ((n1.choose k1s * n2.choose k2s : ℕ) : ℤ) * fiberBal n0 (fun k0 => S k0 k1s k2s) := by
-        have hFge : (n0 : ℤ) ≤ fiberBal n0 (fun k0 => S k0 k1s k2s) := by
-          rw [fiberBal_split_zero]
+          ((n1.choose k1s * n2.choose k2s : ℕ) : ℤ) * w n0 (fun k0 => S k0 k1s k2s) := by
+        have hFge : (n0 : ℤ) ≤ w n0 (fun k0 => S k0 k1s k2s) := by
+          rw [z]
           simp only [hS0s, Bool.false_eq_true, ↓reduceIte, zero_add]
-          exact fiber_pos_implies_ge_n n0 (fun k0 => S k0 k1s k2s)
+          exact D n0 (fun k0 => S k0 k1s k2s)
             (fun k0 h1 hlt => hStep0 k0 k1s k2s h1 hlt hk1sn hk2sn) ⟨k0s, hk0s1, hk0sn, hS1s⟩
         have hCpos : 1 ≤ n1.choose k1s * n2.choose k2s :=
           Nat.mul_pos (Nat.choose_pos hk1sn) (Nat.choose_pos hk2sn)
@@ -340,8 +340,8 @@ private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → �
           (∑ k1 ∈ Finset.range (n1 + 1), ∑ k2 ∈ Finset.range (n2 + 1),
             if k1 = 0 ∧ k2 = 0 then -(n0 : ℤ)
             else if k1 = k1s ∧ k2 = k2s then (n0 : ℤ) else 0) ≤
-          block0Bal n0 n1 n2 S := by
-        unfold block0Bal
+          s n0 n1 n2 S := by
+        unfold s
         apply Finset.sum_le_sum
         intro k1 hk1
         apply Finset.sum_le_sum
@@ -357,12 +357,12 @@ private theorem block0Bal_nonneg_of_fiber_cover (n0 n1 n2 : ℕ) (S : ℕ → �
             exact hBalStar
           · simp only [hss, ↓reduceIte]
             refine mul_nonneg (Int.natCast_nonneg _) ?_
-            apply fiber_nonneg_of_pos_or_false n0 (fun k0 => S k0 k1 k2)
+            apply q n0 (fun k0 => S k0 k1 k2)
               (fun k0 h1 hlt => hStep0 k0 k1 k2 h1 hlt (by omega) (by omega))
             cases hS0 : S 0 k1 k2 with
             | false => exact Or.inl rfl
             | true => exact Or.inr (hCoverNonzero k1 k2 (by omega) (by omega) (by omega) hS0)
-      have hZero := sum_2d_pair_cancel (n1 + 1) (n2 + 1) k1s k2s (n0 : ℤ)
+      have hZero := M (n1 + 1) (n2 + 1) k1s k2s (n0 : ℤ)
         (Nat.succ_pos n1) (Nat.succ_pos n2) (by omega) (by omega) hnzs
       linarith
 
@@ -377,27 +377,27 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
       S k0 k1 k2 = true → S l0 l1 l2 = true → S (max k0 l0) (max k1 l1) (max k2 l2) = true)
     (hNonDeg : ∃ k0 k1 k2, k0 ≤ n0 ∧ k1 ≤ n1 ∧ k2 ≤ n2 ∧
       (1 ≤ k0 ∨ 1 ≤ k1 ∨ 1 ≤ k2) ∧ S k0 k1 k2 = true) :
-    (1 ≤ n0 ∧ 0 ≤ block0Bal n0 n1 n2 S) ∨
-    (1 ≤ n1 ∧ 0 ≤ block1Bal n0 n1 n2 S) ∨
-    (1 ≤ n2 ∧ 0 ≤ block2Bal n0 n1 n2 S) := by
+    (1 ≤ n0 ∧ 0 ≤ s n0 n1 n2 S) ∨
+    (1 ≤ n1 ∧ 0 ≤ R n0 n1 n2 S) ∨
+    (1 ≤ n2 ∧ 0 ≤ T n0 n1 n2 S) := by
   have hProp0 : ∀ k0 k1 k2, 1 ≤ k0 → k0 ≤ n0 → k1 ≤ n1 → k2 ≤ n2 →
       S k0 k1 k2 = true → S n0 k1 k2 = true := fun k0 k1 k2 h1 hle hk1 hk2 hS =>
-    self_union_propagate n0 (fun j => S j k1 k2)
+    t n0 (fun j => S j k1 k2)
       (fun j hj1 hjn => hStep0 j k1 k2 hj1 hjn hk1 hk2) k0 n0 h1 hle (le_refl _) hS
   have hProp1 : ∀ k0 k1 k2, k0 ≤ n0 → 1 ≤ k1 → k1 ≤ n1 → k2 ≤ n2 →
       S k0 k1 k2 = true → S k0 n1 k2 = true := fun k0 k1 k2 hk0 h1 hle hk2 hS =>
-    self_union_propagate n1 (fun j => S k0 j k2)
+    t n1 (fun j => S k0 j k2)
       (fun j hj1 hjn => hStep1 k0 j k2 hk0 hj1 hjn hk2) k1 n1 h1 hle (le_refl _) hS
   have hProp2 : ∀ k0 k1 k2, k0 ≤ n0 → k1 ≤ n1 → 1 ≤ k2 → k2 ≤ n2 →
       S k0 k1 k2 = true → S k0 k1 n2 = true := fun k0 k1 k2 hk0 hk1 h1 hle hS =>
-    self_union_propagate n2 (fun j => S k0 k1 j)
+    t n2 (fun j => S k0 k1 j)
       (fun j hj1 hjn => hStep2 k0 k1 j hk0 hk1 hj1 hjn) k2 n2 h1 hle (le_refl _) hS
 
   by_cases hSing0 : ∃ a, 1 ≤ a ∧ a ≤ n0 ∧ S a 0 0 = true
   · left
     rcases hSing0 with ⟨a, ha1, han, hSa⟩
     refine ⟨by omega, ?_⟩
-    exact block0Bal_nonneg_of_fiber_cover n0 n1 n2 S hStep0
+    exact o n0 n1 n2 S hStep0
       (fun k1 k2 hk1 hk2 _ hS0 => by
         have hj := hUnion 0 k1 k2 a 0 0 (Nat.zero_le _) hk1 hk2 han (Nat.zero_le _) (Nat.zero_le _) hS0 hSa
         rw [show max 0 a = a by omega, show max k1 0 = k1 by omega, show max k2 0 = k2 by omega] at hj
@@ -409,7 +409,7 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
     rcases hSing1 with ⟨b, hb1, hbn, hSb⟩
     refine ⟨by omega, ?_⟩
     rw [block1Bal_eq_perm]
-    exact block0Bal_nonneg_of_fiber_cover n1 n0 n2 (fun k1 k0 k2 => S k0 k1 k2)
+    exact o n1 n0 n2 (fun k1 k0 k2 => S k0 k1 k2)
       (fun k1 k0 k2 h1 hlt hk0 hk2 => hStep1 k0 k1 k2 hk0 h1 hlt hk2)
       (fun k0 k2 hk0 hk2 _ hS0 => by
         have hj := hUnion k0 0 k2 0 b 0 hk0 (Nat.zero_le _) hk2 (Nat.zero_le _) hbn (Nat.zero_le _) hS0 hSb
@@ -422,7 +422,7 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
     rcases hSing2 with ⟨c, hc1, hcn, hSc⟩
     refine ⟨by omega, ?_⟩
     rw [block2Bal_eq_perm]
-    exact block0Bal_nonneg_of_fiber_cover n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2)
+    exact o n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2)
       (fun k2 k0 k1 h1 hlt hk0 hk1 => hStep2 k0 k1 k2 hk0 hk1 h1 hlt)
       (fun k0 k1 hk0 hk1 _ hS0 => by
         have hj := hUnion k0 k1 0 0 0 c hk0 hk1 (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) hcn hS0 hSc
@@ -441,14 +441,14 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
       have hn0 : 1 ≤ n0 := by rcases h110 with ⟨k0, _, hk01, hk0n, _⟩; omega
       have hn1 : 1 ≤ n1 := by rcases hExA with ⟨k1, hk11, hk1n, _⟩; omega
       have hn2 : 1 ≤ n2 := by rcases h011 with ⟨_, k2, _, _, hk21, hk2n, _⟩; omega
-      have hSpecA := findMinPos_spec (fun k1 => S n0 k1 0) n1 n1 1 (le_refl 1) (by omega) hExA
-      have hSpecC := findMinPos_spec (fun k1 => S 0 k1 n2) n1 n1 1 (le_refl 1) (by omega) hExC
-      let a1 := findMinPos (fun k1 => S n0 k1 0) 1 n1
-      let c1 := findMinPos (fun k1 => S 0 k1 n2) 1 n1
+      have hSpecA := G (fun k1 => S n0 k1 0) n1 n1 1 (le_refl 1) (by omega) hExA
+      have hSpecC := G (fun k1 => S 0 k1 n2) n1 n1 1 (le_refl 1) (by omega) hExC
+      let a1 := F (fun k1 => S n0 k1 0) 1 n1
+      let c1 := F (fun k1 => S 0 k1 n2) 1 n1
       by_cases hCmp : a1 ≤ c1
       · left
         refine ⟨hn0, ?_⟩
-        exact block0Bal_nonneg_of_fiber_cover n0 n1 n2 S hStep0
+        exact o n0 n1 n2 S hStep0
           (fun k1 k2 hk1 hk2 hnz hS0 => by
             have hk1_pos : 1 ≤ k1 := by
               by_cases h0 : k1 = 0
@@ -479,7 +479,7 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
       · right; right
         refine ⟨hn2, ?_⟩
         rw [block2Bal_eq_perm]
-        exact block0Bal_nonneg_of_fiber_cover n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2)
+        exact o n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2)
           (fun k2 k0 k1 h1 hlt hk0 hk1 => hStep2 k0 k1 k2 hk0 hk1 h1 hlt)
           (fun k0 k1 hk0 hk1 hnz hS0 => by
             have hk0_pos : 1 ≤ k0 := by
@@ -512,7 +512,7 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
       right; right
       refine ⟨hn2, ?_⟩
       rw [block2Bal_eq_perm]
-      exact block0Bal_nonneg_of_fiber_cover n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2)
+      exact o n2 n0 n1 (fun k2 k0 k1 => S k0 k1 k2)
         (fun k2 k0 k1 h1 hlt hk0 hk1 => hStep2 k0 k1 k2 hk0 hk1 h1 hlt)
         (fun k0 k1 hk0 hk1 hnz hS0 => by
           by_cases h0 : k0 = 0
@@ -541,7 +541,7 @@ private theorem three_block_uc_half_any (n0 n1 n2 : ℕ) (S : ℕ → ℕ → �
     have hn0 : 1 ≤ n0 := by omega
     left
     refine ⟨hn0, ?_⟩
-    exact block0Bal_nonneg_of_fiber_cover n0 n1 n2 S hStep0
+    exact o n0 n1 n2 S hStep0
       (fun k1 k2 hk1 hk2 hnz hS0 => by
         by_cases h1 : k1 = 0
         · subst h1; exact False.elim (hSing2 ⟨k2, by omega, hk2, hS0⟩)
@@ -579,7 +579,7 @@ private theorem subset_union_pair_of_max {α : Type*} [DecidableEq α]
     obtain ⟨V, hVW, hVc⟩ := Finset.exists_subset_card_eq hlW
     refine ⟨W, Subset.rfl, V, hVW, hkW.symm, hVc, Finset.union_eq_left.mpr hVW⟩
 
-private theorem subset_union_step_pair {α : Type*} [DecidableEq α]
+private theorem J {α : Type*} [DecidableEq α]
     (W : Finset α) {k : ℕ} (hk : 1 ≤ k) (hW : W.card = k + 1) :
     ∃ U ⊆ W, ∃ V ⊆ W, U.card = k ∧ V.card = k ∧ U ∪ V = W := by
   have h1 : 1 < W.card := by omega
@@ -595,12 +595,6 @@ private theorem subset_union_step_pair {α : Type*} [DecidableEq α]
       by_cases hxa : x = a
       · subst hxa; right; exact ⟨hab, hx⟩
       · left; exact ⟨hxa, hx⟩
-
-private theorem filter_color_eq_inter {m : ℕ} (c : Fin m → Fin 3) (r : Fin 3)
-    (X : Finset (Fin m)) :
-    X.filter (fun i => c i = r) = X ∩ Finset.univ.filter (fun i => c i = r) := by
-  ext i
-  simp
 
 private theorem inter_block_union {m : ℕ} (B0 B1 B2 U0 U1 U2 : Finset (Fin m))
     (h01 : Disjoint B0 B1) (h02 : Disjoint B0 B2) (h12 : Disjoint B1 B2)
@@ -631,7 +625,7 @@ private theorem inter_block_union {m : ℕ} (B0 B1 B2 U0 U1 U2 : Finset (Fin m))
     · intro hi2
       exact ⟨Or.inr hi2, hU2 hi2⟩
 
-private theorem sum_powerset_card_fn {α : Type*} [DecidableEq α] (B : Finset α) (g : ℕ → ℤ) :
+private theorem y {α : Type*} [DecidableEq α] (B : Finset α) (g : ℕ → ℤ) :
     ∑ U ∈ B.powerset, g U.card =
       ∑ k ∈ Finset.range (B.card + 1), (B.card.choose k : ℤ) * g k := by
   have hmem : ∀ U ∈ B.powerset, U.card ∈ Finset.range (B.card + 1) := fun U hU =>
@@ -644,7 +638,7 @@ private theorem sum_powerset_card_fn {α : Type*} [DecidableEq α] (B : Finset �
   rw [Finset.sum_congr rfl (fun U hU => by rw [(Finset.mem_filter.mp hU).2]),
       Finset.sum_const, hfilt, Finset.card_powersetCard, nsmul_eq_mul]
 
-private theorem sum_powerset_three_blocks {m : ℕ}
+private theorem I {m : ℕ}
     (B0 B1 B2 : Finset (Fin m))
     (hcov : ∀ i : Fin m, i ∈ B0 ∨ i ∈ B1 ∨ i ∈ B2)
     (h01 : Disjoint B0 B1) (h02 : Disjoint B0 B2) (h12 : Disjoint B1 B2)
@@ -689,7 +683,7 @@ private theorem sum_powerset_three_blocks {m : ℕ}
   intro U0 _
   rw [Finset.sum_product]
 
-private theorem sum_card_inter_eq_sum_freq {m : ℕ}
+private theorem H {m : ℕ}
     (A : Finset (Finset (Fin m))) (B : Finset (Fin m)) :
     (∑ X ∈ A, ((X ∩ B).card : ℤ)) =
       ∑ i ∈ B, ((A.filter (fun X => i ∈ X)).card : ℤ) := by
@@ -714,20 +708,20 @@ private theorem exists_freq_ge_half_of_block_nonneg {m : ℕ}
     (hcov : ∀ i : Fin m, i ∈ B0 ∨ i ∈ B1 ∨ i ∈ B2)
     (h01 : Disjoint B0 B1) (h02 : Disjoint B0 B2) (h12 : Disjoint B1 B2)
     (hne : 1 ≤ B0.card)
-    (hbal : 0 ≤ block0Bal B0.card B1.card B2.card S) :
+    (hbal : 0 ≤ s B0.card B1.card B2.card S) :
     ∃ i : Fin m, (1 / 2 : ℚ) * A.card ≤ (A.filter (fun X => i ∈ X)).card := by
-  have hId : block0Bal B0.card B1.card B2.card S =
+  have hId : s B0.card B1.card B2.card S =
       2 * (∑ i ∈ B0, ((A.filter (fun X => i ∈ X)).card : ℤ)) - (B0.card : ℤ) * (A.card : ℤ) := by
-    have hL : block0Bal B0.card B1.card B2.card S =
+    have hL : s B0.card B1.card B2.card S =
         ∑ U0 ∈ B0.powerset, ∑ U1 ∈ B1.powerset, ∑ U2 ∈ B2.powerset,
           (if S U0.card U1.card U2.card = true then (2 * (U0.card : ℤ) - (B0.card : ℤ)) else 0) := by
       have hInner : ∀ k1 ∈ Finset.range (B1.card + 1), ∀ k2 ∈ Finset.range (B2.card + 1),
-          ((B1.card.choose k1 * B2.card.choose k2 : ℕ) : ℤ) * fiberBal B0.card (fun k0 => S k0 k1 k2) =
+          ((B1.card.choose k1 * B2.card.choose k2 : ℕ) : ℤ) * w B0.card (fun k0 => S k0 k1 k2) =
           ((B1.card.choose k1 : ℤ) * ((B2.card.choose k2 : ℤ) *
             ∑ U0 ∈ B0.powerset, if S U0.card k1 k2 = true then (2 * (U0.card : ℤ) - (B0.card : ℤ)) else 0)) := by
         intro k1 _ k2 _
-        rw [sum_powerset_card_fn B0 (fun k0 => if S k0 k1 k2 = true then (2 * (k0 : ℤ) - (B0.card : ℤ)) else 0)]
-        unfold fiberBal balInt
+        rw [y B0 (fun k0 => if S k0 k1 k2 = true then (2 * (k0 : ℤ) - (B0.card : ℤ)) else 0)]
+        unfold w u
         have hcongr : ∑ k0 ∈ Finset.range (B0.card + 1), (B0.card.choose k0 : ℤ) *
               (if S k0 k1 k2 = true then (2 * (k0 : ℤ) - (B0.card : ℤ)) else 0) =
             ∑ k0 ∈ Finset.range (B0.card + 1),
@@ -738,18 +732,18 @@ private theorem exists_freq_ge_half_of_block_nonneg {m : ℕ}
         rw [hcongr]
         push_cast
         ring
-      have hOuter1 : block0Bal B0.card B1.card B2.card S =
+      have hOuter1 : s B0.card B1.card B2.card S =
           ∑ k1 ∈ Finset.range (B1.card + 1), (B1.card.choose k1 : ℤ) *
             ∑ k2 ∈ Finset.range (B2.card + 1), (B2.card.choose k2 : ℤ) *
               ∑ U0 ∈ B0.powerset, if S U0.card k1 k2 = true then (2 * (U0.card : ℤ) - (B0.card : ℤ)) else 0 := by
-        unfold block0Bal
+        unfold s
         apply Finset.sum_congr rfl
         intro k1 hk1
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl (fun k2 hk2 => hInner k1 hk1 k2 hk2)
       rw [hOuter1]
-      simp_rw [← sum_powerset_card_fn B2]
-      simp_rw [← sum_powerset_card_fn B1]
+      simp_rw [← y B2]
+      simp_rw [← y B1]
       have hSwap20 : (∑ U1 ∈ B1.powerset, ∑ U2 ∈ B2.powerset, ∑ U0 ∈ B0.powerset,
           (if S U0.card U1.card U2.card = true then (2 * (U0.card : ℤ) - (B0.card : ℤ)) else 0)) =
           ∑ U1 ∈ B1.powerset, ∑ U0 ∈ B0.powerset, ∑ U2 ∈ B2.powerset,
@@ -758,9 +752,9 @@ private theorem exists_freq_ge_half_of_block_nonneg {m : ℕ}
       rw [hSwap20, Finset.sum_comm]
     have hR : (∑ X ∈ A, (2 * ((X ∩ B0).card : ℤ) - (B0.card : ℤ))) =
         2 * (∑ i ∈ B0, ((A.filter (fun X => i ∈ X)).card : ℤ)) - (B0.card : ℤ) * (A.card : ℤ) := by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sum_card_inter_eq_sum_freq,
+      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, H,
           Finset.sum_const, nsmul_eq_mul, mul_comm (A.card : ℤ)]
-    have hBridge : block0Bal B0.card B1.card B2.card S =
+    have hBridge : s B0.card B1.card B2.card S =
         ∑ X ∈ A, (2 * ((X ∩ B0).card : ℤ) - (B0.card : ℤ)) := by
       rw [hL]
       symm
@@ -774,7 +768,7 @@ private theorem exists_freq_ge_half_of_block_nonneg {m : ℕ}
         apply Finset.sum_congr rfl
         intro X _
         simp only [hSiff X]
-      rw [hEq1, sum_powerset_three_blocks B0 B1 B2 hcov h01 h02 h12]
+      rw [hEq1, I B0 B1 B2 hcov h01 h02 h12]
       apply Finset.sum_congr rfl
       intro U0 hU0
       apply Finset.sum_congr rfl
@@ -815,7 +809,7 @@ private theorem step_of_color_perm {m : ℕ}
     (hSk : S k0 k1 k2 = true) :
     S (k0 + 1) k1 k2 = true := by
   obtain ⟨W, hWB0, hWc⟩ := Finset.exists_subset_card_eq (by omega : k0 + 1 ≤ B0.card)
-  obtain ⟨U0, hU0W, V0, hV0W, hU0c, hV0c, hUV0⟩ := subset_union_step_pair W hk01 hWc
+  obtain ⟨U0, hU0W, V0, hV0W, hU0c, hV0c, hUV0⟩ := J W hk01 hWc
   obtain ⟨U1, hU1B1, hU1c⟩ := Finset.exists_subset_card_eq hk1n
   obtain ⟨U2, hU2B2, hU2c⟩ := Finset.exists_subset_card_eq hk2n
   have hXmem : U0 ∪ U1 ∪ U2 ∈ A := by
@@ -842,7 +836,7 @@ private theorem step_of_color_perm {m : ℕ}
   rw [e0, e1, e2, hWc, hU1c, hU2c] at hUn
   exact hUn
 
-end OMA.FranklThreeBlock
+end e
 
 theorem OMA.solution : OMA.R_UnionClosed_union_closed_R2.H1 := by
   intro m A _hNe huc hEx ⟨c, hinv⟩
@@ -892,19 +886,19 @@ theorem OMA.solution : OMA.R_UnionClosed_union_closed_R2.H1 := by
         rw [hX2, hY2, hk2]
   have hStep0 : ∀ k0 k1 k2, 1 ≤ k0 → k0 < B0.card → k1 ≤ B1.card → k2 ≤ B2.card →
       S k0 k1 k2 = true → S (k0 + 1) k1 k2 = true := fun k0 k1 k2 hk01 hk0n hk1n hk2n hSk =>
-    OMA.FranklThreeBlock.step_of_color_perm A huc B0 B1 B2 h01 h02 h12 S hSiff k0 k1 k2
+    e.step_of_color_perm A huc B0 B1 B2 h01 h02 h12 S hSiff k0 k1 k2
       hk01 hk0n hk1n hk2n hSk
   have hSiff1 : ∀ X : Finset (Fin m),
       X ∈ A ↔ S (X ∩ B0).card (X ∩ B1).card (X ∩ B2).card = true := hSiff
   have hStep1 : ∀ k0 k1 k2, k0 ≤ B0.card → 1 ≤ k1 → k1 < B1.card → k2 ≤ B2.card →
       S k0 k1 k2 = true → S k0 (k1 + 1) k2 = true := fun k0 k1 k2 hk0n hk11 hk1n hk2n hSk =>
-    OMA.FranklThreeBlock.step_of_color_perm A huc B1 B0 B2 h01.symm h12 h02
+    e.step_of_color_perm A huc B1 B0 B2 h01.symm h12 h02
       (fun k1' k0' k2' => S k0' k1' k2')
       (fun X => by simpa only [] using hSiff X)
       k1 k0 k2 hk11 hk1n hk0n hk2n hSk
   have hStep2 : ∀ k0 k1 k2, k0 ≤ B0.card → k1 ≤ B1.card → 1 ≤ k2 → k2 < B2.card →
       S k0 k1 k2 = true → S k0 k1 (k2 + 1) = true := fun k0 k1 k2 hk0n hk1n hk21 hk2n hSk =>
-    OMA.FranklThreeBlock.step_of_color_perm A huc B2 B0 B1 h02.symm h12.symm h01
+    e.step_of_color_perm A huc B2 B0 B1 h02.symm h12.symm h01
       (fun k2' k0' k1' => S k0' k1' k2')
       (fun X => by simpa only [] using hSiff X)
       k2 k0 k1 hk21 hk2n hk0n hk1n hSk
@@ -917,18 +911,18 @@ theorem OMA.solution : OMA.R_UnionClosed_union_closed_R2.H1 := by
     obtain ⟨W0, hW0, hW0c⟩ := Finset.exists_subset_card_eq (Nat.max_le.mpr ⟨hk0, hl0⟩)
     obtain ⟨W1, hW1, hW1c⟩ := Finset.exists_subset_card_eq (Nat.max_le.mpr ⟨hk1, hl1⟩)
     obtain ⟨W2, hW2, hW2c⟩ := Finset.exists_subset_card_eq (Nat.max_le.mpr ⟨hk2, hl2⟩)
-    obtain ⟨U0, hU0W, V0, hV0W, hU0c, hV0c, hUV0⟩ := OMA.FranklThreeBlock.subset_union_pair_of_max W0 hW0c
-    obtain ⟨U1, hU1W, V1, hV1W, hU1c, hV1c, hUV1⟩ := OMA.FranklThreeBlock.subset_union_pair_of_max W1 hW1c
-    obtain ⟨U2, hU2W, V2, hV2W, hU2c, hV2c, hUV2⟩ := OMA.FranklThreeBlock.subset_union_pair_of_max W2 hW2c
+    obtain ⟨U0, hU0W, V0, hV0W, hU0c, hV0c, hUV0⟩ := e.subset_union_pair_of_max W0 hW0c
+    obtain ⟨U1, hU1W, V1, hV1W, hU1c, hV1c, hUV1⟩ := e.subset_union_pair_of_max W1 hW1c
+    obtain ⟨U2, hU2W, V2, hV2W, hU2c, hV2c, hUV2⟩ := e.subset_union_pair_of_max W2 hW2c
     have hXmem : U0 ∪ U1 ∪ U2 ∈ A := by
       rw [hSiff]
-      obtain ⟨e0, e1, e2⟩ := OMA.FranklThreeBlock.inter_block_union B0 B1 B2 U0 U1 U2 h01 h02 h12
+      obtain ⟨e0, e1, e2⟩ := e.inter_block_union B0 B1 B2 U0 U1 U2 h01 h02 h12
         (hU0W.trans hW0) (hU1W.trans hW1) (hU2W.trans hW2)
       rw [e0, e1, e2, hU0c, hU1c, hU2c]
       exact hSk
     have hYmem : V0 ∪ V1 ∪ V2 ∈ A := by
       rw [hSiff]
-      obtain ⟨e0, e1, e2⟩ := OMA.FranklThreeBlock.inter_block_union B0 B1 B2 V0 V1 V2 h01 h02 h12
+      obtain ⟨e0, e1, e2⟩ := e.inter_block_union B0 B1 B2 V0 V1 V2 h01 h02 h12
         (hV0W.trans hW0) (hV1W.trans hW1) (hV2W.trans hW2)
       rw [e0, e1, e2, hV0c, hV1c, hV2c]
       exact hSl
@@ -940,7 +934,7 @@ theorem OMA.solution : OMA.R_UnionClosed_union_closed_R2.H1 := by
       simp only [Finset.mem_union]
       tauto
     rw [hEq, hSiff] at hUn
-    obtain ⟨e0, e1, e2⟩ := OMA.FranklThreeBlock.inter_block_union B0 B1 B2 W0 W1 W2 h01 h02 h12 hW0 hW1 hW2
+    obtain ⟨e0, e1, e2⟩ := e.inter_block_union B0 B1 B2 W0 W1 W2 h01 h02 h12 hW0 hW1 hW2
     rw [e0, e1, e2, hW0c, hW1c, hW2c] at hUn
     exact hUn
   have hNonDeg : ∃ k0 k1 k2, k0 ≤ B0.card ∧ k1 ≤ B1.card ∧ k2 ≤ B2.card ∧
@@ -955,18 +949,18 @@ theorem OMA.solution : OMA.R_UnionClosed_union_closed_R2.H1 := by
     · left; exact Finset.card_pos.mpr ⟨i, Finset.mem_inter.mpr ⟨hiX, hb⟩⟩
     · right; left; exact Finset.card_pos.mpr ⟨i, Finset.mem_inter.mpr ⟨hiX, hb⟩⟩
     · right; right; exact Finset.card_pos.mpr ⟨i, Finset.mem_inter.mpr ⟨hiX, hb⟩⟩
-  rcases OMA.FranklThreeBlock.three_block_uc_half_any B0.card B1.card B2.card S
+  rcases e.three_block_uc_half_any B0.card B1.card B2.card S
       hStep0 hStep1 hStep2 hUnion hNonDeg with ⟨hn0, hb0⟩ | ⟨hn1, hb1⟩ | ⟨hn2, hb2⟩
-  · exact OMA.FranklThreeBlock.exists_freq_ge_half_of_block_nonneg A B0 B1 B2 S
+  · exact e.exists_freq_ge_half_of_block_nonneg A B0 B1 B2 S
       hSiff hcov h01 h02 h12 hn0 hb0
-  · rw [OMA.FranklThreeBlock.block1Bal_eq_perm] at hb1
-    exact OMA.FranklThreeBlock.exists_freq_ge_half_of_block_nonneg A B1 B0 B2
+  · rw [e.block1Bal_eq_perm] at hb1
+    exact e.exists_freq_ge_half_of_block_nonneg A B1 B0 B2
       (fun k1 k0 k2 => S k0 k1 k2)
       (fun X => by simpa only [] using hSiff X)
       (fun i => by rcases hcov i with h | h | h <;> tauto)
       h01.symm h12 h02 hn1 hb1
-  · rw [OMA.FranklThreeBlock.block2Bal_eq_perm] at hb2
-    exact OMA.FranklThreeBlock.exists_freq_ge_half_of_block_nonneg A B2 B0 B1
+  · rw [e.block2Bal_eq_perm] at hb2
+    exact e.exists_freq_ge_half_of_block_nonneg A B2 B0 B1
       (fun k2 k0 k1 => S k0 k1 k2)
       (fun X => by simpa only [] using hSiff X)
       (fun i => by rcases hcov i with h | h | h <;> tauto)

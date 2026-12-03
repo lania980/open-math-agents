@@ -7,7 +7,7 @@ import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.MvPowerSeries.Expand
 import Mathlib.FieldTheory.Finite.Basic
 
-/-! # Coefficientwise continuity of normalized substitution
+/-!  Coefficientwise continuity of normalized substitution
 
 Agreement in degrees below n is divisibility of the difference by xⁿ.
 Composition preserves this agreement when the inner series have
@@ -91,7 +91,7 @@ theorem close_comp {n : ℕ} {a b f g : PS R} (ha : Vanish a) (hb : Vanish b)
 end
 end Conjectures.Reversion
 
-/-! # Integral fixed point for the coupled reversion equations
+/-!  Integral fixed point for the coupled reversion equations
 
 Integrating the inverse relation replaces a division by each coefficient
 index with a polynomial identity. The two resulting equations contract
@@ -203,7 +203,7 @@ theorem transfer_canonical (φ : R →+* S) {k : ℕ} (hk : 0<k) :
 end
 end Conjectures.Reversion
 
-/-! # Recovering the derivative and both substitution inverses
+/-!  Recovering the derivative and both substitution inverses
 
 The integrated equation is the formal identity
 B = 2xA − A² + B(A)ᵖ. Differentiation forces B′ = 2A, since the error
@@ -331,7 +331,7 @@ theorem integer_origin {k : ℕ} (hk : 0<k) {p : Pair ℚ} (h : Defines k p) :
 end
 end Conjectures.Reversion
 
-/-! # Sparse exponents of the defining generating series -/
+/-!  Sparse exponents of the defining generating series -/
 
 namespace Conjectures.Reversion
 open PowerSeries Finset
@@ -413,7 +413,7 @@ theorem canonical_support (k : ℕ) :
 end
 end Conjectures.Reversion
 
-/-! # Divisibility in the binary and ternary reversion equations
+/-!  Divisibility in the binary and ternary reversion equations
 
 The defining pair over the rationals comes from the canonical integral
 pair. Differentiating its second component relates each coefficient of
@@ -428,32 +428,10 @@ noncomputable section
 theorem unique_rational (k : ℕ) (hk : 0<k) : ∃! p : Pair ℚ, Defines k p := by
   exact ⟨canonical ℚ k,canonical_defines hk,fun p h => (integer_origin hk h).trans (transfer_canonical _ hk)⟩
 
-theorem even_derivative (k : ℕ) (hk : 0<k) (j : ℕ) :
-    coeff (2*j+1) (canonical ℤ k).1=((j:ℤ)+1)*coeff (2*j+2) (canonical ℤ k).2 := by
-  have e:=congrArg (coeff (2*j+1)) (derivative_fixed hk (canonical_normal (R:=ℤ) k) (canonical_fixed hk))
-  change coeff (2*j+1) (derivative ℤ (canonical ℤ k).2)=coeff (2*j+1) (2*(canonical ℤ k).1) at e
-  rw [coeff_derivative,show (2:PS ℤ)=C (2:ℤ) by simp,coeff_C_mul] at e
-  push_cast at e
-  linarith
-
-theorem divisibility_binary (n : ℕ) (hn : 0<n) :
-    coeff (2*n-1) (canonical ℤ 1).1=(n:ℤ)*coeff (2*n) (canonical ℤ 1).2 := by
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  simpa only [Nat.mul_succ,Nat.add_sub_cancel,Nat.cast_succ,show 2*j+2-1=2*j+1 by omega] using
-    even_derivative 1 (by decide) j
-
-theorem divisibility_ternary (n : ℕ) (hn : 0<n) :
-    coeff (4*n-3) (canonical ℤ 2).1=((2:ℤ)*n-1)*coeff (4*n-2) (canonical ℤ 2).2 := by
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  have e:=even_derivative 2 (by decide) (2*j)
-  rw [show 4*(j+1)-3=2*(2*j)+1 by omega,show 4*(j+1)-2=2*(2*j)+2 by omega]
-  push_cast at e ⊢
-  linear_combination e
-
 end
 end Conjectures.Reversion
 
-/-! # Residues at prime reversion parameters
+/-!  Residues at prime reversion parameters
 
 At parameter p the correction to the first series vanishes modulo p.
 The second then satisfies B = x²+Bᵖ. Its zero constant term and the
@@ -539,7 +517,7 @@ theorem integer_residue (k : ℕ) (hk : 0<k) [Fact (Nat.Prime (k+1))] (n : ℕ) 
 end
 end Conjectures.Reversion
 
-/-! # Odd coefficients in Hanna’s integral reversion series
+/-!  Odd coefficients in Hanna’s integral reversion series
 
 Proves that the integral coefficient of the second series at degree 2n
 is odd precisely when n is a power of two. Hanna calls the second

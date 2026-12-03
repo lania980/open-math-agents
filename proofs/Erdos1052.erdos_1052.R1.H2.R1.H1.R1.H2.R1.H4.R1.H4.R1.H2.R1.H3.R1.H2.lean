@@ -570,6 +570,14 @@ private theorem Cert.sound {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     · exact ihY (fork_yes h hq hX) hy
     · exact ihN (fork_no h hq) hn
 
+private theorem gen1 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e) {X Y : List ℕ} {N : ℕ}
+    (c : Cert) (h : St P X Y N) {X' Y' : List ℕ} {N' : ℕ}
+    (ih : St P X' Y' N' → False) (hc : c.check [(X', Y', N')] X Y N = true) : False :=
+  Cert.sound C [(X', Y', N')] c h (fun X'' Y'' N'' hm hh => by
+    rw [List.mem_singleton] at hm
+    cases hm
+    exact ih hh) hc
+
 private theorem replay257No19_0 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [8191, 4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8221) : False := by
   refine Cert.sound C []
@@ -626,18 +634,12 @@ private theorem replay257No19_0 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_1 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [8191, 4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8192) : False := by
-  refine Cert.sound C [([8191, 4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 8221)]
-    (.advance 8221 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_0 C hh
+    (h : St P [8191, 4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8192) : False :=
+  gen1 C (.advance 8221 .hole) h (replay257No19_0 C) (by decide +kernel)
 
 private theorem replay257No19_2 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8191) : False := by
-  refine Cert.sound C [([8191, 4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 8192)]
-    (.fork 8191 .hole
+    (h : St P [4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8191) : False :=
+  gen1 C (.fork 8191 .hole
     (.advance 8221
     (.fork 8221
     (.advance 16443
@@ -657,25 +659,15 @@ private theorem replay257No19_2 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.advance 32887
     (.fork 32887
     (.advance 65775 .low)
-    (.advance 65775 .low))))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_1 C hh
+    (.advance 65775 .low))))))))) h (replay257No19_1 C) (by decide +kernel)
 
 private theorem replay257No19_3 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 4112) : False := by
-  refine Cert.sound C [([4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 8191)]
-    (.advance 8191 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_2 C hh
+    (h : St P [4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 4112) : False :=
+  gen1 C (.advance 8191 .hole) h (replay257No19_2 C) (by decide +kernel)
 
 private theorem replay257No19_4 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 4111) : False := by
-  refine Cert.sound C [([4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 4112)]
-    (.fork 4111 .hole
+    (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 4111) : False :=
+  gen1 C (.fork 4111 .hole
     (.advance 8191
     (.fork 8191
     (.advance 16381
@@ -694,29 +686,15 @@ private theorem replay257No19_4 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.advance 16447
     (.fork 16447
     (.advance 32895 .low)
-    (.advance 32895 .low))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_3 C hh
+    (.advance 32895 .low))))))) h (replay257No19_3 C) (by decide +kernel)
 
 private theorem replay257No19_5 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 3327) : False := by
-  refine Cert.sound C [([1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 4111)]
-    (.advance 4111 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_4 C hh
+    (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 3327) : False :=
+  gen1 C (.advance 4111 .hole) h (replay257No19_4 C) (by decide +kernel)
 
 private theorem replay257No19_6 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1664) : False := by
-  refine Cert.sound C [([1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 3327)]
-    (.advance 3327 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_5 C hh
+    (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1664) : False :=
+  gen1 C (.advance 3327 .hole) h (replay257No19_5 C) (by decide +kernel)
 
 private theorem replay257No19_7 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [4111, 631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 8191) : False := by
@@ -756,44 +734,24 @@ private theorem replay257No19_7 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_8 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [4111, 631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 4112) : False := by
-  refine Cert.sound C [([4111, 631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 8191)]
-    (.advance 8191 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_7 C hh
+    (h : St P [4111, 631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 4112) : False :=
+  gen1 C (.advance 8191 .hole) h (replay257No19_7 C) (by decide +kernel)
 
 private theorem replay257No19_9 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 4111) : False := by
-  refine Cert.sound C [([4111, 631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 4112)]
-    (.fork 4111 .hole
+    (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 4111) : False :=
+  gen1 C (.fork 4111 .hole
     (.advance 8191
     (.fork 8191
     (.advance 16381 .low)
-    (.advance 16383 .low)))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_8 C hh
+    (.advance 16383 .low)))) h (replay257No19_8 C) (by decide +kernel)
 
 private theorem replay257No19_10 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 3327) : False := by
-  refine Cert.sound C [([631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 4111)]
-    (.advance 4111 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_9 C hh
+    (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 3327) : False :=
+  gen1 C (.advance 4111 .hole) h (replay257No19_9 C) (by decide +kernel)
 
 private theorem replay257No19_11 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 1664) : False := by
-  refine Cert.sound C [([631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 3327)]
-    (.advance 3327 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_10 C hh
+    (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 1664) : False :=
+  gen1 C (.advance 3327 .hole) h (replay257No19_10 C) (by decide +kernel)
 
 private theorem replay257No19_12 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1663) : False := by
@@ -808,22 +766,12 @@ private theorem replay257No19_12 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_11 C hh
 
 private theorem replay257No19_13 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1263) : False := by
-  refine Cert.sound C [([631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 1663)]
-    (.advance 1663 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_12 C hh
+    (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1263) : False :=
+  gen1 C (.advance 1663 .hole) h (replay257No19_12 C) (by decide +kernel)
 
 private theorem replay257No19_14 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 632) : False := by
-  refine Cert.sound C [([631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 1263)]
-    (.advance 1263 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_13 C hh
+    (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 632) : False :=
+  gen1 C (.advance 1263 .hole) h (replay257No19_13 C) (by decide +kernel)
 
 private theorem replay257No19_15 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 1663) : False := by
@@ -865,22 +813,12 @@ private theorem replay257No19_15 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_16 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 1263) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [631, 157, 127, 103, 31, 19, 257], 1663)]
-    (.advance 1663 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_15 C hh
+    (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 1263) : False :=
+  gen1 C (.advance 1663 .hole) h (replay257No19_15 C) (by decide +kernel)
 
 private theorem replay257No19_17 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 632) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [631, 157, 127, 103, 31, 19, 257], 1263)]
-    (.advance 1263 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_16 C hh
+    (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 632) : False :=
+  gen1 C (.advance 1263 .hole) h (replay257No19_16 C) (by decide +kernel)
 
 private theorem replay257No19_18 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 631) : False := by
@@ -895,85 +833,40 @@ private theorem replay257No19_18 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_17 C hh
 
 private theorem replay257No19_19 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 629) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 631)]
-    (.advance 631 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_18 C hh
+    (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 629) : False :=
+  gen1 C (.advance 631 .hole) h (replay257No19_18 C) (by decide +kernel)
 
 private theorem replay257No19_20 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 315) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 629)]
-    (.advance 629 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_19 C hh
+    (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 315) : False :=
+  gen1 C (.advance 629 .hole) h (replay257No19_19 C) (by decide +kernel)
 
 private theorem replay257No19_21 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 158) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 315)]
-    (.advance 315 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_20 C hh
+    (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 158) : False :=
+  gen1 C (.advance 315 .hole) h (replay257No19_20 C) (by decide +kernel)
 
 private theorem replay257No19_22 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [127, 103, 31, 19, 257] 157) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 158)]
-    (.fork 157 .up .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_21 C hh
+    (h : St P [79, 13, 7, 3, 5] [127, 103, 31, 19, 257] 157) : False :=
+  gen1 C (.fork 157 .up .hole) h (replay257No19_21 C) (by decide +kernel)
 
 private theorem replay257No19_23 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [127, 103, 31, 19, 257] 128) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [127, 103, 31, 19, 257], 157)]
-    (.advance 157 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_22 C hh
+    (h : St P [79, 13, 7, 3, 5] [127, 103, 31, 19, 257] 128) : False :=
+  gen1 C (.advance 157 .hole) h (replay257No19_22 C) (by decide +kernel)
 
 private theorem replay257No19_24 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [103, 31, 19, 257] 127) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [127, 103, 31, 19, 257], 128)]
-    (.fork 127 .up .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_23 C hh
+    (h : St P [79, 13, 7, 3, 5] [103, 31, 19, 257] 127) : False :=
+  gen1 C (.fork 127 .up .hole) h (replay257No19_23 C) (by decide +kernel)
 
 private theorem replay257No19_25 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [103, 31, 19, 257] 104) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [103, 31, 19, 257], 127)]
-    (.advance 127 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_24 C hh
+    (h : St P [79, 13, 7, 3, 5] [103, 31, 19, 257] 104) : False :=
+  gen1 C (.advance 127 .hole) h (replay257No19_24 C) (by decide +kernel)
 
 private theorem replay257No19_26 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [31, 19, 257] 103) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [103, 31, 19, 257], 104)]
-    (.fork 103 .up .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_25 C hh
+    (h : St P [79, 13, 7, 3, 5] [31, 19, 257] 103) : False :=
+  gen1 C (.fork 103 .up .hole) h (replay257No19_25 C) (by decide +kernel)
 
 private theorem replay257No19_27 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 13, 7, 3, 5] [31, 19, 257] 80) : False := by
-  refine Cert.sound C [([79, 13, 7, 3, 5], [31, 19, 257], 103)]
-    (.advance 103 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_26 C hh
+    (h : St P [79, 13, 7, 3, 5] [31, 19, 257] 80) : False :=
+  gen1 C (.advance 103 .hole) h (replay257No19_26 C) (by decide +kernel)
 
 private theorem replay257No19_28 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [103, 13, 7, 3, 5] [79, 31, 19, 257] 104) : False := by
@@ -1013,9 +906,8 @@ private theorem replay257No19_28 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_29 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [79, 31, 19, 257] 103) : False := by
-  refine Cert.sound C [([103, 13, 7, 3, 5], [79, 31, 19, 257], 104)]
-    (.fork 103 .hole
+    (h : St P [13, 7, 3, 5] [79, 31, 19, 257] 103) : False :=
+  gen1 C (.fork 103 .hole
     (.advance 127
     (.fork 127
     (.advance 255
@@ -1046,20 +938,11 @@ private theorem replay257No19_29 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.advance 255
     (.advance 509
     (.advance 1017
-    (.advance 1039 .low))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_28 C hh
+    (.advance 1039 .low))))))) h (replay257No19_28 C) (by decide +kernel)
 
 private theorem replay257No19_30 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [79, 31, 19, 257] 80) : False := by
-  refine Cert.sound C [([13, 7, 3, 5], [79, 31, 19, 257], 103)]
-    (.advance 103 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_29 C hh
+    (h : St P [13, 7, 3, 5] [79, 31, 19, 257] 80) : False :=
+  gen1 C (.advance 103 .hole) h (replay257No19_29 C) (by decide +kernel)
 
 private theorem replay257No19_31 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [31, 19, 257] 79) : False := by
@@ -1074,49 +957,24 @@ private theorem replay257No19_31 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_30 C hh
 
 private theorem replay257No19_32 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [31, 19, 257] 63) : False := by
-  refine Cert.sound C [([13, 7, 3, 5], [31, 19, 257], 79)]
-    (.advance 79 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_31 C hh
+    (h : St P [13, 7, 3, 5] [31, 19, 257] 63) : False :=
+  gen1 C (.advance 79 .hole) h (replay257No19_31 C) (by decide +kernel)
 
 private theorem replay257No19_33 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [31, 19, 257] 32) : False := by
-  refine Cert.sound C [([13, 7, 3, 5], [31, 19, 257], 63)]
-    (.advance 63 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_32 C hh
+    (h : St P [13, 7, 3, 5] [31, 19, 257] 32) : False :=
+  gen1 C (.advance 63 .hole) h (replay257No19_32 C) (by decide +kernel)
 
 private theorem replay257No19_34 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [19, 257] 31) : False := by
-  refine Cert.sound C [([13, 7, 3, 5], [31, 19, 257], 32)]
-    (.fork 31 .up .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_33 C hh
+    (h : St P [13, 7, 3, 5] [19, 257] 31) : False :=
+  gen1 C (.fork 31 .up .hole) h (replay257No19_33 C) (by decide +kernel)
 
 private theorem replay257No19_35 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [19, 257] 27) : False := by
-  refine Cert.sound C [([13, 7, 3, 5], [19, 257], 31)]
-    (.advance 31 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_34 C hh
+    (h : St P [13, 7, 3, 5] [19, 257] 27) : False :=
+  gen1 C (.advance 31 .hole) h (replay257No19_34 C) (by decide +kernel)
 
 private theorem replay257No19_36 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [13, 7, 3, 5] [19, 257] 14) : False := by
-  refine Cert.sound C [([13, 7, 3, 5], [19, 257], 27)]
-    (.advance 27 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_35 C hh
+    (h : St P [13, 7, 3, 5] [19, 257] 14) : False :=
+  gen1 C (.advance 27 .hole) h (replay257No19_35 C) (by decide +kernel)
 
 private theorem replay257No19_37 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [313, 223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 487) : False := by
@@ -1169,18 +1027,12 @@ private theorem replay257No19_37 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_38 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [313, 223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 314) : False := by
-  refine Cert.sound C [([313, 223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 487)]
-    (.advance 487 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_37 C hh
+    (h : St P [313, 223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 314) : False :=
+  gen1 C (.advance 487 .hole) h (replay257No19_37 C) (by decide +kernel)
 
 private theorem replay257No19_39 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 313) : False := by
-  refine Cert.sound C [([313, 223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 314)]
-    (.fork 313 .hole
+    (h : St P [223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 313) : False :=
+  gen1 C (.fork 313 .hole
     (.advance 487
     (.fork 487
     (.advance 975
@@ -1195,25 +1047,15 @@ private theorem replay257No19_39 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.fork 1951
     (.advance 3903 .low)
     (.advance 3903 .low)))
-    (.advance 1951 .low))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_38 C hh
+    (.advance 1951 .low))))))) h (replay257No19_38 C) (by decide +kernel)
 
 private theorem replay257No19_40 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 224) : False := by
-  refine Cert.sound C [([223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 313)]
-    (.advance 313 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_39 C hh
+    (h : St P [223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 224) : False :=
+  gen1 C (.advance 313 .hole) h (replay257No19_39 C) (by decide +kernel)
 
 private theorem replay257No19_41 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 223) : False := by
-  refine Cert.sound C [([223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 224)]
-    (.fork 223 .hole
+    (h : St P [157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 223) : False :=
+  gen1 C (.fork 223 .hole
     (.advance 313
     (.fork 313
     (.advance 487
@@ -1236,20 +1078,11 @@ private theorem replay257No19_41 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.advance 853
     (.fork 853
     (.advance 1707 .low)
-    (.advance 1707 .low)))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_40 C hh
+    (.advance 1707 .low)))))))) h (replay257No19_40 C) (by decide +kernel)
 
 private theorem replay257No19_42 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 158) : False := by
-  refine Cert.sound C [([157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 223)]
-    (.advance 223 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_41 C hh
+    (h : St P [157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 158) : False :=
+  gen1 C (.advance 223 .hole) h (replay257No19_41 C) (by decide +kernel)
 
 private theorem replay257No19_43 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [127, 79, 61, 31, 7, 3, 5] [157, 13, 19, 257] 223) : False := by
@@ -1290,13 +1123,8 @@ private theorem replay257No19_43 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_44 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [127, 79, 61, 31, 7, 3, 5] [157, 13, 19, 257] 158) : False := by
-  refine Cert.sound C [([127, 79, 61, 31, 7, 3, 5], [157, 13, 19, 257], 223)]
-    (.advance 223 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_43 C hh
+    (h : St P [127, 79, 61, 31, 7, 3, 5] [157, 13, 19, 257] 158) : False :=
+  gen1 C (.advance 223 .hole) h (replay257No19_43 C) (by decide +kernel)
 
 private theorem replay257No19_45 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 157) : False := by
@@ -1311,13 +1139,8 @@ private theorem replay257No19_45 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_44 C hh
 
 private theorem replay257No19_46 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 128) : False := by
-  refine Cert.sound C [([127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 157)]
-    (.advance 157 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_45 C hh
+    (h : St P [127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 128) : False :=
+  gen1 C (.advance 157 .hole) h (replay257No19_45 C) (by decide +kernel)
 
 private theorem replay257No19_47 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 61, 31, 7, 3, 5] [127, 13, 19, 257] 157) : False := by
@@ -1378,13 +1201,8 @@ private theorem replay257No19_47 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_48 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 61, 31, 7, 3, 5] [127, 13, 19, 257] 128) : False := by
-  refine Cert.sound C [([79, 61, 31, 7, 3, 5], [127, 13, 19, 257], 157)]
-    (.advance 157 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_47 C hh
+    (h : St P [79, 61, 31, 7, 3, 5] [127, 13, 19, 257] 128) : False :=
+  gen1 C (.advance 157 .hole) h (replay257No19_47 C) (by decide +kernel)
 
 private theorem replay257No19_49 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 61, 31, 7, 3, 5] [13, 19, 257] 127) : False := by
@@ -1399,13 +1217,8 @@ private theorem replay257No19_49 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_48 C hh
 
 private theorem replay257No19_50 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 61, 31, 7, 3, 5] [13, 19, 257] 80) : False := by
-  refine Cert.sound C [([79, 61, 31, 7, 3, 5], [13, 19, 257], 127)]
-    (.advance 127 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_49 C hh
+    (h : St P [79, 61, 31, 7, 3, 5] [13, 19, 257] 80) : False :=
+  gen1 C (.advance 127 .hole) h (replay257No19_49 C) (by decide +kernel)
 
 private theorem replay257No19_51 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [61, 31, 7, 3, 5] [79, 13, 19, 257] 127) : False := by
@@ -1453,13 +1266,8 @@ private theorem replay257No19_51 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_52 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [61, 31, 7, 3, 5] [79, 13, 19, 257] 80) : False := by
-  refine Cert.sound C [([61, 31, 7, 3, 5], [79, 13, 19, 257], 127)]
-    (.advance 127 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_51 C hh
+    (h : St P [61, 31, 7, 3, 5] [79, 13, 19, 257] 80) : False :=
+  gen1 C (.advance 127 .hole) h (replay257No19_51 C) (by decide +kernel)
 
 private theorem replay257No19_53 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [61, 31, 7, 3, 5] [13, 19, 257] 79) : False := by
@@ -1474,13 +1282,8 @@ private theorem replay257No19_53 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_52 C hh
 
 private theorem replay257No19_54 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [61, 31, 7, 3, 5] [13, 19, 257] 62) : False := by
-  refine Cert.sound C [([61, 31, 7, 3, 5], [13, 19, 257], 79)]
-    (.advance 79 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_53 C hh
+    (h : St P [61, 31, 7, 3, 5] [13, 19, 257] 62) : False :=
+  gen1 C (.advance 79 .hole) h (replay257No19_53 C) (by decide +kernel)
 
 private theorem replay257No19_55 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 31, 7, 3, 5] [61, 13, 19, 257] 127) : False := by
@@ -1540,18 +1343,12 @@ private theorem replay257No19_55 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_56 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [79, 31, 7, 3, 5] [61, 13, 19, 257] 80) : False := by
-  refine Cert.sound C [([79, 31, 7, 3, 5], [61, 13, 19, 257], 127)]
-    (.advance 127 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_55 C hh
+    (h : St P [79, 31, 7, 3, 5] [61, 13, 19, 257] 80) : False :=
+  gen1 C (.advance 127 .hole) h (replay257No19_55 C) (by decide +kernel)
 
 private theorem replay257No19_57 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [31, 7, 3, 5] [61, 13, 19, 257] 79) : False := by
-  refine Cert.sound C [([79, 31, 7, 3, 5], [61, 13, 19, 257], 80)]
-    (.fork 79 .hole
+    (h : St P [31, 7, 3, 5] [61, 13, 19, 257] 79) : False :=
+  gen1 C (.fork 79 .hole
     (.advance 127
     (.fork 127
     (.advance 139
@@ -1573,20 +1370,11 @@ private theorem replay257No19_57 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.advance 223
     (.fork 223
     (.advance 447 .low)
-    (.advance 433 .low)))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_56 C hh
+    (.advance 433 .low)))))))) h (replay257No19_56 C) (by decide +kernel)
 
 private theorem replay257No19_58 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [31, 7, 3, 5] [61, 13, 19, 257] 62) : False := by
-  refine Cert.sound C [([31, 7, 3, 5], [61, 13, 19, 257], 79)]
-    (.advance 79 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_57 C hh
+    (h : St P [31, 7, 3, 5] [61, 13, 19, 257] 62) : False :=
+  gen1 C (.advance 79 .hole) h (replay257No19_57 C) (by decide +kernel)
 
 private theorem replay257No19_59 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [31, 7, 3, 5] [13, 19, 257] 61) : False := by
@@ -1601,13 +1389,8 @@ private theorem replay257No19_59 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_58 C hh
 
 private theorem replay257No19_60 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [31, 7, 3, 5] [13, 19, 257] 32) : False := by
-  refine Cert.sound C [([31, 7, 3, 5], [13, 19, 257], 61)]
-    (.advance 61 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_59 C hh
+    (h : St P [31, 7, 3, 5] [13, 19, 257] 32) : False :=
+  gen1 C (.advance 61 .hole) h (replay257No19_59 C) (by decide +kernel)
 
 private theorem replay257No19_61 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [31, 13, 19, 257] 79) : False := by
@@ -1646,22 +1429,12 @@ private theorem replay257No19_61 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   exact List.not_mem_nil hm
 
 private theorem replay257No19_62 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [7, 3, 5] [31, 13, 19, 257] 63) : False := by
-  refine Cert.sound C [([7, 3, 5], [31, 13, 19, 257], 79)]
-    (.advance 79 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_61 C hh
+    (h : St P [7, 3, 5] [31, 13, 19, 257] 63) : False :=
+  gen1 C (.advance 79 .hole) h (replay257No19_61 C) (by decide +kernel)
 
 private theorem replay257No19_63 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [7, 3, 5] [31, 13, 19, 257] 32) : False := by
-  refine Cert.sound C [([7, 3, 5], [31, 13, 19, 257], 63)]
-    (.advance 63 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_62 C hh
+    (h : St P [7, 3, 5] [31, 13, 19, 257] 32) : False :=
+  gen1 C (.advance 63 .hole) h (replay257No19_62 C) (by decide +kernel)
 
 private theorem replay257No19_64 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [13, 19, 257] 31) : False := by
@@ -1676,22 +1449,12 @@ private theorem replay257No19_64 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_63 C hh
 
 private theorem replay257No19_65 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [7, 3, 5] [13, 19, 257] 27) : False := by
-  refine Cert.sound C [([7, 3, 5], [13, 19, 257], 31)]
-    (.advance 31 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_64 C hh
+    (h : St P [7, 3, 5] [13, 19, 257] 27) : False :=
+  gen1 C (.advance 31 .hole) h (replay257No19_64 C) (by decide +kernel)
 
 private theorem replay257No19_66 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [7, 3, 5] [13, 19, 257] 14) : False := by
-  refine Cert.sound C [([7, 3, 5], [13, 19, 257], 27)]
-    (.advance 27 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_65 C hh
+    (h : St P [7, 3, 5] [13, 19, 257] 14) : False :=
+  gen1 C (.advance 27 .hole) h (replay257No19_65 C) (by decide +kernel)
 
 private theorem replay257No19_67 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [19, 257] 13) : False := by
@@ -1706,18 +1469,12 @@ private theorem replay257No19_67 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     exact replay257No19_66 C hh
 
 private theorem replay257No19_68 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [7, 3, 5] [19, 257] 8) : False := by
-  refine Cert.sound C [([7, 3, 5], [19, 257], 13)]
-    (.advance 13 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_67 C hh
+    (h : St P [7, 3, 5] [19, 257] 8) : False :=
+  gen1 C (.advance 13 .hole) h (replay257No19_67 C) (by decide +kernel)
 
 private theorem replay257No19_69 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [3, 5] [19, 257] 7) : False := by
-  refine Cert.sound C [([7, 3, 5], [19, 257], 8)]
-    (.fork 7 .hole
+    (h : St P [3, 5] [19, 257] 7) : False :=
+  gen1 C (.fork 7 .hole
     (.advance 15
     (.advance 29
     (.advance 31
@@ -1733,29 +1490,15 @@ private theorem replay257No19_69 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (.advance 127 .low)
     (.advance 127 .low)))))
     (.advance 63
-    (.advance 79 .low))))))) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_68 C hh
+    (.advance 79 .low))))))) h (replay257No19_68 C) (by decide +kernel)
 
 private theorem replay257No19_70 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [3, 5] [19, 257] 5) : False := by
-  refine Cert.sound C [([3, 5], [19, 257], 7)]
-    (.advance 7 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_69 C hh
+    (h : St P [3, 5] [19, 257] 5) : False :=
+  gen1 C (.advance 7 .hole) h (replay257No19_69 C) (by decide +kernel)
 
 private theorem replay257No19_71 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
-    (h : St P [3, 5] [19, 257] 3) : False := by
-  refine Cert.sound C [([3, 5], [19, 257], 5)]
-    (.advance 5 .hole) h ?_ (by decide +kernel)
-  intro X Y N hm hh
-  rw [List.mem_singleton] at hm
-  cases hm
-  exact replay257No19_70 C hh
+    (h : St P [3, 5] [19, 257] 3) : False :=
+  gen1 C (.advance 5 .hole) h (replay257No19_70 C) (by decide +kernel)
 
 theorem no19 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h5 : 5 ∈ P) (h19 : 19 ∉ P) (h257 : 257 ∉ P) : False := by

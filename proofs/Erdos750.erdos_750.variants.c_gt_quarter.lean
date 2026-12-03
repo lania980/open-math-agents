@@ -1,64 +1,41 @@
 import FormalConjectures.ErdosProblems.«750»
-open Finset
-open scoped BigOperators
+
+/-!
+Argument: take the shift graph on ordered pairs of distinct elements of an infinite type (the darts of
+the complete graph on `ULift ℕ`, two darts being adjacent when one ends where the other starts).
+A colouring with finitely many colours would make the map sending `a` to the set of colours of darts
+starting at `a` injective into a finite type. For a finite set `S` of darts, the darts of `S` leaving a
+vertex set `d` form an independent set; averaging over all `d` in the powerset of a finite `t` containing
+all endpoints, some `d` is left by at least a quarter of `S`.
+
+Reused from the incumbent proof: the shift graph, the finite palette injectivity argument for infinite
+chromatic number, the directed cuts as independent sets, the endpoint set from the two images of `S`,
+double counting over `t.powerset`, the count
+`2 ^ (#t - 2)` of the sets separating a given pair, and the final estimate from `1 / 4 < c`.
+New here: pairs of distinct elements via `Dart`/`DartAdj`/`fromRel` (no ordering, no trichotomy), the
+separating sets bounded below by the interval `Icc {a} (t.erase b)`, a maximal cut combined with
+`card_mul_le_card_mul`, and `t` enlarged by `Infinite.exists_superset_card_eq` to have two spare elements.
+-/
+open Finset SimpleGraph
 
 theorem OMA.solution : type_of% @Erdos750.erdos_750.variants.c_gt_quarter := by
   classical
-  intro c hc
-  let V := ULift {p : ℕ × ℕ // p.1 < p.2}
-  let G : SimpleGraph V := {
-    Adj u v := u.down.1.2 = v.down.1.1 ∨ v.down.1.2 = u.down.1.1
-    symm := ⟨fun _ _ h => h.symm⟩
-    loopless := ⟨fun u h => u.down.2.ne (h.elim Eq.symm Eq.symm)⟩ }
-  refine ⟨V, G, ?_, fun m S hm hSm => ?_⟩
-  · by_contra h
-    obtain ⟨k, ⟨col⟩⟩ := G.chromaticNumber_ne_top_iff_exists.mp h
-    let pal (a : ℕ) : Set (Fin k) := {cl | ∃ b : ℕ, ∃ hab : a < b, col ⟨⟨(a, b), hab⟩⟩ = cl}
-    have sep (a b : ℕ) (hab : a < b) : pal a ≠ pal b := fun he => by
-      have hmb : col ⟨⟨(a, b), hab⟩⟩ ∈ pal b := by rw [← he]; exact ⟨b, hab, rfl⟩
-      obtain ⟨d, hbd, e⟩ := hmb
-      exact col.valid (v := ⟨⟨(b, d), hbd⟩⟩) (w := ⟨⟨(a, b), hab⟩⟩) (.inr rfl) e
-    haveI : Finite ℕ := Finite.of_injective pal fun a b h => by
-      rcases lt_trichotomy a b with h1 | rfl | h1
-      · exact (sep a b h1 h).elim
-      · rfl
-      · exact (sep b a h1 h.symm).elim
-    exact not_finite ℕ
-  · have hf : S.Finite := Set.finite_of_ncard_ne_zero (by omega)
-    let s := hf.toFinset
-    have hs : s.card = m := (Set.ncard_eq_toFinset_card S hf).symm.trans hSm
-    let t := s.image (fun v => v.down.1.1) ∪ s.image (fun v => v.down.1.2)
-    let cut (d : Finset ℕ) := s.filter fun v => v.down.1.1 ∈ d ∧ v.down.1.2 ∉ d
-    have lm (v : V) (hv : v ∈ s) : v.down.1.1 ∈ t := mem_union_left _ (mem_image_of_mem _ hv)
-    have rm (v : V) (hv : v ∈ s) : v.down.1.2 ∈ t := mem_union_right _ (mem_image_of_mem _ hv)
-    have ht : 2 ≤ t.card := by
-      obtain ⟨v, hv⟩ := card_pos.mp (by omega : 0 < s.card)
-      exact (card_pair v.down.2.ne).symm.trans_le (card_le_card fun x hx => by
-        rcases mem_insert.mp hx with rfl | hx; · exact lm v hv
-        · exact mem_singleton.mp hx ▸ rm v hv)
-    have hcuts : ∀ {a b}, a ∈ t → b ∈ t → a ≠ b →
-        (t.powerset.filter fun d => a ∈ d ∧ b ∉ d).card = 2 ^ (t.card - 2) := fun {a b} ha hb hab => by
-      calc _ = ((t.erase a).erase b).powerset.card := card_bij (fun d _ => d.erase a)
-            (fun d hd => by obtain ⟨hd, _, hdb⟩ := mem_filter.mp hd
-                            exact mem_powerset.mpr (subset_erase.mpr ⟨erase_subset_erase a (mem_powerset.mp hd), notMem_mono (erase_subset a d) hdb⟩))
-            (fun d hd e he h => by simpa [(mem_filter.mp hd).2.1, (mem_filter.mp he).2.1] using congrArg (insert a) h)
-            (fun d hd => by obtain ⟨hdt, hdb⟩ := subset_erase.mp (mem_powerset.mp hd)
-                            exact ⟨insert a d, mem_filter.mpr ⟨mem_powerset.mpr (insert_subset ha (hdt.trans (erase_subset a t))),
-                              mem_insert_self _ _, by simp [hab.symm, hdb]⟩, by simp [notMem_mono hdt (notMem_erase a t)]⟩)
-        _ = _ := by rw [card_powerset, card_erase_of_mem (mem_erase.mpr ⟨hab.symm, hb⟩), card_erase_of_mem ha, Nat.sub_sub]
-    have hsum : ∑ d ∈ t.powerset, (cut d).card = m * 2 ^ (t.card - 2) := by
-      calc _ = ∑ v ∈ s, (t.powerset.filter fun d => v.down.1.1 ∈ d ∧ v.down.1.2 ∉ d).card := by simp only [cut, card_filter]; rw [sum_comm]
-        _ = ∑ _v ∈ s, 2 ^ (t.card - 2) := sum_congr rfl fun v hv => hcuts (lm v hv) (rm v hv) v.down.2.ne
-        _ = _ := by simp [hs]
-    have h4 : 2 ^ t.card = 4 * 2 ^ (t.card - 2) := by conv_lhs => rw [show t.card = 2 + (t.card - 2) by omega, pow_add]; norm_num
-    obtain ⟨d, _, hdc⟩ : ∃ d ∈ t.powerset, m ≤ 4 * (cut d).card := exists_le_of_sum_le (powerset_nonempty _) <| by
-      simp only [sum_const, card_powerset, nsmul_eq_mul, ← mul_sum, hsum, h4]; exact le_of_eq (by ac_rfl)
-    refine ⟨(cut d : Set V), fun v hv => hf.mem_toFinset.mp (mem_filter.mp hv).1,
-      fun u hu v hv _ hadj => by
-        obtain ⟨_, hua, hub⟩ := mem_filter.mp hu; obtain ⟨_, hva, hvb⟩ := mem_filter.mp hv
-        rcases hadj with h | h; exact hub (h ▸ hva); exact hvb (h ▸ hua), ?_⟩
-    have hdc' : (m : ℝ) ≤ 4 * ((cut d).card : ℝ) := by exact_mod_cast hdc
-    have hc' : (1 / 4 : ℝ) < (c : ℝ) := by exact_mod_cast hc
-    rw [tsub_le_iff_right, Set.ncard_coe_finset]
-    exact_mod_cast (show (m : ℝ) / 2 ≤ ((cut d).card : ℝ) + (c : ℝ) * m by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hc'.le) (Nat.cast_nonneg (α := ℝ) m)])
+  refine fun c hc => ⟨_, fromRel (⊤ : SimpleGraph (ULift ℕ)).DartAdj, by_contra fun h =>
+    let ⟨_, ⟨f⟩⟩ := chromaticNumber_ne_top_iff_exists.1 h
+    not_injective_infinite_finite (fun a => f '' {v | v.fst = a}) fun a b h => by_contra fun n =>
+      let ⟨v, e, j⟩ := h.le ⟨⟨(a, b), n⟩, rfl, rfl⟩
+      absurd j (f.valid ⟨by grind, .inr e.symm⟩), ?_⟩
+  rintro _ S hm rfl
+  obtain ⟨S, rfl⟩ := (Set.finite_of_ncard_pos hm).exists_finset_coe
+  let C (d : Finset _) := S.filter fun v => v.fst ∈ d ∧ v.snd ∉ d
+  obtain ⟨t, ht, e⟩ := Infinite.exists_superset_card_eq (S.image (·.fst) ∪ S.image (·.snd)) _ (Nat.le_add_right _ 2)
+  obtain ⟨d, -, h⟩ := exists_max_image _ (C · |>.card) ⟨_, mem_powerset_self t⟩
+  have h := card_mul_le_card_mul _ (m := 2 ^ (#t - 2)) (fun v hv => by
+    have : v.fst ∈ t ∧ v.snd ∈ t ∧ v.fst ≠ v.snd := by grind [v.adj.ne]
+    exact .trans (by simp [*, card_Icc_finset]) (card_le_card (s := Icc {v.fst} (t.erase v.snd)) fun x => by simp +contextual [bipartiteAbove, subset_erase])) h
+  rw [card_powerset, e, pow_add, mul_comm, mul_assoc] at h
+  have h := Nat.le_of_mul_le_mul_left h (by simp)
+  refine ⟨C d, by grind, fun u p v q _ j => by grind [fromRel_adj, DartAdj], ?_⟩
+  rify at h hc
+  simp [← NNReal.coe_le_coe]
+  nlinarith

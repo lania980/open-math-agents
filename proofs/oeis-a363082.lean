@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a363082
 
 /-!
-# The divisor-sum inequality on A363082 and its equality cases
+ The divisor-sum inequality on A363082 and its equality cases
 
 Proof and Lean formalization for bdolan02, assisted by Codex (gpt-6.2-astra).
 Michael De Vlieger defined A363082. Antti Karttunen proposed the inclusion in
@@ -348,10 +348,6 @@ lemma small_numbers_sharp : ∀ i : Fin 999,
       ((smallBounds m).1 = (smallBounds m).2 → m = 1 ∨ m = 2 ∨ m = 4) := by
   decide +kernel
 
-lemma small_numbers : ∀ i : Fin 998, smallNumerical (i.val+2) := by
-  intro i
-  exact (small_numbers_sharp ⟨i.val+1, by omega⟩).1
-
 lemma small_members : ∀ p ∈ smallPrimes, p.Prime := by decide +kernel
 
 lemma bound_power {n m p : ℕ} (hn : n ≠ 0) (eqn : n = rad n * m)
@@ -673,73 +669,6 @@ theorem a363082_inclusion (n : ℕ) (hn : InA363082 n) :
   by_cases small : m < 1000
   · exact Karttunen.small_inequality pos hm small eqn forced
   · exact Karttunen.large_inequality pos (by omega) eqn forced
-
-/-- Equality in the divisor-sum bound on A393981. -/
-theorem equality_cases {n : ℕ} (hn : 0 < n) (thin : n / rad n < q n) :
-    unitarySum n + sqfreeDivSum n = 2*n ↔ n = 1 ∨ n = 4 ∨ n = 24 := by
-  let m := n / rad n
-  have eqn : n = rad n * m := (Nat.mul_div_cancel' (Nat.prod_primeFactors_dvd n)).symm
-  have hm : 0 < m := Nat.pos_of_ne_zero fun h0 =>
-    hn.ne' (by simpa only [h0, mul_zero] using eqn)
-  have forced (p : ℕ) (pp : p.Prime) (hp : p ≤ m) : p ∈ n.primeFactors := by
-    refine Nat.mem_primeFactors.mpr ⟨pp, ?_, hn.ne'⟩
-    by_contra absent
-    have least : q n ≤ p := Nat.sInf_le (s := {p : ℕ | p.Prime ∧ ¬ p ∣ n}) ⟨pp, absent⟩
-    exact (not_lt_of_ge (least.trans hp)) thin
-  constructor
-  · intro equal
-    by_cases small : m < 1000
-    · exact (small_inequality_cases hn hm small eqn forced).2 equal
-    · have bound := large_unitary hn (by omega) eqn forced
-      have pos : 0 < sqfreeDivSum n := by
-        rw [squarefree_product hn.ne']
-        exact Finset.prod_pos (fun _ _ => by omega)
-      omega
-  · rintro (rfl | rfl | rfl) <;> decide +kernel
-
-/-- A finite divisibility check for membership of the three witnesses in A393981. -/
-private theorem below_missing {n p : ℕ} (witness : p.Prime ∧ ¬ p ∣ n)
-    (small : ∀ i : Fin (n / rad n + 1), i.val.Prime → i.val ∣ n) :
-    n / rad n < q n := by
-  have spec : (q n).Prime ∧ ¬ q n ∣ n :=
-    Nat.sInf_mem (s := {p : ℕ | p.Prime ∧ ¬ p ∣ n}) ⟨p, witness⟩
-  by_contra! h
-  exact spec.2 (small ⟨q n, by omega⟩ spec.1)
-
-/-- The exact intersection of A393981 with Karttunen's equality sequence A325963. -/
-theorem a393981_intersection (n : ℕ) :
-    (0 < n ∧ n / rad n < q n ∧ unitarySum n + sqfreeDivSum n = 2*n) ↔
-      n = 1 ∨ n = 4 ∨ n = 24 := by
-  constructor
-  · rintro ⟨pos, thin, equal⟩
-    exact (equality_cases pos thin).mp equal
-  · rintro (rfl | rfl | rfl)
-    · exact ⟨by decide, below_missing (p := 2) (by decide) (by decide +kernel), by decide +kernel⟩
-    · exact ⟨by decide, below_missing (p := 3) (by decide) (by decide +kernel), by decide +kernel⟩
-    · exact ⟨by decide, below_missing (p := 5) (by decide) (by decide +kernel), by decide +kernel⟩
-
-/-- The unique equality case under the original A363082 membership conditions. -/
-theorem a363082_intersection (n : ℕ) :
-    (InA363082 n ∧ unitarySum n + sqfreeDivSum n = 2*n) ↔ n = 24 := by
-  constructor
-  · rintro ⟨⟨pos, nonfree, nonpower, thin⟩, equal⟩
-    have below : n / rad n < q n := Nat.div_lt_of_lt_mul (by simpa only [Nat.mul_comm] using thin)
-    rcases (equality_cases pos below).mp equal with rfl | rfl | h
-    · exact (nonfree (by decide +kernel)).elim
-    · have pp : IsPrimePow (4 : ℕ) := by rw [isPrimePow_iff_card_primeFactors_eq_one]; decide +kernel
-      exact (nonpower pp).elim
-    · exact h
-  · rintro rfl
-    obtain ⟨pos, thin, equal⟩ := (a393981_intersection 24).mpr (Or.inr (Or.inr rfl))
-    exact ⟨⟨pos, by decide +kernel, by rw [isPrimePow_iff_card_primeFactors_eq_one]; decide +kernel,
-      (Nat.div_lt_iff_lt_mul (by decide +kernel : 0 < rad 24)).mp thin⟩, equal⟩
-
-theorem strict_on_a363082 {n : ℕ} (mem : InA363082 n) :
-    2*n < unitarySum n + sqfreeDivSum n ↔ n ≠ 24 := by
-  have lower := (a363082_inclusion n mem).2.2
-  have equal_iff : unitarySum n + sqfreeDivSum n = 2*n ↔ n = 24 := by
-    simpa only [mem, true_and] using a363082_intersection n
-  omega
 
 end Karttunen
 

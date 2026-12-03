@@ -18,22 +18,6 @@ lemma g_nonneg (x : ℝ) : 0 ≤ g x := Real.log_nonneg (by have := Real.exp_pos
 lemma g_le (x : ℝ) : g x ≤ Real.exp (-x) := by
   have := Real.log_le_sub_one_of_pos (show 0 < 1 + Real.exp (-x) by positivity)
   unfold g; linarith
-lemma g_anti : Antitone g := by
-  intro a b h
-  unfold g
-  exact Real.log_le_log (by positivity) (by
-    have := Real.exp_le_exp.2 (neg_le_neg h); linarith)
-lemma g_le_log2 (x : ℝ) (hx : 0 ≤ x) : g x ≤ Real.log 2 := by
-  have := g_anti hx
-  refine this.trans (le_of_eq ?_)
-  unfold g; norm_num
-
-lemma exp_int : IntegrableOn (fun x : ℝ => Real.exp (-x)) (Set.Ioi 0) := integrableOn_exp_neg_Ioi 0
-
-lemma g_int : IntegrableOn g (Set.Ioi 0) := by
-  refine Integrable.mono' exp_int g_cont.aestronglyMeasurable ?_
-  exact Eventually.of_forall fun x => by rw [Real.norm_of_nonneg (g_nonneg x)]; exact g_le x
-
 lemma alt_sum : HasSum (fun m : ℕ => (-1 : ℝ) ^ m / ((m:ℝ) + 1) ^ 2) κ := by
   have h2 := hasSum_zeta_two
   have h1 : HasSum (fun m : ℕ => 1 / ((m:ℝ) + 1) ^ 2) (π ^ 2 / 6) := by
@@ -147,31 +131,13 @@ lemma int_exp (m : ℤ) : ∫ θ in (-π)..π, Complex.exp (Complex.I * m * θ) 
     rw [this, sub_self, zero_div]
 
 
-/-! ### Fermi function -/
+/-!  Fermi function -/
 
 noncomputable def P (y : ℝ) : ℝ := 1 / (1 + Real.exp y)
 noncomputable def r (y : ℝ) : ℝ := P y * (1 - P y)
 
-lemma P_pos (y : ℝ) : 0 < P y := by unfold P; positivity
-lemma P_lt (y : ℝ) : P y < 1 := by
-  unfold P; rw [div_lt_one (by positivity)]; linarith [Real.exp_pos y]
-lemma P_le (y : ℝ) : P y ≤ Real.exp (-y) := by
-  unfold P; rw [Real.exp_neg, ← one_div]
-  exact one_div_le_one_div_of_le (Real.exp_pos y) (by linarith)
-lemma r_pos (y : ℝ) : 0 < r y := mul_pos (P_pos y) (by linarith [P_lt y])
-lemma r_le (y : ℝ) : r y ≤ P y := mul_le_of_le_one_right (P_pos y).le (by linarith [P_pos y])
 lemma P_cont : Continuous P := by
   unfold P; exact continuous_const.div (by fun_prop) (fun y => by positivity)
-lemma r_cont : Continuous r := by unfold r; have := P_cont; fun_prop
-
-lemma P_deriv (y : ℝ) : HasDerivAt P (-r y) y := by
-  have h := ((Real.hasDerivAt_exp y).const_add 1).inv (by positivity)
-  refine (show HasDerivAt P _ y from h.congr_of_eventuallyEq (Eventually.of_forall fun z => by unfold P; rw [one_div]; rfl)).congr_deriv ?_
-  unfold r P
-  have : 1 + Real.exp y ≠ 0 := by positivity
-  field_simp
-  ring
-
 lemma g_deriv (y : ℝ) : HasDerivAt g (-P y) y := by
   have h0 : HasDerivAt (fun y : ℝ => 1 + Real.exp (-y)) (Real.exp (-y) * (-1)) y :=
     ((hasDerivAt_neg y).exp).const_add 1
@@ -183,30 +149,7 @@ lemma g_deriv (y : ℝ) : HasDerivAt g (-P y) y := by
   field_simp
   ring
 
-lemma r_deriv (y : ℝ) : HasDerivAt r (-(r y * (1 - 2 * P y))) y := by
-  have h := (P_deriv y).mul ((P_deriv y).const_sub 1)
-  refine (show HasDerivAt r _ y from h).congr_deriv ?_
-  unfold r; ring
-
-lemma r_ge (y : ℝ) (h1 : |y| ≤ 1) : 19/100 ≤ r y := by
-  have e1 := Real.exp_one_lt_d9
-  have e2 := Real.exp_one_gt_d9
-  have h := abs_le.1 h1
-  have a1 : Real.exp y ≤ Real.exp 1 := Real.exp_le_exp.2 h.2
-  have a2 : Real.exp (-1) ≤ Real.exp y := Real.exp_le_exp.2 h.1
-  have a3 : Real.exp (-1) * Real.exp 1 = 1 := by rw [← Real.exp_add]; simp
-  have hp := Real.exp_pos y
-  set x := Real.exp y with hx
-  have hr : r y = x / (1 + x) ^ 2 := by
-    unfold r P; rw [← hx]; field_simp; ring
-  rw [hr, le_div_iff₀ (by positivity)]
-  have b1 : 1 ≤ x * Real.exp 1 := by
-    have := mul_le_mul_of_nonneg_right a2 (Real.exp_pos 1).le
-    linarith
-  have b2 : (x - Real.exp 1) * (x * Real.exp 1 - 1) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
-  nlinarith
-
-/-! ### Riemann sums -/
+/-!  Riemann sums -/
 
 lemma riemann (h β : ℝ → ℝ) (hc : Continuous h) (hβ : ∀ x y, 0 ≤ x → x ≤ y → |h y - h x| ≤ β y - β x)
     (s : ℝ) (hs : 0 < s) (n : ℕ) :
@@ -237,51 +180,7 @@ lemma riemann (h β : ℝ → ℝ) (hc : Continuous h) (hβ : ∀ x y, 0 ≤ x �
     rw [abs_le]
     constructor <;> push_cast at * <;> linarith
 
-lemma trapezoid (f f' : ℝ → ℝ) (hf : ∀ u, HasDerivAt f (f' u) u) (hm : Monotone f') (s : ℝ) (hs : 0 < s) (n : ℕ) :
-    |∑ i ∈ range n, s * f (s * (i + 1)) + s * (f 0 - f (s * n)) / 2 - ∫ u in (0:ℝ)..(s * n), f u| ≤
-      s ^ 2 / 2 * (f' (s * n) - f' 0) := by
-  have hc : Continuous f := continuous_iff_continuousAt.2 fun u => (hf u).continuousAt
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hi : ∀ a b, IntervalIntegrable f volume a b := fun a b => hc.intervalIntegrable a b
-    rw [sum_range_succ, ← intervalIntegral.integral_add_adjacent_intervals (hi 0 (s * n)) (hi (s * n) (s * ((n + 1 : ℕ) : ℝ)))]
-    set a := s * (n:ℝ) with ha
-    have hb : s * ((n + 1 : ℕ) : ℝ) = a + s := by rw [ha]; push_cast; ring
-    have hb' : s * ((n:ℝ) + 1) = a + s := by rw [ha]; ring
-    rw [hb, hb']
-    have key : ∀ u, a ≤ u → u ≤ a + s → f a + f' a * (u - a) ≤ f u ∧ f u ≤ f a + f' (a+s) * (u - a) := by
-      intro u h1 h2
-      rcases h1.eq_or_lt with h | h
-      · subst h; simp
-      · obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_slope f f' h hc.continuousOn (fun x _ => hf x)
-        have hu : 0 < u - a := by linarith
-        rw [eq_div_iff hu.ne'] at hc2
-        have m1 : f' a ≤ f' c := hm hc1.1.le
-        have m2 : f' c ≤ f' (a+s) := hm (by linarith [hc1.2])
-        constructor <;> nlinarith
-    have hlin : ∀ d : ℝ, ∫ u in a..(a+s), (f a + d * (u - a)) = s * f a + d * (s ^ 2 / 2) := by
-      intro d
-      rw [intervalIntegral.integral_add (by simp) (Continuous.intervalIntegrable (by fun_prop) _ _),
-        intervalIntegral.integral_const, intervalIntegral.integral_const_mul,
-        intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _) (by simp), integral_id,
-        intervalIntegral.integral_const]
-      simp only [smul_eq_mul]; ring
-    have l1 : s * f a + f' a * (s ^ 2 / 2) ≤ ∫ u in a..(a+s), f u := by
-      rw [← hlin]
-      exact intervalIntegral.integral_mono_on (by linarith) (Continuous.intervalIntegrable (by fun_prop) _ _) (hi _ _)
-        fun u hu => (key u hu.1 hu.2).1
-    have l2 : ∫ u in a..(a+s), f u ≤ s * f a + f' (a+s) * (s ^ 2 / 2) := by
-      rw [← hlin]
-      exact intervalIntegral.integral_mono_on (by linarith) (hi _ _) (Continuous.intervalIntegrable (by fun_prop) _ _)
-        fun u hu => (key u hu.1 hu.2).2
-    obtain ⟨k1, k2⟩ := key (a+s) (by linarith) le_rfl
-    rw [add_sub_cancel_left] at k1 k2
-    have := abs_le.1 ih
-    rw [abs_le]
-    constructor <;> nlinarith
-
-/-! ### the integrals -/
+/-!  the integrals -/
 
 noncomputable def Dd (ℓ x : ℝ) : ℝ := ∫ u in (0:ℝ)..x, g (u - ℓ)
 
@@ -304,35 +203,6 @@ lemma g_tail (x : ℝ) : κ - Real.exp (-x) ≤ ∫ v in (0:ℝ)..x, g v ∧ (0 
   · linarith
   · intro _; linarith
 
-lemma g_neg (v : ℝ) : g (-v) = v + g v := by
-  unfold g
-  rw [neg_neg]
-  have : 1 + Real.exp v = Real.exp v * (1 + Real.exp (-v)) := by
-    rw [mul_add, ← Real.exp_add]; simp; ring
-  rw [this, Real.log_mul (Real.exp_pos v).ne' (by positivity), Real.log_exp]
-
-lemma Dd_eq (ℓ x : ℝ) : Dd ℓ x = ℓ ^ 2 / 2 + (∫ v in (0:ℝ)..ℓ, g v) + ∫ v in (0:ℝ)..(x - ℓ), g v := by
-  have hi : ∀ a b, IntervalIntegrable g volume a b := fun a b => g_cont.intervalIntegrable a b
-  unfold Dd
-  rw [intervalIntegral.integral_comp_sub_right g ℓ, zero_sub,
-    ← intervalIntegral.integral_add_adjacent_intervals (hi (-ℓ) 0) (hi 0 (x - ℓ))]
-  congr 1
-  have h := intervalIntegral.integral_comp_neg (a := 0) (b := ℓ) g
-  rw [neg_zero] at h
-  rw [← h]
-  simp only [g_neg]
-  rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _) (hi _ _), integral_id]
-  ring
-
-lemma Dd_bounds (ℓ x : ℝ) (h0 : 0 ≤ ℓ) (hx : ℓ ≤ x) :
-    ℓ ^ 2 / 2 + 2 * κ - Real.exp (-ℓ) - Real.exp (-(x - ℓ)) ≤ Dd ℓ x ∧ Dd ℓ x ≤ ℓ ^ 2 / 2 + 2 * κ := by
-  rw [Dd_eq]
-  have a := g_tail ℓ
-  have b := g_tail (x - ℓ)
-  have := a.2 h0
-  have := b.2 (by linarith)
-  constructor <;> linarith [a.1, b.1]
-
 lemma int_uP (ℓ x : ℝ) : ∫ u in (0:ℝ)..x, u * P (u - ℓ) = Dd ℓ x - x * g (x - ℓ) := by
   have hc : Continuous fun u => u * P (u - ℓ) := by have := P_cont; fun_prop
   have hd : ∀ u ∈ Set.uIcc 0 x, HasDerivAt (fun u => Dd ℓ u - u * g (u - ℓ)) (u * P (u - ℓ)) u := by
@@ -343,120 +213,9 @@ lemma int_uP (ℓ x : ℝ) : ∫ u in (0:ℝ)..x, u * P (u - ℓ) = Dd ℓ x - x
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable _ _)]
   simp [Dd]
 
-lemma int_u2r (ℓ x : ℝ) : ∫ u in (0:ℝ)..x, u ^ 2 * r (u - ℓ) = 2 * Dd ℓ x - 2 * x * g (x - ℓ) - x ^ 2 * P (x - ℓ) := by
-  have hc : Continuous fun u => u ^ 2 * r (u - ℓ) := by have := r_cont; fun_prop
-  have hd : ∀ u ∈ Set.uIcc 0 x, HasDerivAt (fun u => 2 * (Dd ℓ u - u * g (u - ℓ)) - u ^ 2 * P (u - ℓ)) (u ^ 2 * r (u - ℓ)) u := by
-    intro u _
-    have h1 : HasDerivAt (fun u => g (u - ℓ)) (-P (u - ℓ)) u := (g_deriv (u - ℓ)).comp_sub_const u ℓ
-    have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-    refine ((((Dd_deriv ℓ u).sub ((hasDerivAt_id u).mul h1)).const_mul 2).sub ((hasDerivAt_pow 2 u).mul h2)).congr_deriv ?_
-    simp; ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable _ _)]
-  simp [Dd]; ring
-
-lemma mono_of_deriv (β h β' h' : ℝ → ℝ) (hβ : ∀ u, HasDerivAt β (β' u) u) (hh : ∀ u, HasDerivAt h (h' u) u)
-    (hle : ∀ u, 0 ≤ u → |h' u| ≤ β' u) (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : |h y - h x| ≤ β y - β x := by
-  have aux : ∀ φ φ' : ℝ → ℝ, (∀ u, HasDerivAt φ (φ' u) u) → (∀ u, 0 ≤ u → 0 ≤ φ' u) → φ x ≤ φ y := by
-    intro φ φ' hφ h0
-    have : MonotoneOn φ (Set.Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      (fun u _ => (hφ u).continuousAt.continuousWithinAt) (fun u _ => (hφ u).differentiableAt.differentiableWithinAt)
-      (fun u hu => by rw [(hφ u).deriv]; rw [interior_Ici] at hu; exact h0 u (le_of_lt hu))
-    exact this hx (hx.trans hxy) hxy
-  have h1 := aux (fun u => β u - h u) _ (fun u => (hβ u).sub (hh u)) (fun u hu => by have := abs_le.1 (hle u hu); linarith)
-  have h2 := aux (fun u => β u + h u) _ (fun u => (hβ u).add (hh u)) (fun u hu => by have := abs_le.1 (hle u hu); linarith)
-  rw [abs_le]; constructor <;> linarith
-
 section sums
 variable (ℓ s : ℝ) (hs : 0 < s) (n : ℕ)
 include hs
-
-lemma sum_g : |∑ i ∈ range n, g (s * (i + 1) - ℓ) + (g (-ℓ) - g (s * n - ℓ)) / 2 - Dd ℓ (s * n) / s| ≤ s / 2 := by
-  have h := trapezoid (fun u => g (u - ℓ)) (fun u => -P (u - ℓ)) (fun u => (g_deriv (u - ℓ)).comp_sub_const u ℓ) ?_ s hs n
-  · have e : ∑ i ∈ range n, s * g (s * (i + 1) - ℓ) + s * (g (0 - ℓ) - g (s * n - ℓ)) / 2 - ∫ u in (0:ℝ)..(s * n), g (u - ℓ) =
-        s * (∑ i ∈ range n, g (s * (i + 1) - ℓ) + (g (-ℓ) - g (s * n - ℓ)) / 2 - Dd ℓ (s * n) / s) := by
-      rw [← mul_sum, zero_sub]; unfold Dd; field_simp
-    beta_reduce at h
-    rw [e, abs_mul, abs_of_pos hs] at h
-    have h3 : s ^ 2 / 2 * (-P (s * n - ℓ) - -P (0 - ℓ)) ≤ s * (s / 2) := by
-      have := P_pos (s * n - ℓ)
-      have := P_lt (0 - ℓ)
-      nlinarith [sq_nonneg s]
-    exact le_of_mul_le_mul_left (h.trans h3) hs
-  · have : Antitone P := antitone_of_deriv_nonpos (fun y => (P_deriv y).differentiableAt) fun y => by
-      rw [(P_deriv y).deriv]; linarith [r_pos y]
-    intro a b hab
-    exact neg_le_neg (this (by linarith))
-
-lemma sum_P : |s ^ 2 * ∑ i ∈ range n, ((i:ℝ) + 1) * P (s * (i + 1) - ℓ) - (Dd ℓ (s * n) - s * n * g (s * n - ℓ))| ≤
-    2 * s * g (-ℓ) := by
-  have hU : 0 ≤ s * n := by positivity
-  have h := riemann (fun u => u * P (u - ℓ)) (fun u => -(u * P (u - ℓ)) - 2 * g (u - ℓ)) (by have := P_cont; fun_prop)
-    (fun x y hx hxy => mono_of_deriv _ _ (fun u => P (u - ℓ) + u * r (u - ℓ)) (fun u => P (u - ℓ) - u * r (u - ℓ))
-      (fun u => by
-        have h1 : HasDerivAt (fun u => g (u - ℓ)) (-P (u - ℓ)) u := (g_deriv (u - ℓ)).comp_sub_const u ℓ
-        have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-        refine (((hasDerivAt_id u).mul h2).neg.sub (h1.const_mul 2)).congr_deriv ?_
-        simp; ring)
-      (fun u => by
-        have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-        refine ((hasDerivAt_id u).mul h2).congr_deriv ?_
-        simp; ring)
-      (fun u hu => by
-        have := P_pos (u - ℓ)
-        have := mul_nonneg hu (r_pos (u - ℓ)).le
-        rw [abs_le]; constructor <;> linarith) x y hx hxy) s hs n
-  rw [int_uP] at h
-  have e : ∑ i ∈ range n, s * (s * ((i:ℝ) + 1) * P (s * (i + 1) - ℓ)) = s ^ 2 * ∑ i ∈ range n, ((i:ℝ) + 1) * P (s * (i + 1) - ℓ) := by
-    rw [mul_sum]; exact sum_congr rfl fun i _ => by ring
-  beta_reduce at h
-  rw [e] at h
-  refine h.trans ?_
-  rw [zero_sub, zero_mul]
-  have a1 := mul_nonneg hU (P_pos (s * n - ℓ)).le
-  have a2 := g_nonneg (s * n - ℓ)
-  have : s * (-(s * n * P (s * n - ℓ)) - 2 * g (s * n - ℓ) - (-0 - 2 * g (-ℓ))) ≤ s * (2 * g (-ℓ)) :=
-    mul_le_mul_of_nonneg_left (by linarith) hs.le
-  linarith
-
-lemma sum_r : |s ^ 3 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ) -
-    (2 * Dd ℓ (s * n) - 2 * (s * n) * g (s * n - ℓ) - (s * n) ^ 2 * P (s * n - ℓ))| ≤ s * (2 * g (-ℓ) + 2 * Dd ℓ (s * n)) := by
-  have hU : 0 ≤ s * n := by positivity
-  have h := riemann (fun u => u ^ 2 * r (u - ℓ)) (fun u => -((2 * u + u ^ 2) * P (u - ℓ)) - 2 * g (u - ℓ) + 2 * (Dd ℓ u - u * g (u - ℓ)))
-    (by have := r_cont; fun_prop)
-    (fun x y hx hxy => mono_of_deriv _ _ (fun u => (2 * u + u ^ 2) * r (u - ℓ))
-      (fun u => 2 * u * r (u - ℓ) - u ^ 2 * (r (u - ℓ) * (1 - 2 * P (u - ℓ))))
-      (fun u => by
-        have h1 : HasDerivAt (fun u => g (u - ℓ)) (-P (u - ℓ)) u := (g_deriv (u - ℓ)).comp_sub_const u ℓ
-        have h2 : HasDerivAt (fun u => P (u - ℓ)) (-r (u - ℓ)) u := (P_deriv (u - ℓ)).comp_sub_const u ℓ
-        have h3 : HasDerivAt (fun u : ℝ => 2 * u + u ^ 2) (2 * 1 + 2 * u) u := by
-          refine (((hasDerivAt_id u).const_mul 2).add (hasDerivAt_pow 2 u)).congr_deriv ?_
-          simp
-        refine (((h3.mul h2).neg.sub (h1.const_mul 2)).add (((Dd_deriv ℓ u).sub ((hasDerivAt_id u).mul h1)).const_mul 2)).congr_deriv ?_
-        simp; ring)
-      (fun u => by
-        have h2 : HasDerivAt (fun u => r (u - ℓ)) (-(r (u - ℓ) * (1 - 2 * P (u - ℓ)))) u := (r_deriv (u - ℓ)).comp_sub_const u ℓ
-        refine ((hasDerivAt_pow 2 u).mul h2).congr_deriv ?_
-        simp; ring)
-      (fun u hu => by
-        have a0 := (r_pos (u - ℓ)).le
-        have a1 := mul_nonneg hu a0
-        have a2 := mul_nonneg (sq_nonneg u) a0
-        have a3 := mul_nonneg a2 (P_pos (u - ℓ)).le
-        have a4 := mul_nonneg a2 (sub_nonneg.2 (P_lt (u - ℓ)).le)
-        rw [abs_le]; constructor <;> nlinarith) x y hx hxy) s hs n
-  rw [int_u2r] at h
-  have e : ∑ i ∈ range n, s * ((s * ((i:ℝ) + 1)) ^ 2 * r (s * (i + 1) - ℓ)) = s ^ 3 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ) := by
-    rw [mul_sum]; exact sum_congr rfl fun i _ => by ring
-  beta_reduce at h
-  rw [e] at h
-  refine h.trans (mul_le_mul_of_nonneg_left ?_ hs.le)
-  have a1 := mul_nonneg (by positivity : 0 ≤ 2 * (s * n) + (s * n) ^ 2) (P_pos (s * n - ℓ)).le
-  have a2 := g_nonneg (s * n - ℓ)
-  have a3 := mul_nonneg hU a2
-  have : Dd ℓ 0 = 0 := by simp [Dd]
-  rw [this, zero_sub]
-  norm_num
-  linarith
 
 lemma sum_exp : s * ∑ i ∈ range n, Real.exp (-(s * (i + 1)) / 4) ≤ 4 := by
   have h : ∀ i ∈ range n, s * Real.exp (-(s * (i + 1)) / 4) ≤ 4 * Real.exp (-(s * i) / 4) - 4 * Real.exp (-(s * ((i + 1 : ℕ) : ℝ)) / 4) := by
@@ -474,54 +233,9 @@ lemma sum_exp : s * ∑ i ∈ range n, Real.exp (-(s * (i + 1)) / 4) ≤ 4 := by
   simp
   positivity
 
-lemma sum_cube (hℓ : 0 ≤ ℓ) : s ^ 4 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 3 * r (s * (i + 1) - ℓ) ≤
-    4 * ℓ * (s ^ 3 * ∑ i ∈ range n, ((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ)) + 192 := by
-  have hterm : ∀ i ∈ range n, s ^ 4 * (((i:ℝ) + 1) ^ 3 * r (s * (i + 1) - ℓ)) ≤
-      4 * ℓ * (s ^ 3 * (((i:ℝ) + 1) ^ 2 * r (s * (i + 1) - ℓ))) + 48 * (s * Real.exp (-(s * (i + 1)) / 4)) := by
-    intro i _
-    set u := s * ((i:ℝ) + 1) with hu
-    have hu0 : 0 < u := by positivity
-    have e1 : s ^ 4 * (((i:ℝ) + 1) ^ 3 * r (u - ℓ)) = s * (u ^ 3 * r (u - ℓ)) := by rw [hu]; ring
-    have e2 : 4 * ℓ * (s ^ 3 * (((i:ℝ) + 1) ^ 2 * r (u - ℓ))) + 48 * (s * Real.exp (-u / 4)) =
-      s * (4 * ℓ * (u ^ 2 * r (u - ℓ)) + 48 * Real.exp (-u / 4)) := by rw [hu]; ring
-    rw [e1, e2]
-    refine mul_le_mul_of_nonneg_left ?_ hs.le
-    have hr := r_pos (u - ℓ)
-    by_cases hc : u ≤ 4 * ℓ
-    · have : u ^ 3 * r (u - ℓ) ≤ 4 * ℓ * (u ^ 2 * r (u - ℓ)) := by
-        calc u ^ 3 * r (u - ℓ) = u * (u ^ 2 * r (u - ℓ)) := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_right hc (by positivity)
-      have := Real.exp_pos (-u/4)
-      linarith
-    · have hc' := not_le.1 hc
-      have r1 : r (u - ℓ) ≤ Real.exp (-u/4) * Real.exp (-u/2) := by
-        refine (r_le _).trans ((P_le _).trans ?_)
-        rw [← Real.exp_add]
-        exact Real.exp_le_exp.2 (by linarith)
-      have r2 : u ^ 3 * Real.exp (-u/2) ≤ 48 := by
-        have h1 := Real.pow_div_factorial_le_exp (u/2) (by positivity) 3
-        have h2 : Real.exp (-u/2) * Real.exp (u/2) = 1 := by rw [← Real.exp_add]; ring_nf; simp
-        have h3 : u ^ 3 ≤ 48 * Real.exp (u/2) := by
-          norm_num [Nat.factorial] at h1
-          rw [div_pow] at h1
-          linarith
-        calc u ^ 3 * Real.exp (-u/2) ≤ 48 * Real.exp (u/2) * Real.exp (-u/2) := mul_le_mul_of_nonneg_right h3 (Real.exp_pos _).le
-          _ = 48 * (Real.exp (-u/2) * Real.exp (u/2)) := by ring
-          _ = 48 := by rw [h2, mul_one]
-      have : u ^ 3 * r (u - ℓ) ≤ 48 * Real.exp (-u/4) := by
-        calc u ^ 3 * r (u - ℓ) ≤ u ^ 3 * (Real.exp (-u/4) * Real.exp (-u/2)) := mul_le_mul_of_nonneg_left r1 (by positivity)
-          _ = (u ^ 3 * Real.exp (-u/2)) * Real.exp (-u/4) := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_right r2 (Real.exp_pos _).le
-      have : 0 ≤ 4 * ℓ * (u ^ 2 * r (u - ℓ)) := by positivity
-      linarith
-  have h := sum_le_sum hterm
-  rw [sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum] at h
-  have := sum_exp s hs n
-  linarith
-
 end sums
 
-/-! ### Bose functions -/
+/-!  Bose functions -/
 
 /-- `u/(e^u-1)`, value `1` at `0` -/
 noncomputable def h1 (u : ℝ) : ℝ := (dslope Real.exp 0 u)⁻¹
@@ -551,7 +265,6 @@ noncomputable def h2 (u : ℝ) : ℝ := h1 u ^ 2 * Real.exp u
 
 lemma em_pos (u : ℝ) (h : 0 < u) : 0 < Real.exp u - 1 := by have := Real.one_lt_exp_iff.2 h; linarith
 lemma bm_pos (u : ℝ) (h : 0 < u) : 0 < bm u := one_div_pos.2 (em_pos u h)
-lemma br_pos (u : ℝ) (h : 0 < u) : 0 < br u := by have := bm_pos u h; unfold br; positivity
 lemma h1_bm (u : ℝ) (h : 0 < u) : h1 u = u * bm u := by rw [h1_eq u h.ne']; unfold bm; ring
 lemma h2_br (u : ℝ) (h : 0 < u) : h2 u = u ^ 2 * br u := by
   have := (em_pos u h).ne'
@@ -639,7 +352,7 @@ lemma h1_decay (u : ℝ) (h : 1 ≤ u) : h1 u ≤ 2 * (u * Real.exp (-u)) := by
   have : u * Real.exp (-u) * Real.exp u = u := by rw [mul_assoc, h3, mul_one]
   nlinarith
 
-/-! ### integrals of Bose functions -/
+/-!  integrals of Bose functions -/
 
 lemma h1_rel (u : ℝ) (h : 0 ≤ u) : h1 u = u * P u + h1 (2 * u) := by
   rcases h.eq_or_lt with h | h
@@ -695,7 +408,7 @@ lemma Ih2 (U : ℝ) (hU : 0 ≤ U) : ∫ u in (0:ℝ)..U, h2 u = 2 * Ih U - U * 
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hU hc hd (h2_cont.intervalIntegrable _ _)]
   simp [Ih]
 
-/-! ### one geometric factor -/
+/-!  one geometric factor -/
 
 /-- normalized characteristic function -/
 noncomputable def Ge (m x : ℝ) : ℂ := (1 - (m:ℂ) * (Complex.exp (Complex.I * x) - 1))⁻¹
@@ -878,7 +591,7 @@ namespace QDist
 open Finset Filter MeasureTheory
 open scoped Topology Real
 
-/-! ### parameters -/
+/-!  parameters -/
 
 /-- `s = π/√(6n)` -/
 noncomputable def ss (n : ℕ) : ℝ := Real.sqrt (2 * κ / n)
@@ -1172,7 +885,7 @@ lemma Vtau_lim : Tendsto (fun n => V n * τ n ^ 2) atTop (𝓝 1) := by
   rw [tau_sq hn, Real.norm_eq_abs, show V n * (ss n ^ 3 / (4 * κ)) = ss n ^ 3 * V n / (4 * κ) by ring]
   exact V_bd hn
 
-/-! ### the characteristic function -/
+/-!  the characteristic function -/
 
 noncomputable def Φ (n : ℕ) (θ : ℝ) : ℂ := ∏ i ∈ range n, Ge (mk n i) (((i:ℝ) + 1) * θ)
 noncomputable def Ψ (n : ℕ) (t : ℝ) : ℂ := Φ n (τ n * t) * Complex.exp (-(Complex.I * (n * (τ n * t) : ℝ)))
@@ -1258,7 +971,7 @@ lemma clt (t : ℝ) : Tendsto (fun n => Ψ n t) atTop (𝓝 ((Real.exp (-(t ^ 2 
     unfold mu; rw [sum_mul]; exact sum_congr rfl fun i _ => by ring
   rw [this]; push_cast; ring
 
-/-! ### decay -/
+/-!  decay -/
 
 lemma r_window (u : ℝ) (h1 : 1 ≤ u) (h2 : u ≤ 2) : 15/100 ≤ bm u * (1 + bm u) ∧ bm u * (1 + bm u) ≤ 1 := by
   have e1 := Real.exp_one_lt_d9
@@ -1552,7 +1265,7 @@ lemma far_small : ∀ᶠ n : ℕ in atTop, (1 + (π / τ n) ^ 2) * Real.exp (-(1
         have : E / ss n ^ 3 * (50 * 100000 ^ 3) < 1 * 100000 ^ 3 := by linarith
         linarith
 
-/-! ### dominated convergence -/
+/-!  dominated convergence -/
 
 noncomputable def Kk (n : ℕ) (t : ℝ) : ℂ := Set.indicator (Set.Ioc (-(π / τ n)) (π / τ n)) (Ψ n) t
 
@@ -1619,7 +1332,7 @@ lemma Kk_int : Tendsto (fun n => ∫ t, Kk n t) atTop (𝓝 ((Real.sqrt (2 * π)
   · exact Kk_bound.mono fun n h => Eventually.of_forall h
   · exact (integrable_exp_neg_mul_sq (by norm_num)).add integrable_inv_one_add_sq
 
-/-! ### the Euler product and eta -/
+/-!  the Euler product and eta -/
 
 noncomputable def Pf (N : ℕ) (s : ℝ) : ℝ := ∏ i ∈ range N, (1 - Real.exp (-(s * (i + 1))))
 noncomputable def Lf (s : ℝ) : ℝ := ‖∏' n : ℕ, (1 - (Complex.exp (-(s:ℂ))) ^ (n + 1))‖
@@ -1846,7 +1559,7 @@ lemma Z_lim : Tendsto (fun n : ℕ => (Pf n (ss n))⁻¹ * Real.exp (-(ss n * n)
   rw [show (Pf n (ss n))⁻¹ * Real.exp (-(ss n * n)) * Real.sqrt (2 * π / ss n) = (Pf n (ss n))⁻¹ * (Real.exp (-(ss n * n)) * Real.sqrt (2 * π / ss n)) from mul_assoc _ _ _, e]
   field_simp
 
-/-! ### coefficients -/
+/-!  coefficients -/
 
 /-- number of partitions -/
 noncomputable def pp (n : ℕ) : ℝ := (Fintype.card (Nat.Partition n) : ℝ)
@@ -2105,121 +1818,15 @@ namespace QDist
 open Finset Filter MeasureTheory
 open scoped Topology Real
 
-/-! ### partitions with a given part -/
+/-!  partitions with a given part -/
 
 open scoped Classical in
-/-- total multiplicity of `m` over all partitions of `n` -/
-noncomputable def cm (n m : ℕ) : ℕ := ∑ P : Nat.Partition n, P.parts.count m
-
-def addPart (n m : ℕ) (hm : 0 < m) (hmn : m ≤ n) (Q : Nat.Partition (n - m)) : Nat.Partition n where
-  parts := m ::ₘ Q.parts
-  parts_pos := by
-    intro i hi
-    rcases Multiset.mem_cons.1 hi with h | h
-    · rw [h]; exact hm
-    · exact Q.parts_pos h
-  parts_sum := by rw [Multiset.sum_cons, Q.parts_sum]; omega
-
-lemma addPart_inj (n m : ℕ) (hm : 0 < m) (hmn : m ≤ n) : Function.Injective (addPart n m hm hmn) := by
-  intro Q Q' h
-  have := congrArg Nat.Partition.parts h
-  unfold addPart at this
-  exact Nat.Partition.ext ((Multiset.cons_inj_right m).1 this)
-
 open scoped Classical in
-lemma sum_mem (n m : ℕ) (hm : 0 < m) (hmn : m ≤ n) (f : Nat.Partition n → ℕ) :
-    ∑ P ∈ univ.filter (fun P : Nat.Partition n => m ∈ P.parts), f P = ∑ Q : Nat.Partition (n - m), f (addPart n m hm hmn Q) := by
-  symm
-  refine sum_bij (fun Q _ => addPart n m hm hmn Q) ?_ ?_ ?_ ?_
-  · intro Q _
-    exact mem_filter.2 ⟨mem_univ _, Multiset.mem_cons_self m Q.parts⟩
-  · intro Q _ Q' _ h; exact addPart_inj n m hm hmn h
-  · intro P hP
-    have hmem := (mem_filter.1 hP).2
-    refine ⟨⟨P.parts.erase m, fun {i} hi => P.parts_pos (Multiset.mem_of_mem_erase hi), ?_⟩, mem_univ _, ?_⟩
-    · have h := P.parts_sum
-      rw [← Multiset.cons_erase hmem, Multiset.sum_cons] at h
-      omega
-    · exact Nat.Partition.ext (Multiset.cons_erase hmem)
-  · intro Q _; rfl
-
 lemma pp_nonneg (n : ℕ) : 0 ≤ pp n := Nat.cast_nonneg _
 
 open scoped Classical in
-lemma cm_rec (n m : ℕ) (hm : 0 < m) (hmn : m ≤ n) : (cm n m : ℝ) = cm (n - m) m + pp (n - m) := by
-  have h1 : cm n m = ∑ P ∈ univ.filter (fun P : Nat.Partition n => m ∈ P.parts), P.parts.count m := by
-    unfold cm
-    rw [sum_filter]
-    refine sum_congr rfl fun P _ => ?_
-    split_ifs with h
-    · rfl
-    · exact Multiset.count_eq_zero_of_notMem h
-  rw [h1, sum_mem n m hm hmn]
-  have h2 : ∀ Q : Nat.Partition (n - m), (addPart n m hm hmn Q).parts.count m = Q.parts.count m + 1 := by
-    intro Q
-    show (m ::ₘ Q.parts).count m = _
-    rw [Multiset.count_cons_self]
-  simp only [h2]
-  rw [sum_add_distrib]
-  unfold cm pp
-  simp
-
 open scoped Classical in
-lemma cm_zero (n m : ℕ) (h : n < m) : cm n m = 0 := by
-  unfold cm
-  refine sum_eq_zero fun P _ => Multiset.count_eq_zero_of_notMem fun hmem => ?_
-  have : m ≤ n := by rw [← P.parts_sum]; exact Multiset.le_sum_of_mem hmem
-  omega
-
-lemma pp_mono : Monotone pp := by
-  refine monotone_nat_of_le_succ fun n => ?_
-  unfold pp
-  have h := Fintype.card_le_of_injective _ (addPart_inj (n+1) 1 one_pos (by omega))
-  simp only [Nat.add_sub_cancel] at h
-  exact_mod_cast h
-
-noncomputable def Tp (n : ℕ) : ℝ := ∑ i ∈ range n, pp i
-
-lemma Tp_split (n m : ℕ) (h : m ≤ n) : Tp (n - m) + m * pp (n - m) ≤ Tp n ∧ Tp n ≤ Tp (n - m) + m * pp n := by
-  have e : Tp n = Tp (n - m) + ∑ i ∈ Ico (n - m) n, pp i := by
-    unfold Tp; rw [sum_range_add_sum_Ico _ (Nat.sub_le n m)]
-  have hc : (Ico (n - m) n).card = m := by rw [Nat.card_Ico]; omega
-  rw [e]
-  constructor
-  · have : ∑ i ∈ Ico (n - m) n, pp (n - m) ≤ ∑ i ∈ Ico (n - m) n, pp i := sum_le_sum fun i hi => pp_mono (mem_Ico.1 hi).1
-    rw [sum_const, hc, nsmul_eq_mul] at this
-    linarith
-  · have : ∑ i ∈ Ico (n - m) n, pp i ≤ ∑ i ∈ Ico (n - m) n, pp n := sum_le_sum fun i hi => pp_mono (mem_Ico.1 hi).2.le
-    rw [sum_const, hc, nsmul_eq_mul] at this
-    linarith
-
-lemma cm_bounds (m : ℕ) (hm : 0 < m) : ∀ n, (m:ℝ) * cm n m ≤ Tp n ∧ Tp n ≤ m * cm n m + m * pp n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    by_cases h : m ≤ n
-    · obtain ⟨i1, i2⟩ := ih (n - m) (by omega)
-      obtain ⟨t1, t2⟩ := Tp_split n m h
-      rw [cm_rec n m hm h]
-      have hmono : pp (n - m) ≤ pp n := pp_mono (Nat.sub_le n m)
-      have hm0 : (0:ℝ) ≤ m := by positivity
-      constructor
-      · nlinarith
-      · nlinarith
-    · rw [cm_zero n m (by omega)]
-      have hT0 : 0 ≤ Tp n := sum_nonneg fun i _ => pp_nonneg i
-      refine ⟨by simpa using hT0, ?_⟩
-      have : Tp n ≤ ∑ i ∈ range n, pp n := sum_le_sum fun i hi => pp_mono (mem_range.1 hi).le
-      rw [sum_const, card_range, nsmul_eq_mul] at this
-      have h2 : (n:ℝ) ≤ m := by exact_mod_cast (by omega : n ≤ m)
-      have := mul_le_mul_of_nonneg_right h2 (pp_nonneg n)
-      push_cast
-      linarith
-
-/-! ### summation -/
-
-/-- the target -/
-noncomputable def FF (n : ℕ) : ℝ := Real.exp (Real.sqrt (2 * (n : ℝ) / 3) * Real.pi) / (2 * Real.pi * Real.sqrt (2 * (n : ℝ)))
+/-!  summation -/
 
 noncomputable def cc : ℝ := π * Real.sqrt (2 / 3)
 lemma cc_pos : 0 < cc := by unfold cc; have := Real.pi_pos; positivity
@@ -2228,209 +1835,14 @@ lemma expo (n : ℕ) : Real.sqrt (2 * (n : ℝ) / 3) * Real.pi = cc * Real.sqrt 
   unfold cc
   rw [show 2 * (n:ℝ) / 3 = 2 / 3 * n by ring, Real.sqrt_mul (by norm_num)]; ring
 
-lemma FF_eq (n : ℕ) : FF n = Real.exp (cc * Real.sqrt n) / (2 * π * Real.sqrt 2 * Real.sqrt n) := by
-  unfold FF
-  rw [expo, Real.sqrt_mul (by norm_num)]; ring_nf
-
 lemma HR_eq (n : ℕ) : HR n = Real.exp (cc * Real.sqrt n) / (4 * Real.sqrt 3 * n) := by
   unfold HR
   rw [← expo, mul_comm π]
-
-/-- `FF n / HR n = √(6n)/π` -/
-lemma FF_HR (n : ℕ) (hn : 0 < n) : FF n = HR n * (Real.sqrt (6 * n) / π) := by
-  have hp := Real.pi_pos
-  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-  rw [FF_eq, HR_eq, show 6 * (n:ℝ) = 2 * 3 * n by ring, Real.sqrt_mul (by norm_num), Real.sqrt_mul (by norm_num)]
-  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have h3 : Real.sqrt 3 ≠ 0 := by positivity
-  have hn2 : Real.sqrt n * Real.sqrt n = n := Real.mul_self_sqrt hn0.le
-  have hs : Real.sqrt (n:ℝ) ≠ 0 := by positivity
-  have hs2 : Real.sqrt 2 ≠ 0 := by positivity
-  have hE := Real.exp_pos (cc * Real.sqrt n)
-  rw [div_mul_div_comm, div_eq_div_iff (by positivity) (by positivity)]
-  calc Real.exp (cc * Real.sqrt n) * (4 * Real.sqrt 3 * n * π) = Real.exp (cc * Real.sqrt n) * Real.sqrt 3 * π * (2 * 2 * n) := by ring
-    _ = Real.exp (cc * Real.sqrt n) * Real.sqrt 3 * π * (2 * (Real.sqrt 2 * Real.sqrt 2) * (Real.sqrt n * Real.sqrt n)) := by rw [h2, hn2]
-    _ = _ := by ring
-
-lemma inv_sqrt : Tendsto (fun n : ℕ => 1 / Real.sqrt n) atTop (𝓝 0) := by
-  have h := (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
-  exact tendsto_const_nhds.div_atTop h
-
-/-- `(FF(n+1) - FF n)/HR n → 1` -/
-lemma FF_step : Tendsto (fun n : ℕ => (FF (n+1) - FF n) / HR n) atTop (𝓝 1) := by
-  have hp := Real.pi_pos
-  have hc := cc_pos
-  -- d n = c(√(n+1) - √n)
-  set d : ℕ → ℝ := fun n => cc * (Real.sqrt ((n+1 : ℕ):ℝ) - Real.sqrt n) with hd
-  have hd1 : Tendsto (fun n : ℕ => d n * Real.sqrt n) atTop (𝓝 (cc / 2)) := by
-    have hr : Tendsto (fun n : ℕ => Real.sqrt (((n+1 : ℕ):ℝ) / n)) atTop (𝓝 1) := by
-      have h1 : Tendsto (fun n : ℕ => (1:ℝ) + 1 / n) atTop (𝓝 (1 + 0)) := tendsto_one_div_atTop_nhds_zero_nat.const_add 1
-      rw [add_zero] at h1
-      have := (Real.continuous_sqrt.tendsto 1).comp h1
-      rw [Real.sqrt_one] at this
-      refine this.congr' ?_
-      filter_upwards [eventually_gt_atTop 0] with n hn
-      have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-      simp only [Function.comp]
-      congr 1; push_cast; field_simp
-    have h2 : Tendsto (fun n : ℕ => cc / (Real.sqrt (((n+1 : ℕ):ℝ) / n) + 1)) atTop (𝓝 (cc / 2)) := by
-      have := (tendsto_const_nhds (x := cc)).div (hr.add_const 1) (by norm_num)
-      rw [show (1:ℝ) + 1 = 2 by norm_num] at this
-      exact this
-    refine h2.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-    have hs : 0 < Real.sqrt (n:ℝ) := Real.sqrt_pos.2 hn0
-    have hs1 : 0 < Real.sqrt ((n+1 : ℕ):ℝ) := Real.sqrt_pos.2 (by positivity)
-    have q1 : Real.sqrt (n:ℝ) * Real.sqrt n = n := Real.mul_self_sqrt hn0.le
-    have q2 : Real.sqrt ((n+1 : ℕ):ℝ) * Real.sqrt ((n+1 : ℕ):ℝ) = ((n+1 : ℕ):ℝ) := Real.mul_self_sqrt (by positivity)
-    have hdiff : (Real.sqrt ((n+1 : ℕ):ℝ) - Real.sqrt n) * (Real.sqrt ((n+1 : ℕ):ℝ) + Real.sqrt n) = 1 := by
-      push_cast at q2 ⊢; nlinarith
-    rw [Real.sqrt_div (by positivity)]
-    simp only [hd]
-    rw [div_eq_iff (by positivity)]
-    have : cc * (Real.sqrt ((n+1 : ℕ):ℝ) - Real.sqrt n) * Real.sqrt n * (Real.sqrt ((n+1 : ℕ):ℝ) / Real.sqrt n + 1) =
-        cc * ((Real.sqrt ((n+1 : ℕ):ℝ) - Real.sqrt n) * (Real.sqrt ((n+1 : ℕ):ℝ) + Real.sqrt n)) := by field_simp
-    rw [this, hdiff, mul_one]
-  have hd0 : Tendsto d atTop (𝓝 0) := by
-    have := hd1.mul inv_sqrt
-    rw [mul_zero] at this
-    refine this.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hs : Real.sqrt (n:ℝ) ≠ 0 := by positivity
-    field_simp
-  -- (e^d - 1) √n → c/2
-  have he : Tendsto (fun n : ℕ => (Real.exp (d n) - 1) * Real.sqrt n) atTop (𝓝 (cc / 2)) := by
-    have hslope : Tendsto (fun n : ℕ => dslope Real.exp 0 (d n)) atTop (𝓝 1) := by
-      have hcont : Continuous (dslope Real.exp 0) := by
-        rw [← continuousOn_univ]
-        exact (continuousOn_dslope (by simp)).2 ⟨Real.continuous_exp.continuousOn, Real.differentiable_exp.differentiableAt⟩
-      have := (hcont.tendsto 0).comp hd0
-      rw [dslope_same, Real.deriv_exp, Real.exp_zero] at this
-      exact this
-    have := hslope.mul hd1
-    rw [one_mul] at this
-    refine this.congr fun n => ?_
-    have hs : dslope Real.exp 0 (d n) * d n = Real.exp (d n) - 1 := by
-      have := sub_smul_dslope Real.exp 0 (d n)
-      rw [sub_zero, smul_eq_mul, Real.exp_zero] at this
-      linarith
-    rw [← hs]; ring
-  -- sqrt ratio
-  have hrat : Tendsto (fun n : ℕ => Real.sqrt n / Real.sqrt ((n+1 : ℕ):ℝ)) atTop (𝓝 1) := by
-    have := (Real.continuous_sqrt.tendsto 1).comp (tendsto_natCast_div_add_atTop (1:ℝ))
-    rw [Real.sqrt_one] at this
-    refine this.congr fun n => ?_
-    simp only [Function.comp]
-    rw [Real.sqrt_div (by positivity)]; push_cast; rfl
-  have hrat2 : Tendsto (fun n : ℕ => (Real.sqrt n / Real.sqrt ((n+1 : ℕ):ℝ) - 1) * Real.sqrt n) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun n : ℕ => -(d n / cc) * (Real.sqrt n / Real.sqrt ((n+1 : ℕ):ℝ))) atTop (𝓝 (-(0 / cc) * 1)) := ((hd0.div_const cc).neg).mul hrat
-    norm_num at h1
-    refine h1.congr fun n => ?_
-    have hs1 : Real.sqrt ((n+1 : ℕ):ℝ) ≠ 0 := by positivity
-    simp only [hd]
-    push_cast at hs1 ⊢
-    field_simp
-    ring
-  have hfin := ((he.mul hrat).add hrat2).mul_const (Real.sqrt 6 / π)
-  have hval : (cc / 2 * 1 + 0) * (Real.sqrt 6 / π) = 1 := by
-    unfold cc
-    have : Real.sqrt (2/3) * Real.sqrt 6 = 2 := by
-      rw [← Real.sqrt_mul (by norm_num), show (2:ℝ)/3 * 6 = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-    have hp0 : π ≠ 0 := hp.ne'
-    have h9 : π * Real.sqrt (2/3) * Real.sqrt 6 = π * 2 := by rw [mul_assoc, this]
-    rw [mul_one, add_zero, div_mul_div_comm, h9]
-    field_simp
-  rw [hval] at hfin
-  refine hfin.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-  have hs : 0 < Real.sqrt (n:ℝ) := Real.sqrt_pos.2 hn0
-  have hs1 : 0 < Real.sqrt ((n+1 : ℕ):ℝ) := Real.sqrt_pos.2 (by positivity)
-  have hHR : 0 < HR n := by rw [HR_eq]; positivity
-  have hF := FF_HR n hn
-  have hF1 : FF (n+1) = FF n * (Real.exp (d n) * (Real.sqrt n / Real.sqrt ((n+1 : ℕ):ℝ))) := by
-    rw [FF_eq, FF_eq]
-    have : Real.exp (cc * Real.sqrt ((n+1 : ℕ):ℝ)) = Real.exp (cc * Real.sqrt n) * Real.exp (d n) := by
-      rw [← Real.exp_add]; congr 1; simp only [hd]; ring
-    rw [this]
-    field_simp
-  rw [hF1, hF, show 6 * (n:ℝ) = 6 * n by rfl, Real.sqrt_mul (by norm_num)]
-  field_simp
-  ring
-
-lemma FF_top : Tendsto FF atTop atTop := by
-  have hp := Real.pi_pos
-  have hc := cc_pos
-  have h1 : Tendsto (fun n : ℕ => Real.sqrt n) atTop atTop := Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-  have h2 : Tendsto (fun n : ℕ => cc ^ 2 / 2 / (2 * π * Real.sqrt 2) * Real.sqrt n) atTop atTop := h1.const_mul_atTop (by positivity)
-  refine tendsto_atTop_mono' _ ?_ h2
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-  have hs : 0 < Real.sqrt (n:ℝ) := Real.sqrt_pos.2 hn0
-  rw [FF_eq]
-  have := Real.pow_div_factorial_le_exp (cc * Real.sqrt n) (by positivity) 2
-  norm_num [Nat.factorial] at this
-  calc cc ^ 2 / 2 / (2 * π * Real.sqrt 2) * Real.sqrt n = ((cc * Real.sqrt n) ^ 2 / 2) / (2 * π * Real.sqrt 2 * Real.sqrt n) := by field_simp
-    _ ≤ _ := div_le_div_of_nonneg_right this (by positivity)
 
 lemma pp_pos (n : ℕ) : 0 < pp n := by
   unfold pp
   have : 0 < Fintype.card (Nat.Partition n) := Fintype.card_pos
   exact_mod_cast this
-
-lemma Tp_top : Tendsto Tp atTop atTop := by
-  have : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  refine tendsto_atTop_mono (fun n => ?_) this
-  have h0 : ∀ i, 1 ≤ pp i := fun i => by
-    have : 0 < Fintype.card (Nat.Partition i) := Fintype.card_pos
-    unfold pp; exact_mod_cast this
-  calc (n:ℝ) = ∑ i ∈ range n, (1:ℝ) := by simp
-    _ ≤ Tp n := sum_le_sum fun i _ => h0 i
-
-lemma Tp_FF : Tendsto (fun n => FF n / Tp n) atTop (𝓝 1) := by
-  -- ΔFF - p = o(p)
-  have h1 : Tendsto (fun n : ℕ => (FF (n+1) - FF n) / pp n) atTop (𝓝 1) := by
-    have := FF_step.div hardy_ramanujan one_ne_zero
-    rw [div_one] at this
-    refine this.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    have hHR : HR n ≠ 0 := by rw [HR_eq]; have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-                              positivity
-    have := (pp_pos n).ne'
-    simp only [Pi.div_apply]
-    field_simp
-  have h2 : (fun n : ℕ => (FF (n+1) - FF n) - pp n) =o[atTop] pp := by
-    rw [Asymptotics.isLittleO_iff_tendsto (fun n h => absurd h (pp_pos n).ne')]
-    have := h1.sub_const 1
-    rw [sub_self] at this
-    refine this.congr fun n => ?_
-    rw [sub_div (FF (n+1) - FF n), div_self (pp_pos n).ne']
-  have h3 := h2.sum_range (fun n => pp_nonneg n) Tp_top
-  have e : ∀ n, ∑ i ∈ range n, ((FF (i+1) - FF i) - pp i) = FF n - FF 0 - Tp n := by
-    intro n; rw [sum_sub_distrib, sum_range_sub]; rfl
-  simp only [e] at h3
-  have hT : ∀ᶠ n in atTop, Tp n ≠ 0 := (Tp_top.eventually_gt_atTop 0).mono fun n h => h.ne'
-  have h4 := h3.tendsto_div_nhds_zero
-  have h5 : Tendsto (fun n => FF 0 / Tp n) atTop (𝓝 0) := tendsto_const_nhds.div_atTop Tp_top
-  have h6 := (h4.add h5).add_const 1
-  rw [zero_add, zero_add] at h6
-  refine h6.congr' ?_
-  filter_upwards [hT] with n hn
-  have hs : ∑ i ∈ range n, pp i = Tp n := rfl
-  rw [hs]
-  field_simp
-  ring
-
-lemma pp_FF : Tendsto (fun n : ℕ => pp n * Real.sqrt (6 * n) / π / FF n) atTop (𝓝 1) := by
-  refine hardy_ramanujan.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
-  have hp := Real.pi_pos
-  have hHR : HR n ≠ 0 := by rw [HR_eq]; positivity
-  have hs : Real.sqrt (6 * (n:ℝ)) ≠ 0 := by positivity
-  rw [FF_HR n hn]
-  field_simp
 
 end QDist
 
@@ -2438,7 +1850,7 @@ namespace QDist
 open Finset Filter MeasureTheory
 open scoped Topology Real
 
-/-! ### adding a fixed multiset of parts -/
+/-!  adding a fixed multiset of parts -/
 
 def addM (n r : ℕ) (R : Multiset ℕ) (hR : ∀ i ∈ R, 0 < i) (hr : R.sum = r) (hs : r ≤ n) (Q : Nat.Partition (n - r)) : Nat.Partition n where
   parts := R + Q.parts
@@ -2477,7 +1889,7 @@ lemma card_addM (n r : ℕ) (R : Multiset ℕ) (hR : ∀ i ∈ R, 0 < i) (hr : R
 lemma part_le (n : ℕ) (P : Nat.Partition n) (j : ℕ) (h : j ∈ P.parts) : j ≤ n := by
   rw [← P.parts_sum]; exact Multiset.le_sum_of_mem h
 
-/-! ### partitions without ones -/
+/-!  partitions without ones -/
 
 open scoped Classical in
 noncomputable def ff (n : ℕ) : ℕ := (univ.filter fun P : Nat.Partition n => 1 ∉ P.parts).card
@@ -2495,17 +1907,7 @@ lemma ff_rec (n : ℕ) (hn : 1 ≤ n) : (ff n : ℝ) = pp n - pp (n - 1) := by
   rw [h4, card_univ] at h3
   rw [← h3]; push_cast; ring
 
-lemma pp_zero : pp 0 = 1 := by unfold pp; simp
-
 open scoped Classical in
-lemma ff_zero : ff 0 = 1 := by
-  unfold ff
-  rw [filter_true_of_mem]
-  · simp
-  · intro P _ h
-    have := part_le 0 P 1 h
-    omega
-
 lemma exists_max (n : ℕ) (hn : 1 ≤ n) (P : Nat.Partition n) : ∃ M ∈ P.parts, ∀ x ∈ P.parts, x ≤ M := by
   have hne : P.parts.toFinset.Nonempty := by
     rw [Multiset.toFinset_nonempty]
@@ -2562,34 +1964,13 @@ lemma Fp_mono : Monotone Fp := by
   · rw [if_neg h, if_neg (Nat.succ_ne_zero n)]
     exact_mod_cast ff_mono1 n (by omega)
 
-lemma Fp_nonneg (n : ℕ) : 0 ≤ Fp n := by unfold Fp; split_ifs <;> positivity
-lemma ff_le (n : ℕ) : (ff n : ℝ) ≤ Fp n + 1 := by
-  unfold Fp
-  by_cases h : n = 0
-  · subst h; rw [ff_zero]; simp
-  · rw [if_neg h]; linarith
-
-lemma Fp_sum (n : ℕ) (hn : 1 ≤ n) : ∑ i ∈ range n, Fp i ≤ pp n := by
-  have h : ∀ m, ∑ i ∈ range (m+1), Fp i = pp m - 1 := by
-    intro m
-    induction m with
-    | zero => simp [Fp, pp_zero]
-    | succ m ih =>
-      rw [sum_range_succ, ih]
-      unfold Fp
-      rw [if_neg (Nat.succ_ne_zero m), ff_rec (m+1) (by omega), Nat.add_sub_cancel]; ring
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [h]
-  have := pp_mono (Nat.le_succ m)
-  linarith
-
 end QDist
 
 namespace QDist
 open Finset Filter MeasureTheory
 open scoped Topology Real
 
-/-! ### mex: combinatorics -/
+/-!  mex: combinatorics -/
 
 lemma mv (a : ℕ) (s : Finset ℕ) : a ∈ s.val ↔ a ∈ s := Iff.rfl
 
@@ -2935,7 +2316,7 @@ lemma Dm_eq (n k Y T : ℕ) (hk : 1 ≤ k) (hY : 2 * k ≤ Y) (hT : T = (k - 1) 
     · omega
     · have := h1 k h3; omega
 
-/-! ### Bonferroni -/
+/-!  Bonferroni -/
 
 lemma alt_choose (e R : ℕ) : ∑ r ∈ range (R+1), (-1:ℤ) ^ r * (e.choose r : ℤ) = if e = 0 then 1 else (-1) ^ R * ((e-1).choose R : ℤ) := by
   induction R with
@@ -3029,7 +2410,7 @@ namespace QDist
 open Finset Filter MeasureTheory
 open scoped Topology Real
 
-/-! ### mex: shifts -/
+/-!  mex: shifts -/
 
 noncomputable def bb : ℝ := Real.sqrt (2 * κ)
 noncomputable def ww (n : ℕ) : ℝ := Real.sqrt (Real.sqrt n)
@@ -3303,7 +2684,7 @@ lemma fsub (s : ℕ → ℕ) (h : Tendsto (fun n => (s n : ℝ) / ww n ^ 3) l (�
 
 end filt2
 
-/-! ### the main count -/
+/-!  the main count -/
 
 lemma GG_eq (k N : ℕ) (hk : 1 ≤ k) (h : k ≤ N) : (cS {i | i ≠ k} N : ℝ) = pp N - pp (N - k) := by
   classical
@@ -3652,7 +3033,7 @@ namespace QDist
 open Finset Filter MeasureTheory
 open scoped Topology Real
 
-/-! ### mex: large parts concentrate -/
+/-!  mex: large parts concentrate -/
 
 lemma elt {x : ℝ} (h : x < 0) : Real.exp x < 1 := Real.exp_lt_one_iff.2 h
 
@@ -4105,7 +3486,7 @@ lemma bad_lim (sg e : ℝ) (hsg : sg = 1 ∨ sg = -1) (he : 0 < e) (he1 : e ≤ 
 
 end bad
 
-/-! ### summation over the mex -/
+/-!  summation over the mex -/
 
 noncomputable def Ph (c x : ℝ) : ℝ := Real.exp (-(bb * c * x ^ 2)) / (2 * c)
 

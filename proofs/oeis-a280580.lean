@@ -52,17 +52,8 @@ lemma term_eq (n k : ℕ) (hk : k ≤ n) :
   unfold T
   rw [e1, e2]
   push_cast
-  have c1 : (((2 * (k + m)).choose (2 * k) : ℕ) : ℚ) =
-      ((2 * (k + m)).factorial : ℚ) / (((2 * k).factorial : ℚ) * ((2 * m).factorial : ℚ)) := by
-    rw [Nat.cast_choose ℚ (by omega)]
-    have : 2 * (k + m) - 2 * k = 2 * m := by omega
-    rw [this]
-  have c2 : (((2 * m).choose m : ℕ) : ℚ) =
-      ((2 * m).factorial : ℚ) / (((m).factorial : ℚ) * ((m).factorial : ℚ)) := by
-    rw [Nat.cast_choose ℚ (by omega)]
-    have : 2 * m - m = m := by omega
-    rw [this]
-  rw [c1, c2, Nat.factorial_succ]
+  rw [Nat.cast_choose ℚ (by omega), Nat.cast_choose ℚ (by omega), e1,
+    show 2*m-m=m by omega, Nat.factorial_succ]
   push_cast
   have h1 : ((2 * k).factorial : ℚ) ≠ 0 := by positivity
   have h2 : ((2 * m).factorial : ℚ) ≠ 0 := by positivity

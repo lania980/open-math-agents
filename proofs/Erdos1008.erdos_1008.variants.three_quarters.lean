@@ -1,96 +1,48 @@
 import FormalConjectures.ErdosProblems.«1008»
 
 /-!
-In a four-cycle-free bipartite graph, choose one incident edge per nonisolated
-right vertex. Assign that edge to the vertex and every other edge at that
-vertex to the unordered pair of its left endpoint and the chosen left endpoint.
-Two distinct right vertices sharing a pair would give a four-cycle.
+Folkman's counterexample `K_{n,n^2}` with `n = m ^ 4`, whose right side is taken to be the pairs of left vertices.
+For vertices `x`, `y` let `g x y` be a chosen common neighbour in the four-cycle-free subgraph `H`. An edge from a
+left vertex `a` to a right vertex `p` is either `{p, g p p}`, when `a` is the chosen neighbour `g p p = b` of `p`, or
+it is `{a, g a b}`: otherwise `a, p, b, g a b` is a closed walk of length four that is a cycle. So the edges of `H`
+lie in the range of a function on `n ^ 2 + n ^ 2` values, `H` has at most `2 * m ^ 8` edges, and
+`c * m ^ 9 ≤ 2 * m ^ 8` fails for `m > 2 / c`.
+
+Reused from the incumbent proof (namespace `FolkmanBound`): the graph with parts of size `m ^ 4` and `m ^ 8` and
+`m ^ 12` edges; the choice `m > 2 / c`; one chosen incident edge per right vertex; charging that edge to the vertex and
+every other edge to the pair of its left end and the chosen left end; the observation that two right vertices sharing
+a pair give a four-cycle; the bound `2 * m ^ 8`, the power `(m ^ 12) ^ (3 / 4) = m ^ 9` by `Real.rpow_natCast_mul`, the
+lemmas `edgeSet_completeBipartiteGraph` and `edgeSet_mono`, and the final comparison times `m ^ 8`.
+New: covering the edges by a range of decoded pairs, using ordered pairs, instead of an injective encoding; one
+common-neighbour function for both cases; the four-cycle as a closed walk; the count from
+`encard_edgeSet_completeBipartiteGraph`.
+The four-cycle as a closed walk (through cycleGraph_isContained_iff) follows the shortened proof of
+Erdos1008.erdos_1008.variants.folkman by @Vigants (pull request 139159).
 -/
 
 open SimpleGraph
-open scoped SimpleGraph
-
-namespace FolkmanBound
-
-private lemma four_cycle {A B : Type*} {G : SimpleGraph (A ⊕ B)}
-    {a a' : A} {b b' : B} (ha : a ≠ a') (hb : b ≠ b')
-    (h₁ : G.Adj (.inl a) (.inr b)) (h₂ : G.Adj (.inl a') (.inr b))
-    (h₃ : G.Adj (.inl a) (.inr b')) (h₄ : G.Adj (.inl a') (.inr b')) :
-    cycleGraph 4 ⊑ G := by
-  refine ⟨⟨(![.inl a, .inr b, .inl a', .inr b'] : Fin 4 → A ⊕ B), ?_⟩, ?_⟩
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | simp_all [adj_comm]
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-
-private def pe {A B : Type*} (p : A × B) : Sym2 (A ⊕ B) := s(.inl p.1, .inr p.2)
-
-private lemma pe_inj {A B : Type*} : Function.Injective (@pe A B) := fun p q h => by
-  simpa [pe, Prod.ext_iff] using h
-
-private lemma complete_count {A B : Type*} [Finite A] [Finite B] :
-    (completeBipartiteGraph A B).edgeSet.ncard = Nat.card A * Nat.card B := by
-  rw [edgeSet_completeBipartiteGraph]
-  change (Set.range (@pe A B)).ncard = _
-  rw [Set.ncard_range_of_injective pe_inj, Nat.card_prod]
-
-private lemma edge_bound {A B : Type*} [Finite A] [Finite B]
-    (G : SimpleGraph (A ⊕ B)) (hG : G ≤ completeBipartiteGraph A B)
-    (hfree : ¬ cycleGraph 4 ⊑ G) :
-    G.edgeSet.ncard ≤ Nat.card B + (Nat.card A).choose 2 := by
-  classical
-  let E : Set (A × B) := pe ⁻¹' G.edgeSet
-  have hn (p : E) : ∃ a, G.Adj (.inl a) (.inr p.val.2) := ⟨p.val.1, p.prop⟩
-  let pv (p : E) : A := (hn p).choose
-  have hpv (p : E) : G.Adj (.inl (pv p)) (.inr p.val.2) := (hn p).choose_spec
-  have sp (p q : E) (h : p.val.2 = q.val.2) : pv p = pv q := by simp only [pv, h]
-  let enc (p : E) : B ⊕ {e : Sym2 A // ¬ e.IsDiag} :=
-    if hp : p.val.1 = pv p then .inl p.val.2
-    else .inr ⟨s(p.val.1, pv p), fun h => hp (Sym2.mk_isDiag_iff.mp h)⟩
-  have hinj : Function.Injective enc := by
-    intro p q h
-    by_cases hp : p.val.1 = pv p <;> by_cases hq : q.val.1 = pv q <;> simp [enc, hp, hq] at h
-    · exact Subtype.ext (Prod.ext (hp.trans ((sp p q h).trans hq.symm)) h)
-    · have hb : p.val.2 = q.val.2 := by
-        by_contra hne
-        apply hfree
-        rcases h with ⟨ha, hr⟩ | ⟨ha, hr⟩
-        · exact four_cycle hp hne p.prop (hpv p) (by rw [ha]; exact q.prop) (by rw [hr]; exact hpv q)
-        · exact four_cycle hp hne p.prop (hpv p) (by rw [ha]; exact hpv q) (by rw [hr]; exact q.prop)
-      rcases h with ⟨ha, _⟩ | ⟨ha, _⟩
-      · exact Subtype.ext (Prod.ext ha hb)
-      · exact (hp (ha.trans (sp p q hb).symm)).elim
-  have hcard : Nat.card E = G.edgeSet.ncard :=
-    Set.ncard_preimage_of_injective_subset_range pe_inj (by
-      rw [show Set.range (@pe A B) = (completeBipartiteGraph A B).edgeSet from
-        edgeSet_completeBipartiteGraph.symm]
-      exact edgeSet_mono hG)
-  simpa only [hcard, Nat.card_sum, Sym2.natCard_subtype_not_diag] using
-    Nat.card_le_card_of_injective enc hinj
-
-end FolkmanBound
 
 theorem OMA.solution : type_of% @Erdos1008.erdos_1008.variants.three_quarters := by
-  rintro ⟨c, hc, h⟩
-  obtain ⟨m, hm⟩ := exists_nat_gt (2 / c)
-  have hcm : 2 < c * (m : ℝ) := by simpa only [mul_comm] using (div_lt_iff₀ hc).mp hm
-  have hmpos : 0 < (m : ℝ) := lt_trans (by positivity) hm
-  let G := completeBipartiteGraph (Fin (m ^ 4)) (Fin (m ^ 8))
-  obtain ⟨H, hHG, hfree, hlarge⟩ := h _ G
-  have hbound : H.edgeSet.ncard ≤ 2 * m ^ 8 := by
-    have hp := Nat.choose_le_pow (m ^ 4) 2
-    rw [← pow_mul] at hp
-    change (m ^ 4).choose 2 ≤ m ^ 8 at hp
-    have := FolkmanBound.edge_bound H hHG hfree
-    simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-    omega
-  have hcount : G.edgeSet.ncard = m ^ 12 := by
-    simp only [G, FolkmanBound.complete_count, Nat.card_eq_fintype_card, Fintype.card_fin, ← pow_add]
-  have hpow : (G.edgeSet.ncard : ℝ) ^ (3 / 4 : ℝ) = (m : ℝ) ^ 9 := by
-    rw [hcount, Nat.cast_pow, ← Real.rpow_natCast_mul (Nat.cast_nonneg m),
-      show ((12 : ℕ) : ℝ) * (3 / 4) = ((9 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  rw [hpow] at hlarge
-  have hsmall : (H.edgeSet.ncard : ℝ) ≤ 2 * (m : ℝ) ^ 8 := by exact_mod_cast hbound
-  have := mul_lt_mul_of_pos_right hcm (pow_pos hmpos 8)
-  rw [mul_assoc, ← pow_succ'] at this
-  exact this.not_ge (hlarge.trans hsmall)
+  rintro ⟨c, o, h⟩
+  have ⟨m, k⟩ := exists_nat_gt (2 / c)
+  let A := Fin (m * m * m * m)
+  have ⟨H, i, f, l⟩ := h _ (completeBipartiteGraph A (A × A))
+  let p x y z := H.Adj x z ∧ H.Adj y z
+  let g x y := @Classical.epsilon _ ⟨x⟩ (p x y)
+  have s {x y} : (∃ z, p x y z) → p x y (g x y) := Classical.epsilon_spec
+  have q : H.edgeSet ⊆ .range ((fun (x, y) ↦ s(x, g x y)) ∘ Sum.elim (fun p ↦ (.inr p, .inr p)) (.map .inl .inl)) := fun e k ↦ by
+    obtain ⟨⟨a, p⟩, rfl⟩ := edgeSet_completeBipartiteGraph ▸ edgeSet_mono i k
+    have t : H.Adj _ _ := k
+    have u := (s ⟨_, t.symm, t.symm⟩).1
+    rcases v : g (.inr p) (.inr p) with b | b <;> rw [v] at u
+    · have ⟨w, z⟩ := s ⟨_, t, u.symm⟩
+      by_contra n
+      simp [v] at n
+      exact f ((cycleGraph_isContained_iff (by lia)).2 ⟨_, .cons t (.cons u (.cons z (.cons w.symm .nil))), by simp [Walk.cons_isCycle_iff, w.ne', z.ne]; tauto, rfl⟩)
+    · simpa using i u
+  have := (Set.ncard_le_ncard q).trans (Finite.card_range_le _)
+  simp [A, Set.ncard, encard_edgeSet_completeBipartiteGraph] at l this
+  rify at this
+  ring_nf at l
+  norm_num [← Real.rpow_natCast_mul] at l
+  nlinarith [pow_pos ((div_pos two_pos o).trans k) 8, (div_lt_iff₀ o).1 k]

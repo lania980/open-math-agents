@@ -4,3 +4,6 @@
 2026-12-02T11:46Z hourly watch: no batch landed for 90 min
 watchdog 2026-12-02T16:07:53Z
 watchdog 2026-12-02T20:26:28Z
+restart 2026-12-03T14:52:57Z: start the loop on main with the listing fix
+watchdog restart 2026-12-03T15:42:14Z: no [batch]/[site] commit on main since 13:55; run 47132141396 (14:54) landed nothing
+restart 2026-12-03T17:50:20Z: queue the loop on main with the open-batch map cache (0a45d517)

@@ -71,29 +71,6 @@ private lemma binary_count (w : W) : w.count false+w.count true=w.length := by
   | nil => rfl
   | cons a w ih => cases a <;> simp only [List.length_cons,List.count_cons_self,List.count_cons_of_ne (by decide : false≠true),List.count_cons_of_ne (by decide : true≠false)] <;> omega
 
-/-- Successive finite approximants determine a unique increasing sequence of prefixes. -/
-theorem successive_prefix (k : ℕ) : word k <+: word (k+1) := by
-  have iter_step (n : ℕ) : iter n <+: iter (n+2) := by
-    induction n with
-    | zero => exact ⟨[true,true,false,false,true,true,false],rfl⟩
-    | succ n ih =>
-      obtain ⟨s,hs⟩ := ih
-      change (iter n).flatMap tile <+: (iter (n+2)).flatMap tile
-      exact ⟨s.flatMap tile,by rw [←hs,List.flatMap_append]⟩
-  have cp (u v : W) (p : Option Bool) : compress p u <+: compress p (u++v) := by
-    induction u generalizing p with
-    | nil => simp [compress]
-    | cons x u ih =>
-      simp only [List.cons_append,compress]
-      split
-      · exact ih none
-      · obtain ⟨z,hz⟩ := ih (some x)
-        exact ⟨z,by simp [hz]⟩
-  obtain ⟨s,hs⟩ := iter_step (2*k+2)
-  change compress none (iter (2*k+2)) <+: compress none (iter (2*(k+1)+2))
-  rw [show 2*(k+1)+2=2*k+2+2 by omega,←hs]
-  exact cp _ _ none
-
 private noncomputable def q : ℝ := (Real.sqrt 5-1)/2
 private noncomputable def a : ℝ := 1-2*Real.sqrt 5/5
 private noncomputable def b : ℝ := 3*Real.sqrt 5/5-1

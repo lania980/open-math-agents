@@ -57,22 +57,20 @@ theorem exists_gf : ∃ S A, IsGF S A := by
       map_ofNat]
     norm_num
   have hinv := PowerSeries.mul_inv_cancel (2 * (1 - X) : PowerSeries ℚ) hW
-  refine ⟨S, B * (2 * (1 - X))⁻¹, ?_, hS0, ?_⟩
-  · linear_combination hS - (1 - (1 - 2 * X - 5 * X ^ 2 + 6 * X ^ 3 + X ^ 4)) * h4
-  · linear_combination (X ^ 2 * B) * hinv - hB
+  refine ⟨S, B * (2 * (1 - X))⁻¹, hS', hS0, ?_⟩
+  linear_combination (X ^ 2 * B) * hinv - hB
+
+theorem one_sub_X_ne : (1 - X : PowerSeries ℚ) ≠ 0 := by
+  intro h
+  have e := congrArg constantCoeff h
+  norm_num [map_sub, constantCoeff_X, constantCoeff_one, map_zero] at e
 
 theorem quad (S0 A : PowerSeries ℚ) (h : IsGF S0 A) : (X * (X * (1 - X))) * A ^ 2 + (-1 + X + X ^ 2) * A + (1) = 0 := by
   obtain ⟨hS, _, hA⟩ := h
   have h2 : (2 * (2 * X ^ 2 * (1 - X))) * ((X * (X * (1 - X))) * A ^ 2 + (-1 + X + X ^ 2) * A + (1)) = 0 := by
     linear_combination hS + (2 * X ^ 2 * (1 - X) * A - (1 - X - X ^ 2) - S0) * hA
-  have hne : (2 * (2 * X ^ 2 * (1 - X)) : PowerSeries ℚ) ≠ 0 := by
-    rw [show (2 * (2 * X ^ 2 * (1 - X)) : PowerSeries ℚ) = X * (X * (4 * (1 - X))) by ring]
-    refine mul_ne_zero X_ne_zero (mul_ne_zero X_ne_zero ?_)
-    intro h0
-    have := congrArg constantCoeff h0
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero] at this
-    norm_num at this
+  have hne : (2 * (2 * X ^ 2 * (1 - X)) : PowerSeries ℚ) ≠ 0 :=
+    mul_ne_zero two_ne (mul_ne_zero (mul_ne_zero two_ne (pow_ne_zero _ X_ne_zero)) one_sub_X_ne)
   exact (mul_eq_zero.mp h2).resolve_left hne
 
 theorem ode (S0 A : PowerSeries ℚ) (h : IsGF S0 A) : (X - 3 * X ^ 2 - 3 * X ^ 3 + 11 * X ^ 4 - 5 * X ^ 5 - X ^ 6) * d⁄dX ℚ A + (2 - 6 * X + 13 * X ^ 3 - 9 * X ^ 4 - X ^ 5) * A = 2 - 3 * X + 3 * X ^ 2 - X ^ 3 := by
@@ -96,24 +94,17 @@ theorem ode (S0 A : PowerSeries ℚ) (h : IsGF S0 A) : (X - 3 * X ^ 2 - 3 * X ^ 
     linear_combination this
   have E2 : 2 * ((-1 + X + X ^ 2) ^ 2 - 4 * (X * (X * (1 - X))) * (1)) * d⁄dX ℚ S = (-2 - 10 * X + 18 * X ^ 2 + 4 * X ^ 3) * S := by
     linear_combination (-2 * d⁄dX ℚ S) * hS + S * h1
-  have key : (2 * ((-1 + X + X ^ 2) ^ 2 - 4 * (X * (X * (1 - X))) * (1)) * (2 * (X * (X * (1 - X))))) *
-      ((X - 3 * X ^ 2 - 3 * X ^ 3 + 11 * X ^ 4 - 5 * X ^ 5 - X ^ 6) * d⁄dX ℚ A + (2 - 6 * X + 13 * X ^ 3 - 9 * X ^ 4 - X ^ 5) * A - (2 - 3 * X + 3 * X ^ 2 - X ^ 3)) = 0 := by
-    linear_combination (2 * ((-1 + X + X ^ 2) ^ 2 - 4 * (X * (X * (1 - X))) * (1)) * (X - 3 * X ^ 2 - 3 * X ^ 3 + 11 * X ^ 4 - 5 * X ^ 5 - X ^ 6)) * E1 +
-      (X - 3 * X ^ 2 - 3 * X ^ 3 + 11 * X ^ 4 - 5 * X ^ 5 - X ^ 6) * E2 - ((X - 3 * X ^ 2 - 3 * X ^ 3 + 11 * X ^ 4 - 5 * X ^ 5 - X ^ 6) * (-2 - 10 * X + 18 * X ^ 2 + 4 * X ^ 3)) * hA
-  have hne : ((2 : PowerSeries ℚ) * ((-1 + X + X ^ 2) ^ 2 - 4 * (X * (X * (1 - X))) * (1)) * (2 * (X * (X * (1 - X))))) ≠ 0 := by
-    refine mul_ne_zero (mul_ne_zero two_ne ?_) (mul_ne_zero two_ne ?_)
-    · intro h0
-      have := congrArg constantCoeff h0
-      simp only [map_ofNat, map_mul, map_sub, map_add, map_neg, map_pow, constantCoeff_X,
-        constantCoeff_one, map_one] at this
-      norm_num at this
-    · refine mul_ne_zero X_ne_zero (mul_ne_zero X_ne_zero ?_)
-      intro h0
-      have := congrArg constantCoeff h0
-      simp only [map_ofNat, map_mul, map_sub, map_add, map_neg, map_pow, constantCoeff_X,
-        constantCoeff_one, map_one] at this
-      norm_num at this
-  exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left hne)
+  -- The leading coefficient in the desired equation is X * (1-X) times the discriminant.
+  have key : (4 * X) *
+      ((X - 3 * X ^ 2 - 3 * X ^ 3 + 11 * X ^ 4 - 5 * X ^ 5 - X ^ 6) * d⁄dX ℚ A +
+        (2 - 6 * X + 13 * X ^ 3 - 9 * X ^ 4 - X ^ 5) * A -
+        (2 - 3 * X + 3 * X ^ 2 - X ^ 3)) = 0 := by
+    linear_combination (2 * ((-1 + X + X ^ 2) ^ 2 - 4 * (X * (X * (1 - X))))) * E1 +
+      E2 - (-2 - 10 * X + 18 * X ^ 2 + 4 * X ^ 3) * hA
+  have four_ne : (4 : PowerSeries ℚ) ≠ 0 := by
+    rw [show (4 : PowerSeries ℚ) = 2 * 2 by norm_num]
+    exact mul_ne_zero two_ne two_ne
+  exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left (mul_ne_zero four_ne X_ne_zero))
 
 end Pa160823
 

@@ -166,37 +166,6 @@ def ways (edge : R → R → R → Bool) : ℕ → R → R → ℕ
   | 0 => fun _ _ => 1
   | n + 1 => advance edge (ways edge n)
 
-/-- A linear relation valid at all successors transfers to their parent. -/
-theorem advance_three (edge : R → R → R → Bool) (u v : R)
-    (f g h k : R → R → ℕ)
-    (relation : ∀ w, edge u v w = true →
-      f v w = 3 * g v w + 5 * h v w + k v w) :
-    advance edge f u v =
-      3 * advance edge g u v + 5 * advance edge h u v + advance edge k u v := by
-  simp only [advance, Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro w _
-  cases he : edge u v w with
-  | false => simp [he]
-  | true => simpa only [he, if_pos rfl, ite_true] using relation w he
-
-/-- One componentwise check of the fourth iterate suffices for all higher
-iterates, even if the identity holds only on an invariant set of states. -/
-theorem ways_recurrence (edge : R → R → R → Bool) (valid : R → R → Prop)
-    (closed : ∀ u v w, valid u v → edge u v w = true → valid v w)
-    (base : ∀ u v, valid u v →
-      ways edge 4 u v = 3 * ways edge 3 u v + 5 * ways edge 2 u v + ways edge 1 u v)
-    (n : ℕ) (u v : R) (huv : valid u v) :
-    ways edge (n + 4) u v =
-      3 * ways edge (n + 3) u v + 5 * ways edge (n + 2) u v + ways edge (n + 1) u v := by
-  induction n generalizing u v with
-  | zero => exact base u v huv
-  | succ n ih =>
-      apply advance_three edge u v (ways edge (n + 4)) (ways edge (n + 3))
-        (ways edge (n + 2)) (ways edge (n + 1))
-      intro w he
-      exact ih v w (closed u v w huv he)
-
 theorem sum_extensionOK (edge : R → R → R → Bool) (n : ℕ) (u v : R) :
     (∑ xs : Fin n → R, if extensionOK edge u v xs then 1 else 0) =
       ways edge n u v := by
@@ -211,12 +180,6 @@ theorem sum_extensionOK (edge : R → R → R → Bool) (n : ℕ) (u v : R) :
       | false => simp [h]
       | true =>
           simpa only [extensionOK_cons, h, Bool.true_and, if_pos rfl, ite_true] using ih v w
-
-/-- An exact cardinality identity for the filter in the problem statement. -/
-theorem card_extensions (edge : R → R → R → Bool) (n : ℕ) (u v : R) :
-    ((Finset.univ : Finset (Fin n → R)).filter
-      (fun xs => extensionOK edge u v xs = true)).card = ways edge n u v := by
-  simpa only [Finset.sum_boole, Nat.cast_id] using sum_extensionOK edge n u v
 
 /-- The first two rows must meet the initial conditions; every later row is
 tested against its two predecessors. -/
@@ -631,9 +594,6 @@ theorem sum_edge_rows (u v : Row) (g : Row → ℕ) :
   apply sum_rows
   intro w hw
   simp [edge, hw]
-
-theorem for_good_rows (p : Row → Prop) (h : ∀ u ∈ rowList, p u) :
-    ∀ u, RowOK u → p u := fun u hu => h u ((mem_rowList_iff u).mpr hu)
 
 end OMA.Helpers_a275139
 

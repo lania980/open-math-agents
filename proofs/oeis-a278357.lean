@@ -6,7 +6,7 @@ open PowerSeries Finset
 
 
 
-/-! ## Row and column mistakes, row by row -/
+/-!  Row and column mistakes, row by row -/
 
 /-- The number of rows of y followed by a lexicographically smaller row. -/
 def rowCnt {m : ℕ} (y : Fin m → Fin 2 → Fin 2) : ℕ :=
@@ -209,7 +209,7 @@ theorem a_succ (n : ℕ) : a (n + 1) = ∑ r : Fin 2 → Fin 2, N r (stNext 0 r)
   refine sum_congr rfl (fun y _ => ?_)
   rw [rowCnt_cons, colC_cons 0 (by norm_num), add_zero, add_assoc]
 
-/-! ## Codes -/
+/-!  Codes -/
 
 /-- The row with code c. -/
 def dig (c : ℕ) : Fin 2 → Fin 2 := fun j => ⟨c / 2 ^ j.val % 2, Nat.mod_lt _ (by norm_num)⟩
@@ -826,34 +826,6 @@ theorem recurrence (n : ℕ) (hn : 8 < n) : (a n : ℤ) = 8 * a (n - 1) - 28 * a
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
   simp only [show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega, show m + 9 - 3 = m + 6 by omega, show m + 9 - 4 = m + 5 by omega, show m + 9 - 5 = m + 4 by omega, show m + 9 - 6 = m + 3 by omega, show m + 9 - 7 = m + 2 by omega, show m + 9 - 8 = m + 1 by omega]
   linear_combination a_rec m
-
-/-- Controls: the entry's data a(1..14). -/
-theorem controls : a 1 = 1 ∧ a 2 = 6 ∧ a 3 = 27 ∧ a 4 = 96 ∧ a 5 = 281 ∧ a 6 = 708 ∧ a 7 = 1590 ∧ a 8 = 3264 ∧ a 9 = 6237 ∧ a 10 = 11242 ∧ a 11 = 19305 ∧ a 12 = 31824 ∧ a 13 = 50661 ∧ a 14 = 78248 := by
-  have v9 : a 9 = 6237 := by
-    have h : (a 9 : ℤ) = (8 : ℤ) * (a 8 : ℤ) + (-28 : ℤ) * (a 7 : ℤ) + (56 : ℤ) * (a 6 : ℤ) + (-70 : ℤ) * (a 5 : ℤ) + (56 : ℤ) * (a 4 : ℤ) + (-28 : ℤ) * (a 3 : ℤ) + (8 : ℤ) * (a 2 : ℤ) + (-1 : ℤ) * (a 1 : ℤ) := a_rec 0
-    rw [v8, v7, v6, v5, v4, v3, v2, v1] at h
-    omega
-  have v10 : a 10 = 11242 := by
-    have h : (a 10 : ℤ) = (8 : ℤ) * (a 9 : ℤ) + (-28 : ℤ) * (a 8 : ℤ) + (56 : ℤ) * (a 7 : ℤ) + (-70 : ℤ) * (a 6 : ℤ) + (56 : ℤ) * (a 5 : ℤ) + (-28 : ℤ) * (a 4 : ℤ) + (8 : ℤ) * (a 3 : ℤ) + (-1 : ℤ) * (a 2 : ℤ) := a_rec 1
-    rw [v9, v8, v7, v6, v5, v4, v3, v2] at h
-    omega
-  have v11 : a 11 = 19305 := by
-    have h : (a 11 : ℤ) = (8 : ℤ) * (a 10 : ℤ) + (-28 : ℤ) * (a 9 : ℤ) + (56 : ℤ) * (a 8 : ℤ) + (-70 : ℤ) * (a 7 : ℤ) + (56 : ℤ) * (a 6 : ℤ) + (-28 : ℤ) * (a 5 : ℤ) + (8 : ℤ) * (a 4 : ℤ) + (-1 : ℤ) * (a 3 : ℤ) := a_rec 2
-    rw [v10, v9, v8, v7, v6, v5, v4, v3] at h
-    omega
-  have v12 : a 12 = 31824 := by
-    have h : (a 12 : ℤ) = (8 : ℤ) * (a 11 : ℤ) + (-28 : ℤ) * (a 10 : ℤ) + (56 : ℤ) * (a 9 : ℤ) + (-70 : ℤ) * (a 8 : ℤ) + (56 : ℤ) * (a 7 : ℤ) + (-28 : ℤ) * (a 6 : ℤ) + (8 : ℤ) * (a 5 : ℤ) + (-1 : ℤ) * (a 4 : ℤ) := a_rec 3
-    rw [v11, v10, v9, v8, v7, v6, v5, v4] at h
-    omega
-  have v13 : a 13 = 50661 := by
-    have h : (a 13 : ℤ) = (8 : ℤ) * (a 12 : ℤ) + (-28 : ℤ) * (a 11 : ℤ) + (56 : ℤ) * (a 10 : ℤ) + (-70 : ℤ) * (a 9 : ℤ) + (56 : ℤ) * (a 8 : ℤ) + (-28 : ℤ) * (a 7 : ℤ) + (8 : ℤ) * (a 6 : ℤ) + (-1 : ℤ) * (a 5 : ℤ) := a_rec 4
-    rw [v12, v11, v10, v9, v8, v7, v6, v5] at h
-    omega
-  have v14 : a 14 = 78248 := by
-    have h : (a 14 : ℤ) = (8 : ℤ) * (a 13 : ℤ) + (-28 : ℤ) * (a 12 : ℤ) + (56 : ℤ) * (a 11 : ℤ) + (-70 : ℤ) * (a 10 : ℤ) + (56 : ℤ) * (a 9 : ℤ) + (-28 : ℤ) * (a 8 : ℤ) + (8 : ℤ) * (a 7 : ℤ) + (-1 : ℤ) * (a 6 : ℤ) := a_rec 5
-    rw [v13, v12, v11, v10, v9, v8, v7, v6] at h
-    omega
-  exact ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

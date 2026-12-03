@@ -161,14 +161,9 @@ private theorem cost0 (j : ℕ) : digitCost j 0 = 0 := by rw [digitCost] <;> sim
 private theorem cost1 (j : ℕ) : digitCost j 1 = steps (primeAt j) := by
   rw [digitCost]
   norm_num [cost0]
-private theorem c1 : digitCost 0 1=0 := by rw [cost1]; exact step2
 private theorem c2 : digitCost 0 2=1 := by
   rw [digitCost]
   norm_num [cost1,p1,step3]
-private theorem c3 : digitCost 0 3=1 := by
-  rw [digitCost]
-  norm_num [cost1,p1,show primeAt 0=2 by rfl,step2,step3]
-
 private theorem realized (k s : ℕ) : ∃ es : List ℕ,
     index s es = (squarefree s k)^2 ∧ value es = k := by
   induction k using Nat.strong_induction_on generalizing s with
@@ -189,30 +184,6 @@ private theorem realized (k s : ℕ) : ∃ es : List ℕ,
       · simp [index,he,hz,mul_pow]
       · simp only [value,c2,hv]
         omega
-
-private theorem p2 : primeAt 2=5 := by
-  have h1 := (prime_spec 1).1
-  rw [p1] at h1
-  change 3+1 ≤ primeAt 2 at h1
-  have h2 := next_le 1 5 (by rw [p1]; decide) (by decide)
-  change primeAt 2 ≤ 5 at h2
-  have h4 : primeAt 2≠4 := by intro e; have h:=at_prime 2; rw [e] at h; exact (by decide : ¬ (4:ℕ).Prime) h
-  omega
-
-private theorem p3 : primeAt 3=7 := by
-  have h1 := (prime_spec 2).1
-  rw [p2] at h1
-  change 5+1 ≤ primeAt 3 at h1
-  have h2 := next_le 2 7 (by rw [p2]; decide) (by decide)
-  change primeAt 3 ≤ 7 at h2
-  have h6 : primeAt 3≠6 := by intro e; have h:=at_prime 3; rw [e] at h; exact (by decide : ¬ (6:ℕ).Prime) h
-  omega
-
-private theorem controls :
-    ([[],[1],[0,1],[2],[0,0,1],[1,1],[0,0,0,1],[3],[0,2]] : List (List ℕ)).map
-      (fun es => (index 0 es,value es)) =
-      [(1,0),(2,0),(3,0),(4,1),(5,0),(6,0),(7,0),(8,1),(9,2)] := by
-  norm_num [index,value,cost0,c1,c2,c3,show primeAt 0=2 by rfl,p1,p2,p3]
 
 theorem result : type_of% @OMA.S_oeis_a334110.main := by
   intro k

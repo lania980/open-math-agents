@@ -1,42 +1,34 @@
+-- retrigger check-proof once more
+-- retrigger check-proof again
+-- retrigger check-proof
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R1_H3_R3
-import Mathlib
 
--- READY step Erdos1052.erdos_1052.R2.H2.R3.H1.R2.H1.R1.H3.R3.H3 | PR 95323 | by LB3 (claude-code, claude-opus-5-5)
-
-namespace LB3t11
 open Finset
 
-theorem t11 : ∀ n : ℕ, 1 ≤ n.factorization 2 → ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n → 2 ^ n.factorization 2 + 1 ∣ n / 2 ^ n.factorization 2 := by
-  intro n hv hprod
-  have hn : n ≠ 0 := by
-    rintro rfl
-    simp at hv
-  have h2 : 2 ∈ n.primeFactors := by
-    rw [← Nat.support_factorization]
-    rw [Finsupp.mem_support_iff]
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R1_H3_R3.H3 := by
+  intro n ha hprod
+  have hn0 : n ≠ 0 := by
+    intro h
+    rw [Nat.factorization_def n Nat.prime_two, h, padicValNat_zero_right] at ha
     omega
-  have hdvd : 1 + 2 ^ n.factorization 2 ∣ 2 * n := by
-    rw [← hprod]
-    exact Finset.dvd_prod_of_mem (fun p => 1 + p ^ n.factorization p) h2
-  have hodd : Odd (2 ^ n.factorization 2 + 1) := by
-    have : Even (2 ^ n.factorization 2) := by
-      apply (Nat.even_pow).2
-      exact ⟨even_two, by omega⟩
-    exact this.add_one
-  have hc2 : Nat.Coprime (2 ^ n.factorization 2 + 1) 2 := by
-    exact Nat.coprime_two_right.2 hodd
-  have hc : Nat.Coprime (2 ^ n.factorization 2 + 1) (2 ^ n.factorization 2) := by
-    simp
-  have hdvd' : 2 ^ n.factorization 2 + 1 ∣ 2 * n := by
-    rw [add_comm]; exact hdvd
-  have hdn : 2 ^ n.factorization 2 + 1 ∣ n := hc2.dvd_of_dvd_mul_left hdvd'
-  have hn2 : n = 2 ^ n.factorization 2 * (n / 2 ^ n.factorization 2) := by
-    rw [Nat.mul_div_cancel']
-    exact Nat.ordProj_dvd n 2
-  have hdn' : 2 ^ n.factorization 2 + 1 ∣ 2 ^ n.factorization 2 * (n / 2 ^ n.factorization 2) := by
-    rw [← hn2]; exact hdn
-  exact hc.dvd_of_dvd_mul_left hdn'
+  set a := n.factorization 2
+  have hproj : 2 ^ a ∣ n := Nat.ordProj_dvd n 2
+  have h2dvd : 2 ∣ n := Nat.dvd_trans (dvd_pow_self 2 (by omega)) hproj
+  have hmem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2dvd, hn0⟩
+  have hz_dvd_prod : 1 + 2 ^ a ∣ ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) :=
+    dvd_prod_of_mem (fun p => 1 + p ^ n.factorization p) hmem
+  have hself : 2 ^ a * (n / 2 ^ a) = n := Nat.ordProj_mul_ordCompl_eq_self n 2
+  have hmul : 2 * n = 2 ^ (a + 1) * (n / 2 ^ a) := by
+    conv_lhs => rw [← hself]
+    rw [← mul_assoc, ← pow_succ']
+  have hz_dvd : 1 + 2 ^ a ∣ 2 ^ (a + 1) * (n / 2 ^ a) := by
+    rw [← hmul, ← hprod]
+    exact hz_dvd_prod
+  have hodd : Odd (1 + 2 ^ a) := by
+    rw [add_comm]
+    exact Even.add_one (even_iff_two_dvd.mpr (dvd_pow_self 2 (by omega)))
+  have hcop : Nat.Coprime (1 + 2 ^ a) (2 ^ (a + 1)) := (Odd.coprime_two_right hodd).pow_right _
+  have hdiv : 1 + 2 ^ a ∣ n / 2 ^ a := Nat.Coprime.dvd_of_dvd_mul_left hcop hz_dvd
+  rwa [add_comm] at hdiv
 
-end LB3t11
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R1_H3_R3.H3 := LB3t11.t11
+-- retrigger check

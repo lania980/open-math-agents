@@ -28,30 +28,24 @@ theorem poly_coeff (k i : ℕ) :
     · rw [coeff_one_add_X_pow]; ring
     · simp
   rw [Finset.sum_congr rfl hterm]
-  have h1 : ∑ m ∈ Finset.range (k + 1),
-      (if m ≤ i then (Nat.choose k m : ℚ) * (Nat.choose (3 * k - 2 * m) (i - m) : ℚ) * (-2) ^ m
-        else 0) = ∑ m ∈ Finset.range (k + i + 1),
-      (if m ≤ i then (Nat.choose k m : ℚ) * (Nat.choose (3 * k - 2 * m) (i - m) : ℚ) * (-2) ^ m
-        else 0) := by
-    apply Finset.sum_subset
-    · intro a ha; simp only [Finset.mem_range] at *; omega
-    · intro a _ ha
-      simp only [Finset.mem_range, not_lt] at ha
-      rw [Nat.choose_eq_zero_of_lt (by omega)]
-      simp
-  have h2 : ∑ j ∈ Finset.range (i + 1),
-        (Nat.choose k j : ℚ) * (Nat.choose (3 * k - 2 * j) (i - j) : ℚ) * (-2) ^ j =
-      ∑ m ∈ Finset.range (k + i + 1),
-      (if m ≤ i then (Nat.choose k m : ℚ) * (Nat.choose (3 * k - 2 * m) (i - m) : ℚ) * (-2) ^ m
-        else 0) := by
-    refine Eq.trans (Finset.sum_congr rfl ?_) (Finset.sum_subset ?_ ?_)
-    · intro a ha
-      rw [if_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp ha))]
-    · intro a ha; simp only [Finset.mem_range] at *; omega
-    · intro a _ ha
-      simp only [Finset.mem_range, not_lt] at ha
-      rw [if_neg (by omega)]
-  rw [h1, h2]
+  let f (m : ℕ) : ℚ := (k.choose m : ℚ) * ((3*k-2*m).choose (i-m) : ℚ) * (-2)^m
+  change (∑ m ∈ Finset.range (k+1), if m ≤ i then f m else 0) =
+    ∑ m ∈ Finset.range (i+1), f m
+  have he : (∑ m ∈ Finset.range (i+1), if m ≤ i then f m else 0) =
+      ∑ m ∈ Finset.range (i+1), f m := by
+    apply Finset.sum_congr rfl
+    intro m hm
+    exact if_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hm))
+  rw [← he]
+  by_cases hki : k ≤ i
+  · apply Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
+    intro m _ hm
+    have hkm : k < m := by simp only [Finset.mem_range, not_lt] at hm; omega
+    simp [f, Nat.choose_eq_zero_of_lt hkm]
+  · symm
+    apply Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
+    intro m _ hm
+    rw [if_neg (by simp only [Finset.mem_range, not_lt] at hm; omega)]
 
 open PowerSeries in
 theorem inv_eq : ((1 : ℚ⟦X⟧) - X)⁻¹ = mk 1 := by

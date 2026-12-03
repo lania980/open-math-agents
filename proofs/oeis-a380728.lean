@@ -16,16 +16,8 @@ private theorem weight_shift (k n : ℕ) : weight (2 ^ k * n) = weight n := by
   | succ k ih => rw [pow_succ', mul_assoc, weight_bit0, ih]
 
 private theorem odd_part (n : ℕ) (hn : 0 < n) : ∃ k d : ℕ, n = 2 ^ k * (2 * d + 1) := by
-  induction n using Nat.binaryRec' with
-  | zero => omega
-  | bit b n _ ih =>
-    cases b
-    · change 0 < 2 * n at hn
-      obtain ⟨k, d, h⟩ := ih (by omega)
-      refine ⟨k + 1, d, ?_⟩
-      change 2 * n = _
-      rw [h, pow_succ', mul_assoc]
-    · exact ⟨0, n, by simp [Nat.bit]⟩
+  obtain ⟨k, _, ⟨d, rfl⟩, h⟩ := Nat.exists_eq_two_pow_mul_odd hn.ne'
+  exact ⟨k, d, h⟩
 
 private theorem weight_pos {n : ℕ} (hn : 0 < n) : 0 < weight n := by
   obtain ⟨k, d, rfl⟩ := odd_part n hn
@@ -164,43 +156,28 @@ private theorem a_one : a 1 = 1 := a_of_power (by decide) ⟨0, rfl⟩
 private theorem a_two : a 2 = 2 := a_of_power (by decide) ⟨1, rfl⟩
 private theorem a_four : a 4 = 4 := a_of_power (by decide) ⟨2, rfl⟩
 
+private theorem chosen_eq {n m : ℕ} (hn : 0 < n) (hp : ¬ PowerOfTwo n)
+    (hav : Available n (fun i => a i.val) m) (hmin : ∀ j < m, ¬ Eligible n j) : a n = m := by
+  obtain ⟨ha, h⟩ := chosen_spec hn hp
+  exact le_antisymm (h m hav) (le_of_not_gt fun hlt => hmin _ hlt ha.1)
+
 private theorem a_three : a 3 = 5 := by
-  have hp : ¬ PowerOfTwo 3 := by rw [power_iff_weight]; decide
-  have h := chosen_spec (n := 3) (by decide) hp
-  have hav : Available 3 (fun i => a i.val) 5 := by
-    refine ⟨by unfold Eligible; decide, ?_⟩
-    intro i hi
+  apply chosen_eq (n := 3) (m := 5) (by decide) (by rw [power_iff_weight]; decide)
+  · refine ⟨by unfold Eligible; decide, ?_⟩
+    intro i _
     change a i.val ≠ 5
-    have hil := i.isLt
-    have hc : i.val = 1 ∨ i.val = 2 := by omega
-    rcases hc with hc | hc
-    · rw [hc, a_one]; decide
-    · rw [hc, a_two]; decide
-  have hle := h.2 5 hav
-  have he := h.1.1
-  generalize a 3 = m at hle he ⊢
-  have hm := he.1
-  interval_cases m <;> first | rfl | exact ((by unfold Eligible; decide : ¬ Eligible 3 _) he).elim
+    fin_cases i <;> norm_num [a_zero, a_one, a_two]
+  · intro j hj
+    interval_cases j <;> unfold Eligible <;> decide
 
 private theorem a_five : a 5 = 3 := by
-  have hp : ¬ PowerOfTwo 5 := by rw [power_iff_weight]; decide
-  have h := chosen_spec (n := 5) (by decide) hp
-  have hav : Available 5 (fun i => a i.val) 3 := by
-    refine ⟨by unfold Eligible; decide, ?_⟩
-    intro i hi
+  apply chosen_eq (n := 5) (m := 3) (by decide) (by rw [power_iff_weight]; decide)
+  · refine ⟨by unfold Eligible; decide, ?_⟩
+    intro i _
     change a i.val ≠ 3
-    have hil := i.isLt
-    have hc : i.val = 1 ∨ i.val = 2 ∨ i.val = 3 ∨ i.val = 4 := by omega
-    rcases hc with hc | hc | hc | hc
-    · rw [hc, a_one]; decide
-    · rw [hc, a_two]; decide
-    · rw [hc, a_three]; decide
-    · rw [hc, a_four]; decide
-  have hle := h.2 3 hav
-  have he := h.1.1
-  generalize a 5 = m at hle he ⊢
-  have hm := he.1
-  interval_cases m <;> first | rfl | exact ((by unfold Eligible; decide : ¬ Eligible 5 _) he).elim
+    fin_cases i <;> norm_num [a_zero, a_one, a_two, a_three, a_four]
+  · intro j hj
+    interval_cases j <;> unfold Eligible <;> decide
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a380728.main := by
   refine ⟨⟨fun _ hn => a_pos hn, a_injective.injOn, fun y hy => a_surjective_pos hy⟩, ?_⟩

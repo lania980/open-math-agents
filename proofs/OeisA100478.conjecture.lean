@@ -58,11 +58,7 @@ private lemma fsmall : ∀ i : Fin 73, 0 < i.val → π (5 * i.val) = i.val →
 
 private lemma upper (m : ℕ) (hm : 73 ≤ m) : π (5 * m) < m := by
   have phi1 : Nat.totient 2310 = 480 := by
-    have f (p n : ℕ) (hp : p.Prime) (hc : p.Coprime n) : (p * n).totient = (p - 1) * n.totient := by
-      rw [Nat.totient_mul hc, Nat.totient_prime hp]
-    change (2 * (3 * (5 * (7 * 11)))).totient = 480
-    repeat rw [f _ _ (by decide) (by decide)]
-    rw [Nat.totient_prime (by decide : Nat.Prime 11)]
+    decide +kernel
   have phi2 : Nat.totient 30030 = 5760 := by
     change (13 * 2310).totient = 5760
     rw [Nat.totient_mul (by decide : Nat.Coprime 13 2310), Nat.totient_prime (by decide), phi1]
@@ -125,7 +121,7 @@ theorem OMA.solution : type_of% @OeisA100478.conjecture := by
       rw [← step i, ← hstep1, show i + 5 = t + n by omega, show i + 6 = t + (n + 1) by omega, ih] at hge
       exact le_antisymm (hk _ (by omega)) hge
   have hfix := step t
-  rw [hc 5, hc 4, hc 3, hc 2, hc 1, show aGeneral v t = c by simpa using hc 0] at hfix
+  rw [hc 5, hc 4, hc 3, hc 2, hc 1, htc] at hfix
   have hfix' : π (5 * c) = c := by rw [show 5 * c = c + c + c + c + c by omega]; exact hfix.symm
   have hpos (n : ℕ) : 0 < aGeneral v n := by
     induction n using Nat.strong_induction_on with
@@ -136,5 +132,5 @@ theorem OMA.solution : type_of% @OeisA100478.conjecture := by
         rw [step]; have := ih i (by omega); have := ih (i + 1) (by omega)
         exact Nat.pos_of_ne_zero (by rw [Ne, Nat.primeCounting_eq_zero_iff]; omega)
   have hsmall : c < 73 := by by_contra! h; have := upper c h; omega
-  exact ⟨c, fsmall ⟨c, hsmall⟩ (by simpa [show aGeneral v t = c by simpa using hc 0] using hpos t) hfix',
+  exact ⟨c, fsmall ⟨c, hsmall⟩ (by simpa [htc] using hpos t) hfix',
     Filter.eventually_atTop.2 ⟨t, fun n hn => by simpa only [Nat.add_sub_of_le hn] using hc (n - t)⟩⟩

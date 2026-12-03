@@ -678,54 +678,6 @@ end OMA.S_oeis_a371396
 
 namespace OMA.S_oeis_a371396
 
-private theorem forward_adj_iff {m : ℕ} {d : ℤ} (x y : ZMod m) :
-    (RingGraph m d).Adj (false,x) (true,y) ↔ y = x+1 ∨ y = x+(d:ZMod m) ∨ y = x := by
-  constructor
-  · rintro ⟨i,hi⟩
-    fin_cases i
-    · left
-      simpa [step] using hi
-    · right; left
-      simpa [step] using hi
-    · right; right
-      simpa [step] using hi
-  · rintro (h | h | h)
-    · exact ⟨0, by simpa [step] using h⟩
-    · exact ⟨1, by simpa [step] using h⟩
-    · exact ⟨2, by simpa [step] using h⟩
-
-private theorem paired_indices_modEq (m : ℕ) (x y : ℤ) :
-    2*x+1 ≡ 2*y+1 [ZMOD 2*(m:ℤ)] ↔ (x:ZMod m) = (y:ZMod m) := by
-  rw [ZMod.intCast_eq_intCast_iff, Int.modEq_iff_dvd, Int.modEq_iff_dvd]
-  have he : 2*y+1-(2*x+1) = 2*(y-x) := by ring
-  rw [he]
-  constructor
-  · rintro ⟨q,hq⟩
-    refine ⟨q, ?_⟩
-    nlinarith only [hq]
-  · rintro ⟨q,hq⟩
-    refine ⟨q, ?_⟩
-    rw [hq]
-    ring
-
-/-- The paper connects even `2x` to odd `2y+1` at displacements `1`, `-1`
-or `c = 1 - 2*d`. Negating the two side coordinates gives the voltages
-`0,1,d`. The OEIS convention uses the opposite sign of the chord. -/
-theorem paper_even_odd_adj (m : ℕ) (d x y : ℤ) :
-    (RingGraph m d).Adj (false,-(x:ZMod m)) (true,-(y:ZMod m)) ↔
-      (2*y+1 ≡ 2*x+1 [ZMOD 2*(m:ℤ)]) ∨
-      (2*y+1 ≡ 2*x-1 [ZMOD 2*(m:ℤ)]) ∨
-      (2*y+1 ≡ 2*x+(1-2*d) [ZMOD 2*(m:ℤ)]) := by
-  rw [show 2*x-1=2*(x-1)+1 by ring, show 2*x+(1-2*d)=2*(x-d)+1 by ring]
-  rw [paired_indices_modEq, paired_indices_modEq, paired_indices_modEq, forward_adj_iff]
-  push_cast
-  have h1 : (-(y:ZMod m) = -(x:ZMod m)+1) ↔ (y:ZMod m) = (x:ZMod m)-1 := by
-    constructor <;> intro h <;> linear_combination -h
-  have hd : (-(y:ZMod m) = -(x:ZMod m)+(d:ZMod m)) ↔ (y:ZMod m) = (x:ZMod m)-(d:ZMod m) := by
-    constructor <;> intro h <;> linear_combination -h
-  rw [h1, hd, neg_inj]
-  tauto
-
 def residue (m : ℕ) (d : ℤ) (p : ℤ × ℤ) : ZMod m := (p.1 + d * p.2 : ℤ)
 
 def OddStrip (r : ℕ) (p : ℤ × ℤ) : Prop :=
@@ -1081,39 +1033,6 @@ theorem evenCover_of_ediam_lt {m r : ℕ} {d : ℤ} (hr : 1 ≤ r)
   change ((∑ i, f i : ℕ) : ℤ) - ((∑ i, g i : ℕ) : ℤ) = 0 at hbal
   exact (evenWalk_iff (r:=r-1) z).mp ⟨p, by omega⟩
 
-theorem ring_ediam_ne_top (m : ℕ) [NeZero m] (d : ℤ) : (RingGraph m d).ediam ≠ ⊤ := by
-  have hm : 1 ≤ m := Nat.pos_of_ne_zero (NeZero.ne _)
-  have h : (RingGraph m d).ediam ≤ ((2*m : ℕ) : ℕ∞) := (ediam_le_iff_cover hm).mpr (by
-    intro a
-    refine ⟨((a.val : ℤ),0), ?_, ?_⟩
-    · unfold OddStrip
-      have ha := ZMod.val_lt a
-      dsimp
-      omega
-    · simpa [residue] using ZMod.natCast_zmod_val a)
-  exact ne_of_lt (h.trans_lt (ENat.natCast_lt_top _))
-
-theorem ring_connected (m : ℕ) [NeZero m] (d : ℤ) : (RingGraph m d).Connected :=
-  SimpleGraph.connected_of_ediam_ne_top (ring_ediam_ne_top m d)
-
-theorem ring_diam_cast (m : ℕ) [NeZero m] (d : ℤ) :
-    ((RingGraph m d).diam : ℕ∞) = (RingGraph m d).ediam :=
-  ENat.natCast_toNat (ring_ediam_ne_top m d)
-
-theorem diam_le_iff_cover {m r : ℕ} [NeZero m] {d : ℤ} (hr : 1 ≤ r) :
-    (RingGraph m d).diam ≤ 2*r ↔
-      ∀ z : ZMod m, ∃ p : ℤ × ℤ, OddStrip r p ∧ residue m d p = z := by
-  rw [← ediam_le_iff_cover hr, ← ring_diam_cast]
-  exact_mod_cast Iff.rfl
-
-theorem evenCover_of_diam_lt {m r : ℕ} [NeZero m] {d : ℤ} (hr : 1 ≤ r)
-    (h : (RingGraph m d).diam < 2*r) :
-    ∀ z : ZMod m, ∃ p : ℤ × ℤ, EvenStrip (r-1) p ∧ residue m d p = z := by
-  apply evenCover_of_ediam_lt hr
-  rw [← ring_diam_cast]
-  exact_mod_cast h
-
-
 end OMA.S_oeis_a371396
 
 namespace OMA.S_oeis_a371396
@@ -1229,10 +1148,6 @@ theorem exact_optimal_ring (r : ℕ) (hr : 2 ≤ r) :
     obtain ⟨p,hp,he⟩ := hcov a
     exact ⟨p,(mem_strip _ _).mp hp,he⟩
   exact le_antisymm hdiam (not_lt.mp (exclude_smaller_diameter r hr _ hmInt _))
-
-theorem ring_vertex_count (m : ℕ) [NeZero m] :
-    Fintype.card (RingVertex m) = 2*m := by
-  simp [RingVertex, ZMod.card]
 
 theorem even_order_maximum (r : ℕ) (hr : 2 ≤ r) :
     IsGreatest (ordersAtDiameter (2*r)) (6*r^2-2*r) := by

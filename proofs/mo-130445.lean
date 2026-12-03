@@ -1,19 +1,20 @@
 import OMAStatements.S_mo_130445
+noncomputable section
 
-namespace OMA.S_mo_130445
+open OMA.S_mo_130445
 
 open MvPolynomial
 
-private noncomputable abbrev x : S := X (0, 0)
-private noncomputable abbrev y : S := X (0, 1)
-private noncomputable abbrev z : S := X (1, 0)
-private noncomputable abbrev w : S := X (1, 1)
+abbrev x : S := X (0, 0)
+abbrev y : S := X (0, 1)
+abbrev z : S := X (1, 0)
+abbrev w : S := X (1, 1)
 
-private theorem act_X (A : Mat) (i j : Fin 2) :
+theorem act_X (A : Mat) (i j : Fin 2) :
     act A (X (i, j)) = C (A 0 j) * X (i, 0) + C (A 1 j) * X (i, 1) := by
   simp [act]
 
-private theorem principal_radical : (Ideal.span ({x * z} : Set S)).IsRadical := by
+theorem principal_radical : (Ideal.span ({x * z} : Set S)).IsRadical := by
   have hx : Prime x := X_prime ..
   have hz : Prime z := X_prime ..
   apply isRadical_iff_span_singleton.mp
@@ -22,7 +23,7 @@ private theorem principal_radical : (Ideal.span ({x * z} : Set S)).IsRadical := 
     hx.irreducible.squarefree, hz.irreducible.squarefree⟩
 
 /-- Three determinant-one matrices give the quadrics xz, yw and (x+y)(z+w). -/
-private theorem square_mem (G : Set Mat) (hG : ∀ A : Mat, A.det = 1 → A ∈ G) :
+theorem square_mem (G : Set Mat) (hG : ∀ A : Mat, A.det = 1 → A ∈ G) :
     (x * w) ^ 2 ∈ orbitIdeal G (x * z) := by
   let I := orbitIdeal G (x * z)
   have h (A : Mat) (hA : A.det = 1) : act A (x * z) ∈ I :=
@@ -40,17 +41,17 @@ private theorem square_mem (G : Set Mat) (hG : ∀ A : Mat, A.det = 1 → A ∈ 
   ring
 
 /-- Use two independent square-zero elements whose product survives. -/
-private abbrev D := DualNumber (DualNumber ℂ)
-private noncomputable def e : D := TrivSqZeroExt.inl DualNumber.eps
-private noncomputable def t : D := DualNumber.eps
+abbrev D := DualNumber (DualNumber ℂ)
+def e : D := TrivSqZeroExt.inl DualNumber.eps
+def t : D := DualNumber.eps
 
-private theorem e_sq : e ^ 2 = 0 := by
+theorem e_sq : e ^ 2 = 0 := by
   simp [e, pow_two, TrivSqZeroExt.inl_mul_inl]
 
-private noncomputable def test : S →ₐ[ℂ] D :=
+def test : S →ₐ[ℂ] D :=
   aeval fun i ↦ if i.2 = 0 then e else if i.1 = 0 then t else -t
 
-private theorem test_orbit (A : Mat) : test (act A (x * z)) = 0 := by
+theorem test_orbit (A : Mat) : test (act A (x * z)) = 0 := by
   let a := algebraMap ℂ D (A 0 0)
   let b := algebraMap ℂ D (A 1 0)
   calc
@@ -59,7 +60,7 @@ private theorem test_orbit (A : Mat) : test (act A (x * z)) = 0 := by
     _ = a ^ 2 * e ^ 2 - b ^ 2 * t ^ 2 := by ring
     _ = 0 := by simp [e_sq, t]
 
-private theorem mixed_not_mem (G : Set Mat) : x * w ∉ orbitIdeal G (x * z) := by
+theorem mixed_not_mem (G : Set Mat) : x * w ∉ orbitIdeal G (x * z) := by
   have hker : orbitIdeal G (x * z) ≤ RingHom.ker test.toRingHom := by
     apply Ideal.span_le.mpr
     rintro _ ⟨A, _, rfl⟩
@@ -70,12 +71,11 @@ private theorem mixed_not_mem (G : Set Mat) : x * w ∉ orbitIdeal G (x * z) := 
   have hcomponent := congrArg (fun q : D ↦ q.snd.snd) hneg
   simp [e, t, DualNumber.snd_mul] at hcomponent
 
-private theorem nonradical (G : Set Mat) (hG : ∀ A : Mat, A.det = 1 → A ∈ G) :
+theorem nonradical (G : Set Mat) (hG : ∀ A : Mat, A.det = 1 → A ∈ G) :
     ¬(orbitIdeal G (x * z)).IsRadical := by
   intro hr
   exact mixed_not_mem G (hr ⟨2, square_mem G hG⟩)
 
-end OMA.S_mo_130445
 
 open OMA.S_mo_130445 MvPolynomial in
 theorem OMA.solution : type_of% @OMA.S_mo_130445.main := by

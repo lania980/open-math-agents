@@ -370,73 +370,15 @@ def tables_ok_dec : PLift (sidesOK = true ∧ dlOK = true) := ⟨by
 
 theorem tables_ok : sidesOK = true ∧ dlOK = true := tables_ok_dec.down
 
-def farsOK0_dec : PLift (farsOK 0 = true) := ⟨by
+def farsOK_dec : PLift (∀ k : Fin 10, farsOK k = true) := ⟨by
   decide +kernel⟩
 
-def farsOK1_dec : PLift (farsOK 1 = true) := ⟨by
+theorem farsOK_all (k : Fin 10) : farsOK k = true := farsOK_dec.down k
+
+def rulesOK_dec : PLift (∀ k : Fin 10, rulesOK k = true) := ⟨by
   decide +kernel⟩
 
-def farsOK2_dec : PLift (farsOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK3_dec : PLift (farsOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK4_dec : PLift (farsOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK5_dec : PLift (farsOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK6_dec : PLift (farsOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK7_dec : PLift (farsOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK8_dec : PLift (farsOK 8 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK9_dec : PLift (farsOK 9 = true) := ⟨by
-  decide +kernel⟩
-
-theorem farsOK_all (k : Fin 10) : farsOK k = true := by
-  fin_cases k
-  exacts [farsOK0_dec.down, farsOK1_dec.down, farsOK2_dec.down, farsOK3_dec.down, farsOK4_dec.down, farsOK5_dec.down, farsOK6_dec.down, farsOK7_dec.down, farsOK8_dec.down, farsOK9_dec.down]
-
-def rulesOK0_dec : PLift (rulesOK 0 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK1_dec : PLift (rulesOK 1 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK2_dec : PLift (rulesOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK3_dec : PLift (rulesOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK4_dec : PLift (rulesOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK5_dec : PLift (rulesOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK6_dec : PLift (rulesOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK7_dec : PLift (rulesOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK8_dec : PLift (rulesOK 8 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK9_dec : PLift (rulesOK 9 = true) := ⟨by
-  decide +kernel⟩
-
-theorem rulesOK_all (k : Fin 10) : rulesOK k = true := by
-  fin_cases k
-  exacts [rulesOK0_dec.down, rulesOK1_dec.down, rulesOK2_dec.down, rulesOK3_dec.down, rulesOK4_dec.down, rulesOK5_dec.down, rulesOK6_dec.down, rulesOK7_dec.down, rulesOK8_dec.down, rulesOK9_dec.down]
+theorem rulesOK_all (k : Fin 10) : rulesOK k = true := rulesOK_dec.down k
 
 theorem far_ok (s : Fin 9) (t j : Fin 10) (hrep : repB s t = true) (hjt : j ≠ t) (hjn : ∀ k, j ≠ nb t k) :
     farXY t j = true ∧ farC s t j = true := by
@@ -901,18 +843,10 @@ def OokB (o : V × ℤ) : Bool :=
 /-- The check of entry k of O, one definition per entry. -/
 def Ook (k : ℕ) : Bool := OokB (O.getD k ((0, 0, 0), 0))
 
-def Ook0_dec : PLift (Ook 0 = true) := ⟨by
+def Ook_dec : PLift (∀ k : Fin 3, Ook k = true) := ⟨by
   decide +kernel⟩
 
-def Ook1_dec : PLift (Ook 1 = true) := ⟨by
-  decide +kernel⟩
-
-def Ook2_dec : PLift (Ook 2 = true) := ⟨by
-  decide +kernel⟩
-
-theorem Ook_all (k : Fin 3) : Ook k = true := by
-  fin_cases k
-  exacts [Ook0_dec.down, Ook1_dec.down, Ook2_dec.down]
+theorem Ook_all (k : Fin 3) : Ook k = true := Ook_dec.down k
 
 theorem O_len : O.length = 3 := by
   decide +kernel
@@ -1117,36 +1051,10 @@ def nearOK (s : Fin 9) : Bool :=
       (Nat.blt (nearE s a b) 42 && Nat.beq (srcv (nearE s a b)) s.val &&
         decide (fvNn s a b (nearE s a b) + 1 = fvN s a b))
 
-def nearOK0_dec : PLift (nearOK 0 = true) := ⟨by
+def nearOK_dec : PLift (∀ k : Fin 9, nearOK k = true) := ⟨by
   decide +kernel⟩
 
-def nearOK1_dec : PLift (nearOK 1 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK2_dec : PLift (nearOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK3_dec : PLift (nearOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK4_dec : PLift (nearOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK5_dec : PLift (nearOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK6_dec : PLift (nearOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK7_dec : PLift (nearOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK8_dec : PLift (nearOK 8 = true) := ⟨by
-  decide +kernel⟩
-
-theorem nearOK_all (k : Fin 9) : nearOK k = true := by
-  fin_cases k
-  exacts [nearOK0_dec.down, nearOK1_dec.down, nearOK2_dec.down, nearOK3_dec.down, nearOK4_dec.down, nearOK5_dec.down, nearOK6_dec.down, nearOK7_dec.down, nearOK8_dec.down]
+theorem nearOK_all (k : Fin 9) : nearOK k = true := nearOK_dec.down k
 
 /-- Every vertex of a checked class s with F at most R0c s, other than v0, has a neighbor where fv is
 one less. -/
@@ -1191,18 +1099,10 @@ def symOk (k : ℕ) : Bool :=
   O.any (fun o' => decide (o'.1 = sig (O.getD k ((0, 0, 0), 0)).1)) &&
     decide (fv (sig (O.getD k ((0, 0, 0), 0)).1) = fv (O.getD k ((0, 0, 0), 0)).1)
 
-def symOk0_dec : PLift (symOk 0 = true) := ⟨by
+def symOk_dec : PLift (∀ k : Fin 3, symOk k = true) := ⟨by
   decide +kernel⟩
 
-def symOk1_dec : PLift (symOk 1 = true) := ⟨by
-  decide +kernel⟩
-
-def symOk2_dec : PLift (symOk 2 = true) := ⟨by
-  decide +kernel⟩
-
-theorem symOk_all (k : Fin 3) : symOk k = true := by
-  fin_cases k
-  exacts [symOk0_dec.down, symOk1_dec.down, symOk2_dec.down]
+theorem symOk_all (k : Fin 3) : symOk k = true := symOk_dec.down k
 
 theorem sym_O : ∀ o ∈ O, (∃ o' ∈ O, o'.1 = sig o.1) ∧ fv (sig o.1) = fv o.1 := by
   intro o ho
@@ -1392,36 +1292,10 @@ def smallT (s : Fin 9) (n : ℕ) : ℕ := tgetN 675650441176441430152 2 (Nat.add
 def smallOK (s : Fin 9) : Bool :=
   (List.range 4).all fun n => decide (((boxS s).filter fun v => (fv v).toNat = n).card = smallT s n)
 
-def smallOK0_dec : PLift (smallOK 0 = true) := ⟨by
+def smallOK_dec : PLift (∀ k : Fin 9, smallOK k = true) := ⟨by
   decide +kernel⟩
 
-def smallOK1_dec : PLift (smallOK 1 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK2_dec : PLift (smallOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK3_dec : PLift (smallOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK4_dec : PLift (smallOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK5_dec : PLift (smallOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK6_dec : PLift (smallOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK7_dec : PLift (smallOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def smallOK8_dec : PLift (smallOK 8 = true) := ⟨by
-  decide +kernel⟩
-
-theorem smallOK_all (k : Fin 9) : smallOK k = true := by
-  fin_cases k
-  exacts [smallOK0_dec.down, smallOK1_dec.down, smallOK2_dec.down, smallOK3_dec.down, smallOK4_dec.down, smallOK5_dec.down, smallOK6_dec.down, smallOK7_dec.down, smallOK8_dec.down]
+theorem smallOK_all (k : Fin 9) : smallOK k = true := smallOK_dec.down k
 
 /-- The coordination sequence below n = 4. -/
 theorem small_vals : (List.range 4).map a = [1, 5, 9, 13] := by
@@ -2581,46 +2455,6 @@ theorem a_step (n : ℕ) (hn : 4 ≤ n) : a (n + 6) = a n + dv (n - 4) := by
 /-! The steps and the values on one period, by the kernel in pieces of 8 residues, and the closed form
 per residue on each piece. -/
 
-def closedK0 : PLift (dv 0 = 26 ∧ tblV 0 = 15 ∧ dv 1 = 27 ∧ tblV 1 = 22 ∧ dv 2 = 27 ∧ tblV 2 = 26 ∧ dv 3 = 28 ∧ tblV 3 = 34 ∧ dv 4 = 27 ∧ tblV 4 = 36 ∧ dv 5 = 27 ∧ tblV 5 = 41) :=
-  ⟨by decide +kernel⟩
-
-theorem a_closed0 (k : ℕ) :
-    a (6 * k + 4) = 26 * k + 15 ∧
-    a (6 * k + 5) = 27 * k + 22 ∧
-    a (6 * k + 6) = 27 * k + 26 ∧
-    a (6 * k + 7) = 28 * k + 34 ∧
-    a (6 * k + 8) = 27 * k + 36 ∧
-    a (6 * k + 9) = 27 * k + 41 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11⟩ := closedK0.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 6 * k + 4 = 6 * k + (4 + 0) from rfl, b_res k 0 (by decide), c0, c1]
-  · rw [show 6 * k + 5 = 6 * k + (4 + 1) from rfl, b_res k 1 (by decide), c2, c3]
-  · rw [show 6 * k + 6 = 6 * k + (4 + 2) from rfl, b_res k 2 (by decide), c4, c5]
-  · rw [show 6 * k + 7 = 6 * k + (4 + 3) from rfl, b_res k 3 (by decide), c6, c7]
-  · rw [show 6 * k + 8 = 6 * k + (4 + 4) from rfl, b_res k 4 (by decide), c8, c9]
-  · rw [show 6 * k + 9 = 6 * k + (4 + 5) from rfl, b_res k 5 (by decide), c10, c11]
-
-/-- The closed form per residue of n mod 6, for n ≥ 4. -/
-theorem a_closed (k : ℕ) :
-    a (6 * k + 4) = 26 * k + 15 ∧
-    a (6 * k + 5) = 27 * k + 22 ∧
-    a (6 * k + 6) = 27 * k + 26 ∧
-    a (6 * k + 7) = 28 * k + 34 ∧
-    a (6 * k + 8) = 27 * k + 36 ∧
-    a (6 * k + 9) = 27 * k + 41 := by
-  obtain ⟨x0, x1, x2, x3, x4, x5⟩ := a_closed0 k
-  exact ⟨x0, x1, x2, x3, x4, x5⟩
-
-def controlsK : PLift ((List.range 50).map b = [1, 5, 9, 13, 15, 22, 26, 34, 36, 41, 41, 49, 53, 62, 63, 68, 67, 76, 80, 90, 90, 95, 93, 103, 107, 118, 117, 122, 119, 130, 134, 146, 144, 149, 145, 157, 161, 174, 171, 176, 171, 184, 188, 202, 198, 203, 197, 211, 215, 230]) :=
-  ⟨by decide +kernel⟩
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 5, 9, 13, 15, 22, 26, 34, 36, 41, 41, 49, 53, 62, 63, 68, 67, 76, 80, 90, 90, 95, 93, 103, 107, 118, 117, 122, 119, 130, 134, 146, 144, 149, 145, 157, 161, 174, 171, 176, 171, 184, 188, 202, 198, 203, 197, 211, 215, 230] := by
-  rw [show a = b from funext a_eq_b]
-  exact controlsK.down
-
 /-! The steps satisfy the recurrence, on one period of the residues (negative terms moved across). -/
 
 def drec_baseK : PLift (∀ t : ℕ, t < 6 → dv (t + 10) + dv (t + 7) + dv (t + 3) + dv (t + 0) = dv (t + 9) + dv (t + 6) + dv (t + 4) + dv (t + 1)) :=
@@ -2787,36 +2621,12 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 - X ^ 9 + X ^ 7 - X
 end Count
 
 open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 - X ^ 9 + X ^ 7 - X ^ 6 - X ^ 4 + X ^ 3 - X + 1) =
-      -X ^ 13 + X ^ 12 - X ^ 11 + 2 * X ^ 10 + 4 * X ^ 9 + 5 * X ^ 8 + 6 * X ^ 7 + 7 * X ^ 6 + 11 * X ^ 5 + 6 * X ^ 4 + 5 * X ^ 3 + 4 * X ^ 2 + 4 * X + 1 := Count.gf
-
-/-- The recurrence. -/
-theorem recur : ∀ n : ℕ, 13 < n → (a n : ℤ) = a (n - 1) - a (n - 3) + a (n - 4) + a (n - 6) - a (n - 7) + a (n - 9) - a (n - 10) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 5, 9, 13, 15, 22, 26, 34, 36, 41, 41, 49, 53, 62, 63, 68, 67, 76, 80, 90, 90, 95, 93, 103, 107, 118, 117, 122, 119, 130, 134, 146, 144, 149, 145, 157, 161, 174, 171, 176, 171, 184, 188, 202, 198, 203, 197, 211, 215, 230] := Count.controls
-
-/-- The step a(n + 6) = a(n) + Count.dv (n - 4) for n ≥ 4. -/
-theorem a_step (n : ℕ) (hn : 4 ≤ n) : a (n + 6) = a n + Count.dv (n - 4) := Count.a_step n hn
-
-/-- The closed form per residue of n mod 6, for n ≥ 4. -/
-theorem a_closed (k : ℕ) :
-    a (6 * k + 4) = 26 * k + 15 ∧
-    a (6 * k + 5) = 27 * k + 22 ∧
-    a (6 * k + 6) = 27 * k + 26 ∧
-    a (6 * k + 7) = 28 * k + 34 ∧
-    a (6 * k + 8) = 27 * k + 36 ∧
-    a (6 * k + 9) = 27 * k + 41 := Count.a_closed k
-
-open PowerSeries in
 /-- main of the statement, word for word. -/
 theorem conjecture :
     PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 - X ^ 9 + X ^ 7 - X ^ 6 - X ^ 4 + X ^ 3 - X + 1) =
       -X ^ 13 + X ^ 12 - X ^ 11 + 2 * X ^ 10 + 4 * X ^ 9 + 5 * X ^ 8 + 6 * X ^ 7 + 7 * X ^ 6 + 11 * X ^ 5 + 6 * X ^ 4 + 5 * X ^ 3 + 4 * X ^ 2 + 4 * X + 1 ∧
     ∀ n : ℕ, 13 < n → (a n : ℤ) = a (n - 1) - a (n - 3) + a (n - 4) + a (n - 6) - a (n - 7) + a (n - 9) - a (n - 10) :=
-  ⟨gf, recur⟩
+  ⟨Count.gf, Count.recur⟩
 
 end OMA.S_oeis_a314658
 
