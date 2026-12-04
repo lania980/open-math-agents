@@ -4,6 +4,9 @@ import Mathlib
 /-!
 # A309514: `a(9) = 24816752` is false (`a(9) ≡ 2 (mod 4)`)
 
+Original disproof and symmetry argument: @Cameron-Lyons (PR #174309).
+This revision shortens the center-column and fixed-point parity lemmas.
+
 Diagonal reflection swaps vertical and horizontal winning crossings (a winning
 crossing cannot connect `(0, 0)` to `(8, 8)` because dropping `(0, 0)` gives a
 shorter crossing). Reflecting horizontally across column `4` is an involution
@@ -106,81 +109,27 @@ private lemma col4_spans (u v : Cell 9) :
   · constructor <;> ext <;> simp only [Fin.coe_ofNat_eq_mod, Nat.reduceMod] <;> omega
   · omega
 
-private def c4 (k : ℕ) : Cell 9 := (⟨k % 9, Nat.mod_lt _ (by decide)⟩, 4)
-
-private lemma col4_next (k : ℕ) (hk : k ≤ 8) (x : Cell 9) (hx4 : x.2 = 4)
-    (hadj : adjacent (c4 k) x) (hprev : 0 < k → x ≠ c4 (k - 1)) :
-    k < 8 ∧ x = c4 (k + 1) := by
-  rcases x with ⟨r, c⟩
-  simp only at hx4
-  subst hx4
-  unfold adjacent c4 at hadj
-  simp only [Nat.mod_eq_of_lt (by omega : k < 9)] at hadj
-  have hr : r.val + 1 = k ∨ k + 1 = r.val := by
-    rcases hadj with ⟨_, h2⟩ | ⟨_, h2⟩
-    · simp only [Fin.coe_ofNat_eq_mod, Nat.reduceMod] at h2; omega
-    · omega
-  rcases hr with hr1 | hr2
-  · exfalso
-    apply hprev (by omega)
-    (ext <;> simp [c4, Nat.mod_eq_of_lt (by omega : k - 1 < 9)]); omega
-  · refine ⟨by omega, ?_⟩
-    (ext <;> simp [c4, Nat.mod_eq_of_lt (by omega : k + 1 < 9)]); omega
-
-private lemma col4_tail :
-    ∀ (t : List (Cell 9)) (k : ℕ), k ≤ 8 →
-      (∀ x ∈ t, x.2 = 4) →
-      (c4 k :: t).Nodup →
-      (c4 k :: t).IsChain adjacent →
-      (0 < k → c4 (k - 1) ∉ t) →
-      (c4 k :: t).getLast? = some (8, 4) →
-      c4 k :: t = (List.range (9 - k)).map fun j => c4 (k + j)
-  | [], k, hk, _, _, _, _, hl => by
-    simp only [List.getLast?_singleton, Option.some.injEq, Prod.mk.injEq, Fin.ext_iff,
-      c4, Nat.mod_eq_of_lt (by omega : k < 9), Fin.coe_ofNat_eq_mod, Nat.reduceMod] at hl
-    have hk8 : k = 8 := hl.1
-    subst hk8
-    decide
-  | x :: rest, k, hk, ht4, hnod, hch, hprev, hl => by
-    rw [List.isChain_cons_cons] at hch
-    rw [List.nodup_cons] at hnod
-    have hx4 : x.2 = 4 := ht4 x (by simp)
-    have hxne : 0 < k → x ≠ c4 (k - 1) := fun hp h =>
-      hprev hp (by rw [← h]; exact List.mem_cons_self)
-    obtain ⟨hk8, rfl⟩ := col4_next k hk x hx4 hch.1 hxne
-    have hprev' : 0 < k + 1 → c4 (k + 1 - 1) ∉ rest := by
-      intro _ hmem
-      apply hnod.1
-      simpa using List.mem_cons_of_mem (c4 (k + 1)) hmem
-    have hl' : (c4 (k + 1) :: rest).getLast? = some (8, 4) := by
-      simpa [List.getLast?_cons_cons] using hl
-    have ih := col4_tail rest (k + 1) (by omega)
-      (fun y hy => ht4 y (List.mem_cons_of_mem _ hy)) hnod.2 hch.2 hprev' hl'
-    have hrange : (List.range (9 - k)).map (fun j => c4 (k + j)) =
-        c4 k :: (List.range (9 - (k + 1))).map (fun j => c4 (k + 1 + j)) := by
-      rw [show 9 - k = (9 - (k + 1)) + 1 by omega, List.range_succ_eq_map, List.map_cons,
-        List.map_map]
-      congr 1
-      refine List.map_congr_left fun j _ => ?_
-      simp [Nat.add_assoc, Nat.add_comm 1]
-    rw [hrange, ← ih]
+private lemma col4_prefix (p : List (Cell 9)) : p.Nodup → p.IsChain adjacent →
+    (∀ x ∈ p, x.2 = 4) → (∀ x ∈ p.head?, x = (0, 4)) → p ∈ p0.inits := by
+  induction p using List.reverseRecOn with
+  | nil => decide
+  | append_singleton s x ih =>
+    intro hn hc h4 hh
+    have hs := ih (List.nodup_append.mp hn).1 hc.left_of_append
+      (fun y hy => h4 y (by simp [hy])) (by cases s <;> simp_all)
+    have step : ∀ t ∈ p0.inits, ∀ a : Cell 9,
+        a.2 = 4 → (t ++ [a]).head? = some (0, 4) → (t ++ [a]).Nodup →
+        (t ++ [a]).IsChain adjacent → t ++ [a] ∈ p0.inits := by decide
+    exact step s hs x (h4 _ (by simp)) (by cases s <;> simp_all) hn hc
 
 private lemma crossing_eq_p0 (p : List (Cell 9)) (hc : crossing p) (h4 : ∀ x ∈ p, x.2 = 4) :
     p = p0 := by
-  rcases hc with ⟨hnodup, hchain, u, v, hhead, hlast, hsp⟩
+  rcases hc with ⟨hn, hc, u, v, hh, hl, hs⟩
   have hu : u ∈ p := by cases p <;> simp_all
   have hv : v ∈ p := by induction p using List.reverseRecOn <;> simp_all
-  obtain ⟨rfl, rfl⟩ := col4_spans u v (h4 u hu) (h4 v hv) hsp
-  rcases p with _ | ⟨x0, t⟩
-  · simp at hhead
-  · simp only [List.head?_cons, Option.some.injEq] at hhead
-    subst hhead
-    change c4 0 :: t = p0
-    have ht := col4_tail t 0 (by omega)
-      (fun y hy => h4 y (List.mem_cons_of_mem _ hy)) hnodup hchain (fun h => by omega) hlast
-    simp only [Nat.zero_add, Nat.sub_zero] at ht
-    have hp0 : (List.range 9).map (fun j => c4 j) = p0 := by decide
-    exact ht.trans hp0
+  obtain ⟨rfl, rfl⟩ := col4_spans u v (h4 u hu) (h4 v hv) hs
+  have last : ∀ s ∈ p0.inits, s.getLast? = some (8, 4) → s = p0 := by decide
+  exact last p (col4_prefix p hn hc h4 (by simp [hh])) hl
 
 private lemma winning_p0 : winning p0 := by
   refine ⟨⟨by decide, by decide, (0, 4), (8, 4), rfl, rfl, by decide⟩, ?_⟩
@@ -309,52 +258,22 @@ private lemma flipPath_eq_self_iff {p : List (Cell 9)} (hw : winning p) :
   · rintro rfl
     decide
 
-private lemma card_mod_two_of_invol {α : Type*} [DecidableEq α] (n : ℕ) :
-    ∀ S : Finset α, S.card ≤ n →
-      ∀ f : α → α, (∀ x ∈ S, f x ∈ S) → (∀ x ∈ S, f (f x) = x) →
-        S.card % 2 = (S.filter (fun x => f x = x)).card % 2 := by
-  induction n with
-  | zero =>
-    intro S hS f _ _
-    rw [Finset.card_eq_zero.mp (Nat.le_zero.mp hS)]
-    simp
-  | succ n ih =>
-    intro S hS f hf hinv
-    by_cases hfix : ∃ x ∈ S, f x ≠ x
-    · rcases hfix with ⟨x, hx, hne⟩
-      have hfx : f x ∈ S := hf x hx
-      let S' := (S.erase x).erase (f x)
-      have hfx_in : f x ∈ S.erase x := Finset.mem_erase.mpr ⟨hne, hfx⟩
-      have hcard : S'.card + 2 = S.card := by
-        have h1 : (S.erase x).card + 1 = S.card := Finset.card_erase_add_one hx
-        have h2 : S'.card + 1 = (S.erase x).card := Finset.card_erase_add_one hfx_in
-        omega
-      have hf' : ∀ y ∈ S', f y ∈ S' := by
-        intro y hy
-        have hy1 : y ≠ f x := (Finset.mem_erase.mp hy).1
-        have hy_er : y ∈ S.erase x := (Finset.mem_erase.mp hy).2
-        have hy2 : y ≠ x := (Finset.mem_erase.mp hy_er).1
-        have hyS : y ∈ S := (Finset.mem_erase.mp hy_er).2
-        refine Finset.mem_erase.mpr ⟨?_, Finset.mem_erase.mpr ⟨?_, hf y hyS⟩⟩
-        · intro h; apply hy2; have := congrArg f h; rw [hinv y hyS, hinv x hx] at this; exact this
-        · intro h; apply hy1; have := congrArg f h; rw [hinv y hyS] at this; exact this
-      have hinv' : ∀ y ∈ S', f (f y) = y :=
-        fun y hy => hinv y (Finset.erase_subset _ _ (Finset.erase_subset _ _ hy))
-      have hfil : S'.filter (fun y => f y = y) = S.filter (fun y => f y = y) := by
-        ext y
-        simp only [Finset.mem_filter, S', Finset.mem_erase]
-        constructor
-        · rintro ⟨⟨_, _, hyS⟩, hfy⟩; exact ⟨hyS, hfy⟩
-        · rintro ⟨hyS, hfy⟩
-          refine ⟨⟨?_, ?_, hyS⟩, hfy⟩
-          · intro h; apply hne; rw [h] at hfy; rw [hinv x hx] at hfy; exact hfy.symm
-          · intro h; apply hne; rw [h] at hfy; exact hfy
-      have ihS := ih S' (by omega) f hf' hinv'
-      rw [hfil] at ihS
-      omega
-    · push Not at hfix
-      have hfil : S.filter (fun x => f x = x) = S := Finset.filter_eq_self.mpr hfix
-      rw [hfil]
+private lemma card_mod_two_of_invol {α : Type*} [DecidableEq α] (S : Finset α)
+    (f : α → α) (hf : ∀ x ∈ S, f x ∈ S) (hinv : ∀ x ∈ S, f (f x) = x) :
+    S.card % 2 = (S.filter (fun x => f x = x)).card % 2 := by
+  classical
+  let g : Function.End ↥S := fun x => ⟨f x, hf x x.2⟩
+  have hg : g ^ 2 ^ 1 = 1 := by
+    funext x
+    exact Subtype.ext (hinv x x.2)
+  let e : g.fixedPoints ≃ ↥(S.filter fun x => f x = x) :=
+    { toFun := fun x => ⟨x.1, Finset.mem_filter.mpr ⟨x.1.2, congrArg Subtype.val x.2⟩⟩
+      invFun := fun y => ⟨⟨y.1, (Finset.mem_filter.mp y.2).1⟩,
+        Subtype.ext (Finset.mem_filter.mp y.2).2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  simpa [Nat.ModEq, Fintype.card_congr e] using
+    (Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) hg)
 
 end OMA.P_oeis_a309514
 
@@ -396,7 +315,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a309514.main) := by
       rfl
   have hFHcard : FH.card = FV.card := by
     rw [hFH, Finset.card_image_of_injective FV swapPath_inj]
-  have hmod := card_mod_two_of_invol FV.card FV le_rfl flipPath
+  have hmod := card_mod_two_of_invol FV flipPath
     (fun p hp => by
       simp only [FV, Finset.mem_filter, hmemF] at hp ⊢
       exact winning_flip_vert hp.1 hp.2)
